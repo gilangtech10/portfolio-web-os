@@ -1,0 +1,67 @@
+# ArkaOS — macOS-style personal portfolio
+
+An interactive desktop portfolio for a full stack developer: boot screen, menu bar, draggable windows, a magnifying Dock, Spotlight, a working Terminal and a Mail app that really sends messages. Every app also has a plain, SEO-friendly page (`/work`, `/journal`, `/resume`…).
+
+> All personal data (name "Arka Wiratama", employers, projects, numbers) is **fictional placeholder content**. Replace it in `src/content/` before publishing.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+```
+
+Copy `.env.example` to `.env.local` to configure the site URL and (optionally) real email delivery.
+
+## Tech stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Framework | **Next.js 16** (App Router, Cache Components, Partial Prefetching) | Static pages for SEO + a client-side desktop on `/` |
+| UI | **React 19** + **TypeScript** | Typed content and components |
+| Styling | **Tailwind CSS 4** with CSS-variable design tokens | Light/dark theme and accent colour switch at runtime |
+| Animation | **Motion** (`motion/react`) | Window open/minimise, Dock magnification, boot intro, sheets |
+| State | **Zustand** (+ `persist` → localStorage) | Window manager, settings, icon positions, mail drafts |
+| Backend | **Route Handler** `POST /api/contact` + **Zod** | Validation, honeypot, rate limit, optional Resend delivery |
+| Data | Typed TS modules in `src/content/` | No CMS needed; swap for MDX or a headless CMS later |
+| External API | **Open-Meteo** (no key) | Live weather in the menu bar and widget |
+| Fonts | `next/font`: Inter, JetBrains Mono, Dancing Script | Self-hosted, no layout shift |
+| SEO | Metadata API, `sitemap.ts`, `robots.ts`, `opengraph-image.tsx` | Crawlable twin pages for every app |
+
+## What's inside
+
+**Desktop (≥ 768px)**
+- Boot intro ("hello."), skippable with Enter/Esc; can replay from the menu or Settings
+- Menu bar: logo menu, active-app menu, File/View/Window/Help, availability status, Control Center, Spotlight, live weather, clock + calendar
+- Desktop icons: drag (positions saved), marquee multi-select, double-click to open, right-click context menu (sort, scatter, clean up, wallpaper…)
+- Windows: drag, resize from 8 edges, minimise to Dock (animated), zoom, focus/z-order, arrow keys move the focused title bar
+- Dock: magnification, tooltips, running indicators, launch bounce, minimised windows
+- Widgets (≥ 1180px): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
+- Spotlight (⌘K / Ctrl K), notifications
+
+**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Services (packages, process, FAQ) · Mail (inbox, drafts, sent, real sending) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (appearance, accent, wallpaper, Dock, widgets).
+
+**Mobile (< 768px)**: iOS-style home screen; apps open as full-screen sheets.
+
+**Standalone pages**: `/work`, `/work/[slug]`, `/journal`, `/journal/[slug]`, `/resume` (open `/resume#print` to save as PDF), `/about`, `/services`, `/contact`, custom 404.
+
+## Project structure
+
+```
+src/
+  app/                  routes: "/" (desktop), (site)/* standalone pages, api/contact
+  content/              ← all dummy data: profile, projects, journal, resume, services, mail
+  components/           content shared by windows and pages (ProjectDetail, ResumeContent…)
+  os/                   the desktop: OS, MenuBar, Dock, Window, Desktop, Widgets, Spotlight…
+    apps/               Projects, Journal, Mail, Terminal, Settings
+  lib/contact.ts        Zod schema shared by the form and the API
+```
+
+## Make it yours
+
+1. Edit `src/content/profile.ts` (name, role, city + coordinates for the weather, socials, email).
+2. Replace projects in `src/content/projects.ts`. Covers are drawn in code from each project's `theme` colours and `cover` type, so no images are required.
+3. Update `resume.ts`, `journal.ts`, `services.ts` and `mail.ts`.
+4. Swap the illustrated avatar (`Avatar` in `src/os/ui.tsx`) for a photo if you like.
+5. Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` so the contact form delivers to your inbox. Without them, messages are validated and logged on the server.

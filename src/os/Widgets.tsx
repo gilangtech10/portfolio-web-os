@@ -1,0 +1,521 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { profile } from "@/content/profile";
+import { projects } from "@/content/projects";
+import { bookings, contributionLevels, github, nowPlaying, workingHours } from "@/content/activity";
+import { useOS, useSettings, wallpapers } from "./store";
+import { I, WeatherIcon, weatherLabel } from "./icons";
+import { useNow, useWeather } from "./hooks";
+import { Avatar } from "./ui";
+import { openProject } from "./apps/ProjectsApp";
+
+/* ───────────────────────── Time helpers ───────────────────────── */
+
+const offsetFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** UTC offset of `tz` at instant `d`, in minutes (e.g. Asia/Jakarta → 420). */
+function tzOffset(tz: string, d: Date) {
+  let f = offsetFormats.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "longOffset" });
+    offsetFormats.set(tz, f);
+  }
+  const name = f.formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? "GMT";
+  const m = name.match(/GMT([+-])(\d{1,2}):?(\d{2})?/);
+  if (!m) return 0;
+  return (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0));
+}
+
+/** Wall-clock fields of instant `d` in `tz`. */
+function zoned(d: Date, tz: string) {
+  const off = tzOffset(tz, d);
+  const z = new Date(d.getTime() + off * 60_000);
+  return { y: z.getUTCFullYear(), mo: z.getUTCMonth(), d: z.getUTCDate(), dow: z.getUTCDay(), h: z.getUTCHours(), m: z.getUTCMinutes(), s: z.getUTCSeconds(), off };
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const isoDate = (y: number, mo: number, d: number) => `${y}-${pad(mo + 1)}-${pad(d)}`;
+const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function formatOffset(hours: number) {
+  const v = Math.abs(hours);
+  return `${hours > 0 ? "+" : "−"}${Number.isInteger(v) ? v : v.toFixed(1)}h`;
+}
+
+/* ───────────────────────── Availability ───────────────────────── */
+
+type DayStatus = "weekend" | "booked" | "off" | "open";
+
+function dayStatus(y: number, mo: number, d: number): DayStatus {
+  const date = new Date(Date.UTC(y, mo, d));
+  if (!workingHours.days.includes(date.getUTCDay())) return "weekend";
+  const iso = isoDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const hit = bookings.find((b) => iso >= b.from && iso <= b.to);
+  return hit ? (hit.kind ?? "booked") : "open";
+}
+
+/** First open working day from the given date (inclusive), as a UTC-midnight Date. */
+function nextOpening(y: number, mo: number, d: number) {
+  for (let i = 0; i < 400; i++) {
+    const date = new Date(Date.UTC(y, mo, d + i));
+    if (dayStatus(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) === "open") return { date, today: i === 0 };
+  }
+  return null;
+}
+
+function useAvailability() {
+  const now = useNow(60_000);
+  if (!now) return null;
+  const t = zoned(now, profile.timezone);
+  return { today: t, next: nextOpening(t.y, t.mo, t.d) };
+}
+
+/* ───────────────────────── Shell ───────────────────────── */
+
+function Widget({
+  children,
+  label,
+  size = "small",
+  delay = 0,
+  onOpen,
+  surface,
+  className = "",
+}: {
+  children: ReactNode;
+  label: string;
+  size?: "small" | "medium";
+  delay?: number;
+  onOpen?: () => void;
+  /** Background painted under the content; fades away when widgets are dimmed. */
+  surface?: string;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ delay, type: "spring", stiffness: 260, damping: 26 }}
+      role={onOpen ? "button" : "group"}
+      aria-label={label}
+      tabIndex={onOpen ? 0 : undefined}
+      onClick={onOpen}
+      onKeyDown={
+        onOpen
+          ? (e) => {
+              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                onOpen();
+              }
+            }
+          : undefined
+      }
+      className={`widget h-[164px] outline-none focus-visible:ring-2 focus-visible:ring-accent ${size === "medium" ? "col-span-2" : ""} ${surface ? "w-has-surface" : ""} ${onOpen ? "cursor-pointer" : ""} ${className}`}
+    >
+      {surface && <div className="w-surface" style={{ background: surface }} />}
+      <div className="relative h-full p-3.5">{children}</div>
+    </motion.div>
+  );
+}
+
+/* ───────────────────────── Profile · medium ───────────────────────── */
+
+function ProfileWidget() {
+  const os = useOS.getState();
+  const avail = useAvailability();
+  const next = avail?.next;
+  const status = !next ? profile.availability : next.today ? "Available for new projects" : `Available from ${next.date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}`;
+  return (
+    <Widget size="medium" label={`${profile.name}, ${profile.role}`} delay={0.05}>
+      <div className="flex h-full flex-col justify-between">
+        <button onClick={() => os.open("about")} className="-m-1 flex items-center gap-3.5 rounded-2xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span className="w-media block shrink-0 overflow-hidden rounded-full shadow-[0_0_0_2px_rgba(255,255,255,.55)]">
+            <Avatar size={68} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[19px] leading-tight font-bold tracking-tight">{profile.name}</span>
+            <span className="mt-0.5 block text-[13px] text-(--w-muted)">{profile.role}</span>
+            <span className="mt-0.5 flex items-center gap-1 text-[12px] text-(--w-muted)">
+              <I.pin size={11} /> {profile.location}
+            </span>
+          </span>
+        </button>
+        <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-(--w-green-bg) px-2.5 py-[7px] text-[12px] font-semibold text-(--w-green)">
+            <span className="size-[7px] shrink-0 rounded-full bg-(--w-green-dot)" />
+            <span className="truncate">{status}</span>
+          </div>
+          <button onClick={() => os.open("resume")} aria-label="Open résumé" title="Résumé" className="grid size-8 shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
+            <I.file size={15} />
+          </button>
+          <button onClick={() => os.open("mail", "compose:")} aria-label="Write an email" title="Say hello" className="grid size-8 shrink-0 place-items-center rounded-full bg-(--w-blue) text-(--w-on-blue) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent">
+            <I.mail size={15} />
+          </button>
+        </div>
+      </div>
+    </Widget>
+  );
+}
+
+/* ───────────────────────── World clock · small ───────────────────────── */
+
+function ClockFace({ h, m, s, size = 62 }: { h: number; m: number; s: number; size?: number }) {
+  const night = h < 6 || h >= 18;
+  const fg = night ? "#f5f5f7" : "#1d1d1f";
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className="w-media" aria-hidden>
+      <circle cx="50" cy="50" r="50" fill={night ? "#1c1c1e" : "#fff"} />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const a = (i * Math.PI) / 6;
+        const major = i % 3 === 0;
+        const r1 = major ? 38 : 42;
+        return (
+          <line
+            key={i}
+            x1={50 + r1 * Math.sin(a)}
+            y1={50 - r1 * Math.cos(a)}
+            x2={50 + 46 * Math.sin(a)}
+            y2={50 - 46 * Math.cos(a)}
+            stroke={fg}
+            strokeWidth={major ? 3.5 : 2}
+            strokeLinecap="round"
+            opacity={major ? 0.9 : 0.45}
+          />
+        );
+      })}
+      <line x1="50" y1="50" x2="50" y2="26" stroke={fg} strokeWidth="5" strokeLinecap="round" transform={`rotate(${(h % 12) * 30 + m * 0.5} 50 50)`} />
+      <line x1="50" y1="50" x2="50" y2="12" stroke={fg} strokeWidth="3.4" strokeLinecap="round" transform={`rotate(${m * 6} 50 50)`} />
+      <line x1="50" y1="58" x2="50" y2="10" stroke="#ff9f0a" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${s * 6} 50 50)`} />
+      <circle cx="50" cy="50" r="3.2" fill="#ff9f0a" />
+    </svg>
+  );
+}
+
+/** Hours per day both sides are inside working hours (each side in its own timezone). */
+function overlapHours(ownOffMin: number, visitorOffMin: number) {
+  const span = (offMin: number) => [workingHours.start - offMin / 60, workingHours.end - offMin / 60];
+  const [a1, a2] = span(ownOffMin);
+  const [b1, b2] = span(visitorOffMin);
+  return Math.max(...[-24, 0, 24].map((k) => Math.max(0, Math.min(a2, b2 + k) - Math.max(a1, b1 + k))));
+}
+
+function ClockWidget() {
+  const now = useNow(1000);
+  const visitorTz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
+  if (!now) return <Widget label="World clock" delay={0.1}>{null}</Widget>;
+
+  const own = zoned(now, profile.timezone);
+  const you = zoned(now, visitorTz);
+  const diff = (you.off - own.off) / 60;
+  const working = workingHours.days.includes(own.dow) && own.h >= workingHours.start && own.h < workingHours.end;
+  const overlap = Math.round(overlapHours(own.off, you.off));
+
+  let status: string;
+  if (working) status = diff === 0 ? "Online now" : overlap > 0 ? `Online · ${overlap}h overlap` : "Online now";
+  else {
+    let back = "";
+    for (let i = 0; i < 8; i++) {
+      const dow = (own.dow + i) % 7;
+      if (!workingHours.days.includes(dow)) continue;
+      if (i === 0 && own.h >= workingHours.start) continue;
+      back = `${i <= 1 ? "" : `${DAY[dow]} `}${pad(workingHours.start)}:00`;
+      break;
+    }
+    status = `Away · back ${back}`;
+  }
+  const hm = (t: { h: number; m: number }) => `${pad(t.h)}:${pad(t.m)}`;
+
+  return (
+    <Widget label={`${profile.coords.city} ${hm(own)}, your time ${hm(you)}. ${status}`} delay={0.1}>
+      <div className="flex h-full flex-col justify-between">
+        <div className="flex justify-between">
+          {[
+            { t: own, name: profile.coords.city, sub: hm(own) },
+            { t: you, name: "You", sub: diff === 0 ? hm(you) : `${hm(you)} · ${formatOffset(diff)}` },
+          ].map((c) => (
+            <div key={c.name} className="flex flex-col items-center">
+              <ClockFace h={c.t.h} m={c.t.m} s={c.t.s} />
+              <div className="mt-1.5 text-[11.5px] font-semibold">{c.name}</div>
+              <div className="text-[11px] text-(--w-muted) tabular-nums">{c.sub}</div>
+            </div>
+          ))}
+        </div>
+        <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${working ? "text-(--w-green)" : "text-(--w-muted)"}`}>
+          <span className={`size-[7px] shrink-0 rounded-full ${working ? "bg-(--w-green-dot)" : "bg-(--w-muted)"}`} />
+          <span className="truncate">{status}</span>
+        </div>
+      </div>
+    </Widget>
+  );
+}
+
+/* ───────────────────────── Weather · small ───────────────────────── */
+
+function sky(code: number | undefined, night: boolean) {
+  if (night) return "linear-gradient(180deg,#22325a 0%,#0c1631 100%)";
+  if (code == null || code <= 2) return "linear-gradient(180deg,#4a9beb 0%,#2062be 100%)";
+  if (code === 3 || code === 45 || code === 48) return "linear-gradient(180deg,#7b98b8 0%,#4b6688 100%)";
+  return "linear-gradient(180deg,#5d6e84 0%,#2f3c4f 100%)";
+}
+
+function WeatherWidget() {
+  const w = useWeather();
+  const now = useNow(60_000);
+  const h = now ? zoned(now, profile.timezone).h : 12;
+  return (
+    <Widget label={`Weather in ${profile.coords.city}: ${w ? `${w.temp}°, ${weatherLabel(w.code)}` : "loading"}`} delay={0.15} surface={sky(w?.code, h < 6 || h >= 18)}>
+      <div className="flex h-full flex-col justify-between">
+        <div>
+          <div className="flex items-center gap-1 text-[13px] font-semibold">
+            {profile.coords.city}
+            <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden>
+              <path d="M9.5.5.8 4.3l3.9 1 1 3.9z" />
+            </svg>
+          </div>
+          <div className="text-[42px] leading-none font-light tracking-[-0.03em]">{w ? `${w.temp}°` : "—°"}</div>
+        </div>
+        <div className="text-[11.5px] leading-[1.3]">
+          <WeatherIcon code={w?.code} size={18} />
+          <div className="mt-0.5 font-semibold">{weatherLabel(w?.code)}</div>
+          <div className="text-(--w-muted)">{w ? `H:${w.high}° L:${w.low}°` : "Loading…"}</div>
+        </div>
+      </div>
+    </Widget>
+  );
+}
+
+/* ───────────────────────── Calendar / availability · small ───────────────────────── */
+
+function CalendarWidget({ className }: { className?: string }) {
+  const os = useOS.getState();
+  const avail = useAvailability();
+  if (!avail) return <Widget label="Calendar" delay={0.2} className={className}>{null}</Widget>;
+
+  const { today: t, next } = avail;
+  const first = new Date(Date.UTC(t.y, t.mo, 1)).getUTCDay();
+  const days = new Date(Date.UTC(t.y, t.mo + 1, 0)).getUTCDate();
+  const weeks = Math.ceil((first + days) / 7);
+  const rowH = weeks > 5 ? 12 : 14;
+  const month = new Date(Date.UTC(t.y, t.mo, 1)).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const nextLabel = next?.date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+  return (
+    <Widget
+      label={`Availability calendar. ${next?.today ? "Open for work today" : `Next opening ${nextLabel}`}. Click to send a project inquiry.`}
+      delay={0.2}
+      onOpen={() => os.open("mail", "compose:Project inquiry")}
+      className={className}
+    >
+      <div className="flex items-baseline justify-between">
+        <span className="text-[10.5px] font-bold tracking-[0.02em] text-(--w-red) uppercase">{month}</span>
+        <span className="text-[10.5px] font-semibold text-(--w-muted)">{t.y}</span>
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-y-px text-center text-[9.5px] font-semibold tabular-nums">
+        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+          <span key={i} className="text-[8.5px] leading-[13px] font-bold text-(--w-muted)">
+            {d}
+          </span>
+        ))}
+        {Array.from({ length: first }).map((_, i) => (
+          <span key={`e${i}`} />
+        ))}
+        {Array.from({ length: days }).map((_, i) => {
+          const d = i + 1;
+          const st = dayStatus(t.y, t.mo, d);
+          const isToday = d === t.d;
+          const cls = isToday ? "bg-(--w-red) text-white" : st === "booked" ? "bg-(--w-orange-bg) text-(--w-orange)" : st === "open" ? "" : "text-(--w-muted) opacity-80";
+          return (
+            <span key={d} className={`rounded-full ${cls}`} style={{ height: rowH, lineHeight: `${rowH}px` }}>
+              {d}
+            </span>
+          );
+        })}
+      </div>
+      <div className="absolute inset-x-3.5 bottom-3 flex items-center gap-1.5 text-[10.5px] font-semibold">
+        {next?.today ? (
+          <span className="flex items-center gap-1.5 text-(--w-green)">
+            <span className="size-[7px] rounded-full bg-(--w-green-dot)" /> Open for work
+          </span>
+        ) : (
+          <>
+            <span className="size-[9px] rounded-[3px] bg-(--w-orange-bg)" />
+            Booked ·<span className="text-(--w-green)">open {nextLabel}</span>
+          </>
+        )}
+      </div>
+    </Widget>
+  );
+}
+
+/* ───────────────────────── Now playing · small ───────────────────────── */
+
+function NowPlayingWidget({ className }: { className?: string }) {
+  const now = useNow(1000);
+  const { title, artist, durationSec: dur, art } = nowPlaying;
+  const elapsed = now ? Math.floor(now.getTime() / 1000) % dur : 0;
+  const mmss = (v: number) => `${Math.floor(v / 60)}:${pad(v % 60)}`;
+  return (
+    <Widget label={`Now playing: ${title} by ${artist}`} delay={0.25} className={className}>
+      <div className="flex items-start justify-between">
+        <div
+          className="w-media relative size-[66px] overflow-hidden rounded-[11px] shadow-[0_6px_16px_rgba(0,0,0,.25)]"
+          style={{ background: `radial-gradient(circle at 70% 30%, ${art.sun} 0 14%, transparent 15%), linear-gradient(160deg, ${art.from} 0%, ${art.via} 55%, ${art.to} 100%)` }}
+        >
+          <span className="absolute -inset-x-[10%] -bottom-[18%] h-[55%] rounded-t-[50%]" style={{ background: art.hill }} />
+        </div>
+        <span className="grid size-4 place-items-center rounded-[4px] bg-(--w-pink) text-white">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+            <path d="M6.3 11.6V4.8l5-1v6.3" stroke="currentColor" strokeWidth="1.3" fill="none" />
+            <circle cx="5.2" cy="11.6" r="1.4" fill="currentColor" />
+            <circle cx="10.2" cy="10.1" r="1.4" fill="currentColor" />
+          </svg>
+        </span>
+      </div>
+      <div className="mt-2.5 truncate text-[13.5px] font-bold">{title}</div>
+      <div className="truncate text-[12px] text-(--w-muted)">{artist}</div>
+      <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-(--w-fill)">
+        <div className="h-full rounded-full bg-(--w-fg)" style={{ width: `${(elapsed / dur) * 100}%`, transition: "width 1s linear" }} />
+      </div>
+      <div className="mt-[3px] flex justify-between text-[9px] text-(--w-muted) tabular-nums">
+        <span>{mmss(elapsed)}</span>
+        <span>−{mmss(dur - elapsed)}</span>
+      </div>
+    </Widget>
+  );
+}
+
+/* ───────────────────────── Contributions · medium ───────────────────────── */
+
+const LEVELS = contributionLevels(24);
+
+function ContributionsWidget({ className }: { className?: string }) {
+  const now = useNow(60_000);
+  const todayDow = now ? zoned(now, profile.timezone).dow : 6;
+  return (
+    <Widget
+      size="medium"
+      label={`GitHub contributions: ${github.totalThisYear.toLocaleString("en-US")} this year. Opens GitHub.`}
+      delay={0.3}
+      onOpen={() => window.open(github.url, "_blank", "noopener,noreferrer")}
+      className={className}
+    >
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-1.5 text-[13px] font-bold">
+          <I.github size={14} /> Contributions
+        </span>
+        <span className="text-[11.5px] font-semibold text-(--w-muted)">{github.totalThisYear.toLocaleString("en-US")} in {now?.getFullYear() ?? ""}</span>
+      </div>
+      <div className="mt-2.5 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
+        {LEVELS.flatMap((week, w) =>
+          week.map((lvl, d) => {
+            const future = w === LEVELS.length - 1 && d > todayDow;
+            return <i key={`${w}-${d}`} className="block size-[10px] rounded-[2.5px]" style={{ background: future ? "transparent" : `var(--w-heat-${lvl})` }} />;
+          }),
+        )}
+      </div>
+      <div className="mt-2.5 flex gap-1.5 text-[10.5px] font-semibold">
+        <span className="rounded-lg bg-(--w-fill) px-2 py-[3px]">
+          <b className="font-extrabold">{github.longestStreakDays}d</b> streak
+        </span>
+        <span className="rounded-lg bg-(--w-fill) px-2 py-[3px]">
+          <b className="font-extrabold">{github.today}</b> today
+        </span>
+        <span className="flex items-center gap-1 rounded-lg bg-(--w-fill) px-2 py-[3px]">
+          <span className="w-media size-[7px] rounded-full" style={{ background: github.topLanguage.color }} />
+          {github.topLanguage.name} {github.topLanguage.share}%
+        </span>
+      </div>
+    </Widget>
+  );
+}
+
+/* ───────────────────────── Featured work · medium ───────────────────────── */
+
+function FeaturedWidget({ className }: { className?: string }) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const p = projects[i];
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setI((n) => (n + 1) % projects.length), 6000);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  const metric = p.metrics[0];
+  return (
+    <Widget size="medium" label={`Featured work: ${p.name}. ${p.tagline}`} delay={0.35} onOpen={() => openProject(p.slug)} surface={p.theme.bg} className={className}>
+      <div className="absolute inset-0 overflow-hidden rounded-[21px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="absolute top-3.5 left-4 flex gap-[5px]" aria-hidden>
+          {projects.map((x, n) => (
+            <span key={x.slug} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-4 bg-(--w-fg)" : "w-1.5 bg-(--w-fill)"}`} />
+          ))}
+        </div>
+
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div
+            key={p.slug}
+            initial={{ opacity: 0, x: 24, rotate: -2 }}
+            animate={{ opacity: 1, x: 0, rotate: -6 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ type: "spring", stiffness: 220, damping: 26 }}
+            className="absolute top-[22px] -right-2 h-[160px] w-[150px]"
+          >
+            <div className="w-media h-full rounded-xl bg-white p-3.5 shadow-[0_16px_30px_rgba(0,0,0,.35)]" style={{ color: p.theme.bg }}>
+              <div className="truncate text-[9px] font-extrabold tracking-[0.08em] uppercase opacity-60">{metric.label}</div>
+              <div className="mt-1 text-[19px] font-extrabold tracking-tight">{metric.value}</div>
+              {[90, 70, 80].map((wd) => (
+                <div key={wd} className="mt-[7px] h-1.5 rounded-full" style={{ width: `${wd}%`, background: p.theme.soft }} />
+              ))}
+              <span className="mt-2.5 inline-block rounded-md px-2 py-[3px] text-[9px] font-extrabold" style={{ background: p.theme.accent, color: p.theme.bg }}>
+                {p.status.toUpperCase()}
+              </span>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={p.slug}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.25 }}
+            className="absolute right-[150px] bottom-3.5 left-4"
+          >
+            <div className="truncate text-[10.5px] font-bold tracking-[0.02em] text-(--w-muted) uppercase">
+              Featured · {p.category}
+            </div>
+            <div className="mt-0.5 truncate text-[21px] font-bold tracking-tight">{p.name}</div>
+            <div className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.35] text-(--w-muted)">{p.tagline}</div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </Widget>
+  );
+}
+
+/* ───────────────────────── Column ───────────────────────── */
+
+// Rows are 164px + 12px gap below a 46px top offset; lower-priority rows drop out on short screens.
+const HIDE_ROW3 = "[@media(max-height:577px)]:hidden";
+const HIDE_ROW4 = "[@media(max-height:753px)]:hidden";
+const HIDE_ROW5 = "[@media(max-height:929px)]:hidden";
+
+export function Widgets() {
+  const wallpaper = useSettings((s) => s.wallpaper);
+  const dim = useOS((s) => s.focusedId !== null);
+  const tone = wallpapers.find((w) => w.id === wallpaper)?.tone ?? "dark";
+  return (
+    <div className="widgets pointer-events-auto absolute top-[46px] right-5 grid w-[340px] grid-cols-2 gap-3" data-tone={tone} data-dim={dim ? "" : undefined}>
+      <ProfileWidget />
+      <ClockWidget />
+      <WeatherWidget />
+      <CalendarWidget className={HIDE_ROW3} />
+      <NowPlayingWidget className={HIDE_ROW3} />
+      <ContributionsWidget className={HIDE_ROW4} />
+      <FeaturedWidget className={HIDE_ROW5} />
+    </div>
+  );
+}

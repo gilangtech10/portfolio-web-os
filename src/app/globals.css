@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --accent: #0a84ff;
+  --accent-ink: #ffffff;
+
+  /* macOS light */
+  --win: #ffffff;
+  --win-2: #f5f5f7;
+  --titlebar: rgba(246, 246, 246, 0.92);
+  --sidebar: rgba(236, 236, 238, 0.78);
+  --fg: #1d1d1f;
+  --muted: #6e6e73;
+  --faint: #a1a1a6;
+  --line: rgba(0, 0, 0, 0.09);
+  --line-strong: rgba(0, 0, 0, 0.16);
+  --hover: rgba(0, 0, 0, 0.05);
+  --menubar: rgba(246, 246, 246, 0.72);
+  --menubar-fg: #1d1d1f;
+  --menu: rgba(246, 246, 246, 0.94);
+  --dock: rgba(255, 255, 255, 0.34);
+  --dock-line: rgba(255, 255, 255, 0.45);
+  --widget: rgba(255, 255, 255, 0.62);
+  --shadow-win: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 22px 70px rgba(0, 0, 0, 0.42), 0 8px 20px rgba(0, 0, 0, 0.18);
+  --code-bg: #f6f8fa;
+}
+
+[data-theme="dark"] {
+  --win: #1e1e20;
+  --win-2: #2a2a2d;
+  --titlebar: rgba(44, 44, 46, 0.94);
+  --sidebar: rgba(38, 38, 40, 0.8);
+  --fg: #f5f5f7;
+  --muted: #a1a1a6;
+  --faint: #6e6e73;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --hover: rgba(255, 255, 255, 0.07);
+  --menubar: rgba(30, 30, 32, 0.55);
+  --menubar-fg: #f5f5f7;
+  --menu: rgba(40, 40, 42, 0.94);
+  --dock: rgba(40, 40, 44, 0.42);
+  --dock-line: rgba(255, 255, 255, 0.14);
+  --widget: rgba(36, 36, 40, 0.58);
+  --shadow-win: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 22px 70px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --code-bg: #161618;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-script: var(--font-script-face), cursive;
+
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-win: var(--win);
+  --color-win-2: var(--win-2);
+  --color-titlebar: var(--titlebar);
+  --color-sidebar: var(--sidebar);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-hover: var(--hover);
+  --color-menu: var(--menu);
+  --color-code: var(--code-bg);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.os-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--fg);
+}
+
+.os-root input,
+.os-root textarea,
+.os-root .selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Thin, macOS-like scrollbars */
+.os-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.os-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.os-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.glass {
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+}
+
+/* ───────────── Desktop widgets ─────────────
+   Every colour inside a widget reads a --w-* variable, so one rule set can re-tint it for
+   light/dark theme, bright/dark wallpaper (data-tone) and the dimmed state (data-dim) that
+   macOS uses while an app window has focus. */
+.widget {
+  --w-bg: rgba(255, 255, 255, 0.58);
+  --w-border: rgba(255, 255, 255, 0.42);
+  --w-hi: rgba(255, 255, 255, 0.8);
+  --w-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  --w-fg: #1d1d1f;
+  --w-muted: #6e6e73;
+  --w-fill: rgba(0, 0, 0, 0.06);
+  --w-fill-hover: rgba(0, 0, 0, 0.1);
+  --w-green: #1f8f3a;
+  --w-green-dot: #28c840;
+  --w-green-bg: rgba(40, 200, 64, 0.14);
+  --w-red: #ff3b30;
+  --w-orange: #a35a00;
+  --w-orange-bg: rgba(255, 149, 0, 0.2);
+  --w-blue: #0a84ff;
+  --w-on-blue: #fff;
+  --w-pink: #fa2d48;
+  --w-heat-0: rgba(0, 0, 0, 0.07);
+  --w-heat-1: #9be9a8;
+  --w-heat-2: #40c463;
+  --w-heat-3: #30a14e;
+  --w-heat-4: #216e39;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  color: var(--w-fg);
+  background: var(--w-bg);
+  border: 1px solid var(--w-border);
+  box-shadow: inset 0 1px 0 var(--w-hi), var(--w-shadow);
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    color 0.4s ease;
+}
+.widget * {
+  transition-property: color, background-color, border-color, fill, stroke;
+  transition-duration: 0.4s;
+}
+
+/* Light theme on a bright wallpaper: white glass needs an edge and a softer, wider shadow. */
+.widgets[data-tone="light"] .widget {
+  --w-bg: rgba(255, 255, 255, 0.5);
+  --w-border: rgba(0, 0, 0, 0.07);
+  --w-hi: rgba(255, 255, 255, 0.9);
+  --w-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(40, 40, 80, 0.14);
+}
+
+/* Dark theme */
+[data-theme="dark"] .widgets .widget {
+  --w-bg: rgba(30, 30, 34, 0.52);
+  --w-border: rgba(255, 255, 255, 0.1);
+  --w-hi: rgba(255, 255, 255, 0.14);
+  --w-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --w-fg: #f5f5f7;
+  --w-muted: #a1a1a6;
+  --w-fill: rgba(255, 255, 255, 0.1);
+  --w-fill-hover: rgba(255, 255, 255, 0.16);
+  --w-green: #5fe07d;
+  --w-green-bg: rgba(48, 209, 88, 0.16);
+  --w-red: #ff453a;
+  --w-orange: #ffb340;
+  --w-orange-bg: rgba(255, 159, 10, 0.2);
+  --w-heat-0: rgba(255, 255, 255, 0.08);
+  --w-heat-1: #0e4429;
+  --w-heat-2: #006d32;
+  --w-heat-3: #26a641;
+  --w-heat-4: #39d353;
+}
+[data-theme="dark"] .widgets[data-tone="light"] .widget {
+  --w-bg: rgba(30, 30, 34, 0.6);
+  --w-shadow: 0 10px 28px rgba(20, 20, 50, 0.22);
+}
+
+/* Widgets painted on their own surface (Weather, Featured work) keep white ink in both themes. */
+.widgets .widget.w-has-surface {
+  --w-fg: #fff;
+  --w-muted: rgba(255, 255, 255, 0.78);
+  --w-fill: rgba(255, 255, 255, 0.18);
+  --w-border: rgba(255, 255, 255, 0.2);
+  --w-hi: rgba(255, 255, 255, 0.3);
+}
+.w-surface {
+  position: absolute;
+  inset: 0;
+}
+.widget .w-surface,
+.widget .w-media {
+  transition:
+    opacity 0.4s ease,
+    filter 0.4s ease;
+}
+
+/* Dimmed: an app window has focus. Colour drains out and the glass thins, like macOS
+   Sonoma+ desktop widgets. Hovering or focusing a widget brings it back. */
+.widgets[data-dim] .widget:not(:hover):not(:focus-within) {
+  --w-bg: rgba(255, 255, 255, 0.12);
+  --w-border: rgba(255, 255, 255, 0.14);
+  --w-hi: rgba(255, 255, 255, 0.22);
+  --w-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  --w-fg: rgba(255, 255, 255, 0.94);
+  --w-muted: rgba(255, 255, 255, 0.62);
+  --w-fill: rgba(255, 255, 255, 0.12);
+  --w-green: var(--w-fg);
+  --w-green-dot: var(--w-fg);
+  --w-green-bg: var(--w-fill);
+  --w-red: rgba(255, 255, 255, 0.32);
+  --w-orange: var(--w-fg);
+  --w-orange-bg: var(--w-fill);
+  --w-blue: rgba(255, 255, 255, 0.2);
+  --w-on-blue: var(--w-fg);
+  --w-pink: rgba(255, 255, 255, 0.3);
+  --w-heat-0: rgba(255, 255, 255, 0.08);
+  --w-heat-1: rgba(255, 255, 255, 0.28);
+  --w-heat-2: rgba(255, 255, 255, 0.46);
+  --w-heat-3: rgba(255, 255, 255, 0.66);
+  --w-heat-4: rgba(255, 255, 255, 0.9);
+}
+.widgets[data-dim][data-tone="light"] .widget:not(:hover):not(:focus-within) {
+  --w-bg: rgba(255, 255, 255, 0.26);
+  --w-border: rgba(255, 255, 255, 0.4);
+  --w-hi: rgba(255, 255, 255, 0.5);
+  --w-shadow: 0 6px 20px rgba(40, 40, 80, 0.08);
+  --w-fg: rgba(0, 0, 0, 0.78);
+  --w-muted: rgba(0, 0, 0, 0.5);
+  --w-fill: rgba(0, 0, 0, 0.07);
+  --w-red: rgba(0, 0, 0, 0.22);
+  --w-blue: rgba(0, 0, 0, 0.12);
+  --w-pink: rgba(0, 0, 0, 0.2);
+  --w-heat-0: rgba(0, 0, 0, 0.06);
+  --w-heat-1: rgba(0, 0, 0, 0.18);
+  --w-heat-2: rgba(0, 0, 0, 0.34);
+  --w-heat-3: rgba(0, 0, 0, 0.52);
+  --w-heat-4: rgba(0, 0, 0, 0.72);
+}
+.widgets[data-dim] .widget:not(:hover):not(:focus-within) .w-surface {
+  opacity: 0;
+}
+.widgets[data-dim] .widget:not(:hover):not(:focus-within) .w-media {
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+
+.noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ───────────── Wallpapers (pure CSS, no image downloads) ───────────── */
+.wp {
+  position: absolute;
+  inset: 0;
+  background-color: #1b1d21;
+}
+
+.wp-architecture {
+  background:
+    linear-gradient(104deg, transparent 0 57%, rgba(255, 255, 255, 0.05) 57% 59%, transparent 59%),
+    linear-gradient(104deg, transparent 0 63%, rgba(255, 255, 255, 0.28) 63% 72%, transparent 72%),
+    linear-gradient(104deg, transparent 0 74%, rgba(255, 255, 255, 0.16) 74% 82%, transparent 82%),
+    linear-gradient(104deg, transparent 0 44%, rgba(255, 255, 255, 0.04) 44% 45%, transparent 45%),
+    linear-gradient(170deg, transparent 0 62%, rgba(255, 255, 255, 0.06) 62%, rgba(0, 0, 0, 0.15) 100%),
+    radial-gradient(120% 90% at 80% 20%, #4a4f55 0%, #2a2d31 45%, #16181b 100%);
+}
+
+.wp-sonoma {
+  background:
+    radial-gradient(70% 60% at 15% 100%, #f59e0b 0%, transparent 60%),
+    radial-gradient(60% 55% at 85% 95%, #fb7185 0%, transparent 60%),
+    radial-gradient(80% 60% at 50% 70%, #a855f7 0%, transparent 65%),
+    radial-gradient(90% 70% at 30% 20%, #60a5fa 0%, transparent 65%),
+    linear-gradient(180deg, #7dd3fc 0%, #818cf8 45%, #c084fc 100%);
+}
+
+.wp-aurora {
+  background:
+    radial-gradient(60% 50% at 20% 30%, rgba(34, 211, 238, 0.55) 0%, transparent 60%),
+    radial-gradient(50% 45% at 75% 25%, rgba(167, 139, 250, 0.55) 0%, transparent 60%),
+    radial-gradient(70% 55% at 60% 85%, rgba(16, 185, 129, 0.45) 0%, transparent 60%),
+    linear-gradient(160deg, #0b1020 0%, #0f172a 50%, #04060d 100%);
+}
+
+.wp-contour {
+  background:
+    repeating-radial-gradient(circle at 72% 58%, transparent 0 22px, rgba(255, 255, 255, 0.06) 22px 23px),
+    radial-gradient(70% 70% at 70% 55%, #3b5b52 0%, #1f332e 50%, #111c19 100%);
+}
+
+.wp-graphite {
+  background:
+    radial-gradient(80% 60% at 30% 20%, #5b5f66 0%, transparent 60%),
+    radial-gradient(70% 70% at 80% 90%, #2a2c30 0%, transparent 60%),
+    linear-gradient(135deg, #3a3d42 0%, #1c1d20 100%);
+}
+
+.wp-daylight {
+  background:
+    radial-gradient(60% 50% at 20% 20%, #ffffff 0%, transparent 60%),
+    radial-gradient(60% 60% at 85% 30%, #bfdbfe 0%, transparent 60%),
+    radial-gradient(70% 60% at 50% 100%, #fbcfe8 0%, transparent 65%),
+    linear-gradient(160deg, #e0f2fe 0%, #ede9fe 55%, #fce7f3 100%);
+}
+
+/* Boot screen backdrop */
+.boot-bg {
+  background:
+    radial-gradient(60% 55% at 25% 20%, #b9a3b8 0%, transparent 65%),
+    radial-gradient(55% 60% at 15% 85%, #4a3566 0%, transparent 65%),
+    radial-gradient(60% 60% at 85% 75%, #3c2638 0%, transparent 60%),
+    linear-gradient(160deg, #8c7690 0%, #5a4560 50%, #2e2230 100%);
+}
+
+/* Article / prose styles shared by windows and standalone pages */
+.prose-os p {
+  line-height: 1.75;
+}
+.prose-os code.inline {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: color-mix(in oklab, currentColor 9%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body,
+  [data-theme="dark"] {
+    --win: #ffffff;
+    --win-2: #f5f5f7;
+    --fg: #1d1d1f;
+    --muted: #555559;
+    --faint: #8e8e93;
+    --line: rgba(0, 0, 0, 0.12);
+    --line-strong: rgba(0, 0, 0, 0.2);
+    background: #fff !important;
+    color: #000 !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}

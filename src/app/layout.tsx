@@ -1,0 +1,40 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono, Dancing_Script } from "next/font/google";
+import { profile } from "@/content/profile";
+import "./globals.css";
+
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+const script = Dancing_Script({ variable: "--font-script-face", subsets: ["latin"], weight: ["700"] });
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${profile.name} — ${profile.role}`,
+    template: `%s — ${profile.name}`,
+  },
+  description: `${profile.shortBio} Explore the work as an interactive macOS-style desktop.`,
+  openGraph: {
+    title: `${profile.name} — ${profile.role}`,
+    description: profile.headline,
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1b1d21",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${inter.variable} ${mono.variable} ${script.variable}`} suppressHydrationWarning>
+      <body className="antialiased">{children}</body>
+    </html>
+  );
+}

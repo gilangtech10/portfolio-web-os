@@ -1,0 +1,240 @@
+"use client";
+
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { appMeta, type AppId } from "./meta";
+
+export const MENUBAR_H = 28;
+export const DOCK_SPACE = 92;
+
+/* ───────────────────────── Window manager ───────────────────────── */
+
+export interface Win {
+  id: string;
+  app: AppId;
+  payload?: string;
+  /** bumps whenever the window is re-opened with a payload, so apps can react */
+  nonce: number;
+  title: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  z: number;
+  minimized: boolean;
+  maximized: boolean;
+}
+
+export interface Notice {
+  id: string;
+  app: AppId;
+  title: string;
+  body: string;
+  action?: { app: AppId; payload?: string };
+}
+
+interface OSState {
+  windows: Win[];
+  zTop: number;
+  focusedId: string | null;
+  spotlightOpen: boolean;
+  notices: Notice[];
+  bootNonce: number;
+  open: (app: AppId, payload?: string, title?: string) => void;
+  close: (id: string) => void;
+  focus: (id: string) => void;
+  /** Click on the bare desktop: no window keeps focus (the "Finder" state). */
+  blur: () => void;
+  minimize: (id: string) => void;
+  toggleMaximize: (id: string) => void;
+  setRect: (id: string, rect: Partial<Pick<Win, "x" | "y" | "w" | "h">>) => void;
+  closeAll: () => void;
+  minimizeAll: () => void;
+  setSpotlight: (open: boolean) => void;
+  notify: (n: Omit<Notice, "id">) => void;
+  dismiss: (id: string) => void;
+  replayIntro: () => void;
+}
+
+const MULTI_INSTANCE: AppId[] = ["project", "article"];
+
+function viewport() {
+  if (typeof window === "undefined") return { vw: 1440, vh: 900 };
+  return { vw: window.innerWidth, vh: window.innerHeight };
+}
+
+function topVisible(windows: Win[]) {
+  return windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
+}
+
+export const useOS = create<OSState>()((set, get) => ({
+  windows: [],
+  zTop: 10,
+  focusedId: null,
+  spotlightOpen: false,
+  notices: [],
+  bootNonce: 0,
+
+  open: (app, payload, title) => {
+    const multi = MULTI_INSTANCE.includes(app);
+    const id = multi && payload ? `${app}:${payload}` : app;
+    const { windows, zTop } = get();
+    const existing = windows.find((w) => w.id === id);
+    const z = zTop + 1;
+    if (existing) {
+      set({
+        zTop: z,
+        focusedId: id,
+        windows: windows.map((w) =>
+          w.id === id
+            ? { ...w, z, minimized: false, payload: payload ?? w.payload, nonce: payload ? w.nonce + 1 : w.nonce, title: title ?? w.title }
+            : w,
+        ),
+      });
+      return;
+    }
+    const meta = appMeta[app];
+    const { vw, vh } = viewport();
+    const availH = vh - MENUBAR_H - DOCK_SPACE - 16;
+    const w = Math.min(meta.w, vw - 32);
+    const h = Math.min(meta.h, availH);
+    const n = windows.filter((x) => !x.minimized).length;
+    // Keep new windows clear of the widget column on wide screens.
+    const reserved = vw >= 1180 && useSettings.getState().showWidgets ? 372 : 0;
+    const area = vw - reserved;
+    const x = Math.max(12, Math.round((area - w) / 2 + (n % 6) * 30));
+    const y = Math.max(MENUBAR_H + 10, Math.round(MENUBAR_H + (availH - h) / 2 - 20 + (n % 6) * 28));
+    set({
+      zTop: z,
+      focusedId: id,
+      windows: [
+        ...windows,
+        { id, app, payload, nonce: 0, title: title ?? meta.title, x: Math.max(12, Math.min(x, vw - w - 12)), y, w, h, z, minimized: false, maximized: false },
+      ],
+    });
+  },
+
+  close: (id) =>
+    set((s) => {
+      const windows = s.windows.filter((w) => w.id !== id);
+      return { windows, focusedId: s.focusedId === id ? topVisible(windows) : s.focusedId };
+    }),
+
+  focus: (id) =>
+    set((s) => {
+      if (s.focusedId === id && s.windows.find((w) => w.id === id)?.z === s.zTop) return s;
+      const z = s.zTop + 1;
+      return { zTop: z, focusedId: id, windows: s.windows.map((w) => (w.id === id ? { ...w, z, minimized: false } : w)) };
+    }),
+
+  blur: () => set((s) => (s.focusedId ? { focusedId: null } : s)),
+
+  minimize: (id) =>
+    set((s) => {
+      const windows = s.windows.map((w) => (w.id === id ? { ...w, minimized: true } : w));
+      return { windows, focusedId: topVisible(windows) };
+    }),
+
+  toggleMaximize: (id) => set((s) => ({ windows: s.windows.map((w) => (w.id === id ? { ...w, maximized: !w.maximized } : w)) })),
+
+  setRect: (id, rect) => set((s) => ({ windows: s.windows.map((w) => (w.id === id ? { ...w, ...rect } : w)) })),
+
+  closeAll: () => set({ windows: [], focusedId: null }),
+
+  minimizeAll: () => set((s) => ({ windows: s.windows.map((w) => ({ ...w, minimized: true })), focusedId: null })),
+
+  setSpotlight: (open) => set({ spotlightOpen: open }),
+
+  notify: (n) => set((s) => ({ notices: [...s.notices, { ...n, id: Math.random().toString(36).slice(2) }] })),
+
+  dismiss: (id) => set((s) => ({ notices: s.notices.filter((n) => n.id !== id) })),
+
+  replayIntro: () => set((s) => ({ bootNonce: s.bootNonce + 1, windows: [], focusedId: null, spotlightOpen: false })),
+}));
+
+/* ───────────────────────── Persisted settings ───────────────────────── */
+
+export type ThemePref = "light" | "dark" | "auto";
+export type WallpaperId = "architecture" | "sonoma" | "aurora" | "contour" | "graphite" | "daylight";
+
+/** `tone` = overall brightness of the wallpaper, so desktop widgets can keep their contrast on it. */
+export const wallpapers: { id: WallpaperId; name: string; note: string; tone: "light" | "dark" }[] = [
+  { id: "architecture", name: "Architecture", note: "Default · light through glass", tone: "dark" },
+  { id: "sonoma", name: "Sonoma", note: "Warm gradient hills", tone: "light" },
+  { id: "aurora", name: "Aurora", note: "Night sky glow", tone: "dark" },
+  { id: "contour", name: "Contour", note: "Topographic lines", tone: "dark" },
+  { id: "graphite", name: "Graphite", note: "Quiet and dark", tone: "dark" },
+  { id: "daylight", name: "Daylight", note: "Soft pastel morning", tone: "light" },
+];
+
+export const accents = [
+  { name: "Blue", value: "#0a84ff" },
+  { name: "Purple", value: "#a550a7" },
+  { name: "Pink", value: "#f74f9e" },
+  { name: "Red", value: "#ff5257" },
+  { name: "Orange", value: "#f7821b" },
+  { name: "Yellow", value: "#e5a800" },
+  { name: "Green", value: "#28a745" },
+  { name: "Graphite", value: "#8c8c8c" },
+];
+
+export interface SentMail {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  sentAt: string;
+}
+
+export interface Draft {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  updatedAt: string;
+}
+
+interface SettingsState {
+  theme: ThemePref;
+  accent: string;
+  wallpaper: WallpaperId;
+  dockSize: number;
+  magnify: boolean;
+  showWidgets: boolean;
+  introEveryVisit: boolean;
+  iconPositions: Record<string, { x: number; y: number }>;
+  draft: Draft | null;
+  sent: SentMail[];
+  update: (patch: Partial<Omit<SettingsState, "update" | "reset">>) => void;
+  reset: () => void;
+}
+
+const defaults = {
+  theme: "light" as ThemePref,
+  accent: "#0a84ff",
+  wallpaper: "architecture" as WallpaperId,
+  dockSize: 52,
+  magnify: true,
+  showWidgets: true,
+  introEveryVisit: true,
+  iconPositions: {},
+  draft: null,
+  sent: [],
+};
+
+export const useSettings = create<SettingsState>()(
+  persist(
+    (set) => ({
+      ...defaults,
+      update: (patch) => set(patch),
+      reset: () => set({ ...defaults }),
+    }),
+    {
+      name: "arka-os-settings",
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+    },
+  ),
+);
