@@ -16,7 +16,7 @@ import { openProject } from "./apps/ProjectsApp";
 const offsetFormats = new Map<string, Intl.DateTimeFormat>();
 
 /** UTC offset of `tz` at instant `d`, in minutes (e.g. Asia/Jakarta → 420). */
-function tzOffset(tz: string, d: Date) {
+export function tzOffset(tz: string, d: Date) {
   let f = offsetFormats.get(tz);
   if (!f) {
     f = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "longOffset" });
@@ -29,14 +29,14 @@ function tzOffset(tz: string, d: Date) {
 }
 
 /** Wall-clock fields of instant `d` in `tz`. */
-function zoned(d: Date, tz: string) {
+export function zoned(d: Date, tz: string) {
   const off = tzOffset(tz, d);
   const z = new Date(d.getTime() + off * 60_000);
   return { y: z.getUTCFullYear(), mo: z.getUTCMonth(), d: z.getUTCDate(), dow: z.getUTCDay(), h: z.getUTCHours(), m: z.getUTCMinutes(), s: z.getUTCSeconds(), off };
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const isoDate = (y: number, mo: number, d: number) => `${y}-${pad(mo + 1)}-${pad(d)}`;
+export const pad = (n: number) => String(n).padStart(2, "0");
+export const isoDate = (y: number, mo: number, d: number) => `${y}-${pad(mo + 1)}-${pad(d)}`;
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function formatOffset(hours: number) {
@@ -46,9 +46,9 @@ function formatOffset(hours: number) {
 
 /* ───────────────────────── Availability ───────────────────────── */
 
-type DayStatus = "weekend" | "booked" | "off" | "open";
+export type DayStatus = "weekend" | "booked" | "off" | "open";
 
-function dayStatus(y: number, mo: number, d: number): DayStatus {
+export function dayStatus(y: number, mo: number, d: number): DayStatus {
   const date = new Date(Date.UTC(y, mo, d));
   if (!workingHours.days.includes(date.getUTCDay())) return "weekend";
   const iso = isoDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
@@ -57,7 +57,7 @@ function dayStatus(y: number, mo: number, d: number): DayStatus {
 }
 
 /** First open working day from the given date (inclusive), as a UTC-midnight Date. */
-function nextOpening(y: number, mo: number, d: number) {
+export function nextOpening(y: number, mo: number, d: number) {
   for (let i = 0; i < 400; i++) {
     const date = new Date(Date.UTC(y, mo, d + i));
     if (dayStatus(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) === "open") return { date, today: i === 0 };
@@ -160,7 +160,7 @@ function ProfileWidget() {
 
 /* ───────────────────────── World clock · small ───────────────────────── */
 
-function ClockFace({ h, m, s, size = 62 }: { h: number; m: number; s: number; size?: number }) {
+export function ClockFace({ h, m, s, size = 62 }: { h: number; m: number; s: number; size?: number }) {
   const night = h < 6 || h >= 18;
   const fg = night ? "#f5f5f7" : "#1d1d1f";
   return (
@@ -227,7 +227,7 @@ function ClockWidget() {
   const hm = (t: { h: number; m: number }) => `${pad(t.h)}:${pad(t.m)}`;
 
   return (
-    <Widget label={`${profile.coords.city} ${hm(own)}, your time ${hm(you)}. ${status}`} delay={0.1}>
+    <Widget label={`${profile.coords.city} ${hm(own)}, your time ${hm(you)}. ${status}`} delay={0.1} onOpen={() => useOS.getState().open("clock")}>
       <div className="flex h-full flex-col justify-between">
         <div className="flex justify-between">
           {[
@@ -252,7 +252,7 @@ function ClockWidget() {
 
 /* ───────────────────────── Weather · small ───────────────────────── */
 
-function sky(code: number | undefined, night: boolean) {
+export function sky(code: number | undefined, night: boolean) {
   if (night) return "linear-gradient(180deg,#22325a 0%,#0c1631 100%)";
   if (code == null || code <= 2) return "linear-gradient(180deg,#4a9beb 0%,#2062be 100%)";
   if (code === 3 || code === 45 || code === 48) return "linear-gradient(180deg,#7b98b8 0%,#4b6688 100%)";
@@ -264,7 +264,7 @@ function WeatherWidget() {
   const now = useNow(60_000);
   const h = now ? zoned(now, profile.timezone).h : 12;
   return (
-    <Widget label={`Weather in ${profile.coords.city}: ${w ? `${w.temp}°, ${weatherLabel(w.code)}` : "loading"}`} delay={0.15} surface={sky(w?.code, h < 6 || h >= 18)}>
+    <Widget label={`Weather in ${profile.coords.city}: ${w ? `${w.temp}°, ${weatherLabel(w.code)}` : "loading"}`} delay={0.15} onOpen={() => useOS.getState().open("weather")} surface={sky(w?.code, h < 6 || h >= 18)}>
       <div className="flex h-full flex-col justify-between">
         <div>
           <div className="flex items-center gap-1 text-[13px] font-semibold">
@@ -302,9 +302,9 @@ function CalendarWidget({ className }: { className?: string }) {
 
   return (
     <Widget
-      label={`Availability calendar. ${next?.today ? "Open for work today" : `Next opening ${nextLabel}`}. Click to send a project inquiry.`}
+      label={`Availability calendar. ${next?.today ? "Open for work today" : `Next opening ${nextLabel}`}. Click to open Calendar.`}
       delay={0.2}
-      onOpen={() => os.open("mail", "compose:Project inquiry")}
+      onOpen={() => os.open("calendar")}
       className={className}
     >
       <div className="flex items-baseline justify-between">
@@ -356,7 +356,7 @@ function NowPlayingWidget({ className }: { className?: string }) {
   const elapsed = now ? Math.floor(now.getTime() / 1000) % dur : 0;
   const mmss = (v: number) => `${Math.floor(v / 60)}:${pad(v % 60)}`;
   return (
-    <Widget label={`Now playing: ${title} by ${artist}`} delay={0.25} className={className}>
+    <Widget label={`Now playing: ${title} by ${artist}`} delay={0.25} onOpen={() => useOS.getState().open("music")} className={className}>
       <div className="flex items-start justify-between">
         <div
           className="w-media relative size-[66px] overflow-hidden rounded-[11px] shadow-[0_6px_16px_rgba(0,0,0,.25)]"
@@ -516,6 +516,22 @@ export function Widgets() {
       <NowPlayingWidget className={HIDE_ROW3} />
       <ContributionsWidget className={HIDE_ROW4} />
       <FeaturedWidget className={HIDE_ROW5} />
+    </div>
+  );
+}
+
+/** The phone's Today page: the same widgets, full width, in one scrolling column. */
+export function TodayWidgets() {
+  const wallpaper = useSettings((s) => s.wallpaper);
+  const tone = wallpapers.find((w) => w.id === wallpaper)?.tone ?? "dark";
+  return (
+    <div className="widgets grid grid-cols-2 gap-3" data-tone={tone}>
+      <ClockWidget />
+      <WeatherWidget />
+      <FeaturedWidget />
+      <CalendarWidget />
+      <NowPlayingWidget />
+      <ContributionsWidget />
     </div>
   );
 }

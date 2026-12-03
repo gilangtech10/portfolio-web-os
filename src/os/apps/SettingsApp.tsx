@@ -167,7 +167,7 @@ export function SettingsApp() {
               <Row label="Show widgets" hint="Profile, weather, clock and activity on the desktop">
                 <Toggle label="Show widgets" on={s.showWidgets} onChange={(v) => s.update({ showWidgets: v })} />
               </Row>
-              <Row label="Play intro on every visit" hint="The “hello” boot sequence">
+              <Row label="Play intro on every visit" hint="Boot screen, then the lock screen">
                 <Toggle label="Play intro" on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
               </Row>
               <Row label="Desktop icons" hint="Return icons to their curated layout">

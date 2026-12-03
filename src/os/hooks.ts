@@ -35,6 +35,8 @@ export interface Weather {
   high: number;
   low: number;
   daily: { date: string; code: number; max: number; min: number }[];
+  /** The next 24 hours, from the current hour (local to the city). */
+  hourly: { time: string; code: number; temp: number; day: boolean }[];
   updatedAt: number;
 }
 
@@ -47,7 +49,8 @@ async function loadWeather(): Promise<Weather | null> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=${encodeURIComponent(profile.timezone)}`;
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5` +
+    `&hourly=temperature_2m,weather_code,is_day&forecast_hours=24&timezone=${encodeURIComponent(profile.timezone)}`;
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
@@ -64,6 +67,12 @@ async function loadWeather(): Promise<Weather | null> {
         code: d.daily.weather_code[i],
         max: Math.round(d.daily.temperature_2m_max[i]),
         min: Math.round(d.daily.temperature_2m_min[i]),
+      })),
+      hourly: (d.hourly?.time ?? []).map((t: string, i: number) => ({
+        time: t,
+        code: d.hourly.weather_code[i],
+        temp: Math.round(d.hourly.temperature_2m[i]),
+        day: d.hourly.is_day?.[i] !== 0,
       })),
       updatedAt: Date.now(),
     };

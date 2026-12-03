@@ -8,6 +8,14 @@ export type AppId =
   | "terminal"
   | "sketch"
   | "settings"
+  | "calculator"
+  | "clock"
+  | "weather"
+  | "calendar"
+  | "photos"
+  | "music"
+  | "reminders"
+  | "maps"
   | "project"
   | "article"
   | "system";
@@ -35,9 +43,38 @@ export const appMeta: Record<AppId, AppMeta> = {
   sketch: { title: "Sketch", w: 1080, h: 720, minW: 560, minH: 420, hint: "Whiteboard — sketch diagrams & notes" },
   terminal: { title: "Terminal", w: 720, h: 460, minW: 420, minH: 260, hint: "zsh — type help" },
   settings: { title: "System Settings", w: 820, h: 600, minW: 620, minH: 420, hint: "Appearance, wallpaper & dock" },
+  calculator: { title: "Calculator", w: 300, h: 540, minW: 300, minH: 540, resizable: false, hint: "Quick sums" },
+  clock: { title: "Clock", w: 440, h: 560, minW: 360, minH: 460, hint: "World clock, stopwatch & timer" },
+  weather: { title: "Weather", w: 420, h: 640, minW: 360, minH: 480, hint: "Forecast for Jakarta" },
+  calendar: { title: "Calendar", w: 860, h: 600, minW: 560, minH: 440, hint: "Availability & bookings" },
+  photos: { title: "Photos", w: 960, h: 660, minW: 520, minH: 420, hint: "Gallery of project work" },
+  music: { title: "Music", w: 380, h: 640, minW: 340, minH: 560, hint: "What's playing while I code" },
+  reminders: { title: "Reminders", w: 560, h: 560, minW: 420, minH: 400, hint: "A to-do list for your visit" },
+  maps: { title: "Maps", w: 900, h: 620, minW: 520, minH: 420, hint: "Where I work from" },
   project: { title: "Project", w: 980, h: 700, minW: 520, minH: 400, hint: "Case study" },
   article: { title: "Article", w: 820, h: 700, minW: 480, minH: 400, hint: "Journal article" },
   system: { title: "About This Portfolio", w: 300, h: 420, minW: 300, minH: 420, resizable: false, hint: "System information" },
 };
 
-export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "services", "mail", "sketch", "terminal"];
+export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "services", "mail", "calendar", "photos", "music", "sketch", "terminal"];
+
+/** Every app a visitor can launch, in Launchpad / home-screen order. */
+export const launcherApps: AppId[] = [
+  "projects",
+  "about",
+  "resume",
+  "journal",
+  "services",
+  "mail",
+  "sketch",
+  "terminal",
+  "settings",
+  "calculator",
+  "clock",
+  "weather",
+  "calendar",
+  "photos",
+  "music",
+  "reminders",
+  "maps",
+];

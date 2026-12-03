@@ -15,6 +15,7 @@ import { AppContent, windowToolbar } from "./AppContent";
 import { Spotlight } from "./Spotlight";
 import { Notifications } from "./Notifications";
 import { MobileHome } from "./MobileHome";
+import { Launchpad } from "./Launchpad";
 
 function WindowLayer() {
   const windows = useOS((s) => s.windows);
@@ -84,7 +85,9 @@ export function OS() {
         useOS.getState().notify({
           app: "mail",
           title: `${profile.name}`,
-          body: "Thanks for stopping by 👋 Double-click anything on the desktop, or press ⌘K / Ctrl K to search. Click to say hi.",
+          body: window.matchMedia("(max-width: 767px)").matches
+            ? "Thanks for stopping by 👋 Swipe up from the bottom to go home, press and hold an icon for shortcuts, pull down to search. Tap to say hi."
+            : "Thanks for stopping by 👋 Double-click anything on the desktop, or press ⌘K / Ctrl K to search. Click to say hi.",
           action: { app: "mail", payload: "compose:Hello from your portfolio" },
         });
       }, 6000);
@@ -104,6 +107,7 @@ export function OS() {
             <WindowLayer />
             <MenuBar />
             <Dock hidden={booting} />
+            <Launchpad />
             <Spotlight />
             <Notifications />
           </>

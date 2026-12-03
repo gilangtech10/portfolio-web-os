@@ -5,17 +5,17 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
 import { profile } from "@/content/profile";
-import { appMeta, type AppId } from "./meta";
+import { appMeta, launcherApps, type AppId } from "./meta";
 import { useOS, useSettings } from "./store";
 import { AppIcon, I } from "./icons";
 import { openProject } from "./apps/ProjectsApp";
 import { openArticle } from "./apps/JournalApp";
 
-type Result = { id: string; group: string; title: string; subtitle: string; icon: ReactNode; run: () => void; keywords: string };
+export type Result = { id: string; group: string; title: string; subtitle: string; icon: ReactNode; run: () => void; keywords: string };
 
-function buildIndex(): Result[] {
+export function buildIndex(): Result[] {
   const os = useOS.getState();
-  const apps: AppId[] = ["projects", "about", "resume", "journal", "services", "mail", "sketch", "terminal", "settings"];
+  const apps: AppId[] = launcherApps;
   return [
     ...apps.map((a) => ({
       id: `app:${a}`,

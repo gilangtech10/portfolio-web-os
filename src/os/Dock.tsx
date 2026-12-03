@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { appMeta, dockApps, type AppId } from "./meta";
 import { useOS, useSettings, type Win } from "./store";
 import { AppIcon } from "./icons";
+import { LaunchpadGlyph, useLaunchpad } from "./Launchpad";
 
 function DockItem({ mouseX, size, magnify, label, running, onClick, children }: { mouseX: MotionValue<number>; size: number; magnify: boolean; label: string; running?: boolean; onClick: () => void; children: (s: MotionValue<number>) => ReactNode }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -87,6 +88,13 @@ export function Dock({ hidden }: { hidden?: boolean }) {
         className="glass pointer-events-auto flex items-end gap-[6px] rounded-[22px] border border-[var(--dock-line)] bg-[var(--dock)] px-2 pt-2 pb-1 shadow-[0_10px_40px_rgba(0,0,0,.25),inset_0_0_0_.5px_rgba(255,255,255,.2)]"
         style={{ height: dockSize + 18 }}
       >
+        <DockItem mouseX={mouseX} size={dockSize} magnify={magnify} label="Launchpad" onClick={() => useLaunchpad.getState().setOpen(!useLaunchpad.getState().open)}>
+          {(s) => (
+            <motion.span style={{ width: s, height: s }} className="block drop-shadow-[0_2px_4px_rgba(0,0,0,.25)]">
+              <LaunchpadGlyph />
+            </motion.span>
+          )}
+        </DockItem>
         {dockApps.map((app) => (
           <DockItem key={app} mouseX={mouseX} size={dockSize} magnify={magnify} label={appMeta[app].title} running={runningApps.has(app)} onClick={() => launch(app)}>
             {(s) => <ScaledIcon app={app} s={s} />}

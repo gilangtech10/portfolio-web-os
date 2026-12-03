@@ -13,6 +13,14 @@ import { JournalApp, ArticleViewer } from "./apps/JournalApp";
 import { MailApp } from "./apps/MailApp";
 import { TerminalApp } from "./apps/TerminalApp";
 import { SettingsApp } from "./apps/SettingsApp";
+import { CalculatorApp } from "./apps/CalculatorApp";
+import { ClockApp } from "./apps/ClockApp";
+import { WeatherApp } from "./apps/WeatherApp";
+import { CalendarApp } from "./apps/CalendarApp";
+import { PhotosApp } from "./apps/PhotosApp";
+import { MusicApp } from "./apps/MusicApp";
+import { RemindersApp } from "./apps/RemindersApp";
+import { MapsApp } from "./apps/MapsApp";
 import { Btn } from "./ui";
 import dynamic from "next/dynamic";
 import { SketchTitleActions } from "./apps/sketch/TitleActions";
@@ -79,6 +87,22 @@ export function AppContent({ win }: { win: Win }) {
       return <SketchApp win={win} />;
     case "settings":
       return <SettingsApp />;
+    case "calculator":
+      return <CalculatorApp win={win} />;
+    case "clock":
+      return <ClockApp />;
+    case "weather":
+      return <WeatherApp />;
+    case "calendar":
+      return <CalendarApp />;
+    case "photos":
+      return <PhotosApp />;
+    case "music":
+      return <MusicApp />;
+    case "reminders":
+      return <RemindersApp />;
+    case "maps":
+      return <MapsApp />;
     case "system":
       return <SystemAbout />;
     case "about":
