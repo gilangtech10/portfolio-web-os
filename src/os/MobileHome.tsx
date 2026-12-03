@@ -19,7 +19,8 @@ import { launch, useTaskTracking } from "./mobile/tasks";
 import { HomeBar, Switcher } from "./mobile/Switcher";
 import { QuickActions } from "./mobile/QuickActions";
 import { useLongPress } from "./mobile/gesture";
-import { HOME_APPS, dragScale, dragX, dragY, openMenu, startDrag, useHome, useLayout } from "./mobile/home";
+import { dragScale, dragX, dragY, homePages, openMenu, startDrag, useHome, useLayout } from "./mobile/home";
+import { AppLibrary } from "./mobile/AppLibrary";
 import { Panels, focusSearch, openSearchFromTap } from "./mobile/Panels";
 import { Banners } from "./mobile/NotificationCenter";
 import { useNoticeHistory, useNotices } from "./mobile/notices";
@@ -107,11 +108,15 @@ function StatusBar() {
 
 /* ───────────────────────── Pages ───────────────────────── */
 
-const PAGES = 2;
+/** Today, the home pages, then the App Library. */
+function usePageCount() {
+  return homePages(useLayout().grid).length + 2;
+}
 
 /** Swipe sideways between the Today page and the apps, like a phone's home screen. */
 function Pager() {
   const ref = useRef<HTMLDivElement>(null);
+  const pages = homePages(useLayout().grid);
 
   // Start on the apps page (or wherever the visitor left it).
   useLayoutEffect(() => {
@@ -181,8 +186,14 @@ function Pager() {
       <section aria-label="Today" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-40">
         <TodayPage />
       </section>
-      <section aria-label="Apps" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-40" onClick={editingTap}>
-        <AppsPage />
+      {pages.map((pg, i) => (
+        // Home pages hold what fits on the screen and never scroll, like a phone's.
+        <section key={i} aria-label={`Home page ${i + 1}`} className="h-full w-full shrink-0 snap-start snap-always overflow-hidden px-5 pt-3" onClick={editingTap}>
+          <HomePage first={i === 0} start={pg.start} cap={pg.cap} apps={pg.apps} />
+        </section>
+      ))}
+      <section aria-label="App Library" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-40" onClick={editingTap}>
+        <AppLibrary onEditingTap={editingTap} />
       </section>
     </div>
   );
@@ -191,6 +202,7 @@ function Pager() {
 /** Above the dock: tap Search (or pull down on the page) to search; the dots switch pages. */
 function SearchPill() {
   const page = useHome((s) => s.page);
+  const count = usePageCount();
   const go = (i: number) => {
     const el = document.querySelector<HTMLElement>("[data-pager]");
     el?.scrollTo({ left: el.clientWidth * i, behavior: "smooth" });
@@ -203,12 +215,12 @@ function SearchPill() {
         </button>
         <span className="h-3.5 w-px bg-white/35" aria-hidden />
         <div className="flex items-center gap-1.5 py-1.5 pr-3 pl-2.5" role="tablist" aria-label="Home pages">
-          {Array.from({ length: PAGES }, (_, i) => (
+          {Array.from({ length: count }, (_, i) => (
             <button
               key={i}
               role="tab"
               aria-selected={page === i}
-              aria-label={i === 0 ? "Today" : "Apps"}
+              aria-label={i === 0 ? "Today" : i === count - 1 ? "App Library" : `Home page ${i}`}
               onClick={() => go(i)}
               className={`block size-[7px] rounded-full transition-colors ${page === i ? "bg-white" : "bg-white/40"}`}
             />
@@ -232,59 +244,57 @@ function TodayPage() {
   );
 }
 
-function AppsPage() {
+/**
+ * A home page: up to a screenful of apps. The first one also carries the
+ * profile and featured-work cards, so it holds fewer apps.
+ */
+function HomePage({ first, start, cap, apps }: { first: boolean; start: number; cap: number; apps: AppId[] }) {
   const weather = useWeather();
-  const { grid } = useLayout();
   const featured = projects[0];
 
   return (
     <>
-      <motion.button
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        onClick={(e) => editingTap(e) || launch("about", e.currentTarget, () => useOS.getState().open("about"))}
-        className="glass flex w-full items-center gap-3.5 rounded-[26px] border border-white/25 bg-white/20 p-4 text-left"
-      >
-        <Avatar size={58} />
-        <div className="min-w-0 flex-1">
-          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/75">Personal space</div>
-          <div className="text-[19px] leading-tight font-bold">{profile.name}</div>
-          <div className="text-[12.5px] text-white/80">{profile.role}</div>
-        </div>
-        <div className="text-right text-[12px] leading-tight text-white/85">
-          <div className="text-[22px] font-light">{weather ? `${weather.temp}°` : "—°"}</div>
-          {profile.coords.city}
-        </div>
-      </motion.button>
+      {first && (
+        <motion.button
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          onClick={(e) => editingTap(e) || launch("about", e.currentTarget, () => useOS.getState().open("about"))}
+          className="glass mb-6 flex w-full items-center gap-3.5 rounded-[26px] border border-white/25 bg-white/20 p-4 text-left"
+        >
+          <Avatar size={58} />
+          <div className="min-w-0 flex-1">
+            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/75">Personal space</div>
+            <div className="text-[19px] leading-tight font-bold">{profile.name}</div>
+            <div className="text-[12.5px] text-white/80">{profile.role}</div>
+          </div>
+          <div className="text-right text-[12px] leading-tight text-white/85">
+            <div className="text-[22px] font-light">{weather ? `${weather.temp}°` : "—°"}</div>
+            {profile.coords.city}
+          </div>
+        </motion.button>
+      )}
 
-      <div className="mt-6 mb-3 flex items-center justify-between px-1 font-mono text-[10.5px] font-semibold tracking-[0.18em] text-white/85">
-        <span>YOUR APPLICATIONS</span>
-        <span className="text-white/60">{String(HOME_APPS.length).padStart(2, "0")} / APPS</span>
-      </div>
-      <div data-grid className="grid grid-cols-4 gap-x-3 gap-y-5">
-        {grid.map((app, i) => (
-          <Tile key={app} app={app} index={i} />
+      <div data-grid data-start={start} data-cap={cap} className="grid grid-cols-4 gap-x-3 gap-y-5">
+        {apps.map((app, i) => (
+          <Tile key={app} app={app} index={start + i} />
         ))}
       </div>
 
-      <button
-        onClick={(e) => editingTap(e) || launch(`project:${featured.slug}`, e.currentTarget.querySelector("[data-launch]"), () => openProject(featured.slug))}
-        className="glass mt-6 flex w-full items-center gap-3 rounded-[22px] border border-white/25 bg-white/20 p-3 text-left"
-      >
-        <span data-launch={`project:${featured.slug}`} className="block w-24 shrink-0 overflow-hidden rounded-xl">
-          <ProjectCover project={featured} index={1} variant="thumb" />
-        </span>
-        <span className="min-w-0">
-          <span className="block font-mono text-[10px] tracking-[0.16em] text-white/75 uppercase">Featured / Work file</span>
-          <span className="block font-semibold">{featured.name}</span>
-          <span className="block truncate text-[12px] text-white/80">{featured.tagline}</span>
-        </span>
-      </button>
-
-      <div className="glass mt-4 rounded-[22px] border border-white/25 bg-white/20 p-4 text-[12.5px]">
-        <div className="mb-1 font-semibold">{profile.availability}</div>
-        <div className="text-white/80">{profile.availabilityDetail}. Tap Mail to start a conversation.</div>
-      </div>
+      {first && (
+        <button
+          onClick={(e) => editingTap(e) || launch(`project:${featured.slug}`, e.currentTarget.querySelector("[data-launch]"), () => openProject(featured.slug))}
+          className="glass mt-6 flex w-full items-center gap-3 rounded-[22px] border border-white/25 bg-white/20 p-3 text-left"
+        >
+          <span data-launch={`project:${featured.slug}`} className="block w-24 shrink-0 overflow-hidden rounded-xl">
+            <ProjectCover project={featured} index={1} variant="thumb" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-mono text-[10px] tracking-[0.16em] text-white/75 uppercase">Featured / Work file</span>
+            <span className="block font-semibold">{featured.name}</span>
+            <span className="block truncate text-[12px] text-white/80">{featured.tagline}</span>
+          </span>
+        </button>
+      )}
     </>
   );
 }

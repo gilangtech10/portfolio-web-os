@@ -9,6 +9,16 @@ import { IOS_EASE } from "./gesture";
 /** Apps that live on the phone's home screen. */
 export const HOME_APPS: AppId[] = launcherApps;
 export const DOCK_MAX = 4;
+/** The first home page shares its space with the profile and featured-work cards. */
+export const FIRST_PAGE_APPS = 8;
+export const PAGE_APPS = 20;
+
+/** The grid split into home pages, each with where it starts in the full list and how many it holds. */
+export function homePages(grid: AppId[]) {
+  const pages = [{ start: 0, cap: FIRST_PAGE_APPS, apps: grid.slice(0, FIRST_PAGE_APPS) }];
+  for (let start = FIRST_PAGE_APPS; start < grid.length; start += PAGE_APPS) pages.push({ start, cap: PAGE_APPS, apps: grid.slice(start, start + PAGE_APPS) });
+  return pages;
+}
 const DEFAULT_LAYOUT: MobileLayout = {
   dock: ["projects", "mail", "journal", "terminal"],
   grid: ["about", "resume", "services", "sketch", "photos", "calendar", "weather", "clock", "music", "maps", "reminders", "calculator", "settings"],
@@ -82,7 +92,8 @@ type Spot = { zone: "grid" | "dock"; index: number };
 /** The slot under the finger, from the grid's and dock's geometry (not from icons mid-animation). */
 function spotAt(app: AppId, x: number, y: number, layout: MobileLayout): Spot | null {
   const dock = document.querySelector("[data-dock]");
-  const grid = document.querySelector("[data-grid]");
+  // The grid of the home page on screen (the others sit off to the sides).
+  const grid = [...document.querySelectorAll<HTMLElement>("[data-grid]")].find((g) => Math.abs(g.getBoundingClientRect().left) < window.innerWidth / 2) ?? null;
   if (dock) {
     const r = dock.getBoundingClientRect();
     if (y >= r.top - 8) {
@@ -98,8 +109,11 @@ function spotAt(app: AppId, x: number, y: number, layout: MobileLayout): Spot | 
     const rowH = (first?.offsetHeight ?? 80) + 20;
     const col = Math.max(0, Math.min(3, Math.floor(((x - r.left) / r.width) * 4)));
     const row = Math.max(0, Math.floor((y - r.top) / rowH));
+    // The grid is one list split into pages: a slot on this page is an index into the whole list.
+    const start = Number(grid.dataset.start ?? 0);
+    const cap = Number(grid.dataset.cap ?? 99);
     const others = layout.grid.filter((a) => a !== app);
-    return { zone: "grid", index: Math.min(others.length, row * 4 + col) };
+    return { zone: "grid", index: Math.min(others.length, start + Math.min(cap - 1, row * 4 + col)) };
   }
   return null;
 }
@@ -133,10 +147,12 @@ export function startDrag(app: AppId, e: { clientX: number; clientY: number; poi
     if (ev.pointerId !== e.pointerId) return;
     dragX.set(ev.clientX - grab.x);
     dragY.set(ev.clientY - grab.y);
+    edgeFlip(ev.clientX);
     retarget(app, ev.clientX, ev.clientY);
   };
   const up = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return;
+    edgeFlip(null);
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", up);
@@ -145,6 +161,32 @@ export function startDrag(app: AppId, e: { clientX: number; clientY: number; poi
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", up);
+}
+
+/**
+ * Hold a dragged icon against the left or right edge and the home screen turns
+ * to the next page, as on a phone. Only between home pages (not onto Today or
+ * the App Library).
+ */
+let flip: { dir: number; timer: ReturnType<typeof setTimeout> } | null = null;
+function edgeFlip(x: number | null) {
+  const dir = x === null ? 0 : x < 24 ? -1 : x > window.innerWidth - 24 ? 1 : 0;
+  if (flip && flip.dir === dir) return;
+  if (flip) clearTimeout(flip.timer);
+  flip = null;
+  if (!dir) return;
+  flip = {
+    dir,
+    timer: setTimeout(() => {
+      flip = null;
+      const pager = document.querySelector<HTMLElement>("[data-pager]");
+      const pages = document.querySelectorAll("[data-grid]").length;
+      const next = useHome.getState().page + dir;
+      if (pager && next >= 1 && next <= pages) pager.scrollTo({ left: pager.clientWidth * next, behavior: "smooth" });
+      // Still at the edge: keep turning.
+      edgeFlip(null);
+    }, 650),
+  };
 }
 
 /** Save the new layout and settle the icon into its slot. */

@@ -39,7 +39,8 @@ function poseAt(el: Element | null): Pose {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const r = el?.getBoundingClientRect();
-  if (!r || !r.width || r.bottom < 0 || r.top > H) return { ...FULL, scale: 0.86, opacity: 0 };
+  // Off screen (above, below, or on another home page): no icon to fly into.
+  if (!r || !r.width || r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) return { ...FULL, scale: 0.86, opacity: 0 };
   const s = r.width / W;
   const clipY = Math.max(0, (H - r.height / s) / 2);
   const round = (Math.min(r.width, r.height) * 0.225) / s;
