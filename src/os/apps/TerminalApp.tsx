@@ -6,13 +6,13 @@ import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
 import { experience, skillGroups } from "@/content/resume";
 import { useOS, useSettings, wallpapers, type Win, type ThemePref, type WallpaperId } from "../store";
-import type { AppId } from "../meta";
+import { launcherApps, type AppId } from "../meta";
 import { openProject } from "./ProjectsApp";
 import { openArticle } from "./JournalApp";
 
 type Line = { id: number; node: ReactNode };
 
-const APPS: AppId[] = ["projects", "about", "resume", "journal", "services", "mail", "sketch", "settings", "terminal"];
+const APPS: AppId[] = launcherApps;
 
 const HELP: [string, string][] = [
   ["help", "show this list"],

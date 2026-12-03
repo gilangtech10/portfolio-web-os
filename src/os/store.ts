@@ -195,6 +195,12 @@ export interface Draft {
   updatedAt: string;
 }
 
+/** Where each app sits on the phone's home screen: the grid, or the dock (up to four). */
+export interface MobileLayout {
+  grid: AppId[];
+  dock: AppId[];
+}
+
 interface SettingsState {
   theme: ThemePref;
   accent: string;
@@ -204,6 +210,8 @@ interface SettingsState {
   showWidgets: boolean;
   introEveryVisit: boolean;
   iconPositions: Record<string, { x: number; y: number }>;
+  /** null until the visitor rearranges the phone's home screen. */
+  mobileLayout: MobileLayout | null;
   draft: Draft | null;
   sent: SentMail[];
   update: (patch: Partial<Omit<SettingsState, "update" | "reset">>) => void;
@@ -219,6 +227,7 @@ const defaults = {
   showWidgets: true,
   introEveryVisit: true,
   iconPositions: {},
+  mobileLayout: null as MobileLayout | null,
   draft: null,
   sent: [],
 };

@@ -28,6 +28,15 @@ export const nowPlaying = {
   art: { from: "#3c4a63", via: "#6b5b7b", to: "#c88b74", sun: "#f6c27a", hill: "#24283a" },
 };
 
+/** The Music app's queue: the track above, then a few more. Placeholder titles; swap in your own. */
+export const playlist: { title: string; artist: string; album: string; durationSec: number; art: typeof nowPlaying.art }[] = [
+  nowPlaying,
+  { title: "Night Shift Deploy", artist: "Low Tide Radio", album: "Green Builds", durationSec: 204, art: { from: "#1f3b4d", via: "#2f6f7e", to: "#9ad1c5", sun: "#f2e8a4", hill: "#102330" } },
+  { title: "Rainy Standup", artist: "Kopi Tubruk Trio", album: "Monday, Again", durationSec: 188, art: { from: "#4a3b63", via: "#7b5c8f", to: "#e3a1a0", sun: "#ffd6a0", hill: "#2a1f38" } },
+  { title: "Merge Conflict", artist: "The Rebase", album: "Fast-Forward", durationSec: 231, art: { from: "#5b3a1e", via: "#a5652e", to: "#f0c27b", sun: "#fff1c1", hill: "#2e1b0e" } },
+  { title: "Senja di Kemang", artist: "Arka Wiratama", album: "Side Projects", durationSec: 162, art: { from: "#3d2c5e", via: "#c05a6b", to: "#f6a96a", sun: "#ffe08a", hill: "#24183a" } },
+];
+
 export const github = {
   username: "arkawiratama",
   url: "https://github.com/",

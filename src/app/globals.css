@@ -385,3 +385,27 @@ body {
     margin: 12mm;
   }
 }
+
+/* Phone home screen: icons wiggle while the layout is being edited. */
+@keyframes jiggle {
+  0%,
+  100% {
+    transform: rotate(-1.7deg);
+  }
+  50% {
+    transform: rotate(1.7deg);
+  }
+}
+.jiggle {
+  animation: jiggle 0.28s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jiggle {
+    animation: none;
+  }
+}
+
+/* No "save image / copy" sheet when an icon is pressed and held. */
+.no-callout {
+  -webkit-touch-callout: none;
+}

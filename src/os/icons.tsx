@@ -3,6 +3,21 @@ import type { AppId } from "./meta";
 
 /* ───────────────────────── App icons (macOS-style squircles) ───────────────────────── */
 
+/** Calendar's icon shows today, like the real one. Icons only render on the client, after mount. */
+function CalendarGlyph() {
+  const now = new Date();
+  return (
+    <>
+      <text x="50" y="35" textAnchor="middle" fontSize="15" fontWeight="700" fill="#FF3B30" fontFamily="var(--font-inter)">
+        {now.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}
+      </text>
+      <text x="50" y="79" textAnchor="middle" fontSize="44" fontWeight="300" fill="#1C1C1E" fontFamily="var(--font-inter)">
+        {now.getDate()}
+      </text>
+    </>
+  );
+}
+
 const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
   projects: {
     bg: "linear-gradient(180deg,#5AB4FF 0%,#1F6FEB 100%)",
@@ -114,6 +129,102 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </g>
     ),
   },
+  calculator: {
+    bg: "linear-gradient(180deg,#4A4A4E 0%,#1C1C1E 100%)",
+    glyph: (
+      <>
+        <rect x="22" y="16" width="56" height="14" rx="4" fill="#0B0B0C" />
+        <rect x="52" y="21" width="20" height="4" rx="2" fill="#F2F2F7" />
+        {[0, 1, 2].map((r) =>
+          [0, 1, 2].map((c) => (
+            <circle key={`${r}${c}`} cx={30 + c * 20} cy={44 + r * 18} r="7.5" fill={c === 2 ? "#FF9F0A" : r === 0 ? "#A5A5AA" : "#5A5A5E"} />
+          )),
+        )}
+      </>
+    ),
+  },
+  clock: {
+    bg: "linear-gradient(180deg,#2C2C2E 0%,#000 100%)",
+    glyph: (
+      <>
+        <circle cx="50" cy="50" r="33" fill="#fff" />
+        {Array.from({ length: 12 }).map((_, i) => (
+          <rect key={i} x="49" y="20" width="2" height={i % 3 === 0 ? 7 : 4} rx="1" fill="#1C1C1E" transform={`rotate(${i * 30} 50 50)`} />
+        ))}
+        <rect x="48" y="32" width="4" height="20" rx="2" fill="#1C1C1E" transform="rotate(-50 50 50)" />
+        <rect x="48.5" y="25" width="3" height="27" rx="1.5" fill="#1C1C1E" transform="rotate(62 50 50)" />
+        <rect x="49.3" y="24" width="1.4" height="32" rx=".7" fill="#FF9F0A" transform="rotate(160 50 50)" />
+        <circle cx="50" cy="50" r="3" fill="#FF9F0A" />
+      </>
+    ),
+  },
+  weather: {
+    bg: "linear-gradient(180deg,#5BC0FF 0%,#1E6FE0 100%)",
+    glyph: (
+      <>
+        <circle cx="40" cy="40" r="15" fill="#FFD23F" />
+        <path d="M34 74a13 13 0 0 1 1.5-25.9A17 17 0 0 1 68 52a11 11 0 0 1-1 22z" fill="#fff" />
+      </>
+    ),
+  },
+  calendar: {
+    bg: "linear-gradient(180deg,#FFFFFF 0%,#ECECEF 100%)",
+    glyph: <CalendarGlyph />,
+  },
+  photos: {
+    bg: "linear-gradient(180deg,#FFFFFF 0%,#EDEDF0 100%)",
+    glyph: (
+      <>
+        <rect x="26" y="22" width="50" height="40" rx="6" fill="#FFB547" transform="rotate(-9 51 42)" />
+        <rect x="22" y="32" width="56" height="46" rx="6" fill="#fff" stroke="#D1D1D6" strokeWidth="1.5" />
+        <rect x="27" y="37" width="46" height="36" rx="3" fill="#8FD3FF" />
+        <circle cx="61" cy="47" r="5" fill="#FFCC00" />
+        <path d="M27 73V63l12-12 10 10 7-6 17 15v3z" fill="#2FB36D" />
+        <path d="M27 73v-5l9-8 14 13z" fill="#1E8A52" />
+      </>
+    ),
+  },
+  music: {
+    bg: "linear-gradient(180deg,#FF6A88 0%,#F5223F 100%)",
+    glyph: (
+      <path
+        d="M66 22v38.5a9.5 8 0 1 1-5-7V35.6L42 40v27.5a9.5 8 0 1 1-5-7V30.4a3 3 0 0 1 2.3-2.9l23-5.4A3 3 0 0 1 66 25z"
+        fill="#fff"
+      />
+    ),
+  },
+  reminders: {
+    bg: "linear-gradient(180deg,#FFFFFF 0%,#EDEDF0 100%)",
+    glyph: (
+      <>
+        {[
+          { y: 32, c: "#0A84FF" },
+          { y: 50, c: "#FF453A" },
+          { y: 68, c: "#FF9F0A" },
+        ].map(({ y, c }) => (
+          <g key={y}>
+            <circle cx="30" cy={y} r="6.5" fill="none" stroke={c} strokeWidth="3" />
+            {y === 32 && <circle cx="30" cy={y} r="3.2" fill={c} />}
+            <rect x="43" y={y - 2} width={y === 68 ? 24 : 34} height="4" rx="2" fill="#C7C7CC" />
+          </g>
+        ))}
+      </>
+    ),
+  },
+  maps: {
+    bg: "#F1EDE3",
+    glyph: (
+      <>
+        <path d="M0 64 38 100H0z" fill="#9FD3F7" />
+        <path d="M60 0h40v34c-14 2-26-4-40-34z" fill="#B9E4A8" />
+        <path d="M-4 40 104 70" stroke="#fff" strokeWidth="9" />
+        <path d="M30 -4 64 104" stroke="#FFD15C" strokeWidth="8" />
+        <path d="M70 -4 46 104" stroke="#fff" strokeWidth="5" />
+        <path d="M50 26a13 13 0 0 1 13 13c0 10-13 23-13 23S37 49 37 39a13 13 0 0 1 13-13z" fill="#FF3B30" stroke="#fff" strokeWidth="2.5" />
+        <circle cx="50" cy="39" r="4.5" fill="#fff" />
+      </>
+    ),
+  },
   project: {
     bg: "linear-gradient(180deg,#F2F2F4 0%,#D4D6DB 100%)",
     glyph: (
@@ -151,7 +262,7 @@ export function AppIcon({ app, size = 56, className = "" }: { app: AppId; size?:
   const s = iconStyles[app];
   return (
     <div
-      className={`relative shrink-0 ${className}`}
+      className={`relative shrink-0 overflow-hidden ${className}`}
       style={{
         width: size,
         height: size,
