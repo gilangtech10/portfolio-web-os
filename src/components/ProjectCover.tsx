@@ -163,91 +163,110 @@ function CoverUI({ project }: { project: Project }) {
     </>
   );
 
+  // Mock interface art per project domain. Labels are illustrative, never real figures.
   switch (project.cover) {
     case "invoice":
       return (
         <>
-          {header("Invoice #1042")}
-          <text x="18" y="74" fontFamily={font} fontSize="10" fill={muted}>Billed to</text>
-          <text x="18" y="90" fontFamily={font} fontSize="12" fontWeight="600" fill={ink}>Northwind Studio</text>
-          {[0, 1, 2].map((i) => (
-            <g key={i} transform={`translate(18 ${112 + i * 30})`}>
-              <rect width="120" height="7" rx="3.5" fill="#e5e5ea" />
-              <rect x="170" width="44" height="7" rx="3.5" fill="#d1d1d6" />
-            </g>
+          {header("Encrypt · AES-256")}
+          <text x="18" y="74" fontFamily={font} fontSize="10" fill={muted}>Plaintext</text>
+          {[0, 1].map((i) => (
+            <rect key={i} x="18" y={84 + i * 14} width={i ? 150 : 210} height="7" rx="3.5" fill="#e5e5ea" />
           ))}
-          <line x1="18" x2="232" y1="208" y2="208" stroke="#e5e5ea" />
-          <text x="18" y="236" fontFamily={font} fontSize="11" fill={muted}>Total due</text>
-          <text x="232" y="238" textAnchor="end" fontFamily={font} fontSize="20" fontWeight="800" fill={ink}>$4,820.00</text>
+          <text x="18" y="134" fontFamily={font} fontSize="10" fill={muted}>Key</text>
+          <rect x="18" y="142" width="214" height="22" rx="7" fill={soft} />
+          <text x="28" y="157" fontFamily="var(--font-jetbrains)" fontSize="10" fill={ink}>••••••••••</text>
+          <line x1="18" x2="232" y1="182" y2="182" stroke="#e5e5ea" />
+          <text x="18" y="204" fontFamily={font} fontSize="10" fill={muted}>Ciphertext</text>
+          <text x="18" y="226" fontFamily="var(--font-jetbrains)" fontSize="11" fontWeight="600" fill={ink}>U2FsdGVkX1+q8vN…</text>
           <rect x="18" y="260" width="214" height="34" rx="10" fill={bg} />
-          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">Paid · Reconciled</text>
+          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">Copy result</text>
         </>
       );
     case "chart":
       return (
         <>
-          {header("Live · api-gateway")}
-          <text x="18" y="76" fontFamily={font} fontSize="10" fill={muted}>p95 latency</text>
-          <text x="18" y="100" fontFamily={font} fontSize="22" fontWeight="800" fill={ink}>182ms</text>
+          {header("Price watch")}
+          <text x="18" y="76" fontFamily={font} fontSize="10" fill={muted}>Price history</text>
+          <text x="18" y="100" fontFamily={font} fontSize="18" fontWeight="800" fill={ink}>Real drop?</text>
           <polyline
-            points="18,190 46,170 72,178 98,140 124,150 150,118 176,128 202,96 232,104"
+            points="18,150 46,150 72,128 98,128 124,128 150,170 176,170 202,182 232,182"
             fill="none"
             stroke={bg}
             strokeWidth="3"
             strokeLinejoin="round"
             strokeLinecap="round"
           />
-          <polyline points="18,200 46,196 72,186 98,190 124,176 150,180 176,166 202,170 232,160" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round" />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <rect key={i} x={22 + i * 36} y={280 - [30, 46, 24, 58, 38, 50][i]} width="22" height={[30, 46, 24, 58, 38, 50][i]} rx="4" fill={i === 3 ? bg : soft} />
+          <line x1="18" x2="232" y1="196" y2="196" stroke={accent} strokeWidth="2" strokeDasharray="4 5" />
+          <text x="232" y="212" textAnchor="end" fontFamily={font} fontSize="9" fill={muted}>lowest seen</text>
+          {["Drops", "Rises", "Discounts", "Restock"].map((label, i) => (
+            <g key={label} transform={`translate(18 ${226 + (i % 2) * 34}) translate(${i > 1 ? 110 : 0} 0)`}>
+              <rect width="104" height="26" rx="8" fill={i === 0 ? bg : soft} />
+              <text x="52" y="17" textAnchor="middle" fontFamily={font} fontSize="10" fontWeight="700" fill={i === 0 ? "#fff" : ink}>
+                {label}
+              </text>
+            </g>
           ))}
         </>
       );
     case "map":
       return (
         <>
-          {header("Route · 12 stops")}
-          <rect x="14" y="56" width="222" height="170" rx="10" fill={soft} />
-          {[0, 1, 2, 3].map((i) => (
+          {header("Trip · ISO Tank")}
+          <rect x="14" y="56" width="222" height="130" rx="10" fill={soft} />
+          {[0, 1, 2].map((i) => (
             <line key={i} x1="14" x2="236" y1={84 + i * 38} y2={84 + i * 38} stroke="#fff" strokeWidth="3" />
           ))}
           {[0, 1, 2].map((i) => (
-            <line key={i} x1={70 + i * 62} x2={70 + i * 62} y1="56" y2="226" stroke="#fff" strokeWidth="3" />
+            <line key={i} x1={70 + i * 62} x2={70 + i * 62} y1="56" y2="186" stroke="#fff" strokeWidth="3" />
           ))}
-          <path d="M36 200 C 70 190, 80 140, 120 132 S 180 100, 210 78" fill="none" stroke={bg} strokeWidth="4" strokeDasharray="2 7" strokeLinecap="round" />
-          <circle cx="36" cy="200" r="7" fill={bg} />
-          <circle cx="120" cy="132" r="5" fill={accent} stroke={bg} strokeWidth="2" />
-          <circle cx="210" cy="78" r="8" fill={accent} stroke="#fff" strokeWidth="3" />
-          <text x="18" y="256" fontFamily={font} fontSize="10" fill={muted}>Next drop · Kemang</text>
-          <text x="18" y="278" fontFamily={font} fontSize="16" fontWeight="800" fill={ink}>ETA 14 min</text>
-          <rect x="168" y="262" width="64" height="24" rx="12" fill={bg} />
-          <text x="200" y="278" textAnchor="middle" fontFamily={font} fontSize="10" fontWeight="700" fill="#fff">Synced</text>
+          <path d="M36 166 C 70 156, 80 118, 120 112 S 180 86, 210 74" fill="none" stroke={bg} strokeWidth="4" strokeDasharray="2 7" strokeLinecap="round" />
+          <circle cx="36" cy="166" r="7" fill={bg} />
+          <circle cx="210" cy="74" r="8" fill={accent} stroke="#fff" strokeWidth="3" />
+          {["Pre-trip check", "Loading", "Proof of delivery"].map((step, i) => (
+            <g key={step} transform={`translate(18 ${204 + i * 30})`}>
+              <circle cx="7" cy="7" r="7" fill={i < 2 ? bg : "#e5e5ea"} />
+              {i < 2 && <path d="M3.5 7.2l2.3 2.3 4.4-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />}
+              <text x="22" y="11" fontFamily={font} fontSize="11" fontWeight={i === 2 ? 700 : 500} fill={i < 2 ? muted : ink}>
+                {step}
+              </text>
+            </g>
+          ))}
         </>
       );
     case "shop":
       return (
         <>
-          <rect x="14" y="14" width="222" height="160" rx="12" fill={soft} />
-          <ellipse cx="125" cy="150" rx="46" ry="8" fill="#000" opacity=".08" />
-          <path d="M100 70 h50 l-6 18 c14 10 16 36 6 58 h-50 c-10-22-8-48 6-58z" fill={bg} />
-          <rect x="98" y="62" width="54" height="10" rx="5" fill={accent} />
-          <text x="18" y="202" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>Studio Vessel</text>
-          <text x="18" y="220" fontFamily={font} fontSize="10" fill={muted}>Sand · Stoneware</text>
-          <text x="232" y="204" textAnchor="end" fontFamily={font} fontSize="15" fontWeight="800" fill={ink}>$48</text>
-          <text x="18" y="244" fontFamily={font} fontSize="10" fill={muted}>Ships in 2–4 days · Free returns</text>
-          <rect x="18" y="260" width="214" height="34" rx="10" fill={ink} />
-          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">Add to bag</text>
+          <rect x="14" y="14" width="222" height="130" rx="12" fill={soft} />
+          <ellipse cx="125" cy="124" rx="50" ry="7" fill="#000" opacity=".08" />
+          <rect x="82" y="58" width="86" height="56" rx="10" fill={bg} />
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={92 + i * 18} y="102" width="10" height="6" rx="2" fill={accent} />
+          ))}
+          <text x="18" y="168" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>USB-C Hub 7-in-1</text>
+          {["Retail", "Dealer", "Master Dealer"].map((tier, i) => (
+            <g key={tier} transform={`translate(18 ${180 + i * 20})`}>
+              <text y="10" fontFamily={font} fontSize="10" fill={i === 1 ? ink : muted} fontWeight={i === 1 ? 700 : 400}>
+                {tier}
+              </text>
+              <rect x="140" y="2" width={74 - i * 12} height="8" rx="4" fill={i === 1 ? bg : "#e5e5ea"} />
+            </g>
+          ))}
+          <rect x="18" y="248" width="102" height="44" rx="10" fill={ink} />
+          <text x="69" y="274" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="700" fill="#fff">Add to cart</text>
+          <rect x="128" y="248" width="104" height="44" rx="10" fill={soft} />
+          <text x="180" y="274" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="700" fill={bg}>Scan warranty</text>
         </>
       );
     case "kanban":
       return (
         <>
-          {header("Sprint 24 · 3 online")}
-          {["Todo", "Doing", "Done"].map((col, c) => (
+          {header("Orders · Table 07")}
+          {["New", "Preparing", "Ready"].map((col, c) => (
             <g key={col} transform={`translate(${14 + c * 75} 58)`}>
               <rect width="70" height="236" rx="9" fill={soft} />
               <text x="8" y="18" fontFamily={font} fontSize="9" fontWeight="700" fill={muted}>{col.toUpperCase()}</text>
-              {Array.from({ length: [3, 2, 4][c] }).map((_, i) => (
+              {Array.from({ length: [3, 2, 2][c] }).map((_, i) => (
                 <g key={i} transform={`translate(6 ${28 + i * 48})`}>
                   <rect width="58" height="40" rx="6" fill="#fff" stroke="#e5e5ea" />
                   <rect x="6" y="8" width={i % 2 ? 30 : 42} height="5" rx="2.5" fill={c === 1 && i === 0 ? bg : "#d1d1d6"} />
@@ -263,15 +282,15 @@ function CoverUI({ project }: { project: Project }) {
     default:
       return (
         <>
-          {header("Today · 18 bookings")}
+          {header("Choose your dates")}
           {Array.from({ length: 28 }).map((_, i) => {
             const x = 18 + (i % 7) * 31;
             const y = 62 + Math.floor(i / 7) * 30;
-            const hot = i === 10;
+            const picked = i >= 10 && i <= 13;
             return (
               <g key={i}>
-                <rect x={x} y={y} width="26" height="24" rx="6" fill={hot ? bg : i % 5 === 0 ? soft : "#f2f2f7"} />
-                <text x={x + 13} y={y + 16} textAnchor="middle" fontFamily={font} fontSize="9" fontWeight="600" fill={hot ? "#fff" : muted}>
+                <rect x={x} y={y} width="26" height="24" rx="6" fill={picked ? bg : i % 5 === 0 ? soft : "#f2f2f7"} />
+                <text x={x + 13} y={y + 16} textAnchor="middle" fontFamily={font} fontSize="9" fontWeight="600" fill={picked ? "#fff" : muted}>
                   {i + 1}
                 </text>
               </g>
@@ -279,9 +298,10 @@ function CoverUI({ project }: { project: Project }) {
           })}
           <rect x="18" y="194" width="214" height="54" rx="10" fill={soft} />
           <rect x="18" y="194" width="5" height="54" rx="2.5" fill={bg} />
-          <text x="32" y="216" fontFamily={font} fontSize="10" fill={muted}>Next · 10:30</text>
-          <text x="32" y="236" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>dr. Sari · General check-up</text>
-          <text x="18" y="282" fontFamily={font} fontSize="11" fontWeight="700" fill={bg}>Queue: 3 people ahead</text>
+          <text x="32" y="216" fontFamily={font} fontSize="10" fill={muted}>Tour package</text>
+          <text x="32" y="236" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>Labuan Bajo · 4 days</text>
+          <rect x="18" y="260" width="214" height="34" rx="10" fill={bg} />
+          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">Book now</text>
         </>
       );
   }

@@ -1,9 +1,17 @@
 import type { ReactNode } from "react";
-import type { Project } from "@/content/types";
+import type { Project, ProjectStatus } from "@/content/types";
 import { projects } from "@/content/projects";
 import { ProjectCover } from "./ProjectCover";
 import { CodeBlock, Kicker } from "./Rich";
 import { I } from "@/os/icons";
+
+const STATUS_COLOR: Record<ProjectStatus, string> = {
+  Staging: "#0a84ff",
+  "In development": "#f59e0b",
+  Demo: "#a550a7",
+  Published: "#22c55e",
+  "Personal tool": "#8e8e93",
+};
 
 export function ProjectDetail({ project, footer, compact = false }: { project: Project; footer?: ReactNode; compact?: boolean }) {
   const index = projects.findIndex((p) => p.slug === project.slug) + 1;
@@ -18,7 +26,7 @@ export function ProjectDetail({ project, footer, compact = false }: { project: P
       <div className="mt-6 flex flex-wrap gap-2">
         {project.links.live && (
           <a href={project.links.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">
-            <I.globe size={15} /> Live site
+            <I.globe size={15} /> {project.links.liveLabel ?? "Live site"}
           </a>
         )}
         {project.links.repo && (
@@ -26,11 +34,17 @@ export function ProjectDetail({ project, footer, compact = false }: { project: P
             <I.github size={15} /> Source code
           </a>
         )}
+        {project.links.paper && (
+          <a href={project.links.paper} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-fg hover:bg-hover">
+            <I.file size={15} /> Read the paper
+          </a>
+        )}
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-2 text-xs font-medium text-muted">
-          <span className="size-1.5 rounded-full" style={{ background: project.status === "Acquired" ? "#f59e0b" : "#22c55e" }} />
+          <span className="size-1.5 rounded-full" style={{ background: STATUS_COLOR[project.status] }} />
           {project.status}
         </span>
       </div>
+      {project.confidential && <p className="mt-3 text-[13px] text-muted">{project.confidential}</p>}
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-line shadow-sm">
         <ProjectCover project={project} index={index} />
@@ -122,11 +136,13 @@ export function ProjectDetail({ project, footer, compact = false }: { project: P
         </div>
       </section>
 
-      <section className="mt-14">
-        <Kicker>From the codebase</Kicker>
-        <CodeBlock code={project.snippet.code} lang={project.snippet.lang} file={project.snippet.file} />
-        <p className="text-xs text-muted">Simplified excerpt. Project details on this site are illustrative.</p>
-      </section>
+      {project.snippet && (
+        <section className="mt-14">
+          <Kicker>From the codebase</Kicker>
+          <CodeBlock code={project.snippet.code} lang={project.snippet.lang} file={project.snippet.file} />
+          <p className="text-xs text-muted">Shortened excerpt from the project&apos;s source.</p>
+        </section>
+      )}
 
       {footer && <div className="mt-14 border-t border-line pt-8">{footer}</div>}
     </article>

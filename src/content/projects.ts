@@ -1,462 +1,404 @@
 import type { Project } from "./types";
 
-// Fictional case studies. Names, clients and numbers are illustrative.
+// Real projects. Facts come from the private resume master and the project repositories.
+// Rules: honest status, scope facts instead of invented impact numbers, and no source code
+// from company or client projects.
 export const projects: Project[] = [
   {
-    slug: "ledgerly",
-    name: "Ledgerly",
-    tagline: "Multi-tenant invoicing and bookkeeping for small agencies",
+    slug: "itech-commerce",
+    name: "iTECH Commerce",
+    tagline: "A B2B2C headless commerce platform with four apps for customers, admins, sales and delivery",
     summary:
-      "Ledgerly is a SaaS platform that lets small agencies send invoices, reconcile bank feeds and close the month in an afternoon. I led the product from an empty repository to 3,000 paying workspaces.",
-    category: "SaaS",
-    year: 2026,
-    client: "Ledgerly Inc. (seed-stage startup)",
-    role: "Lead full stack engineer",
-    duration: "14 months",
-    team: "4 engineers, 1 designer, 1 PM",
-    status: "Live",
-    stack: ["Next.js", "TypeScript", "tRPC", "PostgreSQL", "Drizzle", "Redis", "Stripe", "AWS"],
-    links: { live: "https://example.com", repo: "https://github.com/" },
-    theme: { bg: "#1F3A5F", ink: "#FFFFFF", accent: "#7CC4FF", soft: "#E8F2FF" },
-    cover: "invoice",
-    metrics: [
-      { value: "3,000+", label: "Paying workspaces" },
-      { value: "$14M", label: "Invoiced per month" },
-      { value: "180ms", label: "p95 API latency" },
-      { value: "0", label: "Cross-tenant leaks" },
-    ],
-    architecture: [
-      { layer: "Client", items: ["Next.js App Router", "React Server Components", "Tailwind UI kit"] },
-      { layer: "API", items: ["tRPC routers", "Zod contracts", "Row-level security"] },
-      { layer: "Workers", items: ["BullMQ queues", "Bank-feed sync", "PDF rendering"] },
-      { layer: "Data", items: ["PostgreSQL 16", "Redis cache", "S3 document store"] },
-    ],
-    sections: [
-      {
-        heading: "The problem",
-        body: "Agencies were juggling spreadsheets, a generic invoicing tool and their bank portal. Reconciliation took days, and nobody trusted the numbers until the accountant touched them. Ledgerly needed to feel as simple as a spreadsheet while being strict enough for an audit.",
-      },
-      {
-        heading: "Designing the ledger",
-        body: "Everything is a double-entry journal underneath. Invoices, payments and fees are projections over immutable entries, which made features like partial payments, credit notes and multi-currency fall out of the model instead of becoming special cases. The UI never shows the word 'debit' — but the database always balances.",
-      },
-      {
-        heading: "Tenant isolation by default",
-        body: "Every query runs inside a transaction that sets the current workspace, and PostgreSQL row-level security policies do the filtering. Application code cannot forget a WHERE clause because it never writes one. A nightly job replays a sample of queries as a different tenant to prove the policies hold.",
-      },
-      {
-        heading: "Fast where it matters",
-        body: "Dashboards are React Server Components that stream totals first and tables second. Expensive aggregates are materialised per month and invalidated by triggers, so the home screen renders in under 300ms even for workspaces with 40,000 invoices.",
-      },
-    ],
-    challenges: [
-      {
-        title: "Bank feeds are chaos",
-        body: "Six providers, six date formats and duplicated transactions. A normalisation layer with idempotency keys per provider transaction reduced duplicate matches from 4% to effectively zero.",
-      },
-      {
-        title: "PDFs at scale",
-        body: "Invoice PDFs moved from on-request Puppeteer rendering to a queue with cached templates, cutting render cost by 70% and removing timeouts during month-end spikes.",
-      },
-      {
-        title: "Migrations without downtime",
-        body: "Expand–migrate–contract migrations, enforced by a CI check that blocks destructive DDL in the same release as the code that stops using a column.",
-      },
-    ],
-    snippet: {
-      lang: "ts",
-      file: "server/db/with-tenant.ts",
-      code: `export async function withTenant<T>(
-  workspaceId: string,
-  run: (tx: Tx) => Promise<T>,
-): Promise<T> {
-  return db.transaction(async (tx) => {
-    // RLS policies read this setting — app code never filters by tenant.
-    await tx.execute(
-      sql\`select set_config('app.workspace_id', \${workspaceId}, true)\`,
-    );
-    return run(tx);
-  });
-}`,
-    },
-  },
-  {
-    slug: "pulse",
-    name: "Pulse",
-    tagline: "Real-time observability for teams without a platform team",
-    summary:
-      "Pulse ingests logs, metrics and traces from small engineering teams and turns them into dashboards that update live. I built the ingestion pipeline and the streaming dashboard front end.",
-    category: "Realtime",
-    year: 2025,
-    client: "Pulse Analytics",
-    role: "Full stack engineer (ingestion + dashboards)",
-    duration: "10 months",
-    team: "3 engineers",
-    status: "Live",
-    stack: ["Go", "ClickHouse", "Kafka", "WebSockets", "React", "Vite", "uPlot", "Kubernetes"],
-    links: { live: "https://example.com" },
-    theme: { bg: "#123B36", ink: "#FFFFFF", accent: "#5EEAD4", soft: "#E3F6F2" },
-    cover: "chart",
-    metrics: [
-      { value: "2.1B", label: "Events / day" },
-      { value: "<1s", label: "Ingest-to-chart" },
-      { value: "11×", label: "Cheaper than v1" },
-      { value: "60fps", label: "Live chart rendering" },
-    ],
-    architecture: [
-      { layer: "Edge", items: ["Go collectors", "OTLP + HTTP intake", "Per-key rate limits"] },
-      { layer: "Stream", items: ["Kafka topics", "Schema registry", "Back-pressure"] },
-      { layer: "Storage", items: ["ClickHouse cluster", "TTL tiers", "Materialised views"] },
-      { layer: "Client", items: ["React + uPlot", "WebSocket fan-out", "Query builder"] },
-    ],
-    sections: [
-      {
-        heading: "The problem",
-        body: "Small teams either pay enterprise observability prices or run a fragile self-hosted stack. Pulse's first version stored everything in PostgreSQL, which was simple until a single noisy customer could slow down every dashboard.",
-      },
-      {
-        heading: "Moving to columnar storage",
-        body: "I led the migration to ClickHouse with materialised views for the common roll-ups (per-minute, per-service, per-endpoint). Queries that took 9 seconds on PostgreSQL returned in 80ms, and storage dropped by 11× thanks to compression.",
-      },
-      {
-        heading: "Live without melting the browser",
-        body: "Dashboards subscribe to topics over a single WebSocket. The server batches updates into 250ms frames and the client draws with uPlot on a canvas, keeping 60fps with 30 live series on a mid-range laptop.",
-      },
-      {
-        heading: "Fair by design",
-        body: "Every API key has a token bucket at the edge and its own Kafka partition key, so one customer's incident can't become everyone's incident.",
-      },
-    ],
-    challenges: [
-      {
-        title: "Exactly-once is a lie",
-        body: "We accepted at-least-once delivery and made inserts idempotent with ReplacingMergeTree and deterministic event IDs.",
-      },
-      {
-        title: "Cardinality explosions",
-        body: "A guardrail rejects new label combinations above a per-tenant budget and surfaces the offending label in the UI instead of silently dropping data.",
-      },
-      {
-        title: "Cold queries",
-        body: "Older partitions moved to object storage with a query planner that warns before scanning more than 30 days.",
-      },
-    ],
-    snippet: {
-      lang: "go",
-      file: "ingest/batcher.go",
-      code: `func (b *Batcher) Run(ctx context.Context) {
-\tticker := time.NewTicker(250 * time.Millisecond)
-\tdefer ticker.Stop()
-\tfor {
-\t\tselect {
-\t\tcase ev := <-b.in:
-\t\t\tb.buf = append(b.buf, ev)
-\t\t\tif len(b.buf) >= b.max { b.flush(ctx) }
-\t\tcase <-ticker.C:
-\t\t\tb.flush(ctx)
-\t\tcase <-ctx.Done():
-\t\t\tb.flush(context.Background())
-\t\t\treturn
-\t\t}
-\t}
-}`,
-    },
-  },
-  {
-    slug: "kirim",
-    name: "Kirim",
-    tagline: "Last-mile delivery tracking with a driver app that works offline",
-    summary:
-      "Kirim connects merchants, dispatchers and drivers for same-day deliveries across Greater Jakarta. I built the routing API and the offline-first driver app.",
-    category: "Mobile",
-    year: 2024,
-    client: "Kirim Logistics",
-    role: "Backend & mobile engineer",
-    duration: "18 months",
-    team: "7 engineers",
-    status: "Acquired",
-    stack: ["NestJS", "PostgreSQL", "PostGIS", "React Native", "Expo", "SQLite", "Redis", "GCP"],
-    links: { live: "https://example.com" },
-    theme: { bg: "#7A3B1E", ink: "#FFFFFF", accent: "#FDBA74", soft: "#FFF1E6" },
-    cover: "map",
-    metrics: [
-      { value: "38k", label: "Deliveries / day" },
-      { value: "2M", label: "GPS pings / day" },
-      { value: "−23%", label: "Avg. route distance" },
-      { value: "99.2%", label: "Proof-of-delivery sync" },
-    ],
-    architecture: [
-      { layer: "Driver app", items: ["React Native + Expo", "SQLite outbox", "Background location"] },
-      { layer: "API", items: ["NestJS modules", "REST + webhooks", "JWT device auth"] },
-      { layer: "Routing", items: ["PostGIS clustering", "VRP solver worker", "ETA model"] },
-      { layer: "Data", items: ["PostgreSQL + PostGIS", "Redis geo index", "BigQuery export"] },
-    ],
-    sections: [
-      {
-        heading: "The problem",
-        body: "Drivers lose signal in parking basements and narrow alleys, exactly where deliveries happen. The old app failed silently, so proof-of-delivery photos vanished and customers called support asking where their package was.",
-      },
-      {
-        heading: "Offline first, not offline maybe",
-        body: "Every action in the driver app writes to a local SQLite outbox first and syncs in order when the network returns. The UI never waits on the server; it shows a small sync badge instead. Conflicts are resolved by the server using vector clocks per delivery.",
-      },
-      {
-        heading: "Smarter batches",
-        body: "Dispatch used to be a spreadsheet. A PostGIS clustering step groups nearby drops, then a vehicle-routing worker orders stops by time window. Average route distance fell by 23% in the first quarter.",
-      },
-      {
-        heading: "Tracking customers can trust",
-        body: "Live tracking pages read from a Redis geo index updated every 5 seconds and fall back to the ETA model when a driver goes quiet, so customers see a reasonable estimate instead of a frozen dot.",
-      },
-    ],
-    challenges: [
-      {
-        title: "Battery vs. accuracy",
-        body: "Adaptive GPS sampling — frequent while moving, sparse while parked — cut battery drain by 40% without hurting ETA accuracy.",
-      },
-      {
-        title: "Old Android devices",
-        body: "Image compression moved on-device with a size budget per photo so uploads succeed on 3G.",
-      },
-      {
-        title: "Due diligence",
-        body: "Clean module boundaries and an up-to-date OpenAPI spec made the acquisition's technical review take two weeks instead of two months.",
-      },
-    ],
-    snippet: {
-      lang: "ts",
-      file: "app/sync/outbox.ts",
-      code: `export async function enqueue(action: DriverAction) {
-  await db.runAsync(
-    "insert into outbox (id, type, payload, created_at) values (?, ?, ?, ?)",
-    [action.id, action.type, JSON.stringify(action.payload), Date.now()],
-  );
-  scheduleSync(); // drains in order once the network is back
-}`,
-    },
-  },
-  {
-    slug: "lumen",
-    name: "Lumen Commerce",
-    tagline: "A headless storefront that loads before you blink",
-    summary:
-      "Lumen is a headless commerce storefront for an independent homeware brand. I rebuilt it on a modern stack, focusing on speed, search, and a checkout that never surprises the buyer.",
+      "iTECH sells computer accessories to retail buyers and to resellers on different terms. I'm building its own commerce channel on MedusaJS and Next.js: a storefront, an admin dashboard, a sales app and a delivery app, connected to the company's existing ERP. It started as my undergraduate thesis and now runs in staging.",
     category: "E-commerce",
-    year: 2025,
-    client: "Lumen Home Goods",
-    role: "Solo full stack developer",
-    duration: "5 months",
-    team: "Me + 1 designer",
-    status: "Live",
-    stack: ["Next.js", "Medusa", "PostgreSQL", "Meilisearch", "Stripe", "Cloudinary", "Vercel"],
-    links: { live: "https://example.com", repo: "https://github.com/" },
-    theme: { bg: "#8A4F45", ink: "#FFFFFF", accent: "#F8C9B8", soft: "#FBEFEA" },
+    year: 2026,
+    client: "PT Inovasi Teknologi Cemerlang (my employer)",
+    role: "Full-stack developer",
+    duration: "Ongoing",
+    team: "Solo developer",
+    status: "Staging",
+    stack: ["MedusaJS", "Next.js", "TypeScript", "PostgreSQL", "Redis", "Centrifugo", "Cloudflare R2", "Nginx", "PM2"],
+    links: { live: "https://itech-dev.store/", liveLabel: "Staging storefront", paper: "https://ipssj.com/index.php/ojs/article/view/2173" },
+    confidential: "Source code is private: this is a company system.",
+    theme: { bg: "#123B6D", ink: "#FFFFFF", accent: "#5FB3FF", soft: "#E6F1FF" },
     cover: "shop",
     metrics: [
-      { value: "+31%", label: "Conversion rate" },
-      { value: "0.9s", label: "LCP on 4G" },
-      { value: "40ms", label: "Search response" },
-      { value: "100", label: "Accessibility score" },
+      { value: "4", label: "Progressive web apps" },
+      { value: "3", label: "Customer segments with their own pricing" },
+      { value: "963", label: "Commits, Aug to Dec 2026" },
+      { value: "28/28", label: "Black-box scenarios passed (thesis version)" },
     ],
     architecture: [
-      { layer: "Storefront", items: ["Next.js + RSC", "Edge caching", "Image CDN"] },
-      { layer: "Commerce", items: ["Medusa modules", "Inventory sync", "Promotions engine"] },
-      { layer: "Search", items: ["Meilisearch", "Typo tolerance", "Faceted filters"] },
-      { layer: "Payments", items: ["Stripe Payment Element", "Webhooks", "Idempotent orders"] },
+      { layer: "Apps", items: ["Customer storefront", "Admin dashboard", "Sales app", "Delivery app"] },
+      { layer: "Commerce core", items: ["MedusaJS modules", "REST APIs", "Role-based access"] },
+      { layer: "Data", items: ["PostgreSQL", "Redis", "Centrifugo realtime", "Cloudflare R2 files"] },
+      { layer: "Integrations", items: ["Java desktop ERP", "Ginee product data", "Midtrans, Biteship", "Resend, Google login"] },
     ],
     sections: [
       {
         heading: "The problem",
-        body: "The old theme-based store took six seconds to show a product on mobile, search returned nothing for small typos, and shipping costs appeared only at the last step — the moment most buyers left.",
+        body: "Retail customers bought through marketplaces, while resellers ordered and negotiated prices by hand. The company depended on third-party channels, and pricing, order tracking and customer data were spread across tools. The goal was one commerce channel the company owns, that treats a walk-in buyer and a long-time dealer differently without two separate systems.",
       },
       {
-        heading: "Static where possible, dynamic where needed",
-        body: "Product pages are prerendered and revalidated on inventory webhooks; only price and stock stream in dynamically. The result is a page that feels instant while staying accurate.",
+        heading: "One catalog, three kinds of customer",
+        body: "Customers are B2C buyers, Dealers or Master Dealers. Prices depend on who is asking: role-based prices, customer-specific negotiated prices, dealer levels and Master Dealer cashback, on top of promotions, flash sales, bundles, free gifts and pre-orders. All of it lives in the commerce core, so every app shows the same price for the same customer.",
       },
       {
-        heading: "Search people can actually use",
-        body: "Meilisearch with synonyms ('couch' ↔ 'sofa') and typo tolerance replaced the default search. Zero-result searches dropped by 68%, and those that remain are logged for merchandising.",
+        heading: "Warranty without the typing",
+        body: "The old warranty page needed one manual entry per product. The new flow scans the serial number with the phone camera and registers several products in one go. It also checks whether a serial was registered before. Complaints now run inside the platform too, including product exchanges after the warehouse checks a returned item.",
       },
       {
-        heading: "A checkout without surprises",
-        body: "Delivery ranges and the full total appear on the product page. Payment failures keep the basket and explain what to do next. Orders are created with idempotency keys so double-clicks never double-charge.",
+        heading: "Sales and delivery in the field",
+        body: "The sales app covers targets, commissions, KPIs, store visits with photos, store proposals, referral codes and product recommendations straight into a customer's cart. The delivery app records photos before delivery and at handover, proof of delivery, customer chat and location, with area-based delivery fees for B2C orders.",
+      },
+      {
+        heading: "Where it stands",
+        body: "The platform runs on a Linux VPS with Nginx, PM2 and Cloudflare R2, deployed manually with GitHub CI checks. It is in staging with real product data, dummy customers and sandbox payment and shipping. It is not in production yet, so there are no sales or usage numbers to report.",
       },
     ],
     challenges: [
       {
-        title: "Inventory drift",
-        body: "Warehouse counts and web stock disagreed weekly. A reconciliation job with an audit log made the source of truth explicit.",
+        title: "Two systems of record",
+        body: "The company's Java desktop ERP already runs orders and warranty for its marketplace channels. Instead of replacing it, I built warranty and order APIs between the two, so the ERP stays the source of truth while the web channel grows.",
       },
       {
-        title: "Heavy imagery",
-        body: "Art-directed images with AVIF and blur placeholders kept the brand's photography while cutting page weight by 62%.",
+        title: "Prices that depend on who's asking",
+        body: "Segment prices, negotiated prices, cashback and promotions can all apply at once. Keeping that logic in one place in the backend, rather than in each app, is what keeps four apps consistent.",
       },
       {
-        title: "SEO migration",
-        body: "Over 900 redirects mapped and tested in CI so the relaunch kept organic traffic intact.",
+        title: "Third-party APIs change under you",
+        body: "In December 2026 Biteship started rejecting the draft-order lookup the shipping flow used with an API key. I reworked how shipments are created and cleaned up failed drafts so a retry is not blocked by a reference ID that is already taken.",
       },
     ],
-    snippet: {
-      lang: "ts",
-      file: "app/api/checkout/route.ts",
-      code: `export async function POST(req: Request) {
-  const body = CheckoutSchema.parse(await req.json());
-  const key = req.headers.get("Idempotency-Key") ?? crypto.randomUUID();
-  const order = await commerce.orders.createFromCart(body.cartId, {
-    idempotencyKey: key,
-  });
-  return Response.json({ orderId: order.id });
-}`,
-    },
   },
   {
-    slug: "taskflow",
-    name: "Taskflow",
-    tagline: "An open-source, local-first kanban board with real-time collaboration",
+    slug: "julindo-erp",
+    name: "Julindo ERP",
+    tagline: "Operations ERP for a transport and logistics company: orders, dispatch, drivers and GPS",
     summary:
-      "Taskflow is an open-source project board that works offline and syncs instantly when collaborators are online. It started as a weekend experiment with CRDTs and grew into a community project.",
-    category: "Open Source",
-    year: 2025,
-    client: "Open-source community",
-    role: "Creator & maintainer",
-    duration: "Ongoing since 2024",
-    team: "Me + 23 contributors",
-    status: "Open source",
-    stack: ["React", "Yjs", "Hono", "Cloudflare Workers", "Durable Objects", "SQLite", "Vitest"],
-    links: { repo: "https://github.com/", live: "https://example.com" },
-    theme: { bg: "#3B2A6B", ink: "#FFFFFF", accent: "#C4B5FD", soft: "#F1ECFF" },
+      "PT Julindo hauls liquid, solid and ISO Tank cargo for business customers. Its team typed every order three times and built daily reports by hand in Excel. I'm building an ERP where an order is entered once and drives everything after it: dispatch, the driver's trip, safety checks, travel allowance and reports.",
+    category: "Business systems",
+    year: 2026,
+    client: "PT Julindo (transport & logistics, Serang, Banten)",
+    role: "Freelance full-stack developer",
+    duration: "Since June, ongoing",
+    team: "Solo developer",
+    status: "Staging",
+    stack: ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "Better Auth", "Cloudflare R2", "SeeGPS API", "WebSockets"],
+    links: {},
+    confidential: "Source code and the staging environment are private: this is a client system.",
+    theme: { bg: "#7A2E0E", ink: "#FFFFFF", accent: "#FFB86B", soft: "#FFF1E6" },
+    cover: "map",
+    metrics: [
+      { value: "8", label: "Roles over one permission matrix" },
+      { value: "3", label: "Reports generated from trip data" },
+      { value: "7", label: "Delivery phases in the plan" },
+      { value: "150+", label: "Commits across two versions" },
+    ],
+    architecture: [
+      { layer: "People", items: ["Operations desk", "Driver on mobile web", "Customer portal", "Finance & HSE"] },
+      { layer: "App", items: ["Next.js 16, React 19", "Better Auth", "Permission matrix"] },
+      { layer: "Data", items: ["PostgreSQL + Prisma", "Cloudflare R2 photos", "Excel export"] },
+      { layer: "Live", items: ["SeeGPS fleet API", "Realtime notifications", "Chat"] },
+    ],
+    sections: [
+      {
+        heading: "The problem",
+        body: "Marketing typed one order into three places: the transport system, an Excel delivery report and the accounting software. Daily monitoring and route reports were assembled by hand from data that already existed. Travel allowance and petty cash lived in separate spreadsheets, and HR cross-checked everything manually before payroll.",
+      },
+      {
+        heading: "Enter it once",
+        body: "A customer or operator creates the order. The operator assigns a truck, a driver and the travel allowance. The driver runs the trip from a phone: accept the assignment, pre-trip vehicle inspection (P2H), health declaration, odometer, loading, proof of delivery. The customer follows the timeline, photos, live map and chat. Reports are a by-product of those steps.",
+      },
+      {
+        heading: "Safety gates before departure",
+        body: "The PRD sets hard gates: the Depart button only unlocks when the driver has accepted the job, today's inspection passed with no open findings, the health declaration is in, the travel allowance has been paid out and vehicle and driver documents are valid. Some gates allow a written exemption by someone with approval rights; the allowance gate has none.",
+      },
+      {
+        heading: "Money with a paper trail",
+        body: "Travel allowance is calculated from the route tariff, approved by Finance and handed over against a six-digit code from the driver's phone. Settling it against toll and fuel receipts after the trip is the next phase. The accounting software stays; the ERP is designed to export to it, not replace it.",
+      },
+      {
+        heading: "Where it stands",
+        body: "The first version (June to September 2026) proved the flow. I then rebuilt it in phases from a written PRD and decision log, using the old version as reference only. Core operations run in staging; finance, invoicing, payroll and workshop modules are next.",
+      },
+    ],
+    challenges: [
+      {
+        title: "Eight roles, one small company",
+        body: "People wear several hats, so a role is a permission template over modules (view, create, edit, delete, approve) and one user can hold several. Manager versus staff is an approval right, not a new role.",
+      },
+      {
+        title: "Vendor GPS quirks",
+        body: "The fleet GPS vendor returns positions per device IMEI and reports times in UTC. Matching devices to trucks and reading vendor timestamps correctly was needed before the live map and trip trails could be trusted.",
+      },
+      {
+        title: "Rebuild or patch",
+        body: "Version 2 worked but had grown around early guesses. Writing the PRD first and rebuilding phase by phase made each phase usable on its own before the next one started.",
+      },
+    ],
+  },
+  {
+    slug: "ludochi",
+    name: "LuDo-Chi",
+    tagline: "Ordering platform for a donut and mochi bakery: customer app, owner dashboard and cashier POS",
+    summary:
+      "LuDo-Chi sells donuts, bomboloni and mochi bread. I'm designing and building its ordering platform: a mobile-first customer PWA with table QR ordering, an owner dashboard and a tablet cashier, all served from one Next.js codebase. It's in development and not live yet.",
+    category: "F&B ordering",
+    year: 2026,
+    client: "LuDo-Chi (bakery)",
+    role: "Freelance full-stack developer & UI/UX designer",
+    duration: "Ongoing",
+    team: "Solo developer",
+    status: "In development",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Tailwind CSS", "shadcn/ui", "Vitest"],
+    links: {},
+    confidential: "Source code is private: this is a client project.",
+    theme: { bg: "#5B3A8C", ink: "#FFFFFF", accent: "#FFC857", soft: "#F3ECFF" },
     cover: "kanban",
     metrics: [
-      { value: "6.4k", label: "GitHub stars" },
-      { value: "23", label: "Contributors" },
-      { value: "<50ms", label: "Sync latency (same region)" },
-      { value: "100%", label: "Usable offline" },
+      { value: "3", label: "Apps from one codebase" },
+      { value: "83", label: "Commits, Nov to Dec 2026" },
+      { value: "1", label: "QR code per table" },
+      { value: "0", label: "Installs needed (PWA)" },
     ],
     architecture: [
-      { layer: "Client", items: ["React", "Yjs document", "IndexedDB persistence"] },
-      { layer: "Sync", items: ["WebSocket provider", "Awareness (cursors)", "Snapshots"] },
-      { layer: "Edge", items: ["Hono on Workers", "Durable Object per board", "Auth tokens"] },
-      { layer: "Storage", items: ["D1 / SQLite", "R2 attachments", "Version history"] },
+      { layer: "Customer", items: ["Mobile PWA", "Desktop landing", "Table QR ordering"] },
+      { layer: "Staff", items: ["Owner dashboard", "Tablet cashier (POS)", "PIN sign-in"] },
+      { layer: "Server", items: ["Next.js on a VPS", "Subdomain routing", "OTP sign-in"] },
+      { layer: "Data", items: ["PostgreSQL", "Drizzle ORM", "Order status"] },
     ],
     sections: [
       {
-        heading: "Why another kanban board?",
-        body: "Most boards stop working the moment Wi-Fi drops, and the self-hosted ones are heavy. Taskflow aims to be the board you can run on a free tier and still use on a plane.",
+        heading: "The brief",
+        body: "A small bakery needed customers to order from their phones, at home or at a table, and staff to see and handle those orders without juggling chat messages. The owner also wanted one place to manage the menu and see what's selling.",
       },
       {
-        heading: "Local-first with CRDTs",
-        body: "Each board is a Yjs document persisted to IndexedDB. Edits apply locally and merge automatically when peers reconnect — no 'someone else edited this card' dialogs.",
+        heading: "Customer app",
+        body: "Menu and product pages, cart, checkout and order tracking, saved addresses and guest ordering. Customers sign in with their WhatsApp number and a one-time code. Scanning the QR code on a table ties the order to that table, and the app knows when the outlet is closed.",
       },
       {
-        heading: "One Durable Object per board",
-        body: "A Cloudflare Durable Object holds each board's live session, relays updates and snapshots state to SQLite every few seconds. It scales to zero when nobody is looking.",
+        heading: "Cashier and owner",
+        body: "The cashier runs on a landscape tablet: staff sign in with a PIN, handle incoming orders, check stock and look up history. The owner dashboard manages the menu and operations.",
       },
       {
-        heading: "Community",
-        body: "Clear contribution guides, good-first-issue labels and a 24-hour review promise helped grow the project to 23 contributors. Releases are automated with changesets.",
+        heading: "Design as part of the job",
+        body: "I also designed the interface and the visual assets: menu category icons, product imagery and the LuDo-Chi owl mascot with poses for onboarding.",
       },
     ],
     challenges: [
       {
-        title: "Ordering cards",
-        body: "Fractional indexing keeps card order stable under concurrent moves without renumbering the whole column.",
+        title: "Three apps, one process",
+        body: "Customer app, owner dashboard and cashier are served from one Next.js process on their own subdomains. Sessions are scoped per subdomain, and the internal areas send noindex so they never show up in search.",
       },
       {
-        title: "Document growth",
-        body: "Periodic snapshots and garbage collection keep long-lived boards under 200KB.",
+        title: "Guests and members",
+        body: "Many customers just want to order once. Guest checkout stays first-class, and signing in with a phone number is an option that adds history and saved addresses, not a gate.",
       },
       {
-        title: "Testing merges",
-        body: "Property-based tests simulate thousands of random concurrent edits to prove every replica converges.",
+        title: "Earlier versions",
+        body: "The first iterations used a MedusaJS backend with separate admin and cashier apps. The current build brings them together in one Next.js app with Drizzle and PostgreSQL, which also made the subdomain setup above possible.",
+      },
+    ],
+  },
+  {
+    slug: "relax-travel",
+    name: "Relax Travel",
+    tagline: "UI/UX and a frontend PWA demo for a tour and travel agency",
+    summary:
+      "For a travel agency client I designed the brand and interface, then built a frontend demo that feels like a native app on a phone and becomes a full website on desktop. All data is dummy: there are no real bookings or payments.",
+    category: "UI/UX & frontend",
+    year: 2026,
+    client: "Relax Travel (travel agency)",
+    role: "UI/UX designer & frontend developer",
+    duration: "December",
+    team: "Solo",
+    status: "Demo",
+    stack: ["React", "Vite", "TypeScript", "Tailwind CSS", "Zustand", "React Router", "Motion", "PWA"],
+    links: {},
+    theme: { bg: "#0E6E6E", ink: "#FFFFFF", accent: "#FFD166", soft: "#E3F7F5" },
+    cover: "calendar",
+    metrics: [
+      { value: "36", label: "Destination illustrations" },
+      { value: "2", label: "Layouts: phone app and desktop site" },
+      { value: "~100 → 8.7 MB", label: "Images after WebP compression" },
+      { value: "0", label: "Backend: all data is dummy" },
+    ],
+    architecture: [
+      { layer: "Screens", items: ["Onboarding, sign-in", "Tour packages", "Flights, hotels, services"] },
+      { layer: "Booking flow", items: ["Schedule & guests", "Checkout & promo code", "E-voucher with QR"] },
+      { layer: "State", items: ["Zustand + persist", "Favourites, orders"] },
+      { layer: "Delivery", items: ["vite-plugin-pwa", "WebP images", "Lazy-loaded routes"] },
+    ],
+    sections: [
+      {
+        heading: "Design first",
+        body: "I designed the logo and a landscape variant, the mobile app and desktop landing page, tour category and navigation icons, and an illustration series for Indonesian and international destinations.",
+      },
+      {
+        heading: "A demo you can hold",
+        body: "On a phone it opens with a splash and onboarding, then a home screen with bottom navigation. On desktop the same routes become a website with a top navigation. The booking flow goes from a package to schedule and guests, checkout with a promo code, a payment countdown and an e-voucher with a QR code.",
+      },
+      {
+        heading: "What it is not",
+        body: "There is no backend, no real availability and no payment provider. It is a clickable demo of the experience, nothing more.",
+      },
+    ],
+    challenges: [
+      {
+        title: "Heavy images",
+        body: "The original destination images were about 2.8 MB each. Two WebP sizes plus blurred placeholders brought the set from roughly 100 MB to 8.7 MB.",
+      },
+      {
+        title: "App on phone, site on desktop",
+        body: "One set of routes and components serves both: bottom navigation and sheets on small screens, a top navigation and wider layouts on large ones.",
+      },
+      {
+        title: "Believable without a server",
+        body: "Sign-in, favourites and orders persist in local storage, so the demo behaves like a real app across reloads while staying obviously dummy data.",
+      },
+    ],
+  },
+  {
+    slug: "price-monitor",
+    name: "Price Monitor",
+    tagline: "Personal tools that track marketplace prices, discounts and stock over time",
+    summary:
+      "I wanted to know whether a marketplace discount is real or the price was just raised first. These personal tools record the catalogs of stores I choose, keep every change in PostgreSQL and show it on a dashboard: price drops and rises, discounts starting and ending, items going out of stock and coming back.",
+    category: "Data & automation",
+    year: 2026,
+    client: "Personal project",
+    role: "Developer",
+    duration: "September to October",
+    team: "Solo",
+    status: "Personal tool",
+    stack: ["Python", "PostgreSQL", "React", "Vite", "shadcn/ui", "Chrome extension (MV3)"],
+    links: {},
+    theme: { bg: "#1E5631", ink: "#FFFFFF", accent: "#9BE15D", soft: "#EAF7E3" },
+    cover: "chart",
+    metrics: [
+      { value: "8", label: "Kinds of change recorded" },
+      { value: "2", label: "Marketplaces covered" },
+      { value: "1", label: "Local server per tool" },
+      { value: "On demand", label: "Syncs run only when I press sync" },
+    ],
+    architecture: [
+      { layer: "Collect", items: ["Catalog sync per store", "Browser extension (passive)"] },
+      { layer: "Detect", items: ["Compare with last sync", "Record change events"] },
+      { layer: "Store", items: ["PostgreSQL", "Price history", "Lowest / highest seen"] },
+      { layer: "Show", items: ["React dashboard", "Filters, CSV export"] },
+    ],
+    sections: [
+      {
+        heading: "Why",
+        body: "Strike-through prices don't tell you much on their own. A history does: if the price went up a week before the discount, the discount isn't real. I built these tools for my own research and to practise data collection, change detection and dashboards.",
+      },
+      {
+        heading: "Store catalog monitor",
+        body: "A local Python server syncs the full catalog of stores I add. Large stores are split into price-range segments so each request stays small. Every sync compares each product with the last one and records an event when something changed, plus a history row for charts.",
+      },
+      {
+        heading: "Browser extension",
+        body: "A Chrome extension reads product data from responses the page has already loaded while I browse, without making extra requests, sends it to a local server and scores the trend of each product right under its card.",
+      },
+    ],
+    challenges: [
+      {
+        title: "Real drop or fake discount",
+        body: "Keeping the lowest and highest price ever seen per product makes it easy to flag a 'discount' that is still above the usual price.",
+      },
+      {
+        title: "Big catalogs",
+        body: "Search results are capped per query, so the sync splits a store into price ranges with geometric steps and keeps splitting a range until every product fits.",
+      },
+      {
+        title: "Being a polite client",
+        body: "Syncs run only when I start them, there is no schedule, and the extension never sends requests of its own. The data stays on my machine for personal use.",
       },
     ],
     snippet: {
-      lang: "ts",
-      file: "worker/board.ts",
-      code: `export class Board extends DurableObject {
-  doc = new Y.Doc();
-
-  async webSocketMessage(ws: WebSocket, msg: ArrayBuffer) {
-    Y.applyUpdate(this.doc, new Uint8Array(msg));
-    for (const peer of this.ctx.getWebSockets()) {
-      if (peer !== ws) peer.send(msg);
-    }
-    this.scheduleSnapshot();
-  }
-}`,
+      lang: "py",
+      file: "server/db.py (shortened)",
+      code: `for b in baris:
+    pid = b["product_id"]
+    l = lama.get(pid)
+    if l is None:
+        riwayat.append((pid, b["harga"], b["harga_coret"], b["stok"], b["terjual"]))
+        if catat_baru:
+            _peristiwa(peristiwa, sync_id, shop_id, pid, "baru", None, b["harga"])
+    else:
+        _, h_lama, coret_lama, stok_lama, terjual_lama, hilang, diskon_lama = l
+        if b["harga"] != h_lama:
+            jenis = "harga_turun" if b["harga"] < h_lama else "harga_naik"
+            _peristiwa(peristiwa, sync_id, shop_id, pid, jenis, h_lama, b["harga"])
+        if b["harga_coret"] and not coret_lama:
+            _peristiwa(peristiwa, sync_id, shop_id, pid, "diskon_mulai", None, b["diskon"])
+        elif coret_lama and not b["harga_coret"]:
+            _peristiwa(peristiwa, sync_id, shop_id, pid, "diskon_selesai", diskon_lama, None)
+        if stok_lama and b["stok"] == 0:
+            _peristiwa(peristiwa, sync_id, shop_id, pid, "habis", stok_lama, 0)
+        elif stok_lama == 0 and b["stok"]:
+            _peristiwa(peristiwa, sync_id, shop_id, pid, "restok", 0, b["stok"])
+        # ...plus history rows and the "back again" event`,
     },
   },
   {
-    slug: "klinikplus",
-    name: "Klinik+",
-    tagline: "Appointments, queues and patient records for neighbourhood clinics",
+    slug: "cryptography-app",
+    name: "Client-side Cryptography",
+    tagline: "A browser app that encrypts text with Caesar, Vigenère and AES, with an AI tutor",
     summary:
-      "Klinik+ helps small clinics replace paper queues with online booking, a live waiting-room display and secure patient records. I designed the data model and built most of the platform.",
-    category: "HealthTech",
-    year: 2023,
-    client: "Klinik+ (bootstrapped)",
-    role: "Full stack engineer",
-    duration: "9 months",
-    team: "2 engineers, 1 designer",
-    status: "Live",
-    stack: ["NestJS", "GraphQL", "React", "PostgreSQL", "Prisma", "Redis", "Docker", "WhatsApp API"],
-    links: { live: "https://example.com" },
-    theme: { bg: "#0F4C5C", ink: "#FFFFFF", accent: "#99F6E4", soft: "#E6FAF7" },
-    cover: "calendar",
+      "An academic project I led with three classmates and published as first author. The app encrypts and decrypts text entirely in the browser with two classical ciphers and AES-256, shows how each step works, and includes an AI assistant that explains cryptography concepts.",
+    category: "Research",
+    year: 2025,
+    client: "Universitas Bina Sarana Informatika",
+    role: "Team lead & web developer",
+    duration: "May to July",
+    team: "4 students",
+    status: "Published",
+    stack: ["JavaScript", "Alpine.js", "Tailwind CSS", "CryptoJS", "Gemini Flash"],
+    links: { paper: "https://cibangsa.com/index.php/kohesi/article/view/4400" },
+    theme: { bg: "#2B2D42", ink: "#FFFFFF", accent: "#EF8354", soft: "#ECEDF3" },
+    cover: "invoice",
     metrics: [
-      { value: "120", label: "Clinics onboarded" },
-      { value: "−46%", label: "Average wait time" },
-      { value: "85k", label: "Bookings / month" },
-      { value: "AES-256", label: "Records encrypted" },
+      { value: "3", label: "Algorithms: Caesar, Vigenère, AES-256" },
+      { value: "4", label: "Team members, led by me" },
+      { value: "20+", label: "Questions used to test the AI tutor" },
+      { value: "1", label: "Published paper, first author" },
     ],
     architecture: [
-      { layer: "Web", items: ["React booking flow", "Waiting-room display", "Admin console"] },
-      { layer: "API", items: ["NestJS + GraphQL", "Role-based access", "Audit trail"] },
-      { layer: "Messaging", items: ["WhatsApp reminders", "Queue notifications", "Retry policies"] },
-      { layer: "Data", items: ["PostgreSQL", "Field-level encryption", "Daily encrypted backups"] },
+      { layer: "Interface", items: ["Tabs per algorithm", "Step visualisation", "Copy & download"] },
+      { layer: "Crypto", items: ["Caesar, Vigenère (custom)", "AES-256-CBC (CryptoJS)"] },
+      { layer: "Tutor", items: ["Embedded Gemini Flash", "Question shortcuts"] },
+      { layer: "Hosting", items: ["Static site", "Shared hosting"] },
     ],
     sections: [
       {
-        heading: "The problem",
-        body: "Patients queued outside before opening hours to get a number. Clinics had no idea how busy the day would be, and paper records made follow-ups unreliable.",
+        heading: "Goal",
+        body: "Make encryption tangible for students: type a message, pick an algorithm and a key, and watch the result, all without sending the text to a server.",
       },
       {
-        heading: "A queue you can watch from home",
-        body: "Bookings create a slot; arrivals join a live queue. Patients get a WhatsApp message when they are three people away, so they can wait at home instead of in a crowded room.",
+        heading: "What I did",
+        body: "I led the group and owned the concept, system analysis, frontend and UI, the Caesar and Vigenère implementations, the AES integration, the AI assistant, testing and deployment, and I led the writing of the paper.",
       },
       {
-        heading: "Privacy as a feature",
-        body: "Medical notes are encrypted at the field level with per-clinic keys, every read is written to an append-only audit log, and staff roles limit who can see what.",
-      },
-      {
-        heading: "Works on clinic hardware",
-        body: "The waiting-room display runs on a cheap Android TV stick and recovers automatically after power cuts — a surprisingly common requirement.",
+        heading: "Testing",
+        body: "We used manual black-box testing: Caesar with ten sample strings, the AI assistant with more than twenty general questions, across Chrome, Firefox and Edge.",
       },
     ],
     challenges: [
       {
-        title: "No-shows",
-        body: "Smart reminders and one-tap rescheduling reduced no-shows from 22% to 9%.",
+        title: "Local by design",
+        body: "Encryption and decryption run in the browser. The AI assistant is a separate, third-party service, so the app never claims to be fully offline.",
       },
       {
-        title: "Unreliable internet",
-        body: "Reception can keep checking patients in offline; the queue reconciles when the connection returns.",
+        title: "Classical ciphers are for learning",
+        body: "Caesar and Vigenère are there to teach the idea, not to protect real data. AES-256 is the option for that.",
       },
       {
-        title: "Onboarding",
-        body: "A CSV importer with validation previews let clinics migrate years of records in an afternoon.",
+        title: "Small scope, stated honestly",
+        body: "Text only, three algorithms, no accounts or history, and no formal security audit.",
       },
     ],
-    snippet: {
-      lang: "ts",
-      file: "queue/queue.resolver.ts",
-      code: `@Subscription(() => QueueState, {
-  filter: (payload, vars) => payload.clinicId === vars.clinicId,
-})
-queueUpdated(@Args("clinicId") clinicId: string) {
-  return this.pubSub.asyncIterableIterator(\`queue:\${clinicId}\`);
-}`,
-    },
   },
 ];
 

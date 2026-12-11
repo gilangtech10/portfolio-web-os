@@ -9,6 +9,9 @@ export type Block =
 
 export type CoverKind = "invoice" | "chart" | "map" | "shop" | "kanban" | "calendar";
 
+/** Where a project really is. Never call something live that isn't. */
+export type ProjectStatus = "Staging" | "In development" | "Demo" | "Published" | "Personal tool";
+
 export interface Project {
   slug: string;
   name: string;
@@ -20,16 +23,21 @@ export interface Project {
   role: string;
   duration: string;
   team: string;
-  status: "Live" | "Open source" | "Acquired" | "Internal";
+  status: ProjectStatus;
   stack: string[];
-  links: { live?: string; repo?: string };
+  /** `liveLabel` names what the live link is (e.g. "Staging site", "Demo"). */
+  links: { live?: string; liveLabel?: string; repo?: string; paper?: string };
+  /** Shown when the source can't be shared, e.g. company or client code. */
+  confidential?: string;
   theme: { bg: string; ink: string; accent: string; soft: string };
   cover: CoverKind;
+  /** Documented scope facts (counts, sizes), not invented impact numbers. */
   metrics: { value: string; label: string }[];
   architecture: { layer: string; items: string[] }[];
   sections: { heading: string; body: string }[];
   challenges: { title: string; body: string }[];
-  snippet: { lang: string; file: string; code: string };
+  /** Only for code Gilang owns and may publish. */
+  snippet?: { lang: string; file: string; code: string };
 }
 
 export interface Article {

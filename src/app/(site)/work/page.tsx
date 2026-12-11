@@ -15,7 +15,7 @@ export default function WorkPage() {
       <Kicker>Projects / Selected work</Kicker>
       <h1 className="mt-3 max-w-3xl text-5xl font-bold tracking-tight md:text-6xl">Work, explained through decisions.</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-        Six products built end to end: data model, API, interface and infrastructure. Each case study covers the problem, the architecture and the trade-offs.
+        Commerce, ERP and ordering systems I&apos;m building, plus a personal tool and a research project. Each case study says what state the project is in, what I built and the trade-offs.
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
