@@ -19,7 +19,7 @@ function appLabel(w: Win) {
     const t = appMeta[w.id as AppId].title;
     return t === "System Settings" ? "Settings" : t;
   }
-  return w.title.split(" — ")[0];
+  return w.title.split(" · ")[0];
 }
 
 /**

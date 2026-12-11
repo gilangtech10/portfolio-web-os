@@ -145,7 +145,7 @@ export function TerminalApp({ win }: { win: Win }) {
           )),
         );
       case "whoami":
-        return print(`${profile.name} — ${profile.role}, ${profile.location}.`, <span className={dim}>{profile.headline}</span>);
+        return print(`${profile.name}, ${profile.role}, ${profile.location}.`, <span className={dim}>{profile.headline}</span>);
       case "about":
         return print(profile.bio[0], profile.bio[1]);
       case "neofetch":
@@ -191,7 +191,7 @@ export function TerminalApp({ win }: { win: Win }) {
           ...articles.map((a) => (
             <div key={a.slug}>
               <span className={dim}>{a.date} </span>
-              <span className={accentText}>{a.slug}</span> — {a.title}
+              <span className={accentText}>{a.slug}</span>  {a.title}
             </div>
           )),
           <span className={dim}>Run `read &lt;slug&gt;` to open one.</span>,
@@ -251,7 +251,7 @@ export function TerminalApp({ win }: { win: Win }) {
       case "cat": {
         if (arg === "resume.pdf") {
           os.open("resume");
-          return print(<span className={dim}>Binary file — opened Résumé instead.</span>);
+          return print(<span className={dim}>Binary file. Opened Résumé instead.</span>);
         }
         const f = FILES[arg];
         if (!f) return print(<span className="text-[#ff453a]">cat: {arg || "(missing file)"}: No such file or directory</span>);
@@ -271,7 +271,7 @@ export function TerminalApp({ win }: { win: Win }) {
       case "sudo":
         return print(<span className="text-[#ff453a]">Nice try. This incident will be reported to /dev/null.</span>);
       case "rm":
-        return print(<span className="text-[#ff453a]">rm: permission denied — the portfolio stays.</span>);
+        return print(<span className="text-[#ff453a]">rm: permission denied. The portfolio stays.</span>);
       case "coffee":
         return print("☕ Brewing… done. Productivity +12%.");
       default:

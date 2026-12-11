@@ -73,7 +73,7 @@ export function ProjectDetail({ project, footer, compact = false }: { project: P
       <section className="mt-12 space-y-10">
         {project.sections.map((s, i) => (
           <div key={s.heading} className="grid gap-2 md:grid-cols-[140px_1fr] md:gap-8">
-            <div className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")} —</div>
+            <div className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")} /</div>
             <div>
               <h2 className="text-xl font-bold tracking-tight text-fg">{s.heading}</h2>
               <p className="selectable mt-2 leading-relaxed text-fg/80">{s.body}</p>

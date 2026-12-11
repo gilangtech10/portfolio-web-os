@@ -66,7 +66,7 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
           case "quote":
             return (
               <blockquote key={i} className="my-8 border-l-2 border-accent pl-5 text-xl font-medium leading-snug tracking-tight text-fg">
-                “{b.text}”{b.cite && <cite className="mt-2 block text-sm not-italic text-muted">— {b.cite}</cite>}
+                “{b.text}”{b.cite && <cite className="mt-2 block text-sm not-italic text-muted">{b.cite}</cite>}
               </blockquote>
             );
           case "callout":

@@ -130,7 +130,7 @@ export function SettingsApp() {
               </div>
             </Group>
             <p className="text-[12px] leading-relaxed text-muted">
-              Design rule: the shell stays restrained — app icons, case-study colours and primary actions keep their contrast. Every choice is saved on this device.
+              Design rule: the shell stays restrained: app icons, case-study colours and primary actions keep their contrast. Every choice is saved on this device.
             </p>
           </div>
         )}

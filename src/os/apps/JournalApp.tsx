@@ -8,7 +8,7 @@ import { I } from "../icons";
 
 export function openArticle(slug: string) {
   const a = getArticle(slug);
-  if (a) useOS.getState().open("article", slug, `${a.title} — Journal`);
+  if (a) useOS.getState().open("article", slug, `${a.title} · Journal`);
 }
 
 const categories = ["All", ...Array.from(new Set(articles.map((a) => a.category)))];

@@ -183,7 +183,7 @@ export function MenuBar() {
       id: "help",
       label: "Help",
       items: [
-        { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K — Spotlight · Double-click — open icons · Arrow keys on a title bar — move window · Esc — close menus" }) },
+        { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K: Spotlight · Double-click: open icons · Arrow keys on a title bar: move window · Esc: close menus" }) },
         { label: "Try the Terminal", onClick: () => os.open("terminal") },
         "sep",
         { label: `Contact ${profile.firstName}`, onClick: () => os.open("mail", "compose:") },
@@ -197,7 +197,7 @@ export function MenuBar() {
     "aria-expanded": open === id,
   });
 
-  const temp = weather ? `${weather.temp}°` : "—°";
+  const temp = weather ? `${weather.temp}°` : "--°";
 
   return (
     <header
@@ -373,7 +373,7 @@ export function MenuBar() {
                 {formatTime(now)}
               </>
             ) : (
-              "—:—"
+              "--:--"
             )}
           </button>
           {open === "clock" && now && (

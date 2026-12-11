@@ -125,7 +125,7 @@ export function MailApp({ win }: { win: Win }) {
             {composing && <option value="">New message</option>}
             {inbox.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.from} — {m.subject}
+                {m.from} · {m.subject}
               </option>
             ))}
           </select>

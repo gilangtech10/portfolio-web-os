@@ -10,7 +10,7 @@ export default function Home() {
       {/* Crawlable summary for search engines and screen readers; the desktop below is the visual experience. */}
       <div className="sr-only">
         <h1>
-          {profile.name} — {profile.role}
+          {profile.name}, {profile.role}
         </h1>
         <p>{profile.shortBio}</p>
         <nav aria-label="Pages">

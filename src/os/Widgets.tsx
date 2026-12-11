@@ -273,7 +273,7 @@ function WeatherWidget() {
               <path d="M9.5.5.8 4.3l3.9 1 1 3.9z" />
             </svg>
           </div>
-          <div className="text-[42px] leading-none font-light tracking-[-0.03em]">{w ? `${w.temp}°` : "—°"}</div>
+          <div className="text-[42px] leading-none font-light tracking-[-0.03em]">{w ? `${w.temp}°` : "--°"}</div>
         </div>
         <div className="text-[11.5px] leading-[1.3]">
           <WeatherIcon code={w?.code} size={18} />

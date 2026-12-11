@@ -44,7 +44,7 @@ export function CalendarApp() {
   const iso = isoDate(y, mo, sel);
   const booking = bookings.find((b) => iso >= b.from && iso <= b.to);
   const past = y * 10000 + mo * 100 + sel < today.y * 10000 + today.mo * 100 + today.d;
-  const request = () => useOS.getState().open("mail", `compose:Booking request — ${fmt(y, mo, sel, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}`);
+  const request = () => useOS.getState().open("mail", `compose:Booking request: ${fmt(y, mo, sel, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}`);
 
   return (
     <div className="flex h-full flex-col bg-win text-fg md:flex-row">

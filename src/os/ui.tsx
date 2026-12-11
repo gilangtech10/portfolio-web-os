@@ -83,7 +83,7 @@ export function Avatar({ size = 64, className = "" }: { size?: number; className
         alt={profile.name}
         width={size}
         height={size}
-        className={`shrink-0 object-cover grayscale ${className}`}
+        className={`shrink-0 object-cover ${className}`}
         style={{ width: size, height: size, borderRadius: radius }}
       />
     );
@@ -93,7 +93,7 @@ export function Avatar({ size = 64, className = "" }: { size?: number; className
     <div
       className={`relative shrink-0 overflow-hidden ${className}`}
       style={{ width: size, height: size, borderRadius: radius, background: "radial-gradient(90% 80% at 35% 25%, #8a8a8e 0%, #4a4a4e 45%, #1c1c1e 100%)" }}
-      aria-label={`${profile.name} — portrait placeholder`}
+      aria-label={`${profile.name}, portrait placeholder`}
       role="img"
     >
       <svg viewBox="14 16 72 72" width={size} height={size} className="absolute inset-0" aria-hidden>

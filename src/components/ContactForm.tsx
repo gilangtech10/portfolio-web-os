@@ -54,7 +54,7 @@ export function ContactForm({
       onSent?.(values, data.id);
     } catch {
       setState("error");
-      setError("Network error — check your connection and try again.");
+      setError("Network error. Check your connection and try again.");
     }
   }
 

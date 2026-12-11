@@ -925,7 +925,7 @@ export function SketchApp({ win }: { win: Win }) {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
           <div className="pointer-events-auto text-center">
             <p className="text-[28px] text-muted" style={{ fontFamily: FAMILY }}>
-              Empty board — pick a tool and start sketching
+              Empty board. Pick a tool and start sketching
             </p>
             <p className="mt-1 text-[12.5px] text-faint">Press P to draw, R for a box, N for a sticky note.</p>
             <button onClick={loadExample} className="mt-3 rounded-lg bg-hover px-3 py-1.5 text-[12.5px] font-semibold text-fg hover:bg-line">
