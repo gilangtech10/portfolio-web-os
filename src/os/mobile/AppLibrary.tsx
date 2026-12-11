@@ -12,6 +12,7 @@ import { openSearchFromTap } from "./Panels";
 /** App Library groups, like the last page of an iPhone's home screen. Every app is in exactly one. */
 const GROUPS: { name: string; apps: AppId[] }[] = [
   { name: "Work", apps: ["projects", "photos", "journal", "resume"] },
+  { name: "Credentials", apps: ["research", "certificates"] },
   { name: "Get in touch", apps: ["mail", "about", "calendar"] },
   { name: "Utilities", apps: ["calculator", "clock", "weather", "maps", "settings"] },
   { name: "Creativity", apps: ["music", "sketch", "reminders", "terminal"] },
@@ -20,7 +21,7 @@ const GROUPS: { name: string; apps: AppId[] }[] = [
 // Anything added to the launcher later still shows up somewhere.
 const grouped = new Set(GROUPS.flatMap((g) => g.apps));
 const rest = launcherApps.filter((a) => !grouped.has(a));
-if (rest.length) GROUPS[2].apps.push(...rest);
+if (rest.length) GROUPS[3].apps.push(...rest);
 
 const label = (app: AppId) => (appMeta[app].title === "System Settings" ? "Settings" : appMeta[app].title);
 const open = (app: AppId, el: Element) => launch(app, el, () => useOS.getState().open(app));

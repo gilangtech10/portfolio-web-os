@@ -145,7 +145,7 @@ export function MenuBar() {
         "sep",
         { label: "Open Projects", onClick: () => os.open("projects") },
         { label: "Open Résumé", onClick: () => os.open("resume") },
-        { label: "Download CV (PDF)", onClick: () => window.open("/resume#print", "_blank") },
+        { label: "Download CV (PDF)", onClick: () => window.open(profile.resumePdf, "_blank") },
         "sep",
         { label: "Close Window", disabled: !focused, onClick: () => focused && os.close(focused.id) },
       ],
@@ -236,7 +236,7 @@ export function MenuBar() {
                 items={[
                   { heading: profile.availabilityDetail },
                   { label: "Get in touch", onClick: () => os.open("mail", "compose:Hello from your portfolio") },
-                  { label: "Download CV", onClick: () => window.open("/resume#print", "_blank") },
+                  { label: "Download CV", onClick: () => window.open(profile.resumePdf, "_blank") },
                 ]}
               />
             </div>

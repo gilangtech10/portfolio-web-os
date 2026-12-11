@@ -25,6 +25,8 @@ export const profile = {
   timezoneLabel: "GMT+7",
   coords: { lat: -6.2088, lon: 106.8456, city: "Jakarta" },
   email: "gramadhan2511@gmail.com",
+  /** Two-page résumé PDF in /public, printed from /resume. Regenerate it when the résumé changes. */
+  resumePdf: "/Gilang-Ramadhan-Resume.pdf",
   availability: "Open to opportunities",
   availabilityDetail: "Full-time at iTECH, open to conversations about new roles",
   socials: [

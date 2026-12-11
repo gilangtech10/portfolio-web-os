@@ -1,8 +1,8 @@
 import type { Experience } from "./types";
 
 // Career record taken from the private resume master (docs/, not committed).
-// Keep dates approximate where the master says so, and never add unverified items:
-// the 2018 internship and the LKIR awards stay out until they are confirmed.
+// Keep dates approximate where the master says so, and never add unverified items.
+// The 2018 internship and the 2018 LKIR award were confirmed from the original documents.
 export const experience: Experience[] = [
   {
     start: "2026",
@@ -94,6 +94,17 @@ export const experience: Experience[] = [
     highlights: ["Hardware and software troubleshooting, operating system support and basic network fixes."],
     stack: [],
   },
+  {
+    start: "Aug 2018",
+    end: "Nov 2018",
+    role: "IT Intern (vocational internship)",
+    company: "Badan Litbang SDM, Ministry of Communication and Informatics",
+    location: "Jakarta",
+    type: "Internship",
+    summary: "Four-month internship (PKL) while studying Computer and Network Engineering at SMK Negeri 54 Jakarta.",
+    highlights: [],
+    stack: [],
+  },
 ];
 
 export const skillGroups = [
@@ -120,8 +131,9 @@ export const education = [
   },
 ];
 
-/** Course completions and tests, not professional certifications. */
+/** One professional certification (BNSP), then tests and course completions. */
 export const certifications = [
+  { name: "BNSP Certificate of Competence: Intermediate Network Administrator · LSP UBSI", year: "2025" },
   { name: "TOEFL Prediction Test, 640 · UBSI Language Institute", year: "2026" },
   { name: "Code Generation and Optimization Using IBM Granite · IBM SkillsBuild", year: "2025" },
   { name: "Belajar Penggunaan Generative AI · Dicoding", year: "2025" },
@@ -129,6 +141,8 @@ export const certifications = [
   { name: "Introduction to Cybersecurity · Cisco Networking Academy", year: "2024" },
   { name: "Programming Essentials in Python (course) · Cisco Networking Academy", year: "2023" },
 ];
+
+export const awards = [{ name: "2nd place, Appropriate Technology (individual), Youth Scientific Paper Competition DKI Jakarta", year: "2018" }];
 
 export const languages = [
   { name: "Bahasa Indonesia", level: "Native" },

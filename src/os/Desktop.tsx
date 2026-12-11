@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
+import { profile } from "@/content/profile";
 import { ProjectCover } from "@/components/ProjectCover";
 import { MENUBAR_H, useOS, useSettings, wallpapers } from "./store";
 import type { AppId } from "./meta";
@@ -30,13 +31,15 @@ export const desktopItems: DesktopItem[] = [
   ...projects.map((p) => ({ id: `p:${p.slug}`, label: p.name, section: 0 as const, kind: { type: "project" as const, slug: p.slug }, href: `/work/${p.slug}` })),
   ...articles.slice(0, 3).map((a) => ({
     id: `a:${a.slug}`,
-    label: `${{ "idempotent-payment-apis": "idempotency", "postgres-rls-multi-tenant": "postgres-rls", "boring-technology-2026": "boring-tech" }[a.slug] ?? a.slug}.md`,
+    label: `${{ "shipping-api-stopped-answering": "biteship-fix", "safety-gates-trucking-erp": "safety-gates", "headless-commerce-thesis": "thesis-notes" }[a.slug] ?? a.slug}.md`,
     section: 1 as const,
     kind: { type: "article" as const, slug: a.slug },
     href: `/journal/${a.slug}`,
   })),
   { id: "app:about", label: "About Me", section: 2, kind: { type: "app", app: "about" }, href: "/about" },
-  { id: "pdf:resume", label: "Résumé.pdf", section: 2, kind: { type: "pdf" }, href: "/resume" },
+  { id: "pdf:resume", label: "Résumé.pdf", section: 2, kind: { type: "pdf" }, href: profile.resumePdf },
+  { id: "app:research", label: "Research", section: 2, kind: { type: "app", app: "research" }, href: "/research" },
+  { id: "app:certificates", label: "Certificates", section: 2, kind: { type: "app", app: "certificates" }, href: "/certificates" },
   { id: "app:mail", label: "Mail", section: 2, kind: { type: "app", app: "mail" } },
   { id: "app:terminal", label: "Terminal", section: 2, kind: { type: "app", app: "terminal" } },
   { id: "app:settings", label: "Settings", section: 2, kind: { type: "app", app: "settings" } },
@@ -64,7 +67,7 @@ export function openDesktopItem(it: DesktopItem) {
   const os = useOS.getState();
   if (it.kind.type === "project") openProject(it.kind.slug);
   else if (it.kind.type === "article") openArticle(it.kind.slug);
-  else if (it.kind.type === "pdf") os.open("resume");
+  else if (it.kind.type === "pdf") window.open(profile.resumePdf, "_blank", "noopener");
   else os.open(it.kind.app);
 }
 

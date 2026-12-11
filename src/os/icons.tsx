@@ -69,6 +69,30 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </>
     ),
   },
+  research: {
+    bg: "linear-gradient(180deg,#8E8CFF 0%,#4B3FD6 100%)",
+    glyph: (
+      <>
+        <rect x="26" y="16" width="44" height="58" rx="6" fill="#fff" />
+        {[28, 36, 44].map((y) => (
+          <rect key={y} x="33" y={y} width={y === 44 ? 18 : 30} height="3.5" rx="1.75" fill="#4B3FD6" opacity=".45" />
+        ))}
+        <circle cx="62" cy="64" r="13" fill="none" stroke="#FFD24A" strokeWidth="6" />
+        <path d="m71 73 9 9" stroke="#FFD24A" strokeWidth="7" strokeLinecap="round" />
+      </>
+    ),
+  },
+  certificates: {
+    bg: "linear-gradient(180deg,#FFC46B 0%,#E8781A 100%)",
+    glyph: (
+      <>
+        <path d="M38 58 32 84l11-6 7 9 5-27zM62 58l6 26-11-6-7 9-5-27z" fill="#C8410A" />
+        <circle cx="50" cy="44" r="24" fill="#fff" />
+        <circle cx="50" cy="44" r="16" fill="none" stroke="#E8781A" strokeWidth="4" />
+        <path d="m42 44 5.5 5.5L59 38" fill="none" stroke="#E8781A" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    ),
+  },
   mail: {
     bg: "linear-gradient(180deg,#FF7AB6 0%,#E02478 100%)",
     glyph: (
