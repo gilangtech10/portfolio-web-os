@@ -4,7 +4,7 @@ import { articles, formatDate } from "@/content/journal";
 import { Kicker } from "@/components/Rich";
 
 export const metadata: Metadata = {
-  title: "Journal — Engineering Field Notes",
+  title: "Journal · Engineering Field Notes",
   description: "Notes on APIs, databases, front-end architecture and shipping software calmly.",
 };
 

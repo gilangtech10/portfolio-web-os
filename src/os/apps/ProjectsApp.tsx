@@ -10,7 +10,7 @@ import { Segmented, Sidebar, SidebarItem, SidebarSection } from "../ui";
 
 export function openProject(slug: string) {
   const p = getProject(slug);
-  if (p) useOS.getState().open("project", slug, `${p.name} — Case Study`);
+  if (p) useOS.getState().open("project", slug, `${p.name} · Case Study`);
 }
 
 export function ProjectsApp() {

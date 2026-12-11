@@ -16,7 +16,7 @@ export const inbox: MailMessage[] = [
       "Thanks for stopping by! This portfolio works like a little computer: double-click icons on the desktop, open apps from the Dock, drag windows around, and press ⌘K (or Ctrl K) to search everything.",
       "If you're short on time, start with Projects for case studies or the Résumé. If you prefer the command line, open Terminal and type `help`.",
       "When you're ready to talk, hit Compose: the form sends straight to my inbox.",
-      `— ${profile.firstName}`,
+      profile.firstName,
     ],
     cta: { label: "Compose a message", action: "compose" },
   },

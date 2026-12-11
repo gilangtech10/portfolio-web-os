@@ -105,7 +105,7 @@ export function RemindersApp() {
           <div>
             <h2 className="text-[28px] leading-tight font-bold text-[#0a84ff]">For your visit</h2>
             <p className="text-[13px] text-muted">
-              {finished} of {SUGGESTED.length} done{finished === SUGGESTED.length ? " — thank you for looking around 🙌" : ""}
+              {finished} of {SUGGESTED.length} done{finished === SUGGESTED.length ? ". Thank you for looking around 🙌" : ""}
             </p>
           </div>
           <button onClick={() => useReminders.setState({ showDone: !showDone })} className="rounded-md px-2 py-1 text-[13px] font-medium text-accent hover:bg-hover">

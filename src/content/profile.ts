@@ -10,7 +10,7 @@ export const profile = {
   /** Short lowercase handle used for the Terminal prompt. */
   handle: "gilang",
   role: "Full-Stack Developer",
-  /** Path to a portrait in /public. Shown in black & white. Null = placeholder. */
+  /** Path to a portrait in /public, shown in colour. Null = placeholder. */
   photo: "/gilang.jpg" as string | null,
   headline: "I build web applications and business systems that solve real operational problems.",
   shortBio:

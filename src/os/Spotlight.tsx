@@ -139,7 +139,7 @@ function SpotlightPanel() {
                   } else if (e.key === "Enter") choose(results[active]);
                   else if (e.key === "Escape") setOpen(false);
                 }}
-                placeholder="Spotlight Search — projects, notes, apps…"
+                placeholder="Spotlight Search: projects, notes, apps…"
                 className="flex-1 bg-transparent text-[21px] font-light outline-none placeholder:text-faint"
                 aria-label="Search"
               />

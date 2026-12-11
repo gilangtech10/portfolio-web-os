@@ -14,7 +14,7 @@ import { launchOrigin, useTasks } from "./tasks";
 const PARALLAX = 0.3;
 
 function shortTitle(w: Win) {
-  const t = w.title.split(" — ")[0];
+  const t = w.title.split(" · ")[0];
   return t === "System Settings" ? "Settings" : t;
 }
 

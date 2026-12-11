@@ -5,7 +5,7 @@ import { PrintButton, PrintOnHash } from "./print";
 
 export const metadata: Metadata = {
   title: "Résumé",
-  description: "Experience, skills, certifications and education of a full stack developer based in Jakarta.",
+  description: "Experience, skills, education and publications of Gilang Ramadhan, full-stack developer in Jakarta.",
 };
 
 export default function ResumePage() {

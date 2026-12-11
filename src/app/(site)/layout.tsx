@@ -36,8 +36,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <footer className="no-print border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
           <div>
-            <div className="font-mono text-[11px] tracking-[0.2em] text-muted">© 2026 {profile.name.toUpperCase()} / FULL STACK PRACTICE</div>
-            <div className="mt-1 text-[12px] text-faint">Content on this site is illustrative placeholder data.</div>
+            <div className="font-mono text-[11px] tracking-[0.2em] text-muted">© 2026 {profile.name.toUpperCase()} / {profile.location.toUpperCase()}</div>
+            <div className="mt-1 text-[12px] text-faint">Project case studies and journal articles are still being written.</div>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[13px]">
             <Link href="/" className="rounded-full border border-line-strong px-3 py-1.5 text-fg hover:bg-hover">

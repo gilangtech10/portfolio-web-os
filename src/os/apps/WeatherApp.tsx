@@ -92,7 +92,7 @@ export function WeatherApp() {
             <div className="text-[30px] font-light">{w.humidity}%</div>
           </Card>
           <Card title="Local time">
-            <div className="text-[30px] font-light tabular-nums">{local ? `${local.h % 12 || 12}:${String(local.m).padStart(2, "0")}` : "—"}</div>
+            <div className="text-[30px] font-light tabular-nums">{local ? `${local.h % 12 || 12}:${String(local.m).padStart(2, "0")}` : "--"}</div>
             <div className="text-[12.5px] text-white/70">{profile.timezone.replace("_", " ")}</div>
           </Card>
           <Card title="Updated">

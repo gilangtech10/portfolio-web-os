@@ -268,7 +268,7 @@ function HomePage({ first, start, cap, apps }: { first: boolean; start: number; 
             <div className="text-[12.5px] text-white/80">{profile.role}</div>
           </div>
           <div className="text-right text-[12px] leading-tight text-white/85">
-            <div className="text-[22px] font-light">{weather ? `${weather.temp}°` : "—°"}</div>
+            <div className="text-[22px] font-light">{weather ? `${weather.temp}°` : "--°"}</div>
             {profile.coords.city}
           </div>
         </motion.button>

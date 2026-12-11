@@ -8,7 +8,7 @@ export default function NotFound() {
           <span className="size-3 rounded-full bg-[#ff5f57]" />
           <span className="size-3 rounded-full bg-[#febc2e]" />
           <span className="size-3 rounded-full bg-[#28c840]" />
-          <span className="flex-1 text-center text-[13px] font-semibold text-muted">Finder — Missing file</span>
+          <span className="flex-1 text-center text-[13px] font-semibold text-muted">Finder · Missing file</span>
         </div>
         <div className="p-8">
           <div className="font-mono text-[11px] tracking-[0.18em] text-muted">SYSTEM / FILE NOT FOUND · 404</div>

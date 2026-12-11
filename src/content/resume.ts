@@ -1,124 +1,155 @@
 import type { Experience } from "./types";
 
-// Illustrative career history — replace with your own records.
+// Career record taken from the private resume master (docs/, not committed).
+// Keep dates approximate where the master says so, and never add unverified items:
+// the 2018 internship and the LKIR awards stay out until they are confirmed.
 export const experience: Experience[] = [
   {
-    start: "2024",
+    start: "2026",
     end: "Present",
-    role: "Independent Full Stack Consultant",
-    company: "Wiratama Studio",
-    location: "Jakarta · Remote",
-    type: "Self-employed",
-    summary: "Helping seed and Series A teams ship their first reliable version — architecture, hands-on build and hiring support.",
+    role: "Full-Stack Developer",
+    company: "PT Inovasi Teknologi Cemerlang (iTECH)",
+    location: "Jakarta",
+    type: "Full-time",
+    summary:
+      "Building iTECH's B2B2C headless commerce platform, which grew out of my undergraduate research. It runs in staging with real product data and sandbox services.",
     highlights: [
-      "Led Ledgerly from empty repo to 3,000 paying workspaces.",
-      "Ran architecture reviews for 6 startups; two avoided costly rewrites.",
-      "Maintain Taskflow, an open-source local-first kanban (6.4k stars).",
+      "Built four progressive web apps on one commerce core: customer storefront, admin dashboard, sales app and delivery app.",
+      "Implemented B2C, Dealer and Master Dealer pricing, customer-specific negotiated prices, cashback, flash sales, bundles and pre-orders.",
+      "Developed warranty and order APIs for the company's existing Java desktop ERP; integrated Ginee product data, Midtrans payments and Biteship shipping.",
+      "Replaced one-by-one warranty entry with camera-based serial-number scanning and multi-product registration.",
+      "Set up PostgreSQL, Redis, Centrifugo, Nginx, PM2 and Cloudflare R2 on a Linux VPS, with GitHub CI.",
     ],
-    stack: ["Next.js", "tRPC", "PostgreSQL", "AWS"],
+    stack: ["MedusaJS", "Next.js", "TypeScript", "PostgreSQL", "Redis", "Centrifugo", "Nginx", "Cloudflare R2"],
+  },
+  {
+    start: "Jun 2026",
+    end: "Present",
+    role: "Freelance Full-Stack Developer",
+    company: "Independent",
+    location: "Jakarta",
+    type: "Freelance",
+    summary: "Business systems for clients, from requirements and UI/UX to deployment. All projects are still in development.",
+    highlights: [
+      "ERP for PT Julindo, a transport and logistics company: orders, dispatch, a driver app with pre-trip inspection and proof of delivery, and GPS fleet tracking (staging).",
+      "Designed role-based access with eight roles over a module-level permission matrix that includes approval rights.",
+      "LuDo-Chi ordering platform: customer PWA, owner dashboard and tablet cashier POS from one Next.js codebase, with QR table ordering.",
+      "UI/UX design and a frontend PWA demo for a travel agency, plus UI/UX for a restaurant ordering app.",
+    ],
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Drizzle", "Better Auth", "Cloudflare R2"],
+  },
+  {
+    start: "2021",
+    end: "2026",
+    role: "Head of IT Division",
+    company: "PT Inovasi Teknologi Cemerlang (iTECH)",
+    location: "Jakarta",
+    type: "Full-time",
+    summary: "Led the team behind after-sales service, marketplace administration and office IT.",
+    highlights: [
+      "Led about six people across marketplace administration, customer service and technical service.",
+      "Coordinated warranty claims, RMA, returns, repairs and spare parts; developed operational SOPs with the team.",
+      "Built Notion records for spare parts and repairs; analysed recurring defects and firmware issues in Excel reports.",
+      "Took part in interviews and hiring decisions, trained new staff and gave product training across departments.",
+      "Maintained office IT: computers, printers, CCTV, IP phones, switches, LAN, Wi-Fi and DHCP.",
+    ],
+    stack: [],
   },
   {
     start: "2022",
-    end: "2024",
-    role: "Senior Full Stack Engineer",
-    company: "Nusapay",
+    end: "Present",
+    role: "Independent IT Technician",
+    company: "Independent",
+    location: "Jakarta",
+    type: "Freelance",
+    summary: "Hardware and network services for individuals and small offices.",
+    highlights: [
+      "Computer and laptop diagnostics, repair and upgrades.",
+      "Network installation and troubleshooting; CCTV/NVR installation.",
+    ],
+    stack: [],
+  },
+  {
+    start: "Nov 2020",
+    end: "2021",
+    role: "Technical Product & IT Staff",
+    company: "PT Inovasi Teknologi Cemerlang (iTECH)",
     location: "Jakarta",
     type: "Full-time",
-    summary: "Payments platform for 40,000 Indonesian merchants. Owned the merchant dashboard and parts of the payment orchestration service.",
+    summary: "Technical product knowledge and after-sales support across iTECH's departments.",
     highlights: [
-      "Rebuilt the merchant dashboard in Next.js; p95 load from 4.2s to 0.9s.",
-      "Designed idempotent payment APIs — duplicate charges dropped to zero.",
-      "Mentored 5 engineers; introduced RFCs and on-call runbooks.",
+      "Handled RMA, returns, warranty claims and technical service.",
+      "Diagnosed product issues and backed up customer service with technical answers.",
     ],
-    stack: ["React", "Go", "PostgreSQL", "Kafka"],
+    stack: [],
   },
   {
-    start: "2020",
-    end: "2022",
-    role: "Full Stack Engineer",
-    company: "Pulse Analytics",
-    location: "Singapore · Remote",
+    start: "Jul 2020",
+    end: "Oct 2020",
+    role: "Computer Technician",
+    company: "Cahaya Komputer",
+    location: "Harco Mangga Dua, Jakarta",
     type: "Full-time",
-    summary: "Real-time observability start-up. Built the ingestion pipeline and live dashboards.",
-    highlights: [
-      "Migrated storage to ClickHouse: 11× cheaper, queries 100× faster.",
-      "Built a WebSocket fan-out rendering 60fps live charts.",
-      "Introduced per-tenant rate limits that ended noisy-neighbour incidents.",
-    ],
-    stack: ["Go", "ClickHouse", "React", "Kubernetes"],
-  },
-  {
-    start: "2018",
-    end: "2020",
-    role: "Backend Engineer",
-    company: "Kirim Logistics",
-    location: "Jakarta",
-    type: "Full-time",
-    summary: "Same-day delivery platform. Built routing, tracking and the offline-first driver app.",
-    highlights: [
-      "Routing service cut average route distance by 23%.",
-      "Offline-first driver app with 99.2% proof-of-delivery sync.",
-      "Handled 2M GPS events per day on a modest PostGIS cluster.",
-    ],
-    stack: ["NestJS", "PostGIS", "React Native", "Redis"],
-  },
-  {
-    start: "2017",
-    end: "2018",
-    role: "Frontend Developer",
-    company: "Studio Rana",
-    location: "Bandung",
-    type: "Full-time",
-    summary: "Digital agency building websites and web apps for local brands.",
-    highlights: [
-      "Shipped 14 client sites and 3 internal tools.",
-      "Built the studio's first component library and design tokens.",
-    ],
-    stack: ["JavaScript", "React", "Sass", "Laravel"],
-  },
-  {
-    start: "2016",
-    end: "2017",
-    role: "Software Engineering Intern",
-    company: "Tani Digital",
-    location: "Bandung",
-    type: "Internship",
-    summary: "Agri-tech start-up connecting farmers with buyers.",
-    highlights: ["Built an SMS price-alert service used by 2,000 farmers.", "Wrote the team's first automated test suite."],
-    stack: ["PHP", "MySQL", "jQuery"],
+    summary: "Repaired desktops and laptops in a retail service shop.",
+    highlights: ["Hardware and software troubleshooting, operating system support and basic network fixes."],
+    stack: [],
   },
 ];
 
 export const skillGroups = [
-  { name: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Motion", "React Native", "Accessibility"] },
-  { name: "Backend", items: ["Node.js", "NestJS", "Go", "tRPC", "GraphQL", "REST", "WebSockets"] },
-  { name: "Data", items: ["PostgreSQL", "Redis", "ClickHouse", "Prisma", "Drizzle", "Kafka", "Meilisearch"] },
-  { name: "Cloud & DevOps", items: ["AWS", "GCP", "Docker", "Kubernetes", "Terraform", "GitHub Actions", "Vercel"] },
-  { name: "Practice", items: ["System design", "Testing (Vitest, Playwright)", "Observability", "Code review", "Mentoring"] },
+  { name: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "shadcn/ui", "PWA", "Zustand"] },
+  { name: "Backend", items: ["Node.js", "MedusaJS", "REST APIs", "WebSockets", "Better Auth", "Python"] },
+  { name: "Data", items: ["PostgreSQL", "Redis", "Prisma", "Drizzle ORM", "MySQL", "Meilisearch"] },
+  { name: "Infrastructure", items: ["Linux VPS", "Nginx", "PM2", "Cloudflare R2", "GitHub Actions", "Networking", "CCTV/NVR"] },
+  { name: "Integrations", items: ["Midtrans", "Biteship", "Ginee", "SeeGPS", "Resend", "Google OAuth"] },
+  { name: "Practice", items: ["Requirements analysis", "UML & ERD", "Black-box testing & UAT", "SOPs & documentation", "Team leadership"] },
 ];
 
 export const education = [
   {
-    degree: "B.Sc. Computer Science",
-    school: "Universitas Teknologi Nusantara",
-    period: "2012 — 2016",
-    detail: "GPA 3.78 / 4.00 · Thesis: Offline synchronisation for low-connectivity mobile apps",
+    degree: "Bachelor of Information Technology (S.Kom.)",
+    school: "Universitas Bina Sarana Informatika",
+    period: "2022 – 2026",
+    detail: "GPA 3.81 / 4.00, completed while working full-time. Thesis (grade A): headless e-commerce architecture with MedusaJS for B2B2C transactions.",
+  },
+  {
+    degree: "Computer and Network Engineering (TKJ)",
+    school: "SMK Negeri 54 Jakarta",
+    period: "2017 – 2020",
+    detail: "Vocational high school: computer hardware, networking and operating systems.",
   },
 ];
 
+/** Course completions and tests, not professional certifications. */
 export const certifications = [
-  { name: "AWS Certified Solutions Architect – Associate", year: "2025" },
-  { name: "Certified Kubernetes Application Developer (CKAD)", year: "2023" },
-  { name: "Google Cloud Professional Developer", year: "2022" },
+  { name: "TOEFL Prediction Test, 640 · UBSI Language Institute", year: "2026" },
+  { name: "Code Generation and Optimization Using IBM Granite · IBM SkillsBuild", year: "2025" },
+  { name: "Belajar Penggunaan Generative AI · Dicoding", year: "2025" },
+  { name: "Exploring Networking with Cisco Packet Tracer · Cisco Networking Academy", year: "2025" },
+  { name: "Introduction to Cybersecurity · Cisco Networking Academy", year: "2024" },
+  { name: "Programming Essentials in Python (course) · Cisco Networking Academy", year: "2023" },
 ];
 
 export const languages = [
   { name: "Bahasa Indonesia", level: "Native" },
-  { name: "English", level: "Professional (C1)" },
-  { name: "Japanese", level: "Conversational (N4)" },
+  { name: "English", level: "TOEFL Prediction 640 (Mar 2026); daily technical reading and writing" },
 ];
 
-export const awards = [
-  { name: "Hackathon Jakarta — 1st place (fintech track)", year: "2023" },
-  { name: "Speaker, JSConf Asia — 'Local-first in practice'", year: "2025" },
+export const publications = [
+  {
+    title: "Implementasi Arsitektur Headless E-Commerce Menggunakan MedusaJS untuk Mendukung Transaksi B2B2C pada PT Inovasi Teknologi Cemerlang, Jakarta Utara",
+    english: "Headless e-commerce architecture with MedusaJS for B2B2C transactions",
+    venue: "Integrative Perspectives of Social and Science Journal (IPSSJ), 3(10)",
+    year: "2026",
+    authors: "Sole author",
+    url: "https://ipssj.com/index.php/ojs/article/view/2173",
+  },
+  {
+    title: "Aplikasi Kriptografi Client-Side Berbasis Web Menggunakan Caesar Cipher, Vigenere Cipher, dan AES dengan Dukungan Asisten AI",
+    english: "A client-side web cryptography app with Caesar, Vigenère and AES, assisted by AI",
+    venue: "Kohesi, 9(3)",
+    year: "2025",
+    authors: "First author, team of four",
+    url: "https://cibangsa.com/index.php/kohesi/article/view/4400",
+  },
 ];

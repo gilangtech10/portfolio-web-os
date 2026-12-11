@@ -127,7 +127,7 @@ export function MapsApp() {
           <button
             onClick={() => setCard((c) => !c)}
             onPointerDown={(e) => e.stopPropagation()}
-            aria-label={`${profile.coords.city} — show details`}
+            aria-label={`${profile.coords.city}: show details`}
             className="absolute -translate-x-1/2 -translate-y-full"
             style={{ left: PIN.x, top: PIN.y }}
           >
@@ -172,13 +172,13 @@ export function MapsApp() {
           <div className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
             <div className="rounded-xl bg-win-2 p-2.5">
               <div className="text-[11px] font-semibold text-muted uppercase">Local time</div>
-              <div className="text-[17px] font-semibold tabular-nums">{local ? `${local.h % 12 || 12}:${pad(local.m)} ${local.h < 12 ? "AM" : "PM"}` : "—"}</div>
+              <div className="text-[17px] font-semibold tabular-nums">{local ? `${local.h % 12 || 12}:${pad(local.m)} ${local.h < 12 ? "AM" : "PM"}` : "--"}</div>
               <div className="text-[11.5px] text-muted">GMT{offset >= 0 ? "+" : ""}{offset}</div>
             </div>
             <div className="rounded-xl bg-win-2 p-2.5">
               <div className="text-[11px] font-semibold text-muted uppercase">Weather</div>
               <div className="flex items-center gap-1.5 text-[17px] font-semibold">
-                <WeatherIcon code={weather?.code} size={17} /> {weather ? `${weather.temp}°` : "—"}
+                <WeatherIcon code={weather?.code} size={17} /> {weather ? `${weather.temp}°` : "--"}
               </div>
               <div className="text-[11.5px] text-muted">{weather ? `H ${weather.high}° · L ${weather.low}°` : "Loading"}</div>
             </div>
@@ -195,7 +195,7 @@ export function MapsApp() {
         </motion.div>
       )}
 
-      <div className="pointer-events-none absolute top-2 left-3 text-[10px] text-muted/70 md:top-auto md:bottom-2 md:left-2">Illustration — not to scale</div>
+      <div className="pointer-events-none absolute top-2 left-3 text-[10px] text-muted/70 md:top-auto md:bottom-2 md:left-2">Illustration, not to scale</div>
     </div>
   );
 }

@@ -20,7 +20,7 @@ function limited(ip: string) {
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (limited(ip)) {
-    return Response.json({ ok: false, error: "Too many messages — please try again in a few minutes." } satisfies ContactResult, { status: 429 });
+    return Response.json({ ok: false, error: "Too many messages. Please try again in a few minutes." } satisfies ContactResult, { status: 429 });
   }
 
   let json: unknown;
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         to: [to],
         reply_to: email,
         subject: subject ? `[Portfolio] ${subject}` : `[Portfolio] New message from ${name}`,
-        text: `${message}\n\n— ${name} <${email}>`,
+        text: `${message}\n\nFrom: ${name} <${email}>`,
       }),
     });
     delivered = res.ok;

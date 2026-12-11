@@ -280,7 +280,7 @@ function CoverUI({ project }: { project: Project }) {
           <rect x="18" y="194" width="214" height="54" rx="10" fill={soft} />
           <rect x="18" y="194" width="5" height="54" rx="2.5" fill={bg} />
           <text x="32" y="216" fontFamily={font} fontSize="10" fill={muted}>Next · 10:30</text>
-          <text x="32" y="236" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>dr. Sari — General check-up</text>
+          <text x="32" y="236" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>dr. Sari · General check-up</text>
           <text x="18" y="282" fontFamily={font} fontSize="11" fontWeight="700" fill={bg}>Queue: 3 people ahead</text>
         </>
       );

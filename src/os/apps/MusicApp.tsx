@@ -135,7 +135,7 @@ export function MusicApp() {
           <div className="mt-7">
             <div className="truncate text-[21px] font-semibold">{t.title}</div>
             <div className="truncate text-[17px] text-white/65">
-              {t.artist} — {t.album}
+              {t.artist} · {t.album}
             </div>
           </div>
 
@@ -207,7 +207,7 @@ export function MusicApp() {
             ))}
           </div>
 
-          <p className="mt-6 text-center text-[11.5px] text-white/45">Preview player — the soundtrack to my coding sessions, without the audio.</p>
+          <p className="mt-6 text-center text-[11.5px] text-white/45">Preview player: the soundtrack to my coding sessions, without the audio.</p>
         </div>
       </div>
     </div>
