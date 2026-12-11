@@ -71,7 +71,7 @@ export function buildIndex(): Result[] {
       title: "Download CV",
       subtitle: "Printable résumé (PDF)",
       icon: <span className="grid size-[26px] place-items-center rounded-md bg-[#e6452e] text-white"><I.download size={15} /></span>,
-      run: () => window.open("/resume#print", "_blank"),
+      run: () => window.open(profile.resumePdf, "_blank"),
       keywords: "cv resume pdf download print",
     },
   ];

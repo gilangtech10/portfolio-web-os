@@ -2,13 +2,15 @@
 
 import { AboutContent } from "@/components/AboutContent";
 import { ResumeContent } from "@/components/ResumeContent";
+import { ResearchContent } from "@/components/ResearchContent";
+import { CertificatesContent } from "@/components/CertificatesContent";
 import { profile } from "@/content/profile";
 import { useOS, type Win } from "./store";
 import { appMeta } from "./meta";
 import { AppIcon, I } from "./icons";
 import { StandaloneLink } from "./Window";
-import { ProjectsApp, ProjectViewer } from "./apps/ProjectsApp";
-import { JournalApp, ArticleViewer } from "./apps/JournalApp";
+import { ProjectsApp, ProjectViewer, openProject } from "./apps/ProjectsApp";
+import { JournalApp, ArticleViewer, openArticle } from "./apps/JournalApp";
 import { MailApp } from "./apps/MailApp";
 import { TerminalApp } from "./apps/TerminalApp";
 import { SettingsApp } from "./apps/SettingsApp";
@@ -104,6 +106,14 @@ export function AppContent({ win }: { win: Win }) {
       return <MapsApp />;
     case "system":
       return <SystemAbout />;
+    case "research":
+      return (
+        <div className="os-scroll h-full">
+          <ResearchContent onProject={openProject} onArticle={openArticle} />
+        </div>
+      );
+    case "certificates":
+      return <CertificatesContent contained />;
     case "about":
       return (
         <div className="os-scroll h-full">
@@ -129,7 +139,7 @@ export function AppContent({ win }: { win: Win }) {
                 <Btn variant="primary" onClick={() => compose("Let's work together")}>
                   <I.mail size={15} /> Get in touch
                 </Btn>
-                <a href="/resume#print" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-win px-3 py-1.5 text-[13px] font-medium text-fg hover:bg-hover">
+                <a href={profile.resumePdf} download className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-win px-3 py-1.5 text-[13px] font-medium text-fg hover:bg-hover">
                   <I.download size={15} /> Download CV
                 </a>
               </>

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, type ReactNode } from "react";
 import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
+import { profile } from "@/content/profile";
 import { useOS, useSettings, wallpapers } from "../store";
 import type { AppId } from "../meta";
 import { AppIcon, I } from "../icons";
@@ -53,7 +54,7 @@ function actionsFor(app: AppId): Action[] {
       ];
     case "resume":
       return [
-        { label: "Download CV", icon: <I.download size={18} />, run: () => window.open("/resume#print", "_blank", "noopener") },
+        { label: "Download CV", icon: <I.download size={18} />, run: () => window.open(profile.resumePdf, "_blank", "noopener") },
         { label: "Let's Work Together", icon: <I.mail size={18} />, run: compose("Let's work together") },
       ];
     case "settings": {

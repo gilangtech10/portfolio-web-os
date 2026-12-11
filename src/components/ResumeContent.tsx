@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { experience, skillGroups, education, certifications, languages, publications } from "@/content/resume";
+import { experience, skillGroups, education, certifications, languages, publications, awards } from "@/content/resume";
 import { Avatar } from "@/os/ui";
 import { Kicker } from "./Rich";
 
@@ -74,7 +74,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
 
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>Courses & tests</Kicker>
+            <Kicker>Certifications & courses</Kicker>
             <ul className="mt-3 space-y-2 text-sm">
               {certifications.map((c) => (
                 <li key={c.name} className="flex justify-between gap-3">
@@ -102,16 +102,29 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-line p-5">
-            <Kicker>Languages</Kicker>
-            <ul className="mt-3 space-y-2 text-sm">
-              {languages.map((l) => (
-                <li key={l.name}>
-                  <div className="text-fg">{l.name}</div>
-                  <div className="text-xs text-muted">{l.level}</div>
-                </li>
-              ))}
-            </ul>
+          <section className="grid gap-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
+            <div>
+              <Kicker>Languages</Kicker>
+              <ul className="mt-3 space-y-2 text-sm">
+                {languages.map((l) => (
+                  <li key={l.name}>
+                    <div className="text-fg">{l.name}</div>
+                    <div className="text-xs text-muted">{l.level}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <Kicker>Recognition</Kicker>
+              <ul className="mt-3 space-y-2 text-sm">
+                {awards.map((a) => (
+                  <li key={a.name}>
+                    <div className="text-fg">{a.name}</div>
+                    <div className="text-xs text-muted">{a.year}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
         </div>
 
@@ -131,14 +144,16 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
                   {x.company} · {x.location} · {x.type}
                 </div>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-fg/80">{x.summary}</p>
-                <ul className="mt-2 space-y-1 text-[13px] text-fg/75">
-                  {x.highlights.map((h) => (
-                    <li key={h} className="flex gap-2">
-                      <span className="text-accent">▸</span>
-                      {h}
-                    </li>
-                  ))}
-                </ul>
+                {x.highlights.length > 0 && (
+                  <ul className="mt-2 space-y-1 text-[13px] text-fg/75">
+                    {x.highlights.map((h) => (
+                      <li key={h} className="flex gap-2">
+                        <span className="text-accent">▸</span>
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {x.stack.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1">
                   {x.stack.map((s) => (

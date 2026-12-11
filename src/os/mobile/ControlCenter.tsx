@@ -130,7 +130,7 @@ export function ControlCenter() {
         <Shortcut label="Music" icon={<NoteGlyph />} onClick={() => closeSheetThen(() => useOS.getState().open("music"))} />
         <Shortcut label="Maps" icon={<I.pin size={24} />} onClick={() => closeSheetThen(() => useOS.getState().open("maps"))} />
         <Shortcut label="New message" icon={<I.compose size={24} />} onClick={() => compose("")} />
-        <Shortcut label="Download CV" icon={<I.download size={24} />} onClick={() => window.open("/resume#print", "_blank", "noopener")} />
+        <Shortcut label="Download CV" icon={<I.download size={24} />} onClick={() => window.open(profile.resumePdf, "_blank", "noopener")} />
         <Shortcut label="Terminal" icon={<I.terminal size={24} />} onClick={() => closeSheetThen(() => useOS.getState().open("terminal"))} />
         <Shortcut label="Projects on GitHub" icon={<I.github size={24} />} onClick={() => window.open("https://github.com/", "_blank", "noopener")} />
       </motion.div>

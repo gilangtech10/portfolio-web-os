@@ -8,6 +8,7 @@ import { useOS, useSettings } from "../store";
 import type { AppId } from "../meta";
 import { I } from "../icons";
 import { projects } from "@/content/projects";
+import { profile } from "@/content/profile";
 
 /* ───────────────────────── Data ───────────────────────── */
 
@@ -26,7 +27,7 @@ const SUGGESTED: Suggestion[] = [
   { id: "note", title: "Read a field note", note: "Journal", color: "#ff9f0a", go: () => useOS.getState().open("journal"), doneWhen: ["journal", "article"] },
   { id: "terminal", title: "Type “help” in the Terminal", note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
   { id: "calendar", title: "Check when I'm free", note: "Calendar", color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
-  { id: "cv", title: "Download the CV", note: "PDF résumé", color: "#bf5af2", go: () => window.open("/resume#print", "_blank", "noopener") },
+  { id: "cv", title: "Download the CV", note: "PDF résumé", color: "#bf5af2", go: () => window.open(profile.resumePdf, "_blank", "noopener") },
   { id: "hello", title: "Say hello", note: "Mail", color: "#ff375f", go: () => useOS.getState().open("mail", "compose:Hello from your portfolio") },
 ];
 
