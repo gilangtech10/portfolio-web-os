@@ -10,6 +10,7 @@ import { I, WeatherIcon, weatherLabel } from "./icons";
 import { useNow, useWeather } from "./hooks";
 import { Avatar } from "./ui";
 import { openProject } from "./apps/ProjectsApp";
+import type { Contributions } from "@/lib/github";
 
 /* ───────────────────────── Time helpers ───────────────────────── */
 
@@ -387,14 +388,40 @@ function NowPlayingWidget({ className }: { className?: string }) {
 
 /* ───────────────────────── Contributions · medium ───────────────────────── */
 
-const LEVELS = contributionLevels;
-const AS_OF = new Date(`${github.asOf}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const SNAPSHOT: Contributions = {
+  total: github.totalThisYear,
+  longestStreakDays: github.longestStreakDays,
+  asOf: github.asOf,
+  levels: contributionLevels,
+  source: "snapshot",
+};
+
+/** Live numbers from /api/github (cached server-side); the bundled snapshot until they arrive. */
+function useContributions() {
+  const [data, setData] = useState<Contributions>(SNAPSHOT);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/github")
+      .then((r) => (r.ok ? (r.json() as Promise<Contributions>) : null))
+      .then((d) => {
+        if (alive && d?.levels?.length) setData(d);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return data;
+}
 
 function ContributionsWidget({ className }: { className?: string }) {
+  const c = useContributions();
+  const asOf = new Date(`${c.asOf}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const period = c.source === "live" ? "past year" : c.asOf.slice(0, 4);
   return (
     <Widget
       size="medium"
-      label={`GitHub contributions: ${github.totalThisYear.toLocaleString("en-US")} this year. Opens GitHub.`}
+      label={`GitHub contributions: ${c.total.toLocaleString("en-US")} in the ${c.source === "live" ? "past year" : `year ${period}`}. Opens GitHub.`}
       delay={0.3}
       onOpen={() => window.open(github.url, "_blank", "noopener,noreferrer")}
       className={className}
@@ -403,10 +430,10 @@ function ContributionsWidget({ className }: { className?: string }) {
         <span className="flex items-center gap-1.5 text-[13px] font-bold">
           <I.github size={14} /> Contributions
         </span>
-        <span className="text-[11.5px] font-semibold text-(--w-muted)">{github.totalThisYear.toLocaleString("en-US")} in {github.asOf.slice(0, 4)}</span>
+        <span className="text-[11.5px] font-semibold text-(--w-muted)">{c.total.toLocaleString("en-US")} in {c.source === "live" ? "the past year" : period}</span>
       </div>
       <div className="mt-2.5 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
-        {LEVELS.flatMap((week, w) =>
+        {c.levels.flatMap((week, w) =>
           week.map((lvl, d) => (
             <i key={`${w}-${d}`} className="block size-[10px] rounded-[2.5px]" style={{ background: lvl < 0 ? "transparent" : `var(--w-heat-${lvl})` }} />
           )),
@@ -414,10 +441,10 @@ function ContributionsWidget({ className }: { className?: string }) {
       </div>
       <div className="mt-2.5 flex gap-1.5 text-[10.5px] font-semibold">
         <span className="rounded-lg bg-(--w-fill) px-2 py-[3px]">
-          <b className="font-extrabold">{github.longestStreakDays}d</b> streak
+          <b className="font-extrabold">{c.longestStreakDays}d</b> streak
         </span>
         <span className="rounded-lg bg-(--w-fill) px-2 py-[3px]">
-          as of <b className="font-extrabold">{AS_OF}</b>
+          as of <b className="font-extrabold">{asOf}</b>
         </span>
         <span className="flex items-center gap-1 rounded-lg bg-(--w-fill) px-2 py-[3px]">
           <span className="w-media size-[7px] rounded-full" style={{ background: github.topLanguage.color }} />

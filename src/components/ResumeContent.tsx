@@ -6,7 +6,7 @@ import { Kicker } from "./Rich";
 
 export function ResumeContent({ actions }: { actions?: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-8">
+    <div className="resume-print mx-auto w-full max-w-4xl px-6 py-8">
       <div className="flex items-center justify-between">
         <Kicker>Résumé / Profile</Kicker>
         <Kicker className="max-sm:hidden">Updated Dec 2026</Kicker>
@@ -96,7 +96,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
                   <div className="mt-0.5 text-xs text-muted">
                     {p.venue} · {p.year} · {p.authors}
                   </div>
-                  <div className="mt-0.5 text-[11px] leading-snug text-faint italic">{p.title}</div>
+                  <div className="mt-0.5 text-[11px] leading-snug text-faint italic print:hidden">{p.title}</div>
                 </li>
               ))}
             </ul>
