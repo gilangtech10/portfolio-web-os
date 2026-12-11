@@ -2,7 +2,6 @@
 
 import { AboutContent } from "@/components/AboutContent";
 import { ResumeContent } from "@/components/ResumeContent";
-import { ServicesContent } from "@/components/ServicesContent";
 import { profile } from "@/content/profile";
 import { useOS, type Win } from "./store";
 import { appMeta } from "./meta";
@@ -37,15 +36,15 @@ function SystemAbout() {
   return (
     <div className="flex h-full flex-col items-center px-6 pt-6 pb-5 text-center">
       <AppIcon app="system" size={96} />
-      <h2 className="mt-4 text-2xl font-bold tracking-tight text-fg">ArkaOS</h2>
+      <h2 className="mt-4 text-2xl font-bold tracking-tight text-fg">{profile.osName}</h2>
       <p className="text-[12px] text-muted">Version 26.1 (Jakarta)</p>
       <dl className="mt-5 w-full space-y-1.5 text-[12px]">
         {[
-          ["Chip", "Full Stack · TypeScript"],
-          ["Memory", "8 years of production"],
+          ["Chip", "Full-Stack · TypeScript"],
+          ["Memory", "6+ years in IT"],
           ["Startup disk", "Next.js 16"],
           ["Location", profile.location],
-          ["Serial", "AW-2026-JKT"],
+          ["Serial", `${profile.initials}-2026-JKT`],
         ].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-3">
             <dt className="font-semibold text-fg">{k}</dt>
@@ -136,12 +135,6 @@ export function AppContent({ win }: { win: Win }) {
               </>
             }
           />
-        </div>
-      );
-    case "services":
-      return (
-        <div className="os-scroll h-full">
-          <ServicesContent onCta={(name) => compose(`${name} inquiry`)} />
         </div>
       );
   }

@@ -7,7 +7,6 @@ import { ContactForm } from "@/components/ContactForm";
 import { useOS, useSettings, type Win } from "../store";
 import { I } from "../icons";
 import { Sidebar, SidebarItem, SidebarSection } from "../ui";
-import { openProject } from "./ProjectsApp";
 
 type Box = "inbox" | "drafts" | "sent";
 
@@ -23,7 +22,7 @@ export function MailApp({ win }: { win: Win }) {
   const update = useSettings((s) => s.update);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Opened again with "compose:<subject>" (Dock, Terminal, Services…): start a fresh message.
+  // Opened again with "compose:<subject>" (Dock, Terminal, Calendar…): start a fresh message.
   if (seenNonce !== win.nonce) {
     setSeenNonce(win.nonce);
     if (win.payload?.startsWith("compose")) setComposing({ subject: win.payload.split(":").slice(1).join(":"), key: -2 - win.nonce });
@@ -32,9 +31,8 @@ export function MailApp({ win }: { win: Win }) {
   function runCta(action: string) {
     const os = useOS.getState();
     if (action === "compose") setComposing({ subject: "", key: Date.now() });
-    if (action === "projects") openProject("ledgerly");
+    if (action === "projects") os.open("projects");
     if (action === "resume") os.open("resume");
-    if (action === "services") os.open("services");
   }
 
   const message = inbox.find((m) => m.id === selected);

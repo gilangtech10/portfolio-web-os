@@ -13,7 +13,7 @@ import { closeSheet, useSheet } from "./sheets";
  * Every screen on the stack owns one history entry, tagged with its depth.
  */
 
-const KEY = "arkaDepth";
+const KEY = "gilangDepth";
 
 /** Screens of the phone's navigation stack, the app's first screen first. */
 export function visibleStack(windows: Win[]) {

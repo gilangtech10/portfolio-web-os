@@ -15,7 +15,7 @@ export default function Home() {
         <p>{profile.shortBio}</p>
         <nav aria-label="Pages">
           <Link href="/work">Selected work</Link> <Link href="/about">About</Link> <Link href="/resume">Résumé</Link> <Link href="/journal">Journal</Link>{" "}
-          <Link href="/services">Services</Link> <Link href="/contact">Contact</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
         <ul>
           {projects.map((p) => (

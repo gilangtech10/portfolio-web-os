@@ -240,7 +240,7 @@ export const useSettings = create<SettingsState>()(
       reset: () => set({ ...defaults }),
     }),
     {
-      name: "arka-os-settings",
+      name: "gilang-os-settings",
       version: 1,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,

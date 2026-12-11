@@ -183,7 +183,7 @@ export function MapsApp() {
               <div className="text-[11.5px] text-muted">{weather ? `H ${weather.high}° · L ${weather.low}°` : "Loading"}</div>
             </div>
           </div>
-          <p className="mt-3 text-[13px] text-muted">Working with teams anywhere, remotely. Happy to meet in person around {profile.coords.city}.</p>
+          <p className="mt-3 text-[13px] text-muted">Based in {profile.coords.city}. Happy to meet in person around the city.</p>
           <div className="mt-3 flex gap-2">
             <button onClick={() => useOS.getState().open("mail", "compose:Hello from your portfolio")} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent py-2 text-[13.5px] font-semibold text-accent-ink">
               <I.mail size={15} /> Say hi

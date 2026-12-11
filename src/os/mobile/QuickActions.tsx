@@ -56,8 +56,6 @@ function actionsFor(app: AppId): Action[] {
         { label: "Download CV", icon: <I.download size={18} />, run: () => window.open("/resume#print", "_blank", "noopener") },
         { label: "Let's Work Together", icon: <I.mail size={18} />, run: compose("Let's work together") },
       ];
-    case "services":
-      return [{ label: "Start a Project", icon: <I.sparkle size={18} />, run: compose("Project inquiry") }];
     case "settings": {
       const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
       return [

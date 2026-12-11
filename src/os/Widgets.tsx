@@ -125,7 +125,7 @@ function ProfileWidget() {
   const os = useOS.getState();
   const avail = useAvailability();
   const next = avail?.next;
-  const status = !next ? profile.availability : next.today ? "Available for new projects" : `Available from ${next.date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}`;
+  const status = !next ? profile.availability : next.today ? profile.availability : `Available from ${next.date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}`;
   return (
     <Widget size="medium" label={`${profile.name}, ${profile.role}`} delay={0.05}>
       <div className="flex h-full flex-col justify-between">
@@ -387,11 +387,10 @@ function NowPlayingWidget({ className }: { className?: string }) {
 
 /* ───────────────────────── Contributions · medium ───────────────────────── */
 
-const LEVELS = contributionLevels(24);
+const LEVELS = contributionLevels;
+const AS_OF = new Date(`${github.asOf}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 function ContributionsWidget({ className }: { className?: string }) {
-  const now = useNow(60_000);
-  const todayDow = now ? zoned(now, profile.timezone).dow : 6;
   return (
     <Widget
       size="medium"
@@ -404,14 +403,13 @@ function ContributionsWidget({ className }: { className?: string }) {
         <span className="flex items-center gap-1.5 text-[13px] font-bold">
           <I.github size={14} /> Contributions
         </span>
-        <span className="text-[11.5px] font-semibold text-(--w-muted)">{github.totalThisYear.toLocaleString("en-US")} in {now?.getFullYear() ?? ""}</span>
+        <span className="text-[11.5px] font-semibold text-(--w-muted)">{github.totalThisYear.toLocaleString("en-US")} in {github.asOf.slice(0, 4)}</span>
       </div>
       <div className="mt-2.5 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
         {LEVELS.flatMap((week, w) =>
-          week.map((lvl, d) => {
-            const future = w === LEVELS.length - 1 && d > todayDow;
-            return <i key={`${w}-${d}`} className="block size-[10px] rounded-[2.5px]" style={{ background: future ? "transparent" : `var(--w-heat-${lvl})` }} />;
-          }),
+          week.map((lvl, d) => (
+            <i key={`${w}-${d}`} className="block size-[10px] rounded-[2.5px]" style={{ background: lvl < 0 ? "transparent" : `var(--w-heat-${lvl})` }} />
+          )),
         )}
       </div>
       <div className="mt-2.5 flex gap-1.5 text-[10.5px] font-semibold">
@@ -419,7 +417,7 @@ function ContributionsWidget({ className }: { className?: string }) {
           <b className="font-extrabold">{github.longestStreakDays}d</b> streak
         </span>
         <span className="rounded-lg bg-(--w-fill) px-2 py-[3px]">
-          <b className="font-extrabold">{github.today}</b> today
+          as of <b className="font-extrabold">{AS_OF}</b>
         </span>
         <span className="flex items-center gap-1 rounded-lg bg-(--w-fill) px-2 py-[3px]">
           <span className="w-media size-[7px] rounded-full" style={{ background: github.topLanguage.color }} />

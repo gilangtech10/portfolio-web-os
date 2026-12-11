@@ -55,19 +55,6 @@ export interface Experience {
   stack: string[];
 }
 
-export interface Service {
-  id: string;
-  index: string;
-  name: string;
-  kicker: string;
-  headline: string;
-  description: string;
-  price: string;
-  timeline: string;
-  deliverables: { title: string; detail: string }[];
-  idealFor: string[];
-}
-
 export interface MailMessage {
   id: string;
   from: string;
@@ -77,5 +64,5 @@ export interface MailMessage {
   date: string;
   label: "Today" | "Pinned" | "Yesterday" | string;
   body: string[];
-  cta?: { label: string; action: "compose" | "projects" | "resume" | "services" };
+  cta?: { label: string; action: "compose" | "projects" | "resume" };
 }

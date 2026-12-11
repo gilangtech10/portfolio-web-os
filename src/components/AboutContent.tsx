@@ -82,8 +82,8 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
       <section className="mt-12 rounded-2xl border border-line p-5">
         <h2 className="text-lg font-semibold text-fg">How I work</h2>
         <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
-          I start by writing down what we&apos;re unsure about, pick the smallest thing that answers it, and ship it behind a flag. Weekly demos, written decisions and
-          boring deployments keep everyone calm — including me.
+          I start with the people who will use the system: what they do today, where it breaks and what has to stay the same. That becomes a short written spec and a
+          decision log, then a staging environment they can click through early. Features ship in small steps, each one checked against the real workflow before the next.
         </p>
       </section>
     </div>

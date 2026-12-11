@@ -3,7 +3,6 @@ export type AppId =
   | "about"
   | "resume"
   | "journal"
-  | "services"
   | "mail"
   | "terminal"
   | "sketch"
@@ -38,7 +37,6 @@ export const appMeta: Record<AppId, AppMeta> = {
   about: { title: "About Me", w: 880, h: 640, minW: 480, minH: 400, href: "/about", hint: "Who I am and how I work" },
   resume: { title: "Résumé", w: 920, h: 700, minW: 520, minH: 420, href: "/resume", hint: "Experience, skills & education" },
   journal: { title: "Journal", w: 1000, h: 660, minW: 560, minH: 400, href: "/journal", hint: "Engineering field notes" },
-  services: { title: "Services", w: 900, h: 680, minW: 520, minH: 420, href: "/services", hint: "Ways to work together" },
   mail: { title: "Mail", w: 1020, h: 640, minW: 620, minH: 400, href: "/contact", hint: "Send me a message" },
   sketch: { title: "Sketch", w: 1080, h: 720, minW: 560, minH: 420, hint: "Whiteboard — sketch diagrams & notes" },
   terminal: { title: "Terminal", w: 720, h: 460, minW: 420, minH: 260, hint: "zsh — type help" },
@@ -56,7 +54,7 @@ export const appMeta: Record<AppId, AppMeta> = {
   system: { title: "About This Portfolio", w: 300, h: 420, minW: 300, minH: 420, resizable: false, hint: "System information" },
 };
 
-export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "services", "mail", "calendar", "photos", "music", "sketch", "terminal"];
+export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "mail", "calendar", "photos", "music", "sketch", "terminal"];
 
 /** Every app a visitor can launch, in Launchpad / home-screen order. */
 export const launcherApps: AppId[] = [
@@ -64,7 +62,6 @@ export const launcherApps: AppId[] = [
   "about",
   "resume",
   "journal",
-  "services",
   "mail",
   "sketch",
   "terminal",

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { ContactInput, ContactResult } from "@/lib/contact";
 import { I } from "@/os/icons";
+import { profile } from "@/content/profile";
 
 type Values = { name: string; email: string; subject: string; message: string };
 
@@ -109,7 +110,7 @@ export function ContactForm({
           className={`${input} min-h-36 resize-y leading-relaxed ${fields.message ? "border-[#ff453a]" : "border-line-strong"}`}
           value={values.message}
           onChange={(e) => set("message", e.target.value)}
-          placeholder={"Hi Arka,\n\nWe're building… and we need help with…"}
+          placeholder={`Hi ${profile.firstName},\n\nI'm reaching out about…`}
           required
         />
         {err("message")}

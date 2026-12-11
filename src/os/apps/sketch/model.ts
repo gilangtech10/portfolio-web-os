@@ -126,7 +126,7 @@ export function styleOf(el: El, fallback: Style): Style {
 
 /* ───────────────────────── Persistence ───────────────────────── */
 
-const KEY = "arka-sketch-v1";
+const KEY = "gilang-sketch-v1";
 
 export interface Saved {
   elements: El[];

@@ -1,5 +1,6 @@
 import type { ReactNode, SVGProps } from "react";
 import type { AppId } from "./meta";
+import { profile } from "@/content/profile";
 
 /* ───────────────────────── App icons (macOS-style squircles) ───────────────────────── */
 
@@ -65,16 +66,6 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
         {[40, 49, 58, 67].map((y) => (
           <rect key={y} x="32" y={y} width={y === 67 ? 22 : 36} height="3" rx="1.5" fill="#C99A00" opacity=".55" />
         ))}
-      </>
-    ),
-  },
-  services: {
-    bg: "linear-gradient(180deg,#4FE0B0 0%,#0E9F6E 100%)",
-    glyph: (
-      <>
-        <path d="M50 22 80 37 50 52 20 37z" fill="#fff" />
-        <path d="m20 50 30 15 30-15" fill="none" stroke="#fff" strokeWidth="6" strokeLinejoin="round" opacity=".85" />
-        <path d="m20 62 30 15 30-15" fill="none" stroke="#fff" strokeWidth="6" strokeLinejoin="round" opacity=".6" />
       </>
     ),
   },
@@ -252,7 +243,7 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
     bg: "linear-gradient(180deg,#2C2C30 0%,#0E0E10 100%)",
     glyph: (
       <text x="50" y="62" textAnchor="middle" fontSize="34" fontWeight="800" fill="#fff" fontFamily="var(--font-inter)">
-        AW
+        {profile.initials}
       </text>
     ),
   },
