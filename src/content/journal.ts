@@ -1,282 +1,166 @@
 import type { Article } from "./types";
 
+// Real notes from Gilang's projects. Facts come from the project changelogs, PRDs and the
+// published thesis; keep them that way.
 export const articles: Article[] = [
   {
-    slug: "idempotent-payment-apis",
-    title: "Designing idempotent APIs for payments",
+    slug: "shipping-api-stopped-answering",
+    title: "When a shipping API stops answering your key",
     excerpt:
-      "Networks fail, users double-click and webhooks arrive twice. Here's how I make sure a retry never becomes a second charge.",
-    category: "Backend",
-    date: "2026-11-18",
-    readTime: "7 min read",
-    tags: ["API design", "Payments", "PostgreSQL"],
+      "Creating Biteship shipments from the iTECH admin started failing on every order. The culprit was a lookup I had added for safety.",
+    category: "Integrations",
+    date: "2026-12-11",
+    readTime: "3 min read",
+    tags: ["Biteship", "MedusaJS", "Third-party APIs"],
     blocks: [
       {
         type: "p",
-        text: "Every payment system eventually meets the same bug: a customer is charged twice. Usually nobody wrote anything wrong — a mobile network dropped the response, the client retried, and the server happily did the work again. **Idempotency** is the property that makes that retry safe.",
+        text: "On iTECH's commerce platform, admins create shipments through Biteship. One day every attempt failed with the same error: `Biteship 40301004: This endpoint is not available for API key authentication`. Nothing in our code had changed.",
       },
-      { type: "h2", text: "The contract" },
+      { type: "h2", text: "What we were calling" },
       {
         type: "p",
-        text: "The client generates a unique key for each *intent* — not each request — and sends it in an `Idempotency-Key` header. The server promises that the same key always produces the same result, no matter how many times it arrives.",
+        text: "Before creating a new draft order for a fulfillment, the backend searched for leftover drafts with `GET /v1/draft_orders?reference_id=…`. The idea was to reuse a draft left behind by an earlier, half-finished attempt. That search is exactly what Biteship now refuses for API-key authentication. Creating, reading, confirming and deleting a draft are still allowed; I checked each of them in the sandbox.",
       },
-      {
-        type: "code",
-        lang: "sql",
-        caption: "A table that remembers what we already did",
-        code: `create table idempotency_keys (
-  key          text primary key,
-  request_hash text not null,
-  status       text not null default 'in_progress',
-  response     jsonb,
-  created_at   timestamptz not null default now()
-);`,
-      },
-      { type: "h2", text: "Three cases to handle" },
+      { type: "h2", text: "The fix" },
       {
         type: "list",
         ordered: true,
         items: [
-          "**New key** — insert the row as `in_progress`, do the work, store the response.",
-          "**Completed key** — return the stored response without touching the payment provider.",
-          "**Key still in progress** — return `409 Conflict` and let the client retry with back-off.",
+          "**Drop the search.** Every fulfillment creates its own draft.",
+          "**Clean up on failure.** When confirming a draft fails, for example because no instant driver is available, the draft is deleted right away. The next attempt then isn't rejected with `Reference ID already taken`.",
+          "**Say what to do next.** If a retry is still rejected, the error message sends the admin to the Biteship dashboard instead of a stack trace.",
         ],
       },
       {
         type: "callout",
-        title: "Hash the request body",
-        text: "If the same key arrives with a different body, reject it. Otherwise a buggy client can reuse a key and silently receive the response for a different order.",
-      },
-      { type: "h2", text: "Webhooks are retries too" },
-      {
-        type: "p",
-        text: "Payment providers deliver webhooks at least once. Store the provider's event ID with a unique constraint and treat a duplicate insert as success. The handler should be a pure function of the event, not of the order in which events arrive.",
-      },
-      {
-        type: "quote",
-        text: "Assume every message will be delivered twice and some will arrive in the wrong order. Then design so that it doesn't matter.",
+        title: "What I took from it",
+        text: "A lookup added \"just to be safe\" is still a dependency on someone else's API. Cleaning up after a failure is sturdier than searching for leftovers before every call.",
       },
       {
         type: "p",
-        text: "None of this is glamorous, but it's the difference between a support queue full of refund requests and a system people trust with their money.",
+        text: "The platform runs in staging, so this was caught before any real customer waited for a parcel. It shipped as version 0.231.1.",
       },
     ],
   },
   {
-    slug: "postgres-rls-multi-tenant",
-    title: "Row-level security for multi-tenant SaaS",
+    slug: "safety-gates-trucking-erp",
+    title: "Designing safety gates for a trucking ERP",
     excerpt:
-      "Forgetting a WHERE clause shouldn't leak another customer's data. Let the database enforce tenant isolation for you.",
-    category: "Databases",
-    date: "2026-10-02",
-    readTime: "8 min read",
-    tags: ["PostgreSQL", "Security", "SaaS"],
-    blocks: [
-      {
-        type: "p",
-        text: "In a shared-schema SaaS, every table has a `tenant_id` and every query must filter by it. That's thousands of places to get it right — and one place to get it wrong is enough for a breach.",
-      },
-      { type: "h2", text: "Push the rule into the database" },
-      {
-        type: "code",
-        lang: "sql",
-        code: `alter table invoices enable row level security;
-
-create policy tenant_isolation on invoices
-  using (workspace_id = current_setting('app.workspace_id')::uuid);`,
-      },
-      {
-        type: "p",
-        text: "Now the application sets `app.workspace_id` at the start of each transaction, and PostgreSQL filters every read and write. Code that forgets to filter still returns only the current tenant's rows.",
-      },
-      { type: "h2", text: "Things that bite" },
-      {
-        type: "list",
-        items: [
-          "Table owners bypass RLS — connect as a separate, non-owner role.",
-          "Use `set_config(..., true)` so the setting is scoped to the transaction and can't leak through a pooled connection.",
-          "Background jobs need the tenant too; wrap them in the same helper.",
-          "Index `workspace_id` first in composite indexes, or policies get slow.",
-        ],
-      },
-      {
-        type: "callout",
-        title: "Test it like an attacker",
-        text: "I run a nightly job that replays sampled production queries under a random different tenant. Any row returned is a failing test.",
-      },
-      {
-        type: "p",
-        text: "RLS isn't a silver bullet, but it turns tenant isolation from a convention into a guarantee — and guarantees are much easier to sleep on.",
-      },
-    ],
-  },
-  {
-    slug: "boring-technology-2026",
-    title: "The case for boring technology in 2026",
-    excerpt:
-      "New tools are fun. Shipping on time is more fun. How I decide when a shiny dependency earns its place.",
-    category: "Engineering",
-    date: "2026-08-21",
+      "In a logistics company, the most important button is Depart. Here's how the Julindo ERP decides when a truck may leave.",
+    category: "Business systems",
+    date: "2026-12-10",
     readTime: "5 min read",
-    tags: ["Architecture", "Decision making"],
+    tags: ["ERP", "Workflow design", "RBAC"],
     blocks: [
       {
         type: "p",
-        text: "Every team has a limited number of innovation tokens. Spend one on a new database and you have fewer left for the product itself. My default stack is deliberately unexciting: PostgreSQL, a typed API layer, a server-rendered React front end and a single deploy target.",
+        text: "PT Julindo hauls liquid, solid and ISO Tank cargo for business customers. Before the ERP, one order was typed three times: into the transport system, an Excel delivery report and the accounting software. Daily monitoring and route reports were rebuilt by hand from data that already existed somewhere.",
       },
-      { type: "h2", text: "My three questions" },
+      { type: "h2", text: "Principles first" },
       {
         type: "list",
-        ordered: true,
         items: [
-          "What problem do we have **today** that the boring option can't solve?",
-          "Who will debug this at 2 a.m., and have they used it before?",
-          "How do we get out if it doesn't work?",
+          "**Enter it once.** Order and trip data are typed one time and reused by every division.",
+          "**Reports come from the work.** Delivery reports and route utility fall out of the driver's steps.",
+          "**Safety gates.** A truck and driver can't leave until the conditions are met.",
+          "**A phone is enough.** Drivers use mobile web: nothing to install, and it has to cope with weak signal.",
+          "**In phases.** Each phase must be usable on its own before the next one starts.",
+          "**Keep the accounting software.** The ERP exports to it instead of replacing it.",
+        ],
+      },
+      { type: "h2", text: "When Depart unlocks" },
+      {
+        type: "p",
+        text: "The Depart button stays disabled until all of these hold:",
+      },
+      {
+        type: "list",
+        items: [
+          "The driver has accepted the assignment.",
+          "Today's pre-trip inspection (P2H) for this truck and driver passed, with no open finding holding the truck.",
+          "Today's health declaration is filled in.",
+          "The travel allowance has been paid out.",
+          "Vehicle and driver documents are not expired.",
+          "The starting odometer is recorded.",
         ],
       },
       {
         type: "p",
-        text: "If the answers are vague, the boring option wins. If they're specific — like Pulse needing columnar storage for billions of events — the new tool earns its token.",
+        text: "Some gates can be overridden with a written exemption from someone who holds approval rights; an exemption for expired documents also leaves an audit trail. The travel allowance gate has no exemption at all: a truck doesn't leave without its money.",
       },
-      {
-        type: "quote",
-        text: "Boring doesn't mean old. It means the failure modes are well known.",
-      },
+      { type: "h2", text: "Money with a code" },
       {
         type: "p",
-        text: "The goal isn't to avoid change. It's to make each change on purpose, with a clear reason and a way back.",
+        text: "The allowance is calculated from the route tariff when the trip is created. Finance approves it, and amounts above a threshold need a manager's approval. Handover happens against a six-digit code on the driver's phone, which ties the cash to the right trip and driver. Settling the allowance against toll and fuel receipts is the next phase.",
       },
-    ],
-  },
-  {
-    slug: "server-components-data-fetching",
-    title: "Server Components changed how I fetch data",
-    excerpt:
-      "After two years with React Server Components in production, here's what stuck: colocated queries, streaming and fewer API endpoints.",
-    category: "Frontend",
-    date: "2026-06-12",
-    readTime: "6 min read",
-    tags: ["React", "Next.js", "Performance"],
-    blocks: [
+      { type: "h2", text: "Roles as templates" },
       {
         type: "p",
-        text: "The biggest change wasn't speed — it was where the code lives. Data fetching moved next to the component that renders it, and a whole layer of 'BFF' endpoints disappeared.",
-      },
-      { type: "h2", text: "Stream the important part first" },
-      {
-        type: "code",
-        lang: "tsx",
-        code: `export default function Dashboard() {
-  return (
-    <>
-      <Totals />            {/* fast, cached aggregate */}
-      <Suspense fallback={<TableSkeleton />}>
-        <RecentInvoices />  {/* slower, streams in */}
-      </Suspense>
-    </>
-  );
-}`,
-      },
-      {
-        type: "p",
-        text: "Users see the numbers they came for in a few hundred milliseconds while the long table streams in. No client-side waterfall, no loading spinner for the whole page.",
-      },
-      { type: "h2", text: "What I still keep on the client" },
-      {
-        type: "list",
-        items: [
-          "Anything that reacts to every keystroke or pointer move.",
-          "Optimistic updates where the UI must feel instant.",
-          "Browser-only APIs: storage, media, geolocation.",
-        ],
+        text: "A small company has people wearing several hats, so roles are permission templates over modules, with view, create, edit, delete and approve rights. One person can hold several roles. The difference between a manager and their staff is an approval right, not another role.",
       },
       {
         type: "callout",
-        title: "Rule of thumb",
-        text: "Start on the server. Move a component to the client only when it needs state, effects or the browser.",
+        title: "Where it stands",
+        text: "Core operations run in staging. Finance, invoicing, payroll and the workshop come in later phases.",
       },
     ],
   },
   {
-    slug: "observability-on-a-budget",
-    title: "Observability on a startup budget",
+    slug: "headless-commerce-thesis",
+    title: "What my thesis on headless commerce measured, and what it didn't",
     excerpt:
-      "You don't need a platform team to know why production is slow. A minimal setup that covers 90% of incidents.",
-    category: "DevOps",
-    date: "2026-03-30",
+      "My undergraduate thesis built a B2B2C store on MedusaJS for iTECH and tested it with 50 people. Here are the numbers and their limits.",
+    category: "Research",
+    date: "2026-10-20",
     readTime: "6 min read",
-    tags: ["Observability", "OpenTelemetry", "Ops"],
+    tags: ["MedusaJS", "Research", "Testing"],
     blocks: [
       {
         type: "p",
-        text: "Most early incidents fall into three buckets: something is slow, something is erroring, or something stopped running. You can catch all three with a surprisingly small toolkit.",
+        text: "iTECH sold to retail buyers through marketplaces and to resellers through manual orders and negotiated prices. For my thesis I designed and built a headless commerce platform that serves both from one system, and published it in the *Integrative Perspectives of Social and Science Journal* (IPSSJ).",
       },
-      { type: "h2", text: "The minimal kit" },
+      { type: "h2", text: "The build" },
+      {
+        type: "p",
+        text: "The research version used MedusaJS v2 as the commerce core with a Next.js storefront, PostgreSQL, Redis and Meilisearch for search, Midtrans Snap for payments, RajaOngkir for shipping rates and Cloudflare R2 for files. It ran on an Ubuntu VPS behind Cloudflare Tunnel with PM2.",
+      },
+      {
+        type: "p",
+        text: "I followed a Waterfall process with use case, activity, sequence and deployment diagrams and an ERD. The requirements came to 23 functional requirements: 9 for B2C customers, 6 for resellers, 7 for administrators and 1 shared.",
+      },
+      { type: "h2", text: "Testing" },
+      {
+        type: "p",
+        text: "Black-box testing covered 28 scenarios, from registration and checkout to vouchers, B2B ordering and admin tasks. All 28 were reported valid. Then 50 internal respondents used the system in the role they were given and filled in a questionnaire:",
+      },
       {
         type: "list",
         items: [
-          "**Structured logs** with a request ID on every line.",
-          "**RED metrics** per endpoint: rate, errors, duration (p50/p95/p99).",
-          "**Traces** only for requests slower than a threshold — sampling keeps costs sane.",
-          "**Heartbeats** for cron jobs, alerting when one doesn't check in.",
+          "**B2C**, 24 respondents: 88.0%",
+          "**Reseller (B2B)**, 13 respondents: 86.7%",
+          "**Administrator**, 13 respondents: 84.2%",
+          "**Overall**: 86.3%, the plain average of the three",
         ],
       },
-      {
-        type: "p",
-        text: "OpenTelemetry gives you all of these with one SDK, and you can switch vendors later without touching application code.",
-      },
-      {
-        type: "callout",
-        title: "Alert on symptoms, not causes",
-        text: "Page someone when users feel pain (error rate, latency SLO). CPU at 90% is a dashboard, not an alarm.",
-      },
-      {
-        type: "p",
-        text: "Start with one dashboard per service and one alert per SLO. Add more only after an incident proves you needed it.",
-      },
-    ],
-  },
-  {
-    slug: "crdt-lessons",
-    title: "Shipping a CRDT-based app: lessons learned",
-    excerpt:
-      "Local-first sounds magical until you have to delete something. Notes from building Taskflow's real-time sync.",
-    category: "Open Source",
-    date: "2025-12-08",
-    readTime: "9 min read",
-    tags: ["CRDT", "Local-first", "Realtime"],
-    blocks: [
-      {
-        type: "p",
-        text: "CRDTs promise that every replica converges without a central authority. In practice they do — but your product decisions still have to make sense when two people do conflicting things at once.",
-      },
-      { type: "h2", text: "Deletion is a product question" },
-      {
-        type: "p",
-        text: "If Alice deletes a card while Bob edits its title offline, what should happen when they sync? The CRDT will happily keep Bob's edit on a deleted card. We chose to resurrect the card with a small notice — losing work felt worse than a surprise.",
-      },
-      { type: "h2", text: "Ordering without renumbering" },
-      {
-        type: "code",
-        lang: "ts",
-        code: `// Insert between two cards without touching the others
-const position = generateKeyBetween(prev?.position ?? null, next?.position ?? null);`,
-      },
-      {
-        type: "p",
-        text: "Fractional indexing gives each card a sortable string. Concurrent moves create different keys, and ties are broken by client ID — deterministic on every device.",
-      },
+      { type: "h2", text: "What the numbers don't say" },
       {
         type: "list",
         items: [
-          "Snapshot regularly; history grows faster than you think.",
-          "Keep presence (cursors) out of the persisted document.",
-          "Property-based tests are the only way to trust a merge function.",
+          "The respondents were company staff simulating each role, not paying customers.",
+          "It is one company, one catalog and one deployment.",
+          "28 of 28 means the written scenarios passed. It says nothing about code coverage or security.",
+          "The overall score treats the three groups equally even though they differ in size.",
         ],
       },
       {
         type: "quote",
-        text: "The algorithm guarantees convergence. It doesn't guarantee the result makes sense to a human.",
+        text: "A test result is only as wide as the test.",
+      },
+      { type: "h2", text: "What happened next" },
+      {
+        type: "p",
+        text: "The thesis version became the starting point for iTECH's platform. Since then it has grown into four apps (storefront, admin, sales and delivery), moved shipping to Biteship, and gained dealer pricing, digital warranty and realtime updates. It runs in staging today.",
       },
     ],
   },

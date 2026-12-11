@@ -2,7 +2,7 @@
 
 An interactive desktop portfolio for a full stack developer: boot screen, menu bar, draggable windows, a magnifying Dock, Spotlight, a working Terminal and a Mail app that really sends messages. Every app also has a plain, SEO-friendly page (`/work`, `/journal`, `/resume`…).
 
-> Profile, résumé, projects, Mail notes and the GitHub widget hold real data. **The journal (`journal.ts`) still holds fictional placeholder articles**; replace them before publishing.
+> All content is real: profile, résumé, projects, journal and Mail notes come from Gilang's records. The GitHub widget reads the public contribution calendar (cached hourly, snapshot fallback in `activity.ts`). The résumé prints to two pages via `/resume#print`.
 
 ## Run it
 
@@ -63,5 +63,5 @@ src/
 1. Edit `src/content/profile.ts` (name, OS name, role, city + coordinates for the weather, socials, email, photo).
 2. Replace projects in `src/content/projects.ts`. Covers are drawn in code from each project's `theme` colours and `cover` type, so no images are required.
 3. Update `resume.ts`, `journal.ts` and `mail.ts`.
-4. Refresh the GitHub snapshot in `activity.ts` (`github`, `contributionLevels`) from the GitHub API.
+4. The GitHub widget is live (`src/lib/github.ts`, `/api/github`); refresh the fallback snapshot in `activity.ts` now and then.
 5. Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` so the contact form delivers to your inbox. Without them, messages are validated and logged on the server.

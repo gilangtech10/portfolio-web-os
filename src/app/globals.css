@@ -384,6 +384,39 @@ body {
   @page {
     margin: 12mm;
   }
+  /* Résumé on paper: denser, card chrome removed, aiming for two pages. */
+  .resume-print {
+    zoom: 0.7;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .resume-print section {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+  .resume-print > section:first-of-type img {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  .resume-print > div + section,
+  .resume-print .grid,
+  .resume-print .space-y-6 > * + * {
+    margin-top: 14px !important;
+  }
+  .resume-print ol > li + li {
+    margin-top: 14px !important;
+  }
+  .resume-print ol > li {
+    break-inside: avoid;
+  }
+  .resume-print .space-y-4 > * + * {
+    margin-top: 6px !important;
+  }
+  .resume-print .space-y-4 .flex-wrap > span {
+    padding: 0 6px 0 0 !important;
+  }
 }
 
 /* Phone home screen: icons wiggle while the layout is being edited. */
