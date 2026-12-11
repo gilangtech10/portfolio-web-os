@@ -2,7 +2,7 @@
 
 An interactive desktop portfolio for a full stack developer: boot screen, menu bar, draggable windows, a magnifying Dock, Spotlight, a working Terminal and a Mail app that really sends messages. Every app also has a plain, SEO-friendly page (`/work`, `/journal`, `/resume`…).
 
-> Profile, contact details, Mail notes and the GitHub widget hold real data. **Projects (`projects.ts`), résumé (`resume.ts`) and journal (`journal.ts`) still hold fictional placeholder content** that is being replaced. Do not publish before they are done.
+> Profile, résumé, projects, Mail notes and the GitHub widget hold real data. **The journal (`journal.ts`) still holds fictional placeholder articles**; replace them before publishing.
 
 ## Run it
 

@@ -80,15 +80,12 @@ export function ProjectsApp() {
                     <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#ffd60a]">Finder / Selected work</div>
                     <h2 className="mt-3 text-3xl font-bold tracking-tight">Code is the easy part.</h2>
                     <p className="mt-2 max-w-md text-[14px] leading-relaxed text-white/70">
-                      Six products, from data model to deployment. Each case study covers the problem, the architecture and the trade-offs I made along the way.
+                      Commerce, ERP and ordering systems, from data model to deployment. Each case study says what state the project is in and the trade-offs I made along the way.
                     </p>
                   </div>
                   <pre className="hidden self-end rounded-xl bg-white/[.06] p-4 font-mono text-[11.5px] leading-relaxed text-white/80 md:block">
-{`$ git log --oneline | wc -l
-  4,812
-$ ls ~/work
-  ledgerly  pulse  kirim
-  lumen  taskflow  klinikplus`}
+{`$ ls ~/work
+${projects.map((p) => p.slug).join("\n")}`}
                   </pre>
                 </div>
               </div>
