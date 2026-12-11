@@ -185,7 +185,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
 
       <motion.div className="relative flex h-full flex-col" style={{ opacity: fade }}>
         <div className="flex h-[calc(2.75rem+env(safe-area-inset-top))] items-center justify-between px-6 pt-[env(safe-area-inset-top)] text-[14px] font-semibold">
-          <span>ArkaOS</span>
+          <span>{profile.osName}</span>
           <span className="flex items-center gap-1.5">
             <span className="flex items-end gap-[2px]" aria-hidden>
               {[4, 6, 8, 10].map((h) => (

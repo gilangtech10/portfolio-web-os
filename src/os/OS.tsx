@@ -30,7 +30,7 @@ function WindowLayer() {
   );
 }
 
-const INTRO_KEY = "arka-intro-seen";
+const INTRO_KEY = "gilang-intro-seen";
 
 export function OS() {
   const [mounted, setMounted] = useState(false);

@@ -6,7 +6,7 @@ const nav = [
   { href: "/work", label: "Projects" },
   { href: "/journal", label: "Journal" },
   { href: "/resume", label: "Résumé" },
-  { href: "/services", label: "Services" },
+  { href: "/about", label: "About" },
 ];
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
@@ -15,7 +15,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <header className="no-print sticky top-0 z-50 border-b border-line bg-[#0e0e10]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
           <Link href="/" className="flex items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.2em] text-fg">
-            <span className="grid h-[18px] place-items-center rounded bg-white px-1 text-[8.5px] font-black tracking-tight text-black">AW</span>
+            <span className="grid h-[18px] place-items-center rounded bg-white px-1 text-[8.5px] font-black tracking-tight text-black">{profile.initials}</span>
             <span className="max-sm:hidden">{profile.name.toUpperCase()} / PORTFOLIO</span>
           </Link>
           <nav className="flex items-center gap-1 text-[13px]">

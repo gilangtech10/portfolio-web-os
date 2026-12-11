@@ -100,9 +100,9 @@ export function MenuBar() {
   const menus: { id: string; label: ReactNode; bold?: boolean; items: Item[] }[] = [
     {
       id: "logo",
-      label: <span className="grid h-[17px] place-items-center rounded-[4px] bg-[var(--menubar-fg)] px-1 text-[8.5px] font-black tracking-tight text-[var(--win)]">AW</span>,
+      label: <span className="grid h-[17px] place-items-center rounded-[4px] bg-[var(--menubar-fg)] px-1 text-[8.5px] font-black tracking-tight text-[var(--win)]">{profile.initials}</span>,
       items: [
-        { heading: "ArkaOS / System" },
+        { heading: `${profile.osName} / System` },
         { label: "About This Portfolio", onClick: () => os.open("system") },
         "sep",
         { label: "System Settings…", onClick: () => os.open("settings") },
@@ -186,7 +186,7 @@ export function MenuBar() {
         { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K — Spotlight · Double-click — open icons · Arrow keys on a title bar — move window · Esc — close menus" }) },
         { label: "Try the Terminal", onClick: () => os.open("terminal") },
         "sep",
-        { label: "Contact Arka", onClick: () => os.open("mail", "compose:") },
+        { label: `Contact ${profile.firstName}`, onClick: () => os.open("mail", "compose:") },
       ],
     },
   ];
@@ -235,8 +235,7 @@ export function MenuBar() {
                 close={close}
                 items={[
                   { heading: profile.availabilityDetail },
-                  { label: "Start a project", onClick: () => os.open("mail", "compose:Project inquiry") },
-                  { label: "Ways to collaborate", onClick: () => os.open("services") },
+                  { label: "Get in touch", onClick: () => os.open("mail", "compose:Hello from your portfolio") },
                   { label: "Download CV", onClick: () => window.open("/resume#print", "_blank") },
                 ]}
               />

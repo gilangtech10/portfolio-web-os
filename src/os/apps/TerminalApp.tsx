@@ -39,7 +39,7 @@ const FILES: Record<string, string> = {
   "about.txt": profile.bio.join("\n\n"),
   "now.md": profile.now.map((n) => `- ${n.label}: ${n.value}`).join("\n"),
   "contact.vcf": `BEGIN:VCARD\nFN:${profile.name}\nTITLE:${profile.role}\nEMAIL:${profile.email}\nADR:${profile.location}\nEND:VCARD`,
-  ".zshrc": `export EDITOR=nvim\nalias gs="git status"\nalias ship="pnpm test && git push"\n# coffee before code`,
+  ".gitconfig": `[alias]\n  st = status\n  ship = !npm run typecheck && npm run lint && git push`,
 };
 
 function commonPrefix(words: string[]) {
@@ -56,15 +56,15 @@ const dim = "text-[#8e8e93]";
 
 function Neofetch() {
   const rows: [string, string][] = [
-    ["OS", "ArkaOS 26.1 (Jakarta)"],
-    ["Host", "Full Stack Developer"],
-    ["Uptime", "8 years, 4 months"],
-    ["Shell", "zsh 5.9 + starship"],
-    ["Editor", "Neovim / VS Code"],
-    ["Languages", "TypeScript, Go, SQL"],
-    ["Frameworks", "Next.js, NestJS, React Native"],
-    ["Databases", "PostgreSQL, Redis, ClickHouse"],
-    ["Cloud", "AWS, GCP, Cloudflare"],
+    ["OS", `${profile.osName} 26.1 (Jakarta)`],
+    ["Host", profile.role],
+    ["Uptime", "6+ years in IT (since 2020)"],
+    ["Shell", "PowerShell + Git Bash"],
+    ["Editor", "VS Code"],
+    ["Languages", "TypeScript, JavaScript, Python, SQL"],
+    ["Frameworks", "Next.js, React, MedusaJS"],
+    ["Databases", "PostgreSQL, Redis, MySQL"],
+    ["Infra", "Linux VPS, Nginx, PM2, Cloudflare R2"],
     ["Location", `${profile.location} (${profile.timezoneLabel})`],
     ["Status", profile.availability],
   ];
@@ -82,7 +82,7 @@ function Neofetch() {
      /:/  /      \\/__/
      \\/__/   ${profile.initials}`}</pre>
       <div>
-        <div className={`${accentText} font-bold`}>arka@studio</div>
+        <div className={`${accentText} font-bold`}>{profile.handle}@jakarta</div>
         <div className={dim}>-----------</div>
         {rows.map(([k, v]) => (
           <div key={k}>
@@ -104,7 +104,7 @@ export function TerminalApp({ win }: { win: Win }) {
     L(<span className={dim}>Last login: {"Wed Dec  2 09:41:00"} on ttys001</span>),
     L(
       <span>
-        Welcome to <span className={accentText}>ArkaOS</span>. Type <span className="text-[#ffd60a]">help</span> to see what you can do.
+        Welcome to <span className={accentText}>{profile.osName}</span>. Type <span className="text-[#ffd60a]">help</span> to see what you can do.
       </span>,
     ),
   ]);
@@ -283,7 +283,7 @@ export function TerminalApp({ win }: { win: Win }) {
     const raw = input;
     const echo = L(
       <span>
-        <span className={accentText}>arka@studio</span> <span className="text-[#5ac8fa]">~</span> % {raw}
+        <span className={accentText}>{profile.handle}@jakarta</span> <span className="text-[#5ac8fa]">~</span> % {raw}
       </span>,
     );
     const out = run(raw);
@@ -326,7 +326,7 @@ export function TerminalApp({ win }: { win: Win }) {
       ))}
       <div className="flex items-center gap-2" ref={endRef}>
         <span className="shrink-0">
-          <span className={accentText}>arka@studio</span> <span className="text-[#5ac8fa]">~</span> %
+          <span className={accentText}>{profile.handle}@jakarta</span> <span className="text-[#5ac8fa]">~</span> %
         </span>
         <input
           ref={inputRef}

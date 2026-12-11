@@ -7,6 +7,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { useOS, useSettings } from "../store";
 import type { AppId } from "../meta";
 import { I } from "../icons";
+import { projects } from "@/content/projects";
 
 /* ───────────────────────── Data ───────────────────────── */
 
@@ -21,12 +22,12 @@ interface Suggestion {
 }
 
 const SUGGESTED: Suggestion[] = [
-  { id: "work", title: "Browse the selected work", note: "Projects · six case studies", color: "#0a84ff", go: () => useOS.getState().open("projects"), doneWhen: ["projects", "project", "photos"] },
+  { id: "work", title: "Browse the selected work", note: `Projects · ${projects.length} case studies`, color: "#0a84ff", go: () => useOS.getState().open("projects"), doneWhen: ["projects", "project", "photos"] },
   { id: "note", title: "Read a field note", note: "Journal", color: "#ff9f0a", go: () => useOS.getState().open("journal"), doneWhen: ["journal", "article"] },
   { id: "terminal", title: "Type “help” in the Terminal", note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
   { id: "calendar", title: "Check when I'm free", note: "Calendar", color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
   { id: "cv", title: "Download the CV", note: "PDF résumé", color: "#bf5af2", go: () => window.open("/resume#print", "_blank", "noopener") },
-  { id: "hello", title: "Say hello", note: "Mail · I reply within a day", color: "#ff375f", go: () => useOS.getState().open("mail", "compose:Hello from your portfolio") },
+  { id: "hello", title: "Say hello", note: "Mail", color: "#ff375f", go: () => useOS.getState().open("mail", "compose:Hello from your portfolio") },
 ];
 
 interface Mine {
@@ -43,7 +44,7 @@ interface RemindersState {
 
 const useReminders = create<RemindersState>()(
   persist((): RemindersState => ({ done: [], mine: [], showDone: true }), {
-    name: "arka-reminders",
+    name: "gilang-reminders",
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
   }),

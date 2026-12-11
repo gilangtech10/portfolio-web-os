@@ -21,8 +21,8 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 22, letterSpacing: 6 }}>
-          <div style={{ display: "flex", background: "white", color: "black", borderRadius: 8, padding: "4px 10px", fontWeight: 900, letterSpacing: 0 }}>AW</div>
-          ARKAOS / PORTFOLIO
+          <div style={{ display: "flex", background: "white", color: "black", borderRadius: 8, padding: "4px 10px", fontWeight: 900, letterSpacing: 0 }}>{profile.initials}</div>
+          {`${profile.osName.toUpperCase()} / PORTFOLIO`}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 96, fontWeight: 800, letterSpacing: -3 }}>{profile.name}</div>

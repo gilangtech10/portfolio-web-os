@@ -196,7 +196,7 @@ export function SettingsApp() {
             <h2 className="text-xl font-bold text-fg">About</h2>
             <div className="flex flex-col items-center gap-2 rounded-xl border border-line bg-win-2/60 py-8 text-center">
               <AppIcon app="system" size={72} />
-              <div className="mt-2 text-lg font-bold text-fg">ArkaOS</div>
+              <div className="mt-2 text-lg font-bold text-fg">{profile.osName}</div>
               <div className="text-[12px] text-muted">Version 26.1 (Jakarta)</div>
             </div>
             <Group>

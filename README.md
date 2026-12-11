@@ -1,8 +1,8 @@
-# ArkaOS — macOS-style personal portfolio
+# GilangOS — Gilang Ramadhan's portfolio
 
 An interactive desktop portfolio for a full stack developer: boot screen, menu bar, draggable windows, a magnifying Dock, Spotlight, a working Terminal and a Mail app that really sends messages. Every app also has a plain, SEO-friendly page (`/work`, `/journal`, `/resume`…).
 
-> All personal data (name "Arka Wiratama", employers, projects, numbers) is **fictional placeholder content**. Replace it in `src/content/` before publishing.
+> Profile, contact details, Mail notes and the GitHub widget hold real data. **Projects (`projects.ts`), résumé (`resume.ts`) and journal (`journal.ts`) still hold fictional placeholder content** that is being replaced. Do not publish before they are done.
 
 ## Run it
 
@@ -40,18 +40,18 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 - Widgets (≥ 1180px): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
 - Spotlight (⌘K / Ctrl K), notifications
 
-**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Services (packages, process, FAQ) · Mail (inbox, drafts, sent, real sending) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (appearance, accent, wallpaper, Dock, widgets).
+**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (appearance, accent, wallpaper, Dock, widgets).
 
 **Mobile (< 768px)**: iOS-style home screen; apps open as full-screen sheets.
 
-**Standalone pages**: `/work`, `/work/[slug]`, `/journal`, `/journal/[slug]`, `/resume` (open `/resume#print` to save as PDF), `/about`, `/services`, `/contact`, custom 404.
+**Standalone pages**: `/work`, `/work/[slug]`, `/journal`, `/journal/[slug]`, `/resume` (open `/resume#print` to save as PDF), `/about`, `/contact`, custom 404.
 
 ## Project structure
 
 ```
 src/
   app/                  routes: "/" (desktop), (site)/* standalone pages, api/contact
-  content/              ← all dummy data: profile, projects, journal, resume, services, mail
+  content/              ← site content: profile, projects, journal, resume, mail, activity
   components/           content shared by windows and pages (ProjectDetail, ResumeContent…)
   os/                   the desktop: OS, MenuBar, Dock, Window, Desktop, Widgets, Spotlight…
     apps/               Projects, Journal, Mail, Terminal, Settings
@@ -60,8 +60,8 @@ src/
 
 ## Make it yours
 
-1. Edit `src/content/profile.ts` (name, role, city + coordinates for the weather, socials, email).
+1. Edit `src/content/profile.ts` (name, OS name, role, city + coordinates for the weather, socials, email, photo).
 2. Replace projects in `src/content/projects.ts`. Covers are drawn in code from each project's `theme` colours and `cover` type, so no images are required.
-3. Update `resume.ts`, `journal.ts`, `services.ts` and `mail.ts`.
-4. Swap the illustrated avatar (`Avatar` in `src/os/ui.tsx`) for a photo if you like.
+3. Update `resume.ts`, `journal.ts` and `mail.ts`.
+4. Refresh the GitHub snapshot in `activity.ts` (`github`, `contributionLevels`) from the GitHub API.
 5. Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` so the contact form delivers to your inbox. Without them, messages are validated and logged on the server.
