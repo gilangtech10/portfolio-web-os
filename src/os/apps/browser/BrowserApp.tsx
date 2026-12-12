@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SiteCheck } from "@/lib/browse";
 import { explore, favorites, type Bookmark } from "@/content/bookmarks";
 import { profile } from "@/content/profile";
+import { education, experience } from "@/content/resume";
 import { useOS, type Win } from "../../store";
 import { AppIcon, I } from "../../icons";
-import { Segmented } from "../../ui";
+import { Avatar, Btn, Segmented } from "../../ui";
 import { START, canGoBack, catchLinks, current, hostOf, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
 
 /* ───────────────────────── Site checks ───────────────────────── */
@@ -52,7 +53,7 @@ export function BrowserApp({ win, still = false }: { win: Win; still?: boolean }
             .filter((t) => t.id === active.id || seen.includes(t.id))
             .map((t) => (
               <div key={t.id} className={`absolute inset-0 ${t.id === active.id ? "" : "invisible"}`} inert={t.id !== active.id}>
-                {t.src === START ? <StartPage /> : <Page key={t.nav} tab={t} />}
+                {t.src === START ? <StartPage /> : t.src.replace(/\/$/, "") === LINKEDIN ? <ProfilePage /> : <Page key={t.nav} tab={t} />}
               </div>
             ))
         )}
@@ -322,6 +323,70 @@ function Notice({ url, check }: { url: string; check: SiteCheck }) {
   );
 }
 
+/* ───────────────────────── LinkedIn ───────────────────────── */
+
+const LINKEDIN = profile.socials.find((s) => s.label === "LinkedIn")?.url;
+
+/**
+ * LinkedIn can't be framed and tells servers nothing about a page, so its preview would be
+ * empty. The same career record is right here: show that, with the way to the real profile.
+ */
+function ProfilePage() {
+  const { open } = useOS.getState();
+  return (
+    <div className="os-scroll h-full bg-win-2">
+      <div className="mx-auto max-w-[620px] px-5 pt-7 pb-12">
+        <div className="rounded-2xl border border-line bg-win p-5">
+          <div className="flex items-start gap-4">
+            <Avatar size={76} />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[20px] leading-tight font-bold text-fg">{profile.name}</h2>
+              <p className="mt-0.5 text-[14px] text-fg/85">{profile.role}</p>
+              <p className="mt-1 flex items-center gap-1 text-[12.5px] text-muted">
+                <I.pin size={13} /> {profile.location}
+              </p>
+            </div>
+          </div>
+          <p className="mt-4 text-[13.5px] leading-relaxed text-fg/85">{profile.headline}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={LINKEDIN} target="_blank" rel="noreferrer" data-external className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[13px] font-medium text-accent-ink shadow-sm hover:opacity-90">
+              View on LinkedIn <I.arrowUpRight size={14} />
+            </a>
+            <Btn onClick={() => open("mail", "compose:")}>
+              <I.mail size={14} /> Message
+            </Btn>
+            <Btn onClick={() => open("resume")}>Full résumé</Btn>
+          </div>
+        </div>
+
+        <ProfileList title="Experience" items={experience.map((x) => ({ title: x.role, place: x.company, when: `${x.start} – ${x.end}` }))} />
+        <ProfileList title="Education" items={education.map((x) => ({ title: x.degree, place: x.school, when: x.period }))} />
+
+        <p className="mt-4 px-1 text-[11.5px] leading-relaxed text-muted">This summary comes from this portfolio. LinkedIn only opens in a real browser tab, and may ask you to sign in.</p>
+      </div>
+    </div>
+  );
+}
+
+function ProfileList({ title, items }: { title: string; items: { title: string; place: string; when: string }[] }) {
+  return (
+    <section className="mt-4 rounded-2xl border border-line bg-win px-5 py-4">
+      <h3 className="text-[15px] font-bold text-fg">{title}</h3>
+      <ul className="divide-y divide-line">
+        {items.map((x) => (
+          <li key={`${x.title} ${x.place} ${x.when}`} className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
+            <div className="min-w-0">
+              <div className="text-[13.5px] font-semibold text-fg">{x.title}</div>
+              <div className="text-[12.5px] text-muted">{x.place}</div>
+            </div>
+            <div className="shrink-0 text-[12px] text-muted tabular-nums">{x.when}</div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* ───────────────────────── Start page ───────────────────────── */
 
 function StartPage() {
@@ -347,7 +412,7 @@ function StartPage() {
             ]}
           />
         </div>
-        <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-muted">Some sites, like GitHub and LinkedIn, only open in a real browser tab. You get a preview and a link for those.</p>
+        <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-muted">Some sites, like GitHub and LinkedIn, only open in a real browser tab. You get a summary and a link for those.</p>
       </div>
     </div>
   );
