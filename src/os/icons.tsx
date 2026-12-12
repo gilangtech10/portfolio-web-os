@@ -368,6 +368,7 @@ export const I = {
   minus: make(<path d="M6 12h12" />),
   plus: make(<path d="M12 6v12M6 12h12" />),
   expand: make(<><path d="M14 4h6v6" /><path d="M10 20H4v-6" /></>),
+  shrink: make(<><path d="M20 10h-6V4" /><path d="M4 14h6v6" /></>),
   arrowUpRight: make(<><path d="M7 17 17 7" /><path d="M8 7h9v9" /></>),
   arrowLeft: make(<><path d="M19 12H5" /><path d="m11 18-6-6 6-6" /></>),
   arrowRight: make(<><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>),

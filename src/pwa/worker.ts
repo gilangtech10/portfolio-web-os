@@ -34,7 +34,10 @@ const keep = async (request, response) => {
   }
 };
 
-/** Save a script or style, with what they can load later: the chunks of apps, and the wallpapers. */
+/**
+ * Save a script or style, with what they can load later: the chunks of apps, and the wallpapers.
+ * Vercel keeps them all one folder deeper than next start does, in static/immutable.
+ */
 async function saveFile(cache, path, seen) {
   if (seen.has(path)) return;
   seen.add(path);
@@ -46,12 +49,12 @@ async function saveFile(cache, path, seen) {
   }
   if (path.endsWith(".css")) {
     if (self.navigator.connection?.saveData) return;
-    const pictures = (await response.text()).match(/media\\/[\\w.~-]+\\.avif/g) ?? [];
-    await Promise.allSettled(pictures.map((p) => saveFile(cache, "/_next/static/" + p, seen)));
+    const pictures = (await response.text()).match(/[^("']+\\.avif/g) ?? [];
+    await Promise.allSettled(pictures.map((p) => saveFile(cache, new URL(p, new URL(path, self.location.origin)).pathname, seen)));
     return;
   }
   if (!path.endsWith(".js")) return;
-  const chunks = (await response.text()).match(/static\\/chunks\\/[\\w.~-]+\\.(?:js|css)/g) ?? [];
+  const chunks = (await response.text()).match(/static\\/(?:immutable\\/)?chunks\\/[\\w.~-]+\\.(?:js|css)/g) ?? [];
   await Promise.allSettled(chunks.map((c) => saveFile(cache, "/_next/" + c, seen)));
 }
 
