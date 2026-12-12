@@ -7,7 +7,7 @@ import { projects } from "@/content/projects";
 import { bookings, contributionLevels, github, nowPlaying, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
-import { useNow, useViewport, useWeather } from "./hooks";
+import { formatHour, useNow, useViewport, useWeather } from "./hooks";
 import { placeWidgets, tidy, widgetList, type WidgetId } from "./widgetLayout";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { Avatar } from "./ui";
@@ -221,12 +221,12 @@ function ClockWidget() {
       const dow = (own.dow + i) % 7;
       if (!workingHours.days.includes(dow)) continue;
       if (i === 0 && own.h >= workingHours.start) continue;
-      back = `${i <= 1 ? "" : `${DAY[dow]} `}${pad(workingHours.start)}:00`;
+      back = `${i <= 1 ? "" : `${DAY[dow]} `}${formatHour(workingHours.start, 0).replace(":00 ", "")}`;
       break;
     }
-    status = `Away · back ${back}`;
+    status = `Back ${back}`;
   }
-  const hm = (t: { h: number; m: number }) => `${pad(t.h)}:${pad(t.m)}`;
+  const hm = (t: { h: number; m: number }) => formatHour(t.h, t.m);
 
   return (
     <Widget label={`${profile.coords.city} ${hm(own)}, your time ${hm(you)}. ${status}`} delay={0.1} onOpen={() => useOS.getState().open("clock")}>
@@ -234,7 +234,7 @@ function ClockWidget() {
         <div className="flex justify-between">
           {[
             { t: own, name: profile.coords.city, sub: hm(own) },
-            { t: you, name: "You", sub: diff === 0 ? hm(you) : `${hm(you)} · ${formatOffset(diff)}` },
+            { t: you, name: diff === 0 ? "You" : `You ${formatOffset(diff)}`, sub: hm(you) },
           ].map((c) => (
             <div key={c.name} className="flex flex-col items-center">
               <ClockFace h={c.t.h} m={c.t.m} s={c.t.s} />

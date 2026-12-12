@@ -1,27 +1,91 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { accents, useOS, useSettings, wallpapers, type ThemePref, type Win } from "../store";
 import { WIDGETS_MIN_W, placeWidgets, widgetList, type WidgetId } from "../widgetLayout";
-import { useViewport } from "../hooks";
+import { formatTime, useMediaQuery, useNow, useViewport } from "../hooks";
 import { I, AppIcon } from "../icons";
 import { profile } from "@/content/profile";
 import { Segmented } from "../ui";
 
-type Pane = "appearance" | "wallpaper" | "desktop" | "widgets" | "about";
+type Pane = "appearance" | "accessibility" | "wallpaper" | "desktop" | "widgets" | "time" | "about";
 
 const panes: { id: Pane; label: string; color: string; icon: ReactNode }[] = [
   { id: "appearance", label: "Appearance", color: "#1d1d1f", icon: <I.monitor size={13} /> },
+  { id: "accessibility", label: "Accessibility", color: "#0a84ff", icon: <I.person size={13} /> },
   { id: "wallpaper", label: "Wallpaper", color: "#32ade6", icon: <I.sparkle size={13} /> },
   { id: "desktop", label: "Desktop & Dock", color: "#0a84ff", icon: <I.grid size={13} /> },
   { id: "widgets", label: "Widgets", color: "#ff9f0a", icon: <I.star size={13} /> },
+  { id: "time", label: "Date, Time & Units", color: "#5e5ce6", icon: <I.clock size={13} /> },
   { id: "about", label: "About", color: "#8e8e93", icon: <I.sidebar size={13} /> },
 ];
 
+/** What the search finds. `row` is the label of the row to point out; without one it just opens the pane. */
+const searchable: { pane: Pane; title: string; row?: string; words?: string }[] = [
+  { pane: "appearance", title: "Appearance", row: "Appearance", words: "dark light auto theme mode night" },
+  { pane: "appearance", title: "Accent colour", row: "Accent colour", words: "color highlight" },
+  { pane: "accessibility", title: "Reduce motion", row: "Reduce motion", words: "animation accessibility" },
+  { pane: "accessibility", title: "Reduce transparency", row: "Reduce transparency", words: "blur glass solid accessibility performance slow" },
+  { pane: "accessibility", title: "Text size", row: "Text size", words: "font zoom bigger larger reading accessibility" },
+  { pane: "wallpaper", title: "Wallpaper", words: `background desktop picture ${wallpapers.map((w) => w.name).join(" ")}` },
+  { pane: "desktop", title: "Dock size", row: "Size", words: "icons" },
+  { pane: "desktop", title: "Dock magnification", row: "Magnification", words: "zoom grow hover" },
+  { pane: "desktop", title: "Hide the Dock", row: "Automatically hide the Dock", words: "automatically autohide show" },
+  { pane: "desktop", title: "Minimize windows using", row: "Minimize windows using", words: "genie scale effect animation minimise" },
+  { pane: "desktop", title: "Play intro on every visit", row: "Play intro on every visit", words: "boot lock screen" },
+  { pane: "desktop", title: "Clean up desktop icons", row: "Desktop icons", words: "arrange sort" },
+  { pane: "desktop", title: "Replay intro", row: "Replay intro", words: "boot screen" },
+  { pane: "desktop", title: "Reset all settings", row: "Reset all settings", words: "default clear erase" },
+  { pane: "widgets", title: "Widgets", words: `show hide remove style ${widgetList.map((w) => w.name).join(" ")}` },
+  { pane: "time", title: "24-hour time", row: "24-hour time", words: "clock am pm hours" },
+  { pane: "time", title: "Temperature", row: "Temperature", words: "celsius fahrenheit weather degrees units" },
+  { pane: "about", title: "About", words: "version built with stack" },
+];
+
+/** The search field, with what it finds in place of `children`. */
+function Search({ onPick, children }: { onPick: (pane: Pane, row?: string) => void; children: ReactNode }) {
+  const [q, setQ] = useState("");
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = searchable.filter((s) => terms.every((t) => `${s.title} ${s.words ?? ""}`.toLowerCase().includes(t)));
+  const pick = (s: (typeof searchable)[number] | undefined) => s && onPick(s.pane, s.row);
+  return (
+    <>
+      <label className="mb-2 flex h-7 items-center gap-1.5 rounded-md border border-line bg-win/70 px-2 text-muted focus-within:ring-2 focus-within:ring-accent">
+        <I.search size={13} />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") pick(found[0]);
+            else if (e.key === "Escape") setQ("");
+          }}
+          placeholder="Search"
+          aria-label="Search settings"
+          className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-faint"
+        />
+        {q && (
+          <button onClick={() => setQ("")} aria-label="Clear search" className="hover:text-fg">
+            <I.x size={12} />
+          </button>
+        )}
+      </label>
+      {!terms.length && children}
+      {terms.length > 0 &&
+        found.map((s) => (
+          <button key={s.title} onClick={() => pick(s)} className="mb-px block w-full rounded-md px-2 py-1 text-left hover:bg-hover">
+            <span className="block text-[13px] text-fg">{s.title}</span>
+            <span className="block text-[11px] text-muted">{panes.find((p) => p.id === s.pane)!.label}</span>
+          </button>
+        ))}
+      {terms.length > 0 && !found.length && <p className="px-2 py-3 text-[12.5px] text-muted">No settings match “{q}”.</p>}
+    </>
+  );
+}
+
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-6 px-4 py-3">
-      <div>
+    <div data-setting={label} className="flex items-center justify-between gap-x-6 gap-y-2 px-4 py-3 max-sm:flex-wrap">
+      <div className="max-sm:flex-[1_1_55%]">
         <div className="text-[13px] text-fg">{label}</div>
         {hint && <div className="text-[11.5px] text-muted">{hint}</div>}
       </div>
@@ -30,14 +94,15 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button
       role="switch"
       aria-checked={on}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`relative h-[22px] w-[38px] shrink-0 rounded-full transition ${on ? "bg-accent" : "bg-black/15 dark:bg-white/20"}`}
+      className={`relative h-[22px] w-[38px] shrink-0 rounded-full transition disabled:opacity-50 ${on ? "bg-accent" : "bg-black/15 dark:bg-white/20"}`}
     >
       <span className={`absolute top-[2px] size-[18px] rounded-full bg-white shadow transition-all ${on ? "left-[18px]" : "left-[2px]"}`} />
     </button>
@@ -92,6 +157,64 @@ function WidgetsPane() {
   );
 }
 
+function AccessibilityPane() {
+  const s = useSettings();
+  const systemMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  return (
+    <div className="space-y-5">
+      <h2 className="text-xl font-bold text-fg">Accessibility</h2>
+      <Group>
+        <Row label="Reduce motion" hint={systemMotion ? "Your device already asks for this, so it is on" : "Windows, menus and the Dock change without moving"}>
+          <Toggle label="Reduce motion" on={s.reduceMotion || systemMotion} disabled={systemMotion} onChange={(v) => s.update({ reduceMotion: v })} />
+        </Row>
+        <Row label="Reduce transparency" hint="Solid surfaces instead of frosted glass. Also easier on a slow computer">
+          <Toggle label="Reduce transparency" on={s.reduceTransparency} onChange={(v) => s.update({ reduceTransparency: v })} />
+        </Row>
+      </Group>
+      <Group>
+        <Row label="Text size" hint="For apps you read in, such as Projects, Résumé and Mail">
+          <Segmented
+            size="sm"
+            value={String(s.textSize)}
+            options={[
+              { value: "1", label: "Default" },
+              { value: "1.12", label: "Large" },
+              { value: "1.25", label: "Larger" },
+            ]}
+            onChange={(v) => s.update({ textSize: Number(v) })}
+          />
+        </Row>
+      </Group>
+    </div>
+  );
+}
+
+function TimePane() {
+  const s = useSettings();
+  const now = useNow(1000);
+  return (
+    <div className="space-y-5">
+      <h2 className="text-xl font-bold text-fg">Date, Time & Units</h2>
+      <Group>
+        <Row label="24-hour time" hint={now ? `It is ${formatTime(now)} where you are` : undefined}>
+          <Toggle label="24-hour time" on={s.clock24} onChange={(v) => s.update({ clock24: v })} />
+        </Row>
+        <Row label="Temperature" hint="In the Weather app, the widget and the menu bar">
+          <Segmented
+            size="sm"
+            value={s.fahrenheit ? "f" : "c"}
+            options={[
+              { value: "c", label: "°C" },
+              { value: "f", label: "°F" },
+            ]}
+            onChange={(v) => s.update({ fahrenheit: v === "f" })}
+          />
+        </Row>
+      </Group>
+    </div>
+  );
+}
+
 /** Opened with a pane's name ("widgets"), it goes straight there. */
 const paneOf = (win: Win) => panes.find((p) => p.id === win.payload)?.id;
 
@@ -104,6 +227,21 @@ export function SettingsApp({ win }: { win: Win }) {
   }
   const s = useSettings();
 
+  // A setting picked from the search: bring its row into view and light it up for a moment.
+  const page = useRef<HTMLDivElement>(null);
+  const [goal, setGoal] = useState<{ row: string } | null>(null);
+  useEffect(() => {
+    const row = goal && page.current?.querySelector<HTMLElement>(`[data-setting="${goal.row}"]`);
+    if (!row || !page.current) return;
+    page.current.scrollTop += row.getBoundingClientRect().top - page.current.getBoundingClientRect().top - 90;
+    const lit = "color-mix(in srgb, var(--accent) 28%, transparent)";
+    row.animate([{ backgroundColor: lit }, { backgroundColor: lit, offset: 0.45 }, { backgroundColor: "transparent" }], 1600);
+  }, [goal]);
+  const goTo = (to: Pane, row?: string) => {
+    setPane(to);
+    setGoal(row ? { row } : null);
+  };
+
   return (
     <div className="flex h-full">
       <aside className="os-scroll w-52 shrink-0 border-r border-line bg-sidebar p-2.5 max-sm:hidden">
@@ -114,34 +252,40 @@ export function SettingsApp({ win }: { win: Win }) {
             <div className="text-[11px] text-muted">Visitor session</div>
           </div>
         </div>
-        {panes.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => setPane(p.id)}
-            className={`mb-px flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-left text-[13px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-fg hover:bg-hover"}`}
-          >
-            <span className="grid size-5 place-items-center rounded-[5px] text-white" style={{ background: p.color }}>
-              {p.icon}
-            </span>
-            {p.label}
-          </button>
-        ))}
-      </aside>
-
-      <div className="os-scroll min-w-0 flex-1 px-7 py-6">
-        <div className="mb-4 flex flex-wrap gap-1 sm:hidden">
+        <Search onPick={goTo}>
           {panes.map((p) => (
-            <button key={p.id} onClick={() => setPane(p.id)} className={`rounded-md px-2 py-1 text-[12px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-muted"}`}>
+            <button
+              key={p.id}
+              onClick={() => setPane(p.id)}
+              className={`mb-px flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-left text-[13px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-fg hover:bg-hover"}`}
+            >
+              <span className="grid size-5 place-items-center rounded-[5px] text-white" style={{ background: p.color }}>
+                {p.icon}
+              </span>
               {p.label}
             </button>
           ))}
+        </Search>
+      </aside>
+
+      <div ref={page} className="os-scroll min-w-0 flex-1 px-7 py-6 max-sm:px-4">
+        <div className="sm:hidden">
+          <Search onPick={goTo}>
+            <div className="mb-4 flex flex-wrap gap-1">
+              {panes.map((p) => (
+                <button key={p.id} onClick={() => setPane(p.id)} className={`rounded-md px-2 py-1 text-[12px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-muted"}`}>
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </Search>
         </div>
 
         {pane === "appearance" && (
           <div className="space-y-6">
             <h2 className="text-xl font-bold text-fg">Appearance</h2>
             <Group>
-              <div className="px-4 py-4">
+              <div data-setting="Appearance" className="px-4 py-4">
                 <div className="mb-3 text-[13px] text-fg">Appearance</div>
                 <div className="flex gap-4">
                   {(["light", "dark", "auto"] as ThemePref[]).map((t) => (
@@ -167,7 +311,7 @@ export function SettingsApp({ win }: { win: Win }) {
                   ))}
                 </div>
               </div>
-              <div className="px-4 py-4">
+              <div data-setting="Accent colour" className="px-4 py-4">
                 <div className="mb-3 text-[13px] text-fg">Accent colour</div>
                 <div className="flex flex-wrap gap-2.5">
                   {accents.map((a) => (
@@ -218,6 +362,9 @@ export function SettingsApp({ win }: { win: Win }) {
               <Row label="Magnification" hint="Icons grow as the pointer passes over them">
                 <Toggle label="Magnification" on={s.magnify} onChange={(v) => s.update({ magnify: v })} />
               </Row>
+              <Row label="Automatically hide the Dock" hint="Move the pointer to the bottom of the screen to see it">
+                <Toggle label="Automatically hide the Dock" on={s.dockAutoHide} onChange={(v) => s.update({ dockAutoHide: v })} />
+              </Row>
               <Row label="Minimize windows using" hint="Hold Shift while minimizing for slow motion">
                 <Segmented
                   size="sm"
@@ -256,6 +403,8 @@ export function SettingsApp({ win }: { win: Win }) {
         )}
 
         {pane === "widgets" && <WidgetsPane />}
+        {pane === "accessibility" && <AccessibilityPane />}
+        {pane === "time" && <TimePane />}
 
         {pane === "about" && (
           <div className="space-y-5">

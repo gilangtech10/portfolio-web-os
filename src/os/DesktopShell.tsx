@@ -50,9 +50,10 @@ function WindowLayer() {
 /** Everything on a wide screen. Its own chunk, so phones don't download it (and MobileHome the other way round). */
 export function DesktopShell({ booting }: { booting: boolean }) {
   const showWidgets = useSettings((s) => s.showWidgets);
+  const reduceMotion = useSettings((s) => s.reduceMotion);
   const roomForWidgets = useMediaQuery(`(min-width: ${WIDGETS_MIN_W}px)`);
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
       <DesktopIcons />
       {showWidgets && roomForWidgets && <Widgets />}
       <WindowLayer />
