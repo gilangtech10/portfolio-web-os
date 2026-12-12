@@ -11,7 +11,7 @@ import { formatHour, useNow, useViewport, useWeather } from "./hooks";
 import { placeWidgets, tidy, widgetList, type WidgetId } from "./widgetLayout";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { Avatar } from "./ui";
-import { openProject } from "./apps/ProjectsApp";
+import { openProject } from "./finder/files";
 import { openUrl } from "./apps/browser/store";
 import type { Contributions } from "@/lib/github";
 
@@ -431,21 +431,17 @@ function ContributionsWidget() {
         </span>
         <span className="text-[11.5px] font-semibold text-(--w-muted)">{c.total.toLocaleString("en-US")} in {c.source === "live" ? "the past year" : period}</span>
       </div>
-      <div className="mt-2.5 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
+      <div className="mt-2 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
         {c.levels.flatMap((week, w) =>
           week.map((lvl, d) => (
             <i key={`${w}-${d}`} className="block size-[10px] rounded-[2.5px]" style={{ background: lvl < 0 ? "transparent" : `var(--w-heat-${lvl})` }} />
           )),
         )}
       </div>
-      <div className="mt-2.5 flex gap-1.5 text-[10.5px] font-semibold">
-        <span className="rounded-lg bg-(--w-fill) px-2 py-[3px]">
-          <b className="font-extrabold">{c.longestStreakDays}d</b> streak
-        </span>
-        <span className="rounded-lg bg-(--w-fill) px-2 py-[3px]">
-          as of <b className="font-extrabold">{asOf}</b>
-        </span>
-        <span className="flex items-center gap-1 rounded-lg bg-(--w-fill) px-2 py-[3px]">
+      <div className="mt-2 flex justify-between text-[10.5px] leading-[13px] font-semibold text-(--w-muted)">
+        <span>{c.longestStreakDays}-day streak</span>
+        <span>As of {asOf}</span>
+        <span className="flex items-center gap-1">
           <span className="w-media size-[7px] rounded-full" style={{ background: github.topLanguage.color }} />
           {github.topLanguage.name} {github.topLanguage.share}%
         </span>
@@ -554,7 +550,7 @@ export function Widgets() {
 
   return (
     <>
-      <div className="widgets pointer-events-none absolute top-[46px] right-5 grid w-[340px] grid-cols-2 gap-3" data-tone={tone} data-dim={dims && active ? "" : undefined}>
+      <div className="widgets pointer-events-none absolute top-[46px] left-5 grid w-[340px] grid-cols-2 gap-3" data-tone={tone} data-dim={dims && active ? "" : undefined}>
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((id) => {
             const Content = widgets[id];

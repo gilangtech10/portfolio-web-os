@@ -85,7 +85,7 @@ export function MenuBar() {
   const canInstall = useCanInstall();
   const focused = windows.find((w) => w.id === focusedId);
   const activeApp: AppId | null = focused?.app ?? null;
-  const activeTitle = activeApp ? (activeApp === "project" ? "Preview" : activeApp === "article" ? "Journal" : appMeta[activeApp].title) : "Finder";
+  const activeTitle = activeApp ? (activeApp === "project" ? "Preview" : activeApp === "article" ? "Journal" : activeApp === "info" ? "Finder" : appMeta[activeApp].title) : "Finder";
 
   useEffect(() => {
     if (!open) return;
@@ -200,7 +200,7 @@ export function MenuBar() {
       id: "help",
       label: "Help",
       items: [
-        { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K: Spotlight · ⌃↑: Mission Control · Double-click: open icons · Arrow keys on a title bar: move window · Esc: close menus" }) },
+        { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K: Spotlight · ⌃↑: Mission Control · Double-click: open a file · Space: Quick Look · ⌘I / Ctrl I: Get Info · Arrow keys on a title bar: move window · Esc: close menus" }) },
         { label: "Try the Terminal", onClick: () => os.open("terminal") },
         "sep",
         { label: `Contact ${profile.firstName}`, onClick: () => os.open("mail", "compose:") },

@@ -20,6 +20,7 @@ export type AppId =
   | "maps"
   | "project"
   | "article"
+  | "info"
   | "system";
 
 export interface AppMeta {
@@ -29,6 +30,8 @@ export interface AppMeta {
   minW: number;
   minH: number;
   resizable?: boolean;
+  /** The app draws its own title bar, marked with data-titlebar; the window only adds its three buttons. */
+  unified?: boolean;
   /** Standalone, SEO-friendly page for this app */
   href?: string;
   /** Short description used by Spotlight */
@@ -36,7 +39,7 @@ export interface AppMeta {
 }
 
 export const appMeta: Record<AppId, AppMeta> = {
-  projects: { title: "Projects", w: 1040, h: 680, minW: 560, minH: 400, href: "/work", hint: "Case studies & selected work" },
+  projects: { title: "Projects", w: 960, h: 680, minW: 560, minH: 400, unified: true, href: "/work", hint: "Case studies & selected work" },
   about: { title: "About Me", w: 880, h: 640, minW: 480, minH: 400, href: "/about", hint: "Who I am and how I work" },
   resume: { title: "Résumé", w: 920, h: 700, minW: 520, minH: 420, href: "/resume", hint: "Experience, skills & education" },
   journal: { title: "Journal", w: 1000, h: 660, minW: 560, minH: 400, href: "/journal", hint: "Engineering field notes" },
@@ -57,10 +60,12 @@ export const appMeta: Record<AppId, AppMeta> = {
   maps: { title: "Maps", w: 900, h: 620, minW: 520, minH: 420, hint: "Where I work from" },
   project: { title: "Project", w: 980, h: 700, minW: 520, minH: 400, hint: "Case study" },
   article: { title: "Article", w: 820, h: 700, minW: 480, minH: 400, hint: "Journal article" },
+  info: { title: "Info", w: 290, h: 540, minW: 260, minH: 240, hint: "Facts about a file" },
   system: { title: "About This Portfolio", w: 300, h: 420, minW: 300, minH: 420, resizable: false, hint: "System information" },
 };
 
-export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "research", "certificates", "mail", "browser", "calendar", "photos", "music", "sketch", "terminal"];
+/** Kept in the Dock. Everything else is in Launchpad, and joins the Dock while it runs. */
+export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "research", "certificates", "mail", "browser", "terminal"];
 
 /** Every app a visitor can launch, in Launchpad / home-screen order. */
 export const launcherApps: AppId[] = [

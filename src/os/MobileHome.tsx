@@ -11,7 +11,7 @@ import { bigTime, useNow, useWeather } from "./hooks";
 import { Avatar } from "./ui";
 import { TodayWidgets } from "./Widgets";
 import { unlockProgress } from "./BootScreen";
-import { openProject } from "./apps/ProjectsApp";
+import { openProject } from "./finder/files";
 import { ProjectCover } from "@/components/ProjectCover";
 import { AppStack } from "./mobile/AppStack";
 import { useStackHistory } from "./mobile/history";

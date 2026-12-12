@@ -65,7 +65,7 @@ interface OSState {
   replayIntro: () => void;
 }
 
-const MULTI_INSTANCE: AppId[] = ["project", "article"];
+const MULTI_INSTANCE: AppId[] = ["project", "article", "info"];
 
 function viewport() {
   if (typeof window === "undefined") return { vw: 1440, vh: 900 };
@@ -123,7 +123,7 @@ export const useOS = create<OSState>()((set, get) => ({
     const { showWidgets, hiddenWidgets } = useSettings.getState();
     const reserved = vw >= WIDGETS_MIN_W && showWidgets && placeWidgets(hiddenWidgets).shown.length ? 372 : 0;
     const area = vw - reserved;
-    const x = Math.max(12, Math.round((area - w) / 2 + (n % 6) * 30));
+    const x = reserved + Math.max(12, Math.round((area - w) / 2 + (n % 6) * 30));
     const y = Math.max(MENUBAR_H + 10, Math.round(MENUBAR_H + (availH - h) / 2 - 20 + (n % 6) * 28));
     set({
       zTop: z,
@@ -248,6 +248,8 @@ interface SettingsState {
   textSize: number;
   clock24: boolean;
   fahrenheit: boolean;
+  /** How the Projects window shows its files. */
+  finderView: "icons" | "list" | "columns";
   iconPositions: Record<string, { x: number; y: number }>;
   /** null until the visitor rearranges the phone's home screen. */
   mobileLayout: MobileLayout | null;
@@ -274,6 +276,7 @@ const defaults = {
   textSize: 1,
   clock24: false,
   fahrenheit: false,
+  finderView: "columns" as SettingsState["finderView"],
   iconPositions: {},
   mobileLayout: null as MobileLayout | null,
   draft: null,
@@ -289,7 +292,9 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "gilang-os-settings",
-      version: 1,
+      version: 2,
+      // 2: the desktop icons moved to the right and are files now, so places saved for the old ones mean nothing.
+      migrate: (old) => ({ ...(old as SettingsState), iconPositions: {} }),
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
     },

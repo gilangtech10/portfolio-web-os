@@ -1,17 +1,9 @@
 import type { ReactNode } from "react";
-import type { Project, ProjectStatus } from "@/content/types";
-import { projects } from "@/content/projects";
+import type { Project } from "@/content/types";
+import { STATUS_COLOR, projects } from "@/content/projects";
 import { ProjectCover } from "./ProjectCover";
 import { CodeBlock, Kicker } from "./Rich";
 import { I } from "@/os/icons";
-
-const STATUS_COLOR: Record<ProjectStatus, string> = {
-  Staging: "#0a84ff",
-  "In development": "#f59e0b",
-  Demo: "#a550a7",
-  Published: "#22c55e",
-  "Personal tool": "#8e8e93",
-};
 
 export function ProjectDetail({ project, footer, compact = false }: { project: Project; footer?: ReactNode; compact?: boolean }) {
   const index = projects.findIndex((p) => p.slug === project.slug) + 1;

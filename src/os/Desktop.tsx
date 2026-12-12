@@ -1,120 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { projects } from "@/content/projects";
-import { articles } from "@/content/journal";
-import { profile } from "@/content/profile";
-import { ProjectCover } from "@/components/ProjectCover";
-import { MENUBAR_H, openFrom, useOS, useSettings, wallpapers } from "./store";
-import type { AppId } from "./meta";
-import { AppIcon } from "./icons";
-import { openProject } from "./apps/ProjectsApp";
-import { openArticle } from "./apps/JournalApp";
+import { MENUBAR_H, dockSpace, openFrom, useOS, useSettings, wallpapers } from "./store";
 import { openUrl } from "./apps/browser/store";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
+import { FileIcon } from "./finder/FileIcon";
+import { folders, getInfo, notes, openFile, openProject, resumeFile, toggleQuickLook, type FileItem } from "./finder/files";
+import { useViewport } from "./hooks";
 
-type IconKind = { type: "project"; slug: string } | { type: "article"; slug: string } | { type: "app"; app: AppId } | { type: "pdf" };
-interface DesktopItem {
-  id: string;
-  label: string;
-  section: 0 | 1 | 2;
-  kind: IconKind;
-  href?: string;
+const CELL_W = 108;
+const CELL_H = 106;
+const ICON_W = 100;
+const ICON_H = 98;
+const ART = 62;
+
+/** What lies on the desktop. Apps are in the Dock and in Launchpad. */
+const desktopItems: FileItem[] = [...folders, resumeFile, ...notes];
+
+type Place = { x: number; y: number };
+
+/** From the top right, down and then to the left, as a Mac fills its desktop. */
+function columns(items: FileItem[], vw: number, vh: number): Record<string, Place> {
+  const perCol = Math.max(1, Math.floor((vh - MENUBAR_H - 12 - dockSpace()) / CELL_H));
+  return Object.fromEntries(items.map((it, i) => [it.id, { x: vw - 12 - ICON_W - Math.floor(i / perCol) * CELL_W, y: MENUBAR_H + 12 + (i % perCol) * CELL_H }]));
 }
 
-const SECTIONS = ["Selected work", "Field notes", "Desktop tools"];
-const CELL_W = 112;
-const CELL_H = 104;
-const LEFT = 36;
-const ICON_W = 96;
-const ICON_H = 92;
+const middle = (p: Place) => ({ x: p.x + ICON_W / 2, y: p.y + 34 });
+const openAt = (it: FileItem, p: Place) => openFrom(middle(p), () => openFile(it));
 
-export const desktopItems: DesktopItem[] = [
-  ...projects.map((p) => ({ id: `p:${p.slug}`, label: p.name, section: 0 as const, kind: { type: "project" as const, slug: p.slug }, href: `/work/${p.slug}` })),
-  ...articles.slice(0, 3).map((a) => ({
-    id: `a:${a.slug}`,
-    label: `${{ "shipping-api-stopped-answering": "biteship-fix", "safety-gates-trucking-erp": "safety-gates", "headless-commerce-thesis": "thesis-notes" }[a.slug] ?? a.slug}.md`,
-    section: 1 as const,
-    kind: { type: "article" as const, slug: a.slug },
-    href: `/journal/${a.slug}`,
-  })),
-  { id: "app:about", label: "About Me", section: 2, kind: { type: "app", app: "about" }, href: "/about" },
-  { id: "pdf:resume", label: "Résumé.pdf", section: 2, kind: { type: "pdf" }, href: profile.resumePdf },
-  { id: "app:research", label: "Research", section: 2, kind: { type: "app", app: "research" }, href: "/research" },
-  { id: "app:certificates", label: "Certificates", section: 2, kind: { type: "app", app: "certificates" }, href: "/certificates" },
-  { id: "app:mail", label: "Mail", section: 2, kind: { type: "app", app: "mail" } },
-  { id: "app:terminal", label: "Terminal", section: 2, kind: { type: "app", app: "terminal" } },
-  { id: "app:settings", label: "Settings", section: 2, kind: { type: "app", app: "settings" } },
-];
-
-/** Curated layout: three labelled rows, like the reference desktop. */
-function curatedLayout() {
-  const pos: Record<string, { x: number; y: number }> = {};
-  const headers: { label: string; index: number; y: number }[] = [];
-  let y = MENUBAR_H + 34;
-  SECTIONS.forEach((label, s) => {
-    headers.push({ label, index: s, y });
-    y += 30;
-    desktopItems
-      .filter((it) => it.section === s)
-      .forEach((it, i) => {
-        pos[it.id] = { x: LEFT + i * CELL_W, y };
-      });
-    y += CELL_H + 18;
-  });
-  return { pos, headers };
-}
-
-function openDesktopItem(it: DesktopItem, at: { x: number; y: number }) {
-  const { kind } = it;
-  openFrom({ x: at.x + ICON_W / 2, y: at.y + 34 }, () => {
-    if (kind.type === "project") openProject(kind.slug);
-    else if (kind.type === "article") openArticle(kind.slug);
-    else if (kind.type === "pdf") window.open(profile.resumePdf, "_blank", "noopener");
-    else useOS.getState().open(kind.app);
-  });
-}
-
-function IconArt({ it, selected }: { it: DesktopItem; selected: boolean }) {
-  const ring = selected ? "ring-2 ring-white/70 bg-black/25" : "";
-  if (it.kind.type === "project") {
-    const p = projects.find((x) => x.slug === (it.kind as { slug: string }).slug)!;
-    return (
-      <span className={`block rounded-md p-1 ${ring}`}>
-        <span className="block w-[78px] overflow-hidden rounded-[4px] border-2 border-white shadow-[0_4px_12px_rgba(0,0,0,.35)]">
-          <ProjectCover project={p} index={projects.indexOf(p) + 1} variant="thumb" />
-        </span>
-      </span>
-    );
-  }
-  if (it.kind.type === "article" || it.kind.type === "pdf") {
-    return (
-      <span className={`block rounded-md p-1 ${ring}`}>
-        <span className="relative block h-[54px] w-[44px] rounded-[3px] bg-white shadow-[0_4px_12px_rgba(0,0,0,.35)]">
-          <span className="absolute top-0 right-0 size-3 rounded-bl-[3px] bg-[#e5e5ea]" />
-          {[14, 21, 28, 35].map((t) => (
-            <span key={t} className="absolute left-2 h-[2.5px] rounded bg-[#c7c7cc]" style={{ top: t, width: t === 35 ? 16 : 26 }} />
-          ))}
-          <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-[3px] px-1 font-mono text-[7px] font-bold text-white ${it.kind.type === "pdf" ? "bg-[#e6452e]" : "bg-[#3a3a3c]"}`}>
-            {it.kind.type === "pdf" ? "PDF" : "MD"}
-          </span>
-        </span>
-      </span>
-    );
-  }
-  return (
-    <span className={`block rounded-[14px] p-1 ${ring}`}>
-      <AppIcon app={it.kind.app} size={52} />
-    </span>
-  );
-}
-
-type Menu = { x: number; y: number; target?: DesktopItem } | null;
+type Menu = { x: number; y: number; target?: FileItem } | null;
 
 export function DesktopIcons() {
   const saved = useSettings((s) => s.iconPositions);
   const update = useSettings((s) => s.update);
-  const { pos: curated, headers } = useMemo(() => curatedLayout(), []);
+  const { vw, vh } = useViewport();
+  const tidy = columns(desktopItems, vw, vh);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [drag, setDrag] = useState<{ ids: string[]; dx: number; dy: number } | null>(null);
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -122,23 +43,33 @@ export function DesktopIcons() {
   const closeMenu = useCallback(() => setMenu(null), []);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const custom = Object.keys(saved).length > 0;
-  const posOf = (id: string) => saved[id] ?? curated[id];
-  const openItem = (it: DesktopItem) => openDesktopItem(it, posOf(it.id));
+  const posOf = (id: string): Place => {
+    const p = saved[id];
+    // Never out of reach, also when the browser is smaller than when the icon was put there.
+    return p ? { x: Math.min(p.x, vw - ICON_W), y: Math.max(MENUBAR_H, Math.min(p.y, vh - ICON_H)) } : tidy[id];
+  };
+  const openItem = (it: FileItem) => openAt(it, posOf(it.id));
 
+  // Keys for the selected files, while no window has the focus.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || !selected.size) return;
-      if ((document.activeElement as HTMLElement | null)?.closest("input,textarea,[role=dialog]")) return;
-      desktopItems.filter((it) => selected.has(it.id)).forEach((it) => openDesktopItem(it, saved[it.id] ?? curated[it.id]));
+      if (e.defaultPrevented || !selected.size || useOS.getState().focusedId) return;
+      if ((document.activeElement as HTMLElement | null)?.closest("input,textarea,[role=dialog],[role=toolbar],header")) return;
+      const files = desktopItems.filter((it) => selected.has(it.id));
+      if (e.key === "Enter") files.forEach(openItem);
+      else if (e.key === " ") toggleQuickLook(files[0].id, middle(posOf(files[0].id)));
+      else if (e.key === "i" && (e.metaKey || e.ctrlKey)) files.forEach(getInfo);
+      else return;
+      e.preventDefault();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [selected, saved, curated]);
+  });
 
-  function onIconDown(e: RPointerEvent, it: DesktopItem) {
+  function onIconDown(e: RPointerEvent, it: FileItem) {
     if (e.button !== 0) return;
     e.stopPropagation();
+    useOS.getState().blur();
     let sel = selected;
     if (e.shiftKey || e.metaKey || e.ctrlKey) {
       sel = new Set(selected);
@@ -214,24 +145,18 @@ export function DesktopIcons() {
     window.addEventListener("pointerup", up);
   }
 
-  function sortByName() {
-    const sorted = [...desktopItems].sort((a, b) => a.label.localeCompare(b.label));
-    const perCol = Math.max(1, Math.floor((window.innerHeight - MENUBAR_H - 120) / CELL_H));
-    update({ iconPositions: Object.fromEntries(sorted.map((it, i) => [it.id, { x: LEFT + Math.floor(i / perCol) * CELL_W, y: MENUBAR_H + 24 + (i % perCol) * CELL_H }])) });
-  }
-
-  function scatter() {
-    const w = Math.max(400, window.innerWidth * 0.62);
-    const h = window.innerHeight - MENUBAR_H - 220;
-    update({ iconPositions: Object.fromEntries(desktopItems.map((it) => [it.id, { x: Math.round(30 + Math.random() * (w - ICON_W)), y: Math.round(MENUBAR_H + 20 + Math.random() * h) }])) });
-  }
+  const sortByName = () => update({ iconPositions: columns([...desktopItems].sort((a, b) => a.name.localeCompare(b.name)), vw, vh) });
 
   const s = useSettings.getState();
   const os = useOS.getState();
   const menuItems: MenuItem[] = menu?.target
     ? [
         { label: "Open", onClick: () => openItem(menu.target!) },
+        ...(menu.target.type === "folder" ? [{ label: "Open Case Study", onClick: () => openProject(menu.target!.project!.slug) }] : []),
         ...(menu.target.href ? [{ label: "Open in Browser", onClick: () => openUrl(menu.target!.href!) }] : []),
+        "sep",
+        { label: "Get Info", onClick: () => getInfo(menu.target!) },
+        { label: "Quick Look", onClick: () => toggleQuickLook(menu.target!.id, middle(posOf(menu.target!.id))) },
         "sep",
         { label: "Clean Up Desktop", onClick: () => update({ iconPositions: {} }) },
       ]
@@ -250,9 +175,8 @@ export function DesktopIcons() {
         { label: s.showWidgets ? "Hide Widgets" : "Show Widgets", onClick: () => s.update({ showWidgets: !s.showWidgets }) },
         { label: "Edit Widgets…", onClick: () => os.open("settings", "widgets") },
         "sep",
-        { label: "Clean Up (Curated)", onClick: () => update({ iconPositions: {} }) },
+        { label: "Clean Up", onClick: () => update({ iconPositions: {} }) },
         { label: "Sort by Name", onClick: sortByName },
-        { label: "Scatter on Desktop", onClick: scatter },
         "sep",
         { label: "Open All Projects", onClick: () => projects.forEach((p) => openProject(p.slug)) },
       ];
@@ -267,15 +191,6 @@ export function DesktopIcons() {
         setMenu({ x: e.clientX, y: e.clientY });
       }}
     >
-      {!custom &&
-        headers.map((h) => (
-          <div key={h.label} className="pointer-events-none absolute flex items-center gap-2 font-mono text-[10.5px] font-semibold tracking-[0.16em] text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,.5)]" style={{ left: LEFT + 12, top: h.y }}>
-            <span className="text-white/55">{String(h.index + 1).padStart(2, "0")}</span>
-            {h.label.toUpperCase()}
-            <span className="ml-1 h-px w-10 bg-white/50" />
-          </div>
-        ))}
-
       {desktopItems.map((it) => {
         const p = posOf(it.id);
         const sel = selected.has(it.id);
@@ -283,26 +198,29 @@ export function DesktopIcons() {
         return (
           <button
             key={it.id}
-            aria-label={`Open ${it.label}`}
+            aria-label={`Open ${it.name}`}
             onPointerDown={(e) => onIconDown(e, it)}
             onDoubleClick={() => openItem(it)}
-            onKeyDown={(e) => e.key === "Enter" && openItem(it)}
+            // Reached with the Tab key: selected, so Enter, Space and ⌘I work on it.
+            onFocus={(e) => e.target.matches(":focus-visible") && setSelected(new Set([it.id]))}
+            // A click without a pointer comes from a screen reader.
+            onClick={(e) => e.detail === 0 && openItem(it)}
             onContextMenu={(e) => {
               e.preventDefault();
               e.stopPropagation();
               setSelected(new Set([it.id]));
               setMenu({ x: e.clientX, y: e.clientY, target: it });
             }}
-            className={`absolute flex flex-col items-center gap-1 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "z-10 opacity-80" : "transition-[left,top] duration-300"}`}
+            className={`absolute flex flex-col items-center gap-0.5 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "z-10 opacity-80" : "transition-[left,top] duration-300"}`}
             style={{ left: p.x + off.x, top: p.y + off.y, width: ICON_W, height: ICON_H }}
           >
-            <span className="flex h-[62px] items-end">
-              <IconArt it={it} selected={sel} />
+            <span className={`rounded-lg p-1.5 ${sel ? "bg-black/25 shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]" : ""}`}>
+              <FileIcon item={it} size={ART} />
             </span>
             <span
-              className={`line-clamp-2 max-w-full rounded-[4px] px-1.5 text-center text-[11.5px] leading-[1.25] font-semibold [overflow-wrap:anywhere] ${sel ? "bg-accent text-white" : "text-white [text-shadow:0_1px_3px_rgba(0,0,0,.8)]"}`}
+              className={`line-clamp-2 max-w-full shrink-0 rounded-[4px] px-1.5 text-center text-[12px] leading-[1.3] font-semibold [overflow-wrap:anywhere] ${sel ? "bg-accent text-accent-ink" : "text-white [text-shadow:0_1px_3px_rgba(0,0,0,.8)]"}`}
             >
-              {it.label}
+              {it.name}
             </span>
           </button>
         );

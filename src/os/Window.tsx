@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValue } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { MENUBAR_H, dockSpace, useOS, useSettings, type Win } from "./store";
 import { appMeta } from "./meta";
 import { cancelFlight, flyBack, flyToDock, setAway } from "./genie";
@@ -184,6 +184,13 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
     ? { left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H + dockSpace(dockHides) - 6}px)`, zIndex: win.z }
     : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z };
 
+  const lights = <TrafficLights focused={focused} onClose={() => close(win.id)} onMinimize={() => minimize(win.id)} onMaximize={() => toggleMaximize(win.id)} disableMax={!resizable} />;
+  const titleKeys = { tabIndex: 0, onKeyDown: onTitleKey, "aria-label": `${win.title} title bar. Arrow keys move the window; hold Shift for larger steps.` };
+  const onTitleDouble = (e: MouseEvent) => {
+    if (!(e.target as HTMLElement).closest("button,a,input") && resizable) toggleMaximize(win.id);
+  };
+  const inAppBar = (e: { target: EventTarget }) => !!(e.target as HTMLElement).closest("[data-titlebar]");
+
   return (
     <motion.div
       ref={root}
@@ -201,21 +208,24 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.16 } }}
       transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
     >
+      {meta.unified ? (
+        <div {...titleKeys} role="group" className="absolute top-[14px] left-2.5 z-10 rounded-full p-1.5">
+          {lights}
+        </div>
+      ) : (
+        <div className={`relative flex h-11 shrink-0 items-center border-b border-line bg-titlebar px-4 ${focused ? "" : "opacity-[.92]"}`} onPointerDown={onTitleDown} onDoubleClick={onTitleDouble} {...titleKeys}>
+          {lights}
+          <div className={`pointer-events-none absolute ${rect.w < 360 ? "right-3 left-19" : "inset-x-28"} truncate text-center text-[13px] font-semibold ${focused ? "text-fg" : "text-faint"}`}>{win.title}</div>
+          <div className="ml-auto flex items-center gap-1">{toolbar}</div>
+        </div>
+      )}
       <div
-        className={`relative flex h-11 shrink-0 items-center border-b border-line bg-titlebar px-4 ${focused ? "" : "opacity-[.92]"}`}
-        onPointerDown={onTitleDown}
-        onDoubleClick={(e) => {
-          if (!(e.target as HTMLElement).closest("button,a") && resizable) toggleMaximize(win.id);
-        }}
-        tabIndex={0}
-        onKeyDown={onTitleKey}
-        aria-label={`${win.title} title bar. Arrow keys move the window; hold Shift for larger steps.`}
+        className="relative min-h-0 flex-1"
+        onPointerDown={meta.unified ? (e) => inAppBar(e) && onTitleDown(e) : undefined}
+        onDoubleClick={meta.unified ? (e) => inAppBar(e) && onTitleDouble(e) : undefined}
       >
-        <TrafficLights focused={focused} onClose={() => close(win.id)} onMinimize={() => minimize(win.id)} onMaximize={() => toggleMaximize(win.id)} disableMax={!resizable} />
-        <div className={`pointer-events-none absolute inset-x-28 truncate text-center text-[13px] font-semibold ${focused ? "text-fg" : "text-faint"}`}>{win.title}</div>
-        <div className="ml-auto flex items-center gap-1">{toolbar}</div>
+        {children}
       </div>
-      <div className="relative min-h-0 flex-1">{children}</div>
       {resizable && !win.maximized && (Object.keys(handleClass) as Dir[]).map((d) => (
         <div key={d} className={`absolute z-20 ${handleClass[d]}`} onPointerDown={(e) => onResizeDown(d, e)} aria-hidden />
       ))}

@@ -8,7 +8,7 @@ import { profile } from "@/content/profile";
 import { useOS, useSettings, wallpapers } from "../store";
 import type { AppId } from "../meta";
 import { AppIcon, I } from "../icons";
-import { openProject } from "../apps/ProjectsApp";
+import { openProject } from "../finder/files";
 import { openArticle } from "../apps/JournalApp";
 import { newBrowserTab, openUrl } from "../apps/browser/store";
 import { IOS_EASE } from "./gesture";

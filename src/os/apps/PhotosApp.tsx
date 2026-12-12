@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { projects } from "@/content/projects";
 import { ProjectCover } from "@/components/ProjectCover";
 import { I } from "../icons";
-import { openProject } from "./ProjectsApp";
+import { openProject } from "../finder/files";
 import { usePan, IOS_EASE } from "../mobile/gesture";
 
 const byYear = [...new Set(projects.map((p) => p.year))]

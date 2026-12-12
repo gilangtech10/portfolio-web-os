@@ -13,6 +13,7 @@ import { AppContent, windowToolbar } from "./AppContent";
 import { Spotlight } from "./Spotlight";
 import { Notifications } from "./Notifications";
 import { Launchpad } from "./Launchpad";
+import { QuickLook } from "./finder/QuickLook";
 import { watchDock } from "./genie";
 import { WIDGETS_MIN_W } from "./widgetLayout";
 import { desktopSpots, missionSpots } from "./spread";
@@ -57,6 +58,7 @@ export function DesktopShell({ booting }: { booting: boolean }) {
       <DesktopIcons />
       {showWidgets && roomForWidgets && <Widgets />}
       <WindowLayer />
+      <QuickLook />
       <MenuBar />
       <Dock hidden={booting} />
       <Launchpad />
