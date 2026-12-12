@@ -8,6 +8,7 @@ import { useOS, useSettings, wallpapers } from "./store";
 import { install, useCanInstall } from "@/pwa/install";
 import { newBrowserTab, openUrl } from "./apps/browser/store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
+import { Drop, confirmPick } from "./ui";
 import { formatTime, refreshWeather, useMediaQuery, useNow, useWeather } from "./hooks";
 
 type Item = { label: string; shortcut?: string; onClick?: () => void; disabled?: boolean; checked?: boolean } | "sep" | { heading: string };
@@ -27,10 +28,12 @@ function MenuList({ items, close }: { items: Item[]; close: () => void }) {
             key={i}
             disabled={it.disabled}
             role="menuitem"
-            onClick={() => {
-              it.onClick?.();
-              close();
-            }}
+            onClick={(e) =>
+              confirmPick(e.currentTarget, () => {
+                close();
+                it.onClick?.();
+              })
+            }
             className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-[3px] text-left enabled:hover:bg-accent enabled:hover:text-accent-ink disabled:text-faint"
           >
             <span className="w-3 text-[11px]">{it.checked ? "✓" : ""}</span>
@@ -181,6 +184,10 @@ export function MenuBar() {
       items: [
         { label: "Minimize", shortcut: "⌘M", disabled: !focused, onClick: () => focused && os.minimize(focused.id) },
         { label: "Zoom", disabled: !focused, onClick: () => focused && os.toggleMaximize(focused.id) },
+        "sep",
+        { label: "Mission Control", shortcut: "⌃↑", disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("mission") },
+        { label: "Show Desktop", disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("desktop") },
+        "sep",
         { label: "Bring All to Front", disabled: !windows.length, onClick: () => windows.forEach((w) => os.focus(w.id)) },
         "sep",
         ...(windows.length
@@ -192,7 +199,7 @@ export function MenuBar() {
       id: "help",
       label: "Help",
       items: [
-        { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K: Spotlight · Double-click: open icons · Arrow keys on a title bar: move window · Esc: close menus" }) },
+        { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K: Spotlight · ⌃↑: Mission Control · Double-click: open icons · Arrow keys on a title bar: move window · Esc: close menus" }) },
         { label: "Try the Terminal", onClick: () => os.open("terminal") },
         "sep",
         { label: `Contact ${profile.firstName}`, onClick: () => os.open("mail", "compose:") },
@@ -220,11 +227,9 @@ export function MenuBar() {
             <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-[5px] px-2.5 ${m.bold ? "font-bold" : ""} ${open === m.id ? "bg-black/10 dark:bg-white/15" : ""}`}>
               {m.label}
             </button>
-            {open === m.id && (
-              <div className="absolute top-[26px] left-0">
-                <MenuList items={m.items} close={close} />
-              </div>
-            )}
+            <Drop show={open === m.id} swap={!!open} className="absolute top-[26px] left-0">
+              <MenuList items={m.items} close={close} />
+            </Drop>
           </div>
         ))}
       </nav>
@@ -238,18 +243,16 @@ export function MenuBar() {
             </span>
             <span className="max-md:hidden">{profile.availability}</span>
           </button>
-          {open === "status" && (
-            <div className="absolute top-[26px] right-0">
-              <MenuList
-                close={close}
-                items={[
-                  { heading: profile.availabilityDetail },
-                  { label: "Get in touch", onClick: () => os.open("mail", "compose:Hello from your portfolio") },
-                  { label: "Download CV", onClick: () => window.open(profile.resumePdf, "_blank") },
-                ]}
-              />
-            </div>
-          )}
+          <Drop show={open === "status"} swap={!!open} className="absolute top-[26px] right-0">
+            <MenuList
+              close={close}
+              items={[
+                { heading: profile.availabilityDetail },
+                { label: "Get in touch", onClick: () => os.open("mail", "compose:Hello from your portfolio") },
+                { label: "Download CV", onClick: () => window.open(profile.resumePdf, "_blank") },
+              ]}
+            />
+          </Drop>
         </div>
 
         <span className="px-1.5 opacity-90 max-md:hidden" aria-hidden>
@@ -321,57 +324,55 @@ export function MenuBar() {
             <span className="font-medium">{temp}</span>
             <span className="text-[12px] opacity-70 max-md:hidden">{profile.coords.city}</span>
           </button>
-          {open === "weather" && (
-            <div className="glass absolute top-[26px] right-0 w-72 rounded-2xl border border-line bg-menu p-4 text-fg shadow-2xl">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Weather / {profile.coords.city}</span>
-                <button onClick={close} aria-label="Close weather" className="text-muted hover:text-fg">
-                  <I.x size={14} />
-                </button>
-              </div>
-              <div className="mt-2 flex items-center gap-3">
-                <WeatherIcon code={weather?.code} size={34} />
-                <span className="text-4xl font-light">{temp}</span>
-                <span className="text-[13px] leading-tight text-muted">
-                  {weatherLabel(weather?.code)}
-                  {weather && (
-                    <>
-                      <br />H:{weather.high}° L:{weather.low}°
-                    </>
-                  )}
-                </span>
-              </div>
-              {weather && (
-                <>
-                  <div className="mt-3 flex justify-between text-[12px] text-muted">
-                    <span>Humidity {weather.humidity}%</span>
-                    <span>Wind {weather.wind} km/h</span>
-                  </div>
-                  <div className="mt-3 grid grid-cols-5 gap-1 border-t border-line pt-3 text-center text-[11px]">
-                    {weather.daily.map((d) => {
-                      return (
-                        <div key={d.date} className="flex flex-col items-center gap-1">
-                          <span className="text-muted">{new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" })}</span>
-                          <WeatherIcon code={d.code} size={16} />
-                          <span>
-                            {d.max}°<span className="text-faint"> {d.min}°</span>
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-              <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-muted">
-                <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">
-                  Data: Open-Meteo ↗
-                </a>
-                <button onClick={() => refreshWeather()} className="font-semibold tracking-wider uppercase hover:text-fg">
-                  Refresh
-                </button>
-              </div>
+          <Drop show={open === "weather"} swap={!!open} className="glass absolute top-[26px] right-0 w-72 rounded-2xl border border-line bg-menu p-4 text-fg shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Weather / {profile.coords.city}</span>
+              <button onClick={close} aria-label="Close weather" className="text-muted hover:text-fg">
+                <I.x size={14} />
+              </button>
             </div>
-          )}
+            <div className="mt-2 flex items-center gap-3">
+              <WeatherIcon code={weather?.code} size={34} />
+              <span className="text-4xl font-light">{temp}</span>
+              <span className="text-[13px] leading-tight text-muted">
+                {weatherLabel(weather?.code)}
+                {weather && (
+                  <>
+                    <br />H:{weather.high}° L:{weather.low}°
+                  </>
+                )}
+              </span>
+            </div>
+            {weather && (
+              <>
+                <div className="mt-3 flex justify-between text-[12px] text-muted">
+                  <span>Humidity {weather.humidity}%</span>
+                  <span>Wind {weather.wind} km/h</span>
+                </div>
+                <div className="mt-3 grid grid-cols-5 gap-1 border-t border-line pt-3 text-center text-[11px]">
+                  {weather.daily.map((d) => {
+                    return (
+                      <div key={d.date} className="flex flex-col items-center gap-1">
+                        <span className="text-muted">{new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" })}</span>
+                        <WeatherIcon code={d.code} size={16} />
+                        <span>
+                          {d.max}°<span className="text-faint"> {d.min}°</span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-muted">
+              <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">
+                Data: Open-Meteo ↗
+              </a>
+              <button onClick={() => refreshWeather()} className="font-semibold tracking-wider uppercase hover:text-fg">
+                Refresh
+              </button>
+            </div>
+          </Drop>
         </div>
 
         <div className="relative">
@@ -385,23 +386,21 @@ export function MenuBar() {
               "--:--"
             )}
           </button>
-          {open === "clock" && now && (
-            <div className="glass absolute top-[26px] right-0 w-64 rounded-2xl border border-line bg-menu p-4 text-fg shadow-2xl">
-              <MiniCalendar now={now} />
-              <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
-                <div className="flex justify-between">
-                  <span className="text-muted">Your time</span>
-                  <span className="tabular-nums">{formatTime(now)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted">
-                    {profile.coords.city} ({profile.timezoneLabel})
-                  </span>
-                  <span className="tabular-nums">{formatTime(now, { timeZone: profile.timezone })}</span>
-                </div>
+          <Drop show={open === "clock"} swap={!!open} className="glass absolute top-[26px] right-0 w-64 rounded-2xl border border-line bg-menu p-4 text-fg shadow-2xl">
+            {now && <MiniCalendar now={now} />}
+            <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
+              <div className="flex justify-between">
+                <span className="text-muted">Your time</span>
+                <span className="tabular-nums">{now && formatTime(now)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted">
+                  {profile.coords.city} ({profile.timezoneLabel})
+                </span>
+                <span className="tabular-nums">{now && formatTime(now, { timeZone: profile.timezone })}</span>
               </div>
             </div>
-          )}
+          </Drop>
         </div>
       </div>
     </header>

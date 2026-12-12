@@ -5,12 +5,13 @@ import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
 import { profile } from "@/content/profile";
 import { ProjectCover } from "@/components/ProjectCover";
-import { MENUBAR_H, useOS, useSettings, wallpapers } from "./store";
+import { MENUBAR_H, openFrom, useOS, useSettings, wallpapers } from "./store";
 import type { AppId } from "./meta";
 import { AppIcon } from "./icons";
 import { openProject } from "./apps/ProjectsApp";
 import { openArticle } from "./apps/JournalApp";
 import { openUrl } from "./apps/browser/store";
+import { Drop, confirmPick } from "./ui";
 
 type IconKind = { type: "project"; slug: string } | { type: "article"; slug: string } | { type: "app"; app: AppId } | { type: "pdf" };
 interface DesktopItem {
@@ -64,12 +65,14 @@ function curatedLayout() {
   return { pos, headers };
 }
 
-export function openDesktopItem(it: DesktopItem) {
-  const os = useOS.getState();
-  if (it.kind.type === "project") openProject(it.kind.slug);
-  else if (it.kind.type === "article") openArticle(it.kind.slug);
-  else if (it.kind.type === "pdf") window.open(profile.resumePdf, "_blank", "noopener");
-  else os.open(it.kind.app);
+function openDesktopItem(it: DesktopItem, at: { x: number; y: number }) {
+  const { kind } = it;
+  openFrom({ x: at.x + ICON_W / 2, y: at.y + 34 }, () => {
+    if (kind.type === "project") openProject(kind.slug);
+    else if (kind.type === "article") openArticle(kind.slug);
+    else if (kind.type === "pdf") window.open(profile.resumePdf, "_blank", "noopener");
+    else useOS.getState().open(kind.app);
+  });
 }
 
 function IconArt({ it, selected }: { it: DesktopItem; selected: boolean }) {
@@ -120,6 +123,7 @@ export function DesktopIcons() {
 
   const custom = Object.keys(saved).length > 0;
   const posOf = (id: string) => saved[id] ?? curated[id];
+  const openItem = (it: DesktopItem) => openDesktopItem(it, posOf(it.id));
 
   useEffect(() => {
     if (!menu) return;
@@ -136,11 +140,11 @@ export function DesktopIcons() {
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || !selected.size) return;
       if ((document.activeElement as HTMLElement | null)?.closest("input,textarea,[role=dialog]")) return;
-      desktopItems.filter((it) => selected.has(it.id)).forEach(openDesktopItem);
+      desktopItems.filter((it) => selected.has(it.id)).forEach((it) => openDesktopItem(it, saved[it.id] ?? curated[it.id]));
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [selected]);
+  }, [selected, saved, curated]);
 
   function onIconDown(e: RPointerEvent, it: DesktopItem) {
     if (e.button !== 0) return;
@@ -170,7 +174,7 @@ export function DesktopIcons() {
       window.removeEventListener("pointerup", up);
       setDrag(null);
       if (!moved) {
-        if (ev.pointerType === "touch") openDesktopItem(it); // tap-to-open on tablets
+        if (ev.pointerType === "touch") openItem(it); // tap-to-open on tablets
         return;
       }
       const dx = ev.clientX - sx;
@@ -237,7 +241,7 @@ export function DesktopIcons() {
   type MI = { label: string; onClick: () => void } | "sep";
   const menuItems: MI[] = menu?.target
     ? [
-        { label: "Open", onClick: () => openDesktopItem(menu.target!) },
+        { label: "Open", onClick: () => openItem(menu.target!) },
         ...(menu.target.href ? [{ label: "Open in Browser", onClick: () => openUrl(menu.target!.href!) }] : []),
         "sep",
         { label: "Clean Up Desktop", onClick: () => update({ iconPositions: {} }) },
@@ -291,8 +295,8 @@ export function DesktopIcons() {
             key={it.id}
             aria-label={`Open ${it.label}`}
             onPointerDown={(e) => onIconDown(e, it)}
-            onDoubleClick={() => openDesktopItem(it)}
-            onKeyDown={(e) => e.key === "Enter" && openDesktopItem(it)}
+            onDoubleClick={() => openItem(it)}
+            onKeyDown={(e) => e.key === "Enter" && openItem(it)}
             onContextMenu={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -326,32 +330,36 @@ export function DesktopIcons() {
         />
       )}
 
-      {menu && (
-        <div
-          className="glass absolute z-[700] min-w-56 rounded-lg border border-line bg-menu p-1 text-[13px] text-fg shadow-[0_10px_40px_rgba(0,0,0,.3)]"
-          style={{ left: menu.x, top: menu.y }}
-          onPointerDown={(e) => e.stopPropagation()}
-          role="menu"
-        >
-          {menuItems.map((m, i) =>
-            m === "sep" ? (
-              <div key={i} className="mx-2 my-1 h-px bg-line" />
-            ) : (
-              <button
-                key={i}
-                role="menuitem"
-                onClick={() => {
-                  m.onClick();
-                  setMenu(null);
-                }}
-                className="block w-full rounded-[5px] px-3 py-[3px] text-left hover:bg-accent hover:text-accent-ink"
-              >
-                {m.label}
-              </button>
-            ),
-          )}
-        </div>
-      )}
+      <Drop show={!!menu} className="absolute top-0 left-0 z-[700]">
+        {menu && (
+          <div
+            className="glass absolute w-max min-w-56 rounded-lg border border-line bg-menu p-1 text-[13px] text-fg shadow-[0_10px_40px_rgba(0,0,0,.3)]"
+            style={{ left: menu.x, top: menu.y }}
+            onPointerDown={(e) => e.stopPropagation()}
+            role="menu"
+          >
+            {menuItems.map((m, i) =>
+              m === "sep" ? (
+                <div key={i} className="mx-2 my-1 h-px bg-line" />
+              ) : (
+                <button
+                  key={i}
+                  role="menuitem"
+                  onClick={(e) =>
+                    confirmPick(e.currentTarget, () => {
+                      setMenu(null);
+                      m.onClick();
+                    })
+                  }
+                  className="block w-full rounded-[5px] px-3 py-[3px] text-left hover:bg-accent hover:text-accent-ink"
+                >
+                  {m.label}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+      </Drop>
     </div>
   );
 }

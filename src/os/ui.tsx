@@ -1,7 +1,40 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
+import { prefersLessMotion } from "./hooks";
 import { profile } from "@/content/profile";
+
+/**
+ * Something that drops down from the menu bar. As on a Mac it is there at once and fades when it closes;
+ * `swap`: another one opens in its place, so it goes at once too.
+ */
+export function Drop({ show, swap, className, children }: { show: boolean; swap?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <AnimatePresence custom={swap}>
+      {show && (
+        <motion.div
+          className={className}
+          variants={{ here: { opacity: 1, pointerEvents: "auto", transition: { duration: 0 } }, gone: (now?: boolean) => ({ opacity: 0, pointerEvents: "none", transition: { duration: now ? 0 : 0.2 } }) }}
+          initial="here"
+          animate="here"
+          exit="gone"
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Blinks the chosen menu item once, then does what it says. */
+export function confirmPick(item: HTMLElement, then: () => void) {
+  if (prefersLessMotion()) return then();
+  if (item.getAnimations().length) return;
+  const off = { backgroundColor: "transparent", color: "var(--fg)" };
+  const on = { backgroundColor: "var(--accent)", color: "var(--accent-ink)" };
+  item.animate([{ ...off, offset: 0, easing: "steps(1)" }, { ...on, offset: 0.5 }, { ...on, offset: 1 }], { duration: 130 }).onfinish = then;
+}
 
 export function Sidebar({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <aside className={`os-scroll flex w-52 shrink-0 flex-col gap-4 border-r border-line bg-sidebar px-2.5 py-3 ${className}`}>{children}</aside>;

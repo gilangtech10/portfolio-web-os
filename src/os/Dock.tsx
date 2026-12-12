@@ -1,9 +1,11 @@
 "use client";
 
 import { motion, useAnimate } from "motion/react";
-import { useRef, type ReactNode } from "react";
-import { appMeta, dockApps, type AppId } from "./meta";
-import { useOS, useSettings, type Win } from "./store";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { appMeta, dockApps, launcherApps, type AppId } from "./meta";
+import { copyWindow, measureWindow, settleCopies, whenDocked, windowElement } from "./genie";
+import { prefersLessMotion, useViewport } from "./hooks";
+import { DOCK_SPACE, MENUBAR_H, useOS, useSettings, type Win } from "./store";
 import { AppIcon } from "./icons";
 import { LaunchpadGlyph, useLaunchpad } from "./Launchpad";
 import { MAGNIFY, useMagnify } from "./useMagnify";
@@ -13,16 +15,23 @@ function DockItem({ size, label, running, onClick, children }: { size: number; l
   const [icon, animate] = useAnimate<HTMLSpanElement>();
   const full = size * MAGNIFY;
 
+  // The icon jumps when its app starts, wherever it was started from.
+  const was = useRef(false);
+  useEffect(() => {
+    const starts = running && !was.current;
+    was.current = !!running;
+    if (!starts || prefersLessMotion()) return;
+    const up = -size * 0.55;
+    animate(icon.current, { y: [0, up, 0, up, 0] }, { duration: 1.2, ease: ["easeOut", "easeIn", "easeOut", "easeIn"] });
+  }, [running, size, animate, icon]);
+
   return (
     <button
       data-dock-item
       aria-label={`Open ${label}`}
-      onClick={() => {
-        if (!running) animate(icon.current, { y: [0, -18, 0, -8, 0] }, { duration: 0.8, ease: "easeOut" });
-        onClick();
-      }}
+      onClick={onClick}
       style={{ width: size, height: size + 7 }}
-      className="group relative shrink-0 group-data-magnified/dock:will-change-transform"
+      className="group relative shrink-0 group-data-moving/dock:will-change-transform"
     >
       <span data-dock-tip className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 rounded-md bg-[rgba(30,30,32,.92)] px-2.5 py-1 text-[12px] whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         {label}
@@ -41,12 +50,43 @@ function DockItem({ size, label, running, onClick, children }: { size: number; l
   );
 }
 
+/** A minimised window in the Dock: a small picture of it, with its app's icon in the corner. The genie flies to and from the picture. */
+function WindowThumb({ win, size }: { win: Win; size: number }) {
+  const { vw, vh } = useViewport();
+  const picture = useRef<HTMLSpanElement>(null);
+  const w = win.maximized ? vw : win.w;
+  const h = win.maximized ? vh - MENUBAR_H - DOCK_SPACE + 6 : win.h;
+  const scale = size / Math.max(w, h);
+
+  useLayoutEffect(() => {
+    return whenDocked(win.id, () => {
+      const el = windowElement(win.id);
+      const to = picture.current;
+      if (!el || !to) return;
+      to.replaceChildren(copyWindow(measureWindow(el), 0, h));
+      settleCopies(to);
+    });
+  }, [win.id, w, h]);
+
+  return (
+    <span data-dock-window={win.id} className="absolute block" style={{ width: w * scale, height: h * scale, left: (size - w * scale) / 2, top: (size - h * scale) / 2 }}>
+      <span className="absolute inset-0 block overflow-hidden rounded-[5px] bg-win shadow-[0_0_0_.5px_rgba(0,0,0,.25),0_4px_12px_rgba(0,0,0,.35)]">
+        <span ref={picture} inert aria-hidden className="absolute top-0 left-0 block origin-top-left text-left text-base font-normal" style={{ width: w, height: h, transform: `scale(${scale})` }} />
+      </span>
+      <span className="absolute -right-1 -bottom-1 block">
+        <AppIcon app={win.app} size={size * 0.4} />
+      </span>
+    </span>
+  );
+}
+
 const Divider = () => <div data-dock-line className="relative mx-1 w-px self-stretch bg-[var(--menubar-fg)] opacity-20" />;
 
 export function Dock({ hidden }: { hidden?: boolean }) {
   const row = useRef<HTMLDivElement>(null);
   const windows = useOS((s) => s.windows);
-  const dockSize = useSettings((s) => s.dockSize);
+  const wanted = useSettings((s) => s.dockSize);
+  const { vw } = useViewport();
   const magnify = useSettings((s) => s.magnify);
   const os = useOS.getState();
 
@@ -58,7 +98,12 @@ export function Dock({ hidden }: { hidden?: boolean }) {
 
   const minimized: Win[] = windows.filter((w) => w.minimized);
   const runningApps = new Set(windows.map((w) => w.app));
-  useMagnify(row, { size: dockSize, enabled: magnify, count: minimized.length });
+  // Like macOS, an app that isn't kept in the Dock is there while it runs.
+  const visiting = launcherApps.filter((app) => runningApps.has(app) && !dockApps.includes(app) && app !== "settings");
+  // With many icons the Dock gets smaller instead of wider than the screen.
+  const slots = dockApps.length + 2 + visiting.length + minimized.length;
+  const dockSize = Math.max(24, Math.min(wanted, Math.floor((vw - 68) / slots) - 6));
+  useMagnify(row, { size: dockSize, enabled: magnify, items: [...visiting, ...minimized.map((w) => w.id)].join() });
 
   return (
     <motion.div
@@ -83,6 +128,11 @@ export function Dock({ hidden }: { hidden?: boolean }) {
             <AppIcon app={app} size={dockSize * MAGNIFY} />
           </DockItem>
         ))}
+        {visiting.map((app) => (
+          <DockItem key={app} size={dockSize} label={appMeta[app].title} running onClick={() => launch(app)}>
+            <AppIcon app={app} size={dockSize * MAGNIFY} />
+          </DockItem>
+        ))}
         <Divider />
         <DockItem size={dockSize} label="System Settings" running={runningApps.has("settings")} onClick={() => launch("settings")}>
           <AppIcon app="settings" size={dockSize * MAGNIFY} />
@@ -90,12 +140,7 @@ export function Dock({ hidden }: { hidden?: boolean }) {
         {minimized.length > 0 && <Divider />}
         {minimized.map((w) => (
           <DockItem key={w.id} size={dockSize} label={w.title} onClick={() => os.focus(w.id)}>
-            <span className="relative block size-full overflow-hidden rounded-[22%] border border-white/40 bg-win shadow-md">
-              <span className="absolute inset-x-0 top-0 h-[18%] bg-titlebar" />
-              <span className="absolute inset-0 grid place-items-center">
-                <AppIcon app={w.app} size={(dockSize * MAGNIFY) / 2} />
-              </span>
-            </span>
+            <WindowThumb win={w} size={dockSize * MAGNIFY} />
           </DockItem>
         ))}
       </div>
