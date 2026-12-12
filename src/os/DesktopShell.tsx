@@ -14,6 +14,7 @@ import { Spotlight } from "./Spotlight";
 import { Notifications } from "./Notifications";
 import { Launchpad } from "./Launchpad";
 import { watchDock } from "./genie";
+import { WIDGETS_MIN_W } from "./widgetLayout";
 import { desktopSpots, missionSpots } from "./spread";
 
 function WindowLayer() {
@@ -49,7 +50,7 @@ function WindowLayer() {
 /** Everything on a wide screen. Its own chunk, so phones don't download it (and MobileHome the other way round). */
 export function DesktopShell({ booting }: { booting: boolean }) {
   const showWidgets = useSettings((s) => s.showWidgets);
-  const roomForWidgets = useMediaQuery("(min-width: 1180px)");
+  const roomForWidgets = useMediaQuery(`(min-width: ${WIDGETS_MIN_W}px)`);
   return (
     <MotionConfig reducedMotion="user">
       <DesktopIcons />

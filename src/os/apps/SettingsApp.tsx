@@ -1,17 +1,20 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { accents, useOS, useSettings, wallpapers, type ThemePref } from "../store";
+import { accents, useOS, useSettings, wallpapers, type ThemePref, type Win } from "../store";
+import { WIDGETS_MIN_W, placeWidgets, widgetList, type WidgetId } from "../widgetLayout";
+import { useViewport } from "../hooks";
 import { I, AppIcon } from "../icons";
 import { profile } from "@/content/profile";
 import { Segmented } from "../ui";
 
-type Pane = "appearance" | "wallpaper" | "desktop" | "about";
+type Pane = "appearance" | "wallpaper" | "desktop" | "widgets" | "about";
 
 const panes: { id: Pane; label: string; color: string; icon: ReactNode }[] = [
   { id: "appearance", label: "Appearance", color: "#1d1d1f", icon: <I.monitor size={13} /> },
   { id: "wallpaper", label: "Wallpaper", color: "#32ade6", icon: <I.sparkle size={13} /> },
   { id: "desktop", label: "Desktop & Dock", color: "#0a84ff", icon: <I.grid size={13} /> },
+  { id: "widgets", label: "Widgets", color: "#ff9f0a", icon: <I.star size={13} /> },
   { id: "about", label: "About", color: "#8e8e93", icon: <I.sidebar size={13} /> },
 ];
 
@@ -45,8 +48,60 @@ function Group({ children }: { children: ReactNode }) {
   return <div className="divide-y divide-line rounded-xl border border-line bg-win-2/60">{children}</div>;
 }
 
-export function SettingsApp() {
-  const [pane, setPane] = useState<Pane>("appearance");
+function WidgetsPane() {
+  const s = useSettings();
+  const { vw, vh } = useViewport();
+  const { noRoom } = placeWidgets(s.hiddenWidgets, vh);
+  const desktop = vw >= 768;
+  const tooNarrow = desktop && vw < WIDGETS_MIN_W;
+  const set = (id: WidgetId, on: boolean) => s.update({ hiddenWidgets: on ? s.hiddenWidgets.filter((w) => w !== id) : [...s.hiddenWidgets, id] });
+
+  return (
+    <div className="space-y-5">
+      <h2 className="text-xl font-bold text-fg">Widgets</h2>
+      {desktop && (
+        <Group>
+          <Row label="Show widgets" hint={tooNarrow ? "Make the browser wider to see them" : "On the right side of the desktop"}>
+            <Toggle label="Show widgets" on={s.showWidgets} onChange={(v) => s.update({ showWidgets: v })} />
+          </Row>
+          <Row label="Widget style" hint="Automatic fades their colours while a window is active">
+            <Segmented
+              size="sm"
+              value={s.dimWidgets ? "auto" : "colour"}
+              options={[
+                { value: "auto", label: "Automatic" },
+                { value: "colour", label: "Full Colour" },
+              ]}
+              onChange={(v) => s.update({ dimWidgets: v === "auto" })}
+            />
+          </Row>
+        </Group>
+      )}
+      <Group>
+        {/* A phone has the profile on its home screen instead. */}
+        {widgetList
+          .filter((w) => desktop || w.id !== "profile")
+          .map((w) => (
+            <Row key={w.id} label={w.name} hint={desktop && s.showWidgets && !tooNarrow && noRoom.includes(w.id) ? "No room on this screen. Turn another one off to see it" : w.hint}>
+              <Toggle label={w.name} on={!s.hiddenWidgets.includes(w.id)} onChange={(v) => set(w.id, v)} />
+            </Row>
+          ))}
+      </Group>
+      <p className="text-[12px] text-muted">{desktop ? "You can also right-click a widget to remove it." : "Shown on the Today page, left of the home screen."}</p>
+    </div>
+  );
+}
+
+/** Opened with a pane's name ("widgets"), it goes straight there. */
+const paneOf = (win: Win) => panes.find((p) => p.id === win.payload)?.id;
+
+export function SettingsApp({ win }: { win: Win }) {
+  const [pane, setPane] = useState<Pane>(paneOf(win) ?? "appearance");
+  const [seenNonce, setSeenNonce] = useState(win.nonce);
+  if (seenNonce !== win.nonce) {
+    setSeenNonce(win.nonce);
+    setPane(paneOf(win) ?? pane);
+  }
   const s = useSettings();
 
   return (
@@ -74,7 +129,7 @@ export function SettingsApp() {
       </aside>
 
       <div className="os-scroll min-w-0 flex-1 px-7 py-6">
-        <div className="mb-4 flex gap-1 sm:hidden">
+        <div className="mb-4 flex flex-wrap gap-1 sm:hidden">
           {panes.map((p) => (
             <button key={p.id} onClick={() => setPane(p.id)} className={`rounded-md px-2 py-1 text-[12px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-muted"}`}>
               {p.label}
@@ -176,9 +231,6 @@ export function SettingsApp() {
               </Row>
             </Group>
             <Group>
-              <Row label="Show widgets" hint="Profile, weather, clock and activity on the desktop">
-                <Toggle label="Show widgets" on={s.showWidgets} onChange={(v) => s.update({ showWidgets: v })} />
-              </Row>
               <Row label="Play intro on every visit" hint="Boot screen, then the lock screen">
                 <Toggle label="Play intro" on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
               </Row>
@@ -202,6 +254,8 @@ export function SettingsApp() {
             </Group>
           </div>
         )}
+
+        {pane === "widgets" && <WidgetsPane />}
 
         {pane === "about" && (
           <div className="space-y-5">

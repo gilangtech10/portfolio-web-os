@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { appMeta, type AppId } from "./meta";
+import { WIDGETS_MIN_W, placeWidgets, type WidgetId } from "./widgetLayout";
 
 export const MENUBAR_H = 28;
 export const DOCK_SPACE = 92;
@@ -116,7 +117,8 @@ export const useOS = create<OSState>()((set, get) => ({
     const h = Math.min(meta.h, availH);
     const n = windows.filter((x) => !x.minimized).length;
     // Keep new windows clear of the widget column on wide screens.
-    const reserved = vw >= 1180 && useSettings.getState().showWidgets ? 372 : 0;
+    const { showWidgets, hiddenWidgets } = useSettings.getState();
+    const reserved = vw >= WIDGETS_MIN_W && showWidgets && placeWidgets(hiddenWidgets).shown.length ? 372 : 0;
     const area = vw - reserved;
     const x = Math.max(12, Math.round((area - w) / 2 + (n % 6) * 30));
     const y = Math.max(MENUBAR_H + 10, Math.round(MENUBAR_H + (availH - h) / 2 - 20 + (n % 6) * 28));
@@ -229,6 +231,10 @@ interface SettingsState {
   /** How a window goes into the Dock. */
   minimizeEffect: "genie" | "scale";
   showWidgets: boolean;
+  /** Widgets that were switched off one by one. */
+  hiddenWidgets: WidgetId[];
+  /** Fade the widgets' colours while a window is active. */
+  dimWidgets: boolean;
   introEveryVisit: boolean;
   iconPositions: Record<string, { x: number; y: number }>;
   /** null until the visitor rearranges the phone's home screen. */
@@ -247,6 +253,8 @@ const defaults = {
   magnify: true,
   minimizeEffect: "genie" as SettingsState["minimizeEffect"],
   showWidgets: true,
+  hiddenWidgets: [] as WidgetId[],
+  dimWidgets: true,
   introEveryVisit: true,
   iconPositions: {},
   mobileLayout: null as MobileLayout | null,

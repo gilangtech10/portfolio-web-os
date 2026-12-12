@@ -175,7 +175,8 @@ export function MenuBar() {
           const i = wallpapers.findIndex((w) => w.id === settings.wallpaper);
           settings.update({ wallpaper: wallpapers[(i + 1) % wallpapers.length].id });
         } },
-        { label: "Change Wallpaper…", onClick: () => os.open("settings") },
+        { label: "Edit Widgets…", onClick: () => os.open("settings", "widgets") },
+        { label: "Change Wallpaper…", onClick: () => os.open("settings", "wallpaper") },
       ],
     },
     {

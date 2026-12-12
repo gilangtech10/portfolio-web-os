@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
 import { profile } from "@/content/profile";
@@ -11,7 +11,7 @@ import { AppIcon } from "./icons";
 import { openProject } from "./apps/ProjectsApp";
 import { openArticle } from "./apps/JournalApp";
 import { openUrl } from "./apps/browser/store";
-import { Drop, confirmPick } from "./ui";
+import { ContextMenu, type MenuItem } from "./ContextMenu";
 
 type IconKind = { type: "project"; slug: string } | { type: "article"; slug: string } | { type: "app"; app: AppId } | { type: "pdf" };
 interface DesktopItem {
@@ -119,22 +119,12 @@ export function DesktopIcons() {
   const [drag, setDrag] = useState<{ ids: string[]; dx: number; dy: number } | null>(null);
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const [menu, setMenu] = useState<Menu>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const custom = Object.keys(saved).length > 0;
   const posOf = (id: string) => saved[id] ?? curated[id];
   const openItem = (it: DesktopItem) => openDesktopItem(it, posOf(it.id));
-
-  useEffect(() => {
-    if (!menu) return;
-    const close = () => setMenu(null);
-    window.addEventListener("pointerdown", close);
-    window.addEventListener("keydown", close);
-    return () => {
-      window.removeEventListener("pointerdown", close);
-      window.removeEventListener("keydown", close);
-    };
-  }, [menu]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -238,8 +228,7 @@ export function DesktopIcons() {
 
   const s = useSettings.getState();
   const os = useOS.getState();
-  type MI = { label: string; onClick: () => void } | "sep";
-  const menuItems: MI[] = menu?.target
+  const menuItems: MenuItem[] = menu?.target
     ? [
         { label: "Open", onClick: () => openItem(menu.target!) },
         ...(menu.target.href ? [{ label: "Open in Browser", onClick: () => openUrl(menu.target!.href!) }] : []),
@@ -250,7 +239,7 @@ export function DesktopIcons() {
         { label: "New Message", onClick: () => os.open("mail", "compose:") },
         { label: "New Terminal Window", onClick: () => os.open("terminal") },
         "sep",
-        { label: "Change Desktop Background…", onClick: () => os.open("settings") },
+        { label: "Change Desktop Background…", onClick: () => os.open("settings", "wallpaper") },
         {
           label: "Next Wallpaper",
           onClick: () => {
@@ -259,6 +248,7 @@ export function DesktopIcons() {
           },
         },
         { label: s.showWidgets ? "Hide Widgets" : "Show Widgets", onClick: () => s.update({ showWidgets: !s.showWidgets }) },
+        { label: "Edit Widgets…", onClick: () => os.open("settings", "widgets") },
         "sep",
         { label: "Clean Up (Curated)", onClick: () => update({ iconPositions: {} }) },
         { label: "Sort by Name", onClick: sortByName },
@@ -274,7 +264,7 @@ export function DesktopIcons() {
       onPointerDown={onBackgroundDown}
       onContextMenu={(e) => {
         e.preventDefault();
-        setMenu({ x: Math.min(e.clientX, window.innerWidth - 240), y: Math.min(e.clientY, window.innerHeight - 330) });
+        setMenu({ x: e.clientX, y: e.clientY });
       }}
     >
       {!custom &&
@@ -301,7 +291,7 @@ export function DesktopIcons() {
               e.preventDefault();
               e.stopPropagation();
               setSelected(new Set([it.id]));
-              setMenu({ x: Math.min(e.clientX, window.innerWidth - 240), y: Math.min(e.clientY, window.innerHeight - 160), target: it });
+              setMenu({ x: e.clientX, y: e.clientY, target: it });
             }}
             className={`absolute flex flex-col items-center gap-1 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "z-10 opacity-80" : "transition-[left,top] duration-300"}`}
             style={{ left: p.x + off.x, top: p.y + off.y, width: ICON_W, height: ICON_H }}
@@ -330,36 +320,7 @@ export function DesktopIcons() {
         />
       )}
 
-      <Drop show={!!menu} className="absolute top-0 left-0 z-[700]">
-        {menu && (
-          <div
-            className="glass absolute w-max min-w-56 rounded-lg border border-line bg-menu p-1 text-[13px] text-fg shadow-[0_10px_40px_rgba(0,0,0,.3)]"
-            style={{ left: menu.x, top: menu.y }}
-            onPointerDown={(e) => e.stopPropagation()}
-            role="menu"
-          >
-            {menuItems.map((m, i) =>
-              m === "sep" ? (
-                <div key={i} className="mx-2 my-1 h-px bg-line" />
-              ) : (
-                <button
-                  key={i}
-                  role="menuitem"
-                  onClick={(e) =>
-                    confirmPick(e.currentTarget, () => {
-                      setMenu(null);
-                      m.onClick();
-                    })
-                  }
-                  className="block w-full rounded-[5px] px-3 py-[3px] text-left hover:bg-accent hover:text-accent-ink"
-                >
-                  {m.label}
-                </button>
-              ),
-            )}
-          </div>
-        )}
-      </Drop>
+      <ContextMenu at={menu} items={menuItems} onClose={closeMenu} />
     </div>
   );
 }

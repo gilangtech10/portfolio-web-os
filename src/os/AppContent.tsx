@@ -145,7 +145,7 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
     case "sketch":
       return <SketchApp win={win} />;
     case "settings":
-      return <SettingsApp />;
+      return <SettingsApp win={win} />;
     case "calculator":
       return <CalculatorApp win={win} />;
     case "clock":
