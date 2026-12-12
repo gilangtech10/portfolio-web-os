@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { accents, useOS, useSettings, wallpapers, type ThemePref } from "../store";
 import { I, AppIcon } from "../icons";
 import { profile } from "@/content/profile";
+import { Segmented } from "../ui";
 
 type Pane = "appearance" | "wallpaper" | "desktop" | "about";
 
@@ -161,6 +162,17 @@ export function SettingsApp() {
               </Row>
               <Row label="Magnification" hint="Icons grow as the pointer passes over them">
                 <Toggle label="Magnification" on={s.magnify} onChange={(v) => s.update({ magnify: v })} />
+              </Row>
+              <Row label="Minimize windows using" hint="Hold Shift while minimizing for slow motion">
+                <Segmented
+                  size="sm"
+                  value={s.minimizeEffect}
+                  options={[
+                    { value: "genie", label: "Genie Effect" },
+                    { value: "scale", label: "Scale Effect" },
+                  ]}
+                  onChange={(v) => s.update({ minimizeEffect: v })}
+                />
               </Row>
             </Group>
             <Group>

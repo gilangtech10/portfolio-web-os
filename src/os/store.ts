@@ -23,6 +23,8 @@ export interface Win {
   z: number;
   minimized: boolean;
   maximized: boolean;
+  /** The middle of the desktop icon it was opened from: it grows out of there. */
+  from?: { x: number; y: number };
 }
 
 export interface Notice {
@@ -38,6 +40,8 @@ interface OSState {
   zTop: number;
   focusedId: string | null;
   spotlightOpen: boolean;
+  /** Windows moved aside for a moment: all in view (Mission Control) or out of the way (Show Desktop). */
+  spread: "mission" | "desktop" | null;
   notices: Notice[];
   bootNonce: number;
   open: (app: AppId, payload?: string, title?: string) => void;
@@ -51,6 +55,7 @@ interface OSState {
   closeAll: () => void;
   minimizeAll: () => void;
   setSpotlight: (open: boolean) => void;
+  setSpread: (spread: OSState["spread"]) => void;
   notify: (n: Omit<Notice, "id">) => void;
   dismiss: (id: string) => void;
   replayIntro: () => void;
@@ -63,6 +68,15 @@ function viewport() {
   return { vw: window.innerWidth, vh: window.innerHeight };
 }
 
+let openingFrom: Win["from"];
+
+/** Windows opened by `run` grow out of this point. */
+export function openFrom(point: { x: number; y: number }, run: () => void) {
+  openingFrom = point;
+  run();
+  openingFrom = undefined;
+}
+
 function topVisible(windows: Win[]) {
   return windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0]?.id ?? null;
 }
@@ -72,6 +86,7 @@ export const useOS = create<OSState>()((set, get) => ({
   zTop: 10,
   focusedId: null,
   spotlightOpen: false,
+  spread: null,
   notices: [],
   bootNonce: 0,
 
@@ -85,6 +100,7 @@ export const useOS = create<OSState>()((set, get) => ({
       set({
         zTop: z,
         focusedId: id,
+        spread: null,
         windows: windows.map((w) =>
           w.id === id
             ? { ...w, z, minimized: false, payload: payload ?? w.payload, nonce: payload ? w.nonce + 1 : w.nonce, title: title ?? w.title }
@@ -107,9 +123,10 @@ export const useOS = create<OSState>()((set, get) => ({
     set({
       zTop: z,
       focusedId: id,
+      spread: null,
       windows: [
         ...windows,
-        { id, app, payload, nonce: 0, title: title ?? meta.title, x: Math.max(12, Math.min(x, vw - w - 12)), y, w, h, z, minimized: false, maximized: false },
+        { id, app, payload, nonce: 0, title: title ?? meta.title, x: Math.max(12, Math.min(x, vw - w - 12)), y, w, h, z, minimized: false, maximized: false, from: openingFrom },
       ],
     });
   },
@@ -122,12 +139,12 @@ export const useOS = create<OSState>()((set, get) => ({
 
   focus: (id) =>
     set((s) => {
-      if (s.focusedId === id && s.windows.find((w) => w.id === id)?.z === s.zTop) return s;
+      if (s.focusedId === id && s.windows.find((w) => w.id === id)?.z === s.zTop) return s.spread ? { spread: null } : s;
       const z = s.zTop + 1;
-      return { zTop: z, focusedId: id, windows: s.windows.map((w) => (w.id === id ? { ...w, z, minimized: false } : w)) };
+      return { zTop: z, spread: null, focusedId: id, windows: s.windows.map((w) => (w.id === id ? { ...w, z, minimized: false } : w)) };
     }),
 
-  blur: () => set((s) => (s.focusedId ? { focusedId: null } : s)),
+  blur: () => set((s) => (s.focusedId || s.spread ? { focusedId: null, spread: null } : s)),
 
   minimize: (id) =>
     set((s) => {
@@ -139,17 +156,19 @@ export const useOS = create<OSState>()((set, get) => ({
 
   setRect: (id, rect) => set((s) => ({ windows: s.windows.map((w) => (w.id === id ? { ...w, ...rect } : w)) })),
 
-  closeAll: () => set({ windows: [], focusedId: null }),
+  closeAll: () => set({ windows: [], focusedId: null, spread: null }),
 
-  minimizeAll: () => set((s) => ({ windows: s.windows.map((w) => ({ ...w, minimized: true })), focusedId: null })),
+  minimizeAll: () => set((s) => ({ windows: s.windows.map((w) => ({ ...w, minimized: true })), focusedId: null, spread: null })),
 
   setSpotlight: (open) => set({ spotlightOpen: open }),
+
+  setSpread: (spread) => set((s) => ({ spread: s.windows.some((w) => !w.minimized) ? spread : null })),
 
   notify: (n) => set((s) => ({ notices: [...s.notices, { ...n, id: Math.random().toString(36).slice(2) }] })),
 
   dismiss: (id) => set((s) => ({ notices: s.notices.filter((n) => n.id !== id) })),
 
-  replayIntro: () => set((s) => ({ bootNonce: s.bootNonce + 1, windows: [], focusedId: null, spotlightOpen: false })),
+  replayIntro: () => set((s) => ({ bootNonce: s.bootNonce + 1, windows: [], focusedId: null, spotlightOpen: false, spread: null })),
 }));
 
 /* ───────────────────────── Persisted settings ───────────────────────── */
@@ -207,6 +226,8 @@ interface SettingsState {
   wallpaper: WallpaperId;
   dockSize: number;
   magnify: boolean;
+  /** How a window goes into the Dock. */
+  minimizeEffect: "genie" | "scale";
   showWidgets: boolean;
   introEveryVisit: boolean;
   iconPositions: Record<string, { x: number; y: number }>;
@@ -224,6 +245,7 @@ const defaults = {
   wallpaper: "architecture" as WallpaperId,
   dockSize: 52,
   magnify: true,
+  minimizeEffect: "genie" as SettingsState["minimizeEffect"],
   showWidgets: true,
   introEveryVisit: true,
   iconPositions: {},

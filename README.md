@@ -35,8 +35,9 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 - Boot intro ("hello."), skippable with Enter/Esc; can replay from the menu or Settings
 - Menu bar: logo menu, active-app menu, File/View/Window/Help, availability status, Control Center, Spotlight, live weather, clock + calendar
 - Desktop icons: drag (positions saved), marquee multi-select, double-click to open, right-click context menu (sort, scatter, clean up, wallpaper…)
-- Windows: drag, resize from 8 edges, minimise to Dock (animated), zoom, focus/z-order, arrow keys move the focused title bar
-- Dock: magnification, tooltips, running indicators, launch bounce, minimised windows
+- Windows: drag, resize from 8 edges, minimise to the Dock with the Genie or Scale effect (hold Shift for slow motion), open from the icon that was double-clicked, zoom, focus/z-order, arrow keys move the focused title bar
+- Mission Control (Ctrl ↑) and Show Desktop, in the Window menu
+- Dock: magnification, tooltips, running indicators, launch bounce, live pictures of minimised windows, running apps that aren't pinned; icons glide aside when something is added
 - Widgets (≥ 1180px): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
 - Spotlight (⌘K / Ctrl K), notifications
 
@@ -48,7 +49,9 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 
 **Installable and offline** (`src/pwa/`): the site is a PWA. The service worker (`worker.ts`, served at `/sw.js`) saves every page, every app and the certificate pictures on the first visit, so the whole desktop works without a connection; weather, web pages and sending mail don't. Online, pages always come from the network. Each build gets its own cache (`BUILD_VERSION` in `next.config.ts`). It runs only in production builds: test it with `npm run build && npm start`. "Install" appears in the logo menu and the phone's Control Center when the browser allows it. The manifest's screenshots are in `public/icons/`.
 
-**Animation rules**: animate `transform` and `opacity` only, never `width`, `left` or `top`. The Dock (`os/useMagnify.ts`) and window dragging (`os/Window.tsx`) follow this. Avoid animations that never end on the desktop: each frame redraws the blurred glass around them.
+**Genie effect** (`os/genie.ts`): the window is copied into 16 horizontal strips, and each frame bends them to a funnel that ends in the window's slot in the Dock. The layout is measured once and a strip holds only what shows in it; copying the whole window for every strip froze the page for half a second. A window with a web page in it can't be copied, so it flies as itself.
+
+**Animation rules**: animate `transform` and `opacity` only, never `width`, `left` or `top`. The Dock (`os/useMagnify.ts`) and window dragging (`os/Window.tsx`) follow this. Avoid animations that never end on the desktop: each frame redraws the blurred glass around them. Write `backdrop-filter` without the `-webkit-` line: the CSS compiler adds that itself, and given both it drops the standard one, which turns the glass off in Chrome.
 
 **Standalone pages**: `/work`, `/work/[slug]`, `/journal`, `/journal/[slug]`, `/resume` (open `/resume#print` to save as PDF), `/about`, `/contact`, custom 404.
 

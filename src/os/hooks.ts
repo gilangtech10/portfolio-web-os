@@ -27,6 +27,21 @@ export function useMediaQuery(query: string, serverValue = false) {
   );
 }
 
+/** For animations that aren't CSS (the rule in globals.css covers those). */
+export const prefersLessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function onResize(cb: () => void) {
+  window.addEventListener("resize", cb);
+  return () => window.removeEventListener("resize", cb);
+}
+
+/** The size of the browser window. */
+export function useViewport() {
+  const vw = useSyncExternalStore(onResize, () => window.innerWidth, () => 1440);
+  const vh = useSyncExternalStore(onResize, () => window.innerHeight, () => 900);
+  return { vw, vh };
+}
+
 export interface Weather {
   temp: number;
   code: number;

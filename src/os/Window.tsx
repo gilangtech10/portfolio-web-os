@@ -1,9 +1,12 @@
 "use client";
 
 import { motion, useMotionValue } from "motion/react";
-import { useState, type PointerEvent as RPointerEvent, type ReactNode, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type KeyboardEvent } from "react";
 import { DOCK_SPACE, MENUBAR_H, useOS, type Win } from "./store";
 import { appMeta } from "./meta";
+import { cancelFlight, flyBack, flyToDock, setAway } from "./genie";
+import { prefersLessMotion } from "./hooks";
+import type { Spot } from "./spread";
 import { I } from "./icons";
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -43,7 +46,25 @@ export function TrafficLights({ focused, onClose, onMinimize, onMaximize, disabl
   );
 }
 
-export function Window({ win, children, toolbar }: { win: Win; children: ReactNode; toolbar?: ReactNode }) {
+/**
+ * A new window grows out of the desktop icon it was opened from, or just into place. The browser runs this
+ * animation by itself, so it stays smooth while the app inside is still being set up.
+ */
+function appear(el: HTMLElement, { from, x, y, w, h }: Win) {
+  const start = from ? `translate(${from.x - x - w / 2}px, ${from.y - y - h / 2}px) scale(.08)` : "translateY(14px) scale(.9)";
+  const moves = !prefersLessMotion();
+  el.animate(
+    [
+      { opacity: 0, ...(moves && { transform: start }) },
+      { opacity: 1, offset: 0.45 },
+      { opacity: 1, ...(moves && { transform: "none" }) },
+    ],
+    { duration: from ? 380 : 280, easing: "cubic-bezier(.2,.85,.25,1)" },
+  );
+}
+
+/** `spot`: where the window is while Mission Control or Show Desktop has moved it; `pickable`: a click anywhere on it chooses it. */
+export function Window({ win, children, toolbar, spot, pickable }: { win: Win; children: ReactNode; toolbar?: ReactNode; spot?: Spot; pickable?: boolean }) {
   const focusedId = useOS((s) => s.focusedId);
   const { focus, close, minimize, toggleMaximize, setRect } = useOS.getState();
   const meta = appMeta[win.app];
@@ -55,7 +76,23 @@ export function Window({ win, children, toolbar }: { win: Win; children: ReactNo
   // Moving a window is a transform while it is being dragged, and becomes its position on release.
   // Changing left/top on every move made the browser lay the window out again each time.
   const x = useMotionValue(0);
-  const y = useMotionValue(14);
+  const y = useMotionValue(0);
+  const root = useRef<HTMLDivElement>(null);
+
+  // Into the Dock and back. This runs after the Dock has made or closed the window's slot.
+  // A window in the Dock is hidden rather than see-through, so the Tab key skips it.
+  const inDock = useRef<boolean | null>(null);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el || inDock.current === win.minimized) return;
+    const first = inDock.current === null;
+    inDock.current = win.minimized;
+    if (first && !win.minimized) appear(el, win);
+    else if (first) setAway(el, true);
+    else if (win.minimized) flyToDock(win.id, el);
+    else flyBack(win.id, el);
+  }, [win]);
+  useEffect(() => () => cancelFlight(win.id), [win.id]);
   const [dragging, setDragging] = useState(false);
 
   function track(onMove: (dx: number, dy: number) => Rect, e: RPointerEvent) {
@@ -142,24 +179,24 @@ export function Window({ win, children, toolbar }: { win: Win; children: ReactNo
     setRect(win.id, { x: win.x + delta[0], y: Math.max(MENUBAR_H, win.y + delta[1]) });
   }
 
-  // Where the window flies when minimised: the centre of the Dock.
-  const vw = typeof window === "undefined" ? 1440 : window.innerWidth;
-  const vh = typeof window === "undefined" ? 900 : window.innerHeight;
-  const toDock = { x: vw / 2 - (rect.x + rect.w / 2), y: vh - 40 - (rect.y + rect.h / 2) };
-
   const style = win.maximized
     ? { left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H + DOCK_SPACE - 6}px)`, zIndex: win.z }
     : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z };
 
   return (
     <motion.div
+      ref={root}
+      data-window={win.id}
       role="dialog"
       aria-label={`${win.title} window`}
       onPointerDownCapture={() => focus(win.id)}
       className={`absolute flex flex-col overflow-hidden rounded-xl bg-win ${live ? "" : dragging ? "will-change-transform" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${win.maximized ? "rounded-none" : ""}`}
       style={{ ...style, x, y, boxShadow: "var(--shadow-win)", pointerEvents: win.minimized ? "none" : "auto" }}
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={win.minimized ? { opacity: 0, scale: 0.12, x: toDock.x, y: toDock.y } : { opacity: 1, scale: 1, x: 0, y: 0 }}
+      initial={false}
+      animate={{ opacity: 1, scale: 1, x: 0, y: 0, ...spot }}
+      // Drawn once and then only moved; at rest without its own layer, so text is at its sharpest.
+      onAnimationStart={() => root.current?.style.setProperty("will-change", "transform")}
+      onAnimationComplete={() => root.current?.style.removeProperty("will-change")}
       exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.16 } }}
       transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
     >
@@ -181,6 +218,16 @@ export function Window({ win, children, toolbar }: { win: Win; children: ReactNo
       {resizable && !win.maximized && (Object.keys(handleClass) as Dir[]).map((d) => (
         <div key={d} className={`absolute z-20 ${handleClass[d]}`} onPointerDown={(e) => onResizeDown(d, e)} aria-hidden />
       ))}
+      {pickable && (
+        <div className="group/pick absolute inset-0 z-30 grid cursor-pointer place-items-center rounded-[inherit] transition-shadow hover:shadow-[inset_0_0_0_6px_var(--accent)]">
+          <span
+            className="rounded-md bg-[rgba(30,30,32,.92)] px-2.5 py-1 text-[12px] whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover/pick:opacity-100"
+            style={{ scale: 1 / (spot?.scale ?? 1) }}
+          >
+            {win.title}
+          </span>
+        </div>
+      )}
     </motion.div>
   );
 }

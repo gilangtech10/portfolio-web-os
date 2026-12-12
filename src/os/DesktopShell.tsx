@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
+import { useEffect, useMemo } from "react";
 import { useOS, useSettings } from "./store";
-import { useMediaQuery } from "./hooks";
+import { useMediaQuery, useViewport } from "./hooks";
 import { MenuBar } from "./MenuBar";
 import { Dock } from "./Dock";
 import { DesktopIcons } from "./Desktop";
@@ -12,13 +13,32 @@ import { AppContent, windowToolbar } from "./AppContent";
 import { Spotlight } from "./Spotlight";
 import { Notifications } from "./Notifications";
 import { Launchpad } from "./Launchpad";
+import { watchDock } from "./genie";
+import { desktopSpots, missionSpots } from "./spread";
 
 function WindowLayer() {
   const windows = useOS((s) => s.windows);
+  const spread = useOS((s) => s.spread);
+  const { vw, vh } = useViewport();
+  const spots = useMemo(() => (spread ? (spread === "mission" ? missionSpots : desktopSpots)(windows, vw, vh) : null), [spread, windows, vw, vh]);
+
+  useEffect(watchDock, []);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const os = useOS.getState();
+      if (e.ctrlKey && e.key === "ArrowUp") {
+        e.preventDefault();
+        os.setSpread(os.spread ? null : "mission");
+      } else if (e.key === "Escape" && os.spread) os.setSpread(null);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+
   return (
     <AnimatePresence>
       {windows.map((w) => (
-        <Window key={w.id} win={w} toolbar={windowToolbar(w)}>
+        <Window key={w.id} win={w} toolbar={windowToolbar(w)} spot={spots?.[w.id]} pickable={!!spread}>
           <AppContent win={w} />
         </Window>
       ))}
@@ -31,7 +51,7 @@ export function DesktopShell({ booting }: { booting: boolean }) {
   const showWidgets = useSettings((s) => s.showWidgets);
   const roomForWidgets = useMediaQuery("(min-width: 1180px)");
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <DesktopIcons />
       {showWidgets && roomForWidgets && <Widgets />}
       <WindowLayer />
@@ -40,6 +60,6 @@ export function DesktopShell({ booting }: { booting: boolean }) {
       <Launchpad />
       <Spotlight />
       <Notifications />
-    </>
+    </MotionConfig>
   );
 }
