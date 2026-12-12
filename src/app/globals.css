@@ -101,6 +101,41 @@ body {
   pointer-events: none;
 }
 
+/* Boot screen: plain CSS, so it plays from the first paint instead of waiting for scripts. */
+.boot-hello {
+  animation: boot-hello 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+}
+@keyframes boot-hello {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.5;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+.boot-bar {
+  animation: boot-bar 2.4s ease-in-out both;
+}
+@keyframes boot-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  30% {
+    transform: scaleX(0.38);
+  }
+  55% {
+    transform: scaleX(0.46);
+  }
+  80% {
+    transform: scaleX(0.84);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
 /* Browser app: page loading bar */
 .browser-progress {
   width: 40%;

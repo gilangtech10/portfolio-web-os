@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Dancing_Script } from "next/font/google";
 import { profile } from "@/content/profile";
+import { Pwa } from "@/pwa/Pwa";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+// Only small labels use it: load it when needed, not ahead of everything else.
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], preload: false });
 const script = Dancing_Script({ variable: "--font-script-face", subsets: ["latin"], weight: ["700"] });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -21,6 +23,8 @@ export const metadata: Metadata = {
     description: profile.headline,
     type: "website",
   },
+  applicationName: profile.osName,
+  appleWebApp: { capable: true, title: profile.osName, statusBarStyle: "black-translucent" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -34,7 +38,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable} ${script.variable}`} suppressHydrationWarning>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <Pwa />
+      </body>
     </html>
   );
 }

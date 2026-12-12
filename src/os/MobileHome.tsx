@@ -81,8 +81,9 @@ function StatusBar() {
   const dnd = useNotices((s) => s.dnd);
   return (
     <div className="relative flex h-[calc(2.75rem+env(safe-area-inset-top))] shrink-0 items-center justify-between px-6 pt-[calc(.25rem+env(safe-area-inset-top))] text-[14px] font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,.3)]">
-      <span className="tabular-nums">{now ? now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "") : "9:41"}</span>
-      <span className="flex items-center gap-1.5">
+      {/* Installed as an app, the phone shows its own clock and battery right above. */}
+      <span className="tabular-nums [@media(display-mode:standalone)]:invisible">{now ? now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "") : "9:41"}</span>
+      <span className="flex items-center gap-1.5 [@media(display-mode:standalone)]:invisible">
         {dnd && <I.moon size={14} aria-label="Focus on" />}
         <span className="flex items-end gap-[2px]" aria-hidden>
           {[4, 6, 8, 10].map((h) => (

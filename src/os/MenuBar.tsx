@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { appMeta, type AppId } from "./meta";
 import { useOS, useSettings, wallpapers } from "./store";
+import { install, useCanInstall } from "@/pwa/install";
 import { newBrowserTab, openUrl } from "./apps/browser/store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
 import { formatTime, refreshWeather, useMediaQuery, useNow, useWeather } from "./hooks";
@@ -78,6 +79,7 @@ export function MenuBar() {
   const focusedId = useOS((s) => s.focusedId);
   const os = useOS.getState();
   const settings = useSettings();
+  const canInstall = useCanInstall();
   const focused = windows.find((w) => w.id === focusedId);
   const activeApp: AppId | null = focused?.app ?? null;
   const activeTitle = activeApp ? (activeApp === "project" ? "Preview" : activeApp === "article" ? "Journal" : appMeta[activeApp].title) : "Finder";
@@ -111,6 +113,7 @@ export function MenuBar() {
         { label: "About This Portfolio", onClick: () => os.open("system") },
         "sep",
         { label: "System Settings…", onClick: () => os.open("settings") },
+        ...(canInstall ? [{ label: `Install ${profile.osName}…`, onClick: () => void install() }] : []),
         { label: "Spotlight Search", shortcut: "⌘K", onClick: () => os.setSpotlight(true) },
         "sep",
         { label: "Clean Up Desktop", onClick: () => settings.update({ iconPositions: {} }) },
