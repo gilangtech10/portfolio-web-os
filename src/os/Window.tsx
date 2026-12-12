@@ -198,7 +198,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       role="dialog"
       aria-label={`${win.title} window`}
       onPointerDownCapture={() => focus(win.id)}
-      className={`absolute flex flex-col overflow-hidden rounded-xl bg-win ${live ? "" : dragging ? "will-change-transform" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${win.maximized ? "rounded-none" : ""}`}
+      className={`absolute flex flex-col overflow-hidden rounded-[18px] bg-win ${live ? "" : dragging ? "will-change-transform" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${win.maximized ? "rounded-none" : ""}`}
       style={{ ...style, x, y, boxShadow: "var(--shadow-win)", pointerEvents: win.minimized ? "none" : "auto" }}
       initial={false}
       animate={{ opacity: 1, scale: 1, x: 0, y: 0, ...spot }}
@@ -209,11 +209,11 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
     >
       {meta.unified ? (
-        <div {...titleKeys} role="group" className="absolute top-[14px] left-2.5 z-10 rounded-full p-1.5">
+        <div {...titleKeys} role="group" className="absolute top-[14px] left-4 z-10 rounded-full p-1.5">
           {lights}
         </div>
       ) : (
-        <div className={`relative flex h-11 shrink-0 items-center border-b border-line bg-titlebar px-4 ${focused ? "" : "opacity-[.92]"}`} onPointerDown={onTitleDown} onDoubleClick={onTitleDouble} {...titleKeys}>
+        <div className={`relative flex h-11 shrink-0 items-center border-b border-line bg-win px-4 ${focused ? "" : "opacity-[.92]"}`} onPointerDown={onTitleDown} onDoubleClick={onTitleDouble} {...titleKeys}>
           {lights}
           <div className={`pointer-events-none absolute ${rect.w < 360 ? "right-3 left-19" : "inset-x-28"} truncate text-center text-[13px] font-semibold ${focused ? "text-fg" : "text-faint"}`}>{win.title}</div>
           <div className="ml-auto flex items-center gap-1">{toolbar}</div>

@@ -174,7 +174,7 @@ export function MailApp({ win }: { win: Win }) {
           <div className="px-8 py-6">
             <div className="flex items-start justify-between gap-4">
               <h2 className="text-2xl font-bold tracking-tight text-fg">{message.subject}</h2>
-              <button onClick={() => setComposing({ subject: `Re: ${message.subject}`, key: Date.now() })} className="flex shrink-0 items-center gap-1 rounded-md border border-line-strong px-2 py-1 text-[12px] text-fg hover:bg-hover">
+              <button onClick={() => setComposing({ subject: `Re: ${message.subject}`, key: Date.now() })} className="flex shrink-0 items-center gap-1 capsule px-3 py-1 text-[12px] text-fg">
                 <I.reply size={14} /> Reply
               </button>
             </div>
@@ -195,7 +195,7 @@ export function MailApp({ win }: { win: Win }) {
               ))}
             </div>
             {message.cta && (
-              <button onClick={() => runCta(message.cta!.action)} className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink hover:opacity-90">
+              <button onClick={() => runCta(message.cta!.action)} className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-[13px] font-semibold text-accent-ink hover:opacity-90">
                 {message.cta.label} <I.arrowRight size={14} />
               </button>
             )}

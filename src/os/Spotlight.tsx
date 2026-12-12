@@ -132,11 +132,11 @@ function SpotlightPanel() {
             exit={{ scale: 0.97, opacity: 0 }}
             transition={{ type: "spring", stiffness: 500, damping: 32 }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="glass h-fit w-[min(640px,92vw)] overflow-hidden rounded-2xl border border-line bg-menu text-fg shadow-[0_30px_80px_rgba(0,0,0,.35)]"
+            className="glass panel h-fit w-[min(640px,92vw)] overflow-hidden rounded-[26px]! text-fg"
             role="dialog"
             aria-label="Spotlight search"
           >
-            <div className="flex items-center gap-3 px-4 py-3">
+            <div className="flex items-center gap-3 px-5 py-3.5">
               <I.search size={22} className="text-muted" />
               <input
                 ref={inputRef}
@@ -162,7 +162,7 @@ function SpotlightPanel() {
               <kbd className="rounded border border-line-strong px-1.5 font-mono text-[10px] text-muted">ESC</kbd>
             </div>
             {results.length > 0 ? (
-              <div className="os-scroll max-h-[50vh] border-t border-line p-1.5">
+              <div className="os-scroll max-h-[50vh] border-t border-line p-2">
                 {results.map((r, i) => {
                   const header = i === 0 || results[i - 1].group !== r.group ? r.group : null;
                   return (
@@ -171,7 +171,7 @@ function SpotlightPanel() {
                       <button
                         onMouseMove={() => setActive(i)}
                         onClick={() => choose(r)}
-                        className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-1.5 text-left ${i === active ? "bg-accent text-accent-ink" : ""}`}
+                        className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-1.5 text-left ${i === active ? "bg-accent text-accent-ink" : ""}`}
                       >
                         {r.icon}
                         <span className="min-w-0 flex-1">

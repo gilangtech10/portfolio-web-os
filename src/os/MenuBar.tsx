@@ -15,7 +15,7 @@ type Item = { label: string; shortcut?: string; onClick?: () => void; disabled?:
 
 function MenuList({ items, close }: { items: Item[]; close: () => void }) {
   return (
-    <div className="glass min-w-56 rounded-lg border border-line bg-menu p-1 text-[13px] text-fg shadow-[0_10px_40px_rgba(0,0,0,.25)]">
+    <div className="glass panel min-w-56 p-1.5 text-[13px] text-fg">
       {items.map((it, i) =>
         it === "sep" ? (
           <div key={i} className="mx-2 my-1 h-px bg-line" />
@@ -34,7 +34,7 @@ function MenuList({ items, close }: { items: Item[]; close: () => void }) {
                 it.onClick?.();
               })
             }
-            className="flex w-full items-center gap-2 rounded-[5px] px-2.5 py-[3px] text-left enabled:hover:bg-accent enabled:hover:text-accent-ink disabled:text-faint"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-[3px] text-left enabled:hover:bg-accent enabled:hover:text-accent-ink disabled:text-faint"
           >
             <span className="w-3 text-[11px]">{it.checked ? "✓" : ""}</span>
             <span className="flex-1 truncate">{it.label}</span>
@@ -110,7 +110,7 @@ export function MenuBar() {
   const menus: { id: string; label: ReactNode; bold?: boolean; items: Item[] }[] = [
     {
       id: "logo",
-      label: <span className="grid h-[17px] place-items-center rounded-[4px] bg-[var(--menubar-fg)] px-1 text-[8.5px] font-black tracking-tight text-[var(--win)]">{profile.initials}</span>,
+      label: <span className="grid h-[17px] place-items-center rounded-[4px] bg-[var(--menubar-fg)] px-1 text-[8.5px] font-black tracking-tight text-[var(--menubar-chip)] [text-shadow:none]">{profile.initials}</span>,
       items: [
         { heading: `${profile.osName} / System` },
         { label: "About This Portfolio", onClick: () => os.open("system") },
@@ -219,16 +219,17 @@ export function MenuBar() {
   return (
     <header
       ref={barRef}
-      className="glass fixed inset-x-0 top-0 z-[900] flex h-7 items-center justify-between bg-[var(--menubar)] px-2 text-[13px] text-[var(--menubar-fg)] shadow-[0_0.5px_0_rgba(0,0,0,.12)]"
+      className="menubar fixed inset-x-0 top-0 z-[900] flex h-7 items-center justify-between px-2 text-[13px] font-medium"
+      data-tone={wallpapers.find((w) => w.id === settings.wallpaper)?.tone}
       aria-label="Menu bar"
     >
       <nav className="flex items-center" aria-label="App menus">
         {menus.map((m, i) => (
           <div key={m.id} className={`relative ${i > 2 ? "max-lg:hidden" : ""}`}>
-            <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-[5px] px-2.5 ${m.bold ? "font-bold" : ""} ${open === m.id ? "bg-black/10 dark:bg-white/15" : ""}`}>
+            <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-full px-2.5 ${m.bold ? "font-bold" : ""} ${open === m.id ? "bg-(--menubar-open)" : ""}`}>
               {m.label}
             </button>
-            <Drop show={open === m.id} swap={!!open} className="absolute top-[26px] left-0">
+            <Drop show={open === m.id} swap={!!open} className="absolute top-[28px] left-0">
               <MenuList items={m.items} close={close} />
             </Drop>
           </div>
@@ -237,14 +238,14 @@ export function MenuBar() {
 
       <div className="flex items-center gap-0.5">
         <div className="relative max-sm:hidden">
-          <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-[5px] px-2 ${open === "status" ? "bg-black/10 dark:bg-white/15" : ""}`}>
+          <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-full px-2 ${open === "status" ? "bg-(--menubar-open)" : ""}`}>
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#28c840] opacity-60 [animation-iteration-count:4] [animation-fill-mode:forwards]" />
               <span className="relative inline-flex size-2 rounded-full bg-[#28c840]" />
             </span>
             <span className="max-md:hidden">{profile.availability}</span>
           </button>
-          <Drop show={open === "status"} swap={!!open} className="absolute top-[26px] right-0">
+          <Drop show={open === "status"} swap={!!open} className="absolute top-[28px] right-0">
             <MenuList
               close={close}
               items={[
@@ -264,16 +265,16 @@ export function MenuBar() {
         </span>
 
         <div className="relative">
-          <button {...trigger("cc")} aria-label="Control Center" className={`flex h-[22px] items-center rounded-[5px] px-2 ${open === "cc" ? "bg-black/10 dark:bg-white/15" : ""}`}>
+          <button {...trigger("cc")} aria-label="Control Center" className={`flex h-[22px] items-center rounded-full px-2 ${open === "cc" ? "bg-(--menubar-open)" : ""}`}>
             <I.toggles size={15} />
           </button>
           <AnimatePresence>
             {open === "cc" && (
-              <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glass absolute top-[26px] right-0 w-72 rounded-2xl border border-line bg-menu p-2.5 text-fg shadow-2xl">
+              <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-2.5 text-fg">
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => settings.update({ theme: isDark ? "light" : "dark" })}
-                    className="flex items-center gap-2 rounded-xl bg-win/70 p-2.5 text-left shadow-sm"
+                    className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm"
                   >
                     <span className={`grid size-7 place-items-center rounded-full ${isDark ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
                       <I.moon size={14} />
@@ -283,7 +284,7 @@ export function MenuBar() {
                       <span className="text-muted">{isDark ? "On" : "Off"}</span>
                     </span>
                   </button>
-                  <button onClick={() => settings.update({ showWidgets: !settings.showWidgets })} className="flex items-center gap-2 rounded-xl bg-win/70 p-2.5 text-left shadow-sm">
+                  <button onClick={() => settings.update({ showWidgets: !settings.showWidgets })} className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm">
                     <span className={`grid size-7 place-items-center rounded-full ${settings.showWidgets ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
                       <I.grid size={14} />
                     </span>
@@ -293,7 +294,7 @@ export function MenuBar() {
                     </span>
                   </button>
                 </div>
-                <div className="mt-2 rounded-xl bg-win/70 p-2.5 shadow-sm">
+                <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
                   <div className="mb-2 text-[12px] font-semibold">Wallpaper</div>
                   <div className="grid grid-cols-6 gap-1.5">
                     {wallpapers.map((w) => (
@@ -303,7 +304,7 @@ export function MenuBar() {
                     ))}
                   </div>
                 </div>
-                <div className="mt-2 rounded-xl bg-win/70 p-2.5 shadow-sm">
+                <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
                   <div className="mb-1 flex justify-between text-[12px] font-semibold">
                     <span>Dock size</span>
                     <span className="text-muted">{settings.dockSize}px</span>
@@ -315,17 +316,17 @@ export function MenuBar() {
           </AnimatePresence>
         </div>
 
-        <button onClick={() => os.setSpotlight(true)} aria-label="Open Spotlight Search" className="flex h-[22px] items-center rounded-[5px] px-2">
+        <button onClick={() => os.setSpotlight(true)} aria-label="Open Spotlight Search" className="flex h-[22px] items-center rounded-full px-2">
           <I.search size={14} />
         </button>
 
         <div className="relative max-sm:hidden">
-          <button {...trigger("weather")} className={`flex h-[22px] items-center gap-1 rounded-[5px] px-2 ${open === "weather" ? "bg-black/10 dark:bg-white/15" : ""}`}>
+          <button {...trigger("weather")} className={`flex h-[22px] items-center gap-1 rounded-full px-2 ${open === "weather" ? "bg-(--menubar-open)" : ""}`}>
             <WeatherIcon code={weather?.code} size={15} />
             <span className="font-medium">{temp}</span>
             <span className="text-[12px] opacity-70 max-md:hidden">{profile.coords.city}</span>
           </button>
-          <Drop show={open === "weather"} swap={!!open} className="glass absolute top-[26px] right-0 w-72 rounded-2xl border border-line bg-menu p-4 text-fg shadow-2xl">
+          <Drop show={open === "weather"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-4 text-fg">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Weather / {profile.coords.city}</span>
               <button onClick={close} aria-label="Close weather" className="text-muted hover:text-fg">
@@ -377,7 +378,7 @@ export function MenuBar() {
         </div>
 
         <div className="relative">
-          <button {...trigger("clock")} className={`flex h-[22px] items-center rounded-[5px] px-2 tabular-nums ${open === "clock" ? "bg-black/10 dark:bg-white/15" : ""}`}>
+          <button {...trigger("clock")} className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
             {now ? (
               <>
                 <span className="max-sm:hidden">{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}&nbsp;&nbsp;</span>
@@ -387,7 +388,7 @@ export function MenuBar() {
               "--:--"
             )}
           </button>
-          <Drop show={open === "clock"} swap={!!open} className="glass absolute top-[26px] right-0 w-64 rounded-2xl border border-line bg-menu p-4 text-fg shadow-2xl">
+          <Drop show={open === "clock"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-64 rounded-[22px]! p-4 text-fg">
             {now && <MiniCalendar now={now} />}
             <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
               <div className="flex justify-between">

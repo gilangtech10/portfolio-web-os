@@ -62,7 +62,7 @@ function ToolButton({ label, onClick, disabled, active, children, className = "w
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`grid h-7 shrink-0 place-items-center rounded-md transition disabled:opacity-30 ${active ? "bg-black/[.09] text-fg dark:bg-white/[.14]" : "text-muted enabled:hover:bg-hover enabled:hover:text-fg"} ${className}`}
+      className={`grid h-7 shrink-0 place-items-center rounded-full transition disabled:opacity-30 ${active ? "bg-black/[.09] text-fg dark:bg-white/[.14]" : "text-muted enabled:hover:bg-hover enabled:hover:text-fg"} ${className}`}
     >
       {children}
     </button>
@@ -218,7 +218,7 @@ export function Finder({ win }: { win: Win }) {
             <div
               key={f.id}
               {...fileProps(f, within)}
-              className={`flex h-[26px] items-center gap-2 rounded-[5px] px-1.5 text-[13px] ${on ? (active ? "bg-accent text-accent-ink" : "bg-black/[.09] text-fg dark:bg-white/[.13]") : "text-fg"}`}
+              className={`flex h-[26px] items-center gap-2 rounded-lg px-2 text-[13px] ${on ? (active ? "bg-accent text-accent-ink" : "bg-black/[.09] text-fg dark:bg-white/[.13]") : "text-fg"}`}
             >
               <FileIcon item={f} size={18} />
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
@@ -239,7 +239,7 @@ export function Finder({ win }: { win: Win }) {
   return (
     <div ref={root} className="@container flex h-full">
       <Sidebar className="max-w-[176px] pt-0! @max-2xl:hidden">
-        <div data-titlebar className="-mx-2.5 -mb-4 h-13 shrink-0" />
+        <div data-titlebar className="-mx-2 -mb-4 h-11 shrink-0" />
         <SidebarSection title="Favorites">
           <SidebarItem {...place("projects")} icon={<I.folder size={15} />} label="Projects" />
           <SidebarItem {...place("documents")} icon={<I.file size={15} />} label="Documents" />
@@ -265,29 +265,32 @@ export function Finder({ win }: { win: Win }) {
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div data-titlebar className="flex h-13 shrink-0 items-center gap-1 border-b border-line bg-titlebar px-3 @max-2xl:pl-21">
-          <ToolButton label="Back" className="w-6" disabled={trail.at === 0} onClick={() => step(-1)}>
-            <I.chevronLeft size={18} />
-          </ToolButton>
-          <ToolButton label="Forward" className="w-6" disabled={trail.at === trail.spots.length - 1} onClick={() => step(1)}>
-            <I.chevronRight size={18} />
-          </ToolButton>
-          <div className="min-w-0 flex-1 truncate pl-1.5 text-[15px] font-bold text-fg">{title}</div>
-          <div className="flex gap-px" role="group" aria-label="View">
+        <div data-titlebar className="flex h-13 shrink-0 items-center gap-2 px-3 @max-2xl:pl-23">
+          <div className="capsule flex shrink-0">
+            <ToolButton label="Back" className="w-7" disabled={trail.at === 0} onClick={() => step(-1)}>
+              <I.chevronLeft size={18} />
+            </ToolButton>
+            <ToolButton label="Forward" className="w-7" disabled={trail.at === trail.spots.length - 1} onClick={() => step(1)}>
+              <I.chevronRight size={18} />
+            </ToolButton>
+          </div>
+          <div className="min-w-0 flex-1 truncate pl-1 text-[15px] font-bold text-fg">{title}</div>
+          <div className="capsule flex shrink-0" role="group" aria-label="View">
             {VIEWS.map((v) => (
               <ToolButton key={v.id} label={v.label} active={view === v.id} onClick={() => useSettings.getState().update({ finderView: v.id })}>
                 {v.icon}
               </ToolButton>
             ))}
           </div>
-          <span className="mx-1 h-4 w-px bg-line-strong @max-xl:hidden" />
-          <ToolButton label="Quick Look (Space)" className="w-8 @max-xl:hidden" disabled={!target} onClick={() => target && look(target)}>
-            <I.eye size={16} />
-          </ToolButton>
-          <ToolButton label="Get Info" className="w-8 @max-xl:hidden" disabled={!target} onClick={() => target && getInfo(target)}>
-            <I.info size={16} />
-          </ToolButton>
-          <label className="ml-1.5 flex w-36 min-w-20 items-center gap-1.5 rounded-md border border-line-strong bg-win px-2 py-1 text-muted focus-within:border-accent">
+          <div className="capsule flex shrink-0 @max-xl:hidden">
+            <ToolButton label="Quick Look (Space)" disabled={!target} onClick={() => target && look(target)}>
+              <I.eye size={16} />
+            </ToolButton>
+            <ToolButton label="Get Info" disabled={!target} onClick={() => target && getInfo(target)}>
+              <I.info size={16} />
+            </ToolButton>
+          </div>
+          <label className="capsule flex h-7 w-36 min-w-20 items-center gap-1.5 px-2.5 text-muted focus-within:outline-2 focus-within:outline-accent">
             <I.search size={13} className="shrink-0" />
             <input
               value={q}
@@ -303,7 +306,7 @@ export function Finder({ win }: { win: Win }) {
           </label>
         </div>
 
-        <div className="flex min-h-0 flex-1 overflow-x-auto">
+        <div className="flex min-h-0 flex-1 overflow-x-auto border-t border-line">
           <div
             ref={area}
             role="listbox"
@@ -354,7 +357,7 @@ export function Finder({ win }: { win: Win }) {
                     <div
                       key={f.id}
                       {...fileProps(f, inside)}
-                      className={`grid h-7 ${listCols} items-center rounded-[5px] px-2 ${on ? "bg-accent text-accent-ink" : i % 2 ? "bg-black/[.035] text-fg dark:bg-white/[.04]" : "text-fg"}`}
+                      className={`grid h-7 ${listCols} items-center rounded-lg px-2 ${on ? "bg-accent text-accent-ink" : i % 2 ? "bg-black/[.035] text-fg dark:bg-white/[.04]" : "text-fg"}`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <FileIcon item={f} size={18} />
@@ -381,7 +384,7 @@ export function Finder({ win }: { win: Win }) {
           {!items.length && <p className="flex-1 self-center p-6 text-center text-[13px] text-muted">Nothing matches “{q}”.</p>}
         </div>
 
-        <div className="flex h-6 shrink-0 items-center gap-2 border-t border-line bg-titlebar px-3 text-[11px] text-muted">
+        <div className="flex h-6 shrink-0 items-center gap-2 border-t border-line px-3 text-[11px] text-muted">
           <div className="flex min-w-0 flex-1 items-center gap-1">
             {path.map((name, i) => (
               <span key={i} className="flex min-w-0 items-center gap-1">
