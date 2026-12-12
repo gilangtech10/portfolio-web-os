@@ -126,7 +126,7 @@ function Card({ wins, current, onPick, onQuit }: { wins: Win[]; current: boolean
             <span className="truncate">{top.title}</span>
           </div>
           <div className="relative min-h-0 flex-1">
-            <AppContent win={top} />
+            <AppContent win={top} still />
           </div>
         </div>
       </div>

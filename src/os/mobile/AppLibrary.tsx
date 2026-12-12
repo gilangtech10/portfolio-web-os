@@ -14,7 +14,7 @@ const GROUPS: { name: string; apps: AppId[] }[] = [
   { name: "Work", apps: ["projects", "photos", "journal", "resume"] },
   { name: "Credentials", apps: ["research", "certificates"] },
   { name: "Get in touch", apps: ["mail", "about", "calendar"] },
-  { name: "Utilities", apps: ["calculator", "clock", "weather", "maps", "settings"] },
+  { name: "Utilities", apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },
   { name: "Creativity", apps: ["music", "sketch", "reminders", "terminal"] },
 ];
 

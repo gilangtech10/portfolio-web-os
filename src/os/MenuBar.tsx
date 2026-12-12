@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { appMeta, type AppId } from "./meta";
 import { useOS, useSettings, wallpapers } from "./store";
+import { newBrowserTab, openUrl } from "./apps/browser/store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
 import { formatTime, refreshWeather, useMediaQuery, useNow, useWeather } from "./hooks";
 
@@ -85,9 +86,13 @@ export function MenuBar() {
     if (!open) return;
     const down = (e: PointerEvent) => !barRef.current?.contains(e.target as Node) && setOpen(null);
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    // Clicking into a page in the Browser app takes the focus away without a pointer event here.
+    const blur = () => setOpen(null);
     window.addEventListener("pointerdown", down);
     window.addEventListener("keydown", key);
+    window.addEventListener("blur", blur);
     return () => {
+      window.removeEventListener("blur", blur);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("keydown", key);
     };
@@ -123,7 +128,7 @@ export function MenuBar() {
         ? [
             { label: `About ${activeTitle}`, onClick: () => os.open("system") },
             "sep",
-            ...(appMeta[activeApp].href ? [{ label: "Open as Web Page ↗", onClick: () => window.open(appMeta[activeApp].href, "_blank") }] : []),
+            ...(appMeta[activeApp].href ? [{ label: "Open in Browser", onClick: () => openUrl(appMeta[activeApp].href!) }] : []),
             { label: `Hide ${activeTitle}`, onClick: () => focused && os.minimize(focused.id) },
             { label: `Quit ${activeTitle}`, onClick: () => focused && os.close(focused.id) },
           ]
@@ -141,6 +146,7 @@ export function MenuBar() {
       label: "File",
       items: [
         { label: "New Message", shortcut: "⌥N", onClick: () => os.open("mail", "compose:") },
+        { label: "New Browser Tab", onClick: () => newBrowserTab() },
         { label: "New Terminal", onClick: () => os.open("terminal") },
         "sep",
         { label: "Open Projects", onClick: () => os.open("projects") },

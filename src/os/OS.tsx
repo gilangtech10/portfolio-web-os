@@ -16,6 +16,7 @@ import { Spotlight } from "./Spotlight";
 import { Notifications } from "./Notifications";
 import { MobileHome } from "./MobileHome";
 import { Launchpad } from "./Launchpad";
+import { catchLinks } from "./apps/browser/store";
 
 function WindowLayer() {
   const windows = useOS((s) => s.windows);
@@ -76,6 +77,23 @@ export function OS() {
     return () => window.removeEventListener("keydown", key);
   }, []);
 
+  // Frames swallow pointer events, so while something is held down (a window being dragged or
+  // resized, a swipe) they let them through. See [data-pressing] in globals.css.
+  useEffect(() => {
+    const root = document.documentElement;
+    const down = () => root.setAttribute("data-pressing", "");
+    const up = () => root.removeAttribute("data-pressing");
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    return () => {
+      up();
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+    };
+  }, []);
+
   const finishBoot = useCallback(() => {
     setBootedNonce(useOS.getState().bootNonce);
     const first = !sessionStorage.getItem(INTRO_KEY);
@@ -95,7 +113,7 @@ export function OS() {
   }, []);
 
   return (
-    <div className="os-root">
+    <div className="os-root" onClick={catchLinks}>
       <div className={`wp wp-${wallpaper} noise`} />
       {mounted &&
         (isMobile ? (

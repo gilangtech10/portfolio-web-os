@@ -10,6 +10,7 @@ import { useOS, useSettings } from "./store";
 import { AppIcon, I } from "./icons";
 import { openProject } from "./apps/ProjectsApp";
 import { openArticle } from "./apps/JournalApp";
+import { looksLikeAddress, openUrl, resolveInput } from "./apps/browser/store";
 
 export type Result = { id: string; group: string; title: string; subtitle: string; icon: ReactNode; run: () => void; keywords: string };
 
@@ -77,6 +78,21 @@ export function buildIndex(): Result[] {
   ];
 }
 
+/** The last result for anything typed: go there, or look it up on the web. */
+export function webResult(q: string): Result {
+  const text = q.trim();
+  const address = looksLikeAddress(text);
+  return {
+    id: "web",
+    group: "Web",
+    title: address ? `Go to ${text}` : `Search the web for “${text}”`,
+    subtitle: "Opens in Browser",
+    icon: <AppIcon app="browser" size={26} />,
+    run: () => openUrl(resolveInput(text)),
+    keywords: "",
+  };
+}
+
 export function Spotlight() {
   const open = useOS((s) => s.spotlightOpen);
   return <AnimatePresence>{open && <SpotlightPanel />}</AnimatePresence>;
@@ -97,7 +113,7 @@ function SpotlightPanel() {
   const results = useMemo(() => {
     const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const list = terms.length ? index.filter((r) => terms.every((t) => r.keywords.toLowerCase().includes(t) || r.title.toLowerCase().includes(t))) : index.filter((r) => r.group !== "Journal" || r.id.endsWith(articles[0].slug));
-    return list.slice(0, 12);
+    return terms.length ? [...list.slice(0, 12), webResult(q)] : list.slice(0, 12);
   }, [q, index]);
 
   function choose(r: Result | undefined) {
@@ -139,7 +155,7 @@ function SpotlightPanel() {
                   } else if (e.key === "Enter") choose(results[active]);
                   else if (e.key === "Escape") setOpen(false);
                 }}
-                placeholder="Spotlight Search: projects, notes, apps…"
+                placeholder="Spotlight Search: projects, notes, the web…"
                 className="flex-1 bg-transparent text-[21px] font-light outline-none placeholder:text-faint"
                 aria-label="Search"
               />

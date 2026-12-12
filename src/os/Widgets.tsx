@@ -10,6 +10,7 @@ import { I, WeatherIcon, weatherLabel } from "./icons";
 import { useNow, useWeather } from "./hooks";
 import { Avatar } from "./ui";
 import { openProject } from "./apps/ProjectsApp";
+import { openUrl } from "./apps/browser/store";
 import type { Contributions } from "@/lib/github";
 
 /* ───────────────────────── Time helpers ───────────────────────── */
@@ -423,7 +424,7 @@ function ContributionsWidget({ className }: { className?: string }) {
       size="medium"
       label={`GitHub contributions: ${c.total.toLocaleString("en-US")} in the ${c.source === "live" ? "past year" : `year ${period}`}. Opens GitHub.`}
       delay={0.3}
-      onOpen={() => window.open(github.url, "_blank", "noopener,noreferrer")}
+      onOpen={() => openUrl(github.url, "GitHub")}
       className={className}
     >
       <div className="flex items-center justify-between">

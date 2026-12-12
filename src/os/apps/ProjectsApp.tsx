@@ -4,7 +4,9 @@ import { useState } from "react";
 import { projects, projectCategories, getProject } from "@/content/projects";
 import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectDetail } from "@/components/ProjectDetail";
+import { github } from "@/content/activity";
 import { useOS } from "../store";
+import { openUrl } from "./browser/store";
 import { I } from "../icons";
 import { Segmented, Sidebar, SidebarItem, SidebarSection } from "../ui";
 
@@ -39,8 +41,8 @@ export function ProjectsApp() {
           ))}
         </SidebarSection>
         <SidebarSection title="Locations">
-          <SidebarItem icon={<I.github size={15} />} label="GitHub" onClick={() => window.open("https://github.com/", "_blank")} />
-          <SidebarItem icon={<I.globe size={15} />} label="Work archive" onClick={() => window.open("/work", "_blank")} />
+          <SidebarItem icon={<I.github size={15} />} label="GitHub" onClick={() => openUrl(github.url, "GitHub")} />
+          <SidebarItem icon={<I.globe size={15} />} label="Work archive" onClick={() => openUrl("/work")} />
         </SidebarSection>
         <div className="mt-auto rounded-lg border border-line bg-win/60 p-3 text-[11.5px] leading-relaxed text-muted">
           Click a project to open its case study in a new window.

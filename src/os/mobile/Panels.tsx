@@ -3,7 +3,7 @@
 import { motion, useMotionValueEvent, useTransform } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { buildIndex, type Result } from "../Spotlight";
+import { buildIndex, webResult, type Result } from "../Spotlight";
 import { useOS } from "../store";
 import type { AppId } from "../meta";
 import { AppIcon, I } from "../icons";
@@ -101,7 +101,7 @@ function MobileSearch() {
   });
 
   const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = terms.length ? index.filter((r) => terms.every((t) => `${r.keywords} ${r.title}`.toLowerCase().includes(t))).slice(0, 20) : [];
+  const results = terms.length ? index.filter((r) => terms.every((t) => `${r.keywords} ${r.title}`.toLowerCase().includes(t))).slice(0, 20).concat(webResult(q)) : [];
   const apps = index.filter((r) => r.group === "Applications").slice(0, 8);
   const suggested = index.filter((r) => r.group === "Projects" || r.group === "Actions").slice(0, 6);
 

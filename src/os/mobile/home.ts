@@ -21,7 +21,7 @@ export function homePages(grid: AppId[]) {
 }
 const DEFAULT_LAYOUT: MobileLayout = {
   dock: ["projects", "mail", "journal", "terminal"],
-  grid: ["about", "resume", "research", "certificates", "sketch", "photos", "calendar", "weather", "clock", "music", "maps", "reminders", "calculator", "settings"],
+  grid: ["about", "resume", "research", "certificates", "browser", "sketch", "photos", "calendar", "weather", "clock", "music", "maps", "reminders", "calculator", "settings"],
 };
 
 /** A stored layout made safe: every home app exactly once, at most four in the dock. */

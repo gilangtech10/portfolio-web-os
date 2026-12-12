@@ -3,11 +3,13 @@
 import { motion, useTransform } from "motion/react";
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
+import { github } from "@/content/activity";
 import { accents, useOS, useSettings, wallpapers } from "../store";
 import { I } from "../icons";
 import { usePan } from "./gesture";
 import { closeSheet, closeSheetThen, settlePull, sheetProgress } from "./sheets";
 import { useNotices } from "./notices";
+import { openUrl } from "../apps/browser/store";
 
 function Toggle({ on, label, icon, onClick }: { on: boolean; label: string; icon: ReactNode; onClick: () => void }) {
   return (
@@ -132,7 +134,7 @@ export function ControlCenter() {
         <Shortcut label="New message" icon={<I.compose size={24} />} onClick={() => compose("")} />
         <Shortcut label="Download CV" icon={<I.download size={24} />} onClick={() => window.open(profile.resumePdf, "_blank", "noopener")} />
         <Shortcut label="Terminal" icon={<I.terminal size={24} />} onClick={() => closeSheetThen(() => useOS.getState().open("terminal"))} />
-        <Shortcut label="Projects on GitHub" icon={<I.github size={24} />} onClick={() => window.open("https://github.com/", "_blank", "noopener")} />
+        <Shortcut label="Projects on GitHub" icon={<I.github size={24} />} onClick={() => closeSheetThen(() => openUrl(github.url, "GitHub"))} />
       </motion.div>
     </motion.div>
   );

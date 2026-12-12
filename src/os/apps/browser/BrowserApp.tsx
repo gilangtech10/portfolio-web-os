@@ -1,0 +1,395 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { SiteCheck } from "@/lib/browse";
+import { explore, favorites, type Bookmark } from "@/content/bookmarks";
+import { profile } from "@/content/profile";
+import { useOS, type Win } from "../../store";
+import { AppIcon, I } from "../../icons";
+import { Segmented } from "../../ui";
+import { START, canGoBack, catchLinks, current, hostOf, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
+
+/* ───────────────────────── Site checks ───────────────────────── */
+
+const checks = new Map<string, Promise<SiteCheck>>();
+
+/** Can this page be framed? Asked once per address; if the server can't say, we just try. */
+function checkSite(url: string) {
+  let check = checks.get(url);
+  if (!check) {
+    check = fetch(`/api/browse?url=${encodeURIComponent(url)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<SiteCheck>) : Promise.reject(new Error(String(r.status)))))
+      .catch(() => {
+        checks.delete(url);
+        return { status: "unknown" } satisfies SiteCheck;
+      });
+    checks.set(url, check);
+  }
+  return check;
+}
+
+/* ───────────────────────── The app ───────────────────────── */
+
+/** `still`: a picture of the app for the phone's app switcher, without loading any pages. */
+export function BrowserApp({ win, still = false }: { win: Win; still?: boolean }) {
+  const tabs = useBrowser((s) => s.tabs);
+  const activeId = useBrowser((s) => s.activeId);
+  const focused = useOS((s) => s.focusedId === win.id);
+  const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
+  // Tabs load when first looked at, and then stay loaded in the background.
+  const [seen, setSeen] = useState<string[]>([active.id]);
+  if (!seen.includes(active.id)) setSeen([...seen, active.id]);
+
+  return (
+    <div className="flex h-full flex-col bg-win-2">
+      <Toolbar key={`${active.id}:${active.index}:${active.nav}:${current(active).url}`} tab={active} focusAddress={focused && !still} />
+      {tabs.length > 1 && <TabStrip tabs={tabs} activeId={active.id} />}
+      <div className="relative min-h-0 flex-1 bg-win">
+        {still ? (
+          <StillPage tab={active} />
+        ) : (
+          tabs
+            .filter((t) => t.id === active.id || seen.includes(t.id))
+            .map((t) => (
+              <div key={t.id} className={`absolute inset-0 ${t.id === active.id ? "" : "invisible"}`} inert={t.id !== active.id}>
+                {t.src === START ? <StartPage /> : <Page key={t.nav} tab={t} />}
+              </div>
+            ))
+        )}
+        {/* A frame keeps clicks to itself, so the first click on a window in the background brings it forward. */}
+        {!focused && !still && <div className="absolute inset-0 z-10" onPointerDown={() => useOS.getState().focus(win.id)} />}
+      </div>
+    </div>
+  );
+}
+
+const toolButton = "grid size-8 shrink-0 place-items-center rounded-md text-fg/80 transition enabled:hover:bg-hover disabled:text-faint/60 max-md:size-9";
+
+function Toolbar({ tab, focusAddress }: { tab: Tab; focusAddress: boolean }) {
+  const { back, forward, reload, go, newTab } = useBrowser.getState();
+  const { url } = current(tab);
+  const terms = searchTerms(url);
+  const full = url === START ? "" : (terms ?? (isOwn(url) ? window.location.origin + url : url));
+  const [typed, setTyped] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const onStart = url === START;
+
+  // A new, empty tab is ready to type in. Not on phones, where it would pull up the keyboard.
+  useEffect(() => {
+    if (onStart && focusAddress && window.matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
+  }, [onStart, focusAddress]);
+
+  return (
+    <div className="flex h-11 shrink-0 items-center gap-0.5 border-b border-line bg-titlebar px-2">
+      <button onClick={back} disabled={!canGoBack(tab)} aria-label="Back" title="Back" className={toolButton}>
+        <I.chevronLeft size={19} />
+      </button>
+      <button onClick={forward} disabled={tab.index >= tab.entries.length - 1} aria-label="Forward" title="Forward" className={toolButton}>
+        <I.chevronRight size={19} />
+      </button>
+      <form
+        role="search"
+        className="relative mx-1.5 min-w-0 flex-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const to = resolveInput(typed ?? full);
+          input.current?.blur();
+          go(to);
+        }}
+      >
+        <span className="pointer-events-none absolute inset-y-0 left-2.5 grid place-items-center text-faint">
+          {onStart || terms ? <I.search size={13} /> : <I.lock size={12} />}
+        </span>
+        <input
+          ref={input}
+          value={typed ?? (onStart ? "" : (terms ?? `${hostOf(url)}${isOwn(url) ? url : ""}`))}
+          onChange={(e) => setTyped(e.target.value)}
+          onFocus={(e) => {
+            const el = e.currentTarget;
+            setTyped(full);
+            requestAnimationFrame(() => el.select());
+          }}
+          onBlur={() => setTyped(null)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") e.currentTarget.blur();
+          }}
+          placeholder="Search or type a URL"
+          aria-label="Address and search bar"
+          title={tab.drifted ? "You followed a link on this page. Sites don't share the new address." : undefined}
+          inputMode="url"
+          enterKeyHint="go"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          className="h-[30px] w-full rounded-lg border border-transparent bg-black/[.06] pr-8 pl-7 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent focus:bg-win focus:ring-3 focus:ring-accent/20 max-md:h-9 max-md:text-[16px] dark:bg-white/[.08]"
+        />
+        {!onStart && (
+          <button type="button" onClick={reload} aria-label="Reload page" title="Reload" className="absolute inset-y-0 right-0 grid w-8 place-items-center text-muted hover:text-fg">
+            <I.reload size={13} />
+          </button>
+        )}
+      </form>
+      {!onStart && (
+        <a href={url} target="_blank" rel="noreferrer" data-external aria-label="Open in a real browser tab" title="Open in a real browser tab" className={`${toolButton} hover:bg-hover`}>
+          <I.arrowUpRight size={17} />
+        </a>
+      )}
+      <button onClick={() => newTab()} aria-label="New tab" title="New tab" className={toolButton}>
+        <I.plus size={18} />
+      </button>
+    </div>
+  );
+}
+
+function TabStrip({ tabs, activeId }: { tabs: Tab[]; activeId: string }) {
+  const { select, closeTab } = useBrowser.getState();
+  return (
+    <div className="flex h-8 shrink-0 overflow-x-auto border-b border-line [scrollbar-width:none] max-md:h-10" role="group" aria-label="Tabs">
+      {tabs.map((t) => {
+        const on = t.id === activeId;
+        return (
+          <div key={t.id} className={`group relative flex min-w-28 flex-1 border-r border-line last:border-r-0 ${on ? "bg-win" : "hover:bg-hover"}`}>
+            <button
+              aria-pressed={on}
+              ref={on ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
+              onClick={() => select(t.id)}
+              onAuxClick={(e) => e.button === 1 && closeTab(t.id)}
+              className={`min-w-0 flex-1 truncate px-7 text-center text-[12px] ${on ? "font-medium text-fg" : "text-muted"}`}
+            >
+              {tabTitle(t)}
+            </button>
+            <button
+              onClick={() => closeTab(t.id)}
+              aria-label={`Close tab: ${tabTitle(t)}`}
+              className={`absolute inset-y-0 left-1 my-auto grid size-5 place-items-center rounded text-muted hover:bg-hover hover:text-fg focus-visible:opacity-100 max-md:size-7 ${on ? "" : "opacity-0 group-hover:opacity-100 max-md:opacity-100"}`}
+            >
+              <I.x size={11} strokeWidth={2.4} />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ───────────────────────── A page ───────────────────────── */
+
+// Scripts and sign-ins work, but a framed site can't navigate the portfolio away from under the visitor.
+const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
+
+function Page({ tab }: { tab: Tab }) {
+  const { src, id } = tab;
+  const own = isOwn(src);
+  const isSearch = searchTerms(src) !== null;
+  const trusted = own || isSearch;
+  const [check, setCheck] = useState<SiteCheck | null>(trusted ? { status: "ok" } : null);
+  const [loaded, setLoaded] = useState(false);
+  const loads = useRef(0);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (trusted) return;
+    let alive = true;
+    checkSite(src).then((c) => {
+      if (!alive) return;
+      setCheck(c);
+      if (c.title) useBrowser.getState().setTitle(id, c.title);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [src, id, trusted]);
+
+  // Pages of this site share their address, so the tab can follow along.
+  useEffect(() => {
+    if (!own) return;
+    const timer = setInterval(() => {
+      try {
+        const w = frame.current?.contentWindow;
+        if (!w || !w.location.href.startsWith("http")) return;
+        const { follow, setTitle } = useBrowser.getState();
+        follow(id, normalize(w.location.href));
+        const title = w.document.title.split(" · ")[0];
+        if (title) setTitle(id, title);
+      } catch {
+        // A PDF viewer or another site: nothing to read.
+      }
+    }, 400);
+    return () => clearInterval(timer);
+  }, [own, id]);
+
+  function onLoad() {
+    setLoaded(true);
+    loads.current += 1;
+    if (own) {
+      try {
+        frame.current?.contentDocument?.addEventListener("click", onOwnClick, true);
+      } catch {}
+    } else if (loads.current > 1) {
+      useBrowser.getState().drift(id);
+    }
+  }
+
+  if (check?.status === "blocked" || check?.status === "unreachable") return <Notice url={src} check={check} />;
+
+  const pdf = check?.status === "pdf";
+  return (
+    <>
+      {/* The frame starts loading while the check is under way; the cover comes off once both are fine. */}
+      <iframe
+        key={pdf ? "pdf" : "page"}
+        ref={frame}
+        src={src}
+        title={tabTitle(tab)}
+        onLoad={onLoad}
+        // Chrome's PDF viewer refuses to run in a sandbox; our own pages don't need one.
+        sandbox={own || pdf ? undefined : SANDBOX}
+        allow="fullscreen; clipboard-write"
+        referrerPolicy="strict-origin-when-cross-origin"
+        className={`absolute inset-0 size-full border-0 bg-white ${check ? "" : "opacity-0"}`}
+      />
+      {(!loaded || !check) && (
+        <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" role="progressbar" aria-label="Loading page">
+          <div className="browser-progress h-full bg-accent" />
+        </div>
+      )}
+      {!check && (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-[13px] text-muted">Connecting to {hostOf(src)}…</div>
+      )}
+    </>
+  );
+}
+
+/** Links on this site's own pages, shown in the frame. */
+function onOwnClick(e: MouseEvent) {
+  const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+  if (a && a.origin === window.location.origin && a.pathname === "/" && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+    // "Back to the desktop": it is right behind this window.
+    e.preventDefault();
+    e.stopPropagation();
+    useOS.getState().minimize("browser");
+    return;
+  }
+  catchLinks(e);
+}
+
+/** Shown in place of a page that can't be displayed. */
+function Notice({ url, check }: { url: string; check: SiteCheck }) {
+  const [image, setImage] = useState(check.image);
+  // Avatars and logos are square: shown small, instead of cropped to a banner.
+  const [square, setSquare] = useState(false);
+  const host = hostOf(url);
+  const missing = check.status === "unreachable";
+  return (
+    <div className="os-scroll h-full bg-win-2">
+      <div className="flex min-h-full items-center justify-center p-5 pb-10">
+        <div className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-line bg-win shadow-[0_10px_40px_rgba(0,0,0,.08)]">
+          {image && !missing && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={image}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setImage(undefined)}
+              onLoad={(e) => setSquare(e.currentTarget.naturalWidth < e.currentTarget.naturalHeight * 1.3)}
+              className={square ? "mt-5 ml-5 size-16 rounded-2xl border border-line object-cover" : "aspect-[1.91] w-full border-b border-line bg-win-2 object-cover"}
+            />
+          )}
+          <div className="p-5">
+            <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted">
+              <I.globe size={13} /> {host}
+            </div>
+            <h2 className="mt-1.5 text-[18px] leading-snug font-bold text-balance text-fg">{missing ? "Can't find this site" : (check.title ?? host)}</h2>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
+              {missing ? "Check the address for typos, or search for it instead." : (check.description ?? "No preview available for this page.")}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {missing ? (
+                <button onClick={() => useBrowser.getState().go(resolveInput(`"${host}"`))} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink hover:opacity-90">
+                  <I.search size={14} /> Search for {host}
+                </button>
+              ) : (
+                <a href={url} target="_blank" rel="noreferrer" data-external className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink hover:opacity-90">
+                  Open {host} in a new tab <I.arrowUpRight size={14} />
+                </a>
+              )}
+            </div>
+            {!missing && <p className="mt-4 border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">This site doesn&apos;t allow itself to be shown inside other pages, so it needs a real browser tab.</p>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────────────── Start page ───────────────────────── */
+
+function StartPage() {
+  const engine = useBrowser((s) => s.engine);
+  return (
+    <div className="os-scroll h-full bg-win-2">
+      <div className="mx-auto max-w-[620px] px-5 pt-9 pb-12">
+        <Section title={`${profile.firstName}'s pages`}>
+          <Tiles items={favorites} />
+        </Section>
+        <Section title="Places to browse">
+          <Tiles items={explore} />
+        </Section>
+        <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-win px-4 py-3">
+          <span className="text-[13px] text-fg">Search with</span>
+          <Segmented<Engine>
+            size="sm"
+            value={engine}
+            onChange={useBrowser.getState().setEngine}
+            options={[
+              { value: "google", label: "Google" },
+              { value: "bing", label: "Bing" },
+            ]}
+          />
+        </div>
+        <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-muted">Some sites, like GitHub and LinkedIn, only open in a real browser tab. You get a preview and a link for those.</p>
+      </div>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mb-8">
+      <h2 className="mb-3 text-[15px] font-bold text-fg">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Tiles({ items }: { items: Bookmark[] }) {
+  return (
+    <div className="grid grid-cols-6 gap-x-3 gap-y-4 max-md:grid-cols-4">
+      {items.map((b) => (
+        <button key={b.url} onClick={() => openUrl(b.url, b.label)} className="group flex min-w-0 flex-col items-center gap-1.5">
+          <span
+            className="grid size-14 place-items-center rounded-[14px] text-[17px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,.16),inset_0_0_0_.5px_rgba(255,255,255,.25)] transition group-hover:scale-105 group-active:scale-95"
+            style={{ background: b.color }}
+            aria-hidden
+          >
+            {b.mark}
+          </span>
+          <span className="max-w-full truncate text-[11.5px] text-fg/85">{b.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function StillPage({ tab }: { tab: Tab }) {
+  if (tab.src === START) return <StartPage />;
+  return (
+    <div className="grid h-full place-items-center bg-win-2">
+      <div className="flex flex-col items-center gap-3 px-8 text-center">
+        <AppIcon app="browser" size={72} />
+        <div className="text-[17px] font-semibold text-fg">{tabTitle(tab)}</div>
+        <div className="text-[13px] text-muted">{hostOf(tab.src)}</div>
+      </div>
+    </div>
+  );
+}
