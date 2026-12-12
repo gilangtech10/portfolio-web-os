@@ -50,7 +50,7 @@ export function SettingsApp() {
 
   return (
     <div className="flex h-full">
-      <aside className="os-scroll glass w-52 shrink-0 border-r border-line bg-sidebar p-2.5 max-sm:hidden">
+      <aside className="os-scroll w-52 shrink-0 border-r border-line bg-sidebar p-2.5 max-sm:hidden">
         <div className="mb-3 flex items-center gap-2.5 rounded-lg p-2">
           <div className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-[#5b5bd6] to-[#2b1d5c] text-[13px] font-bold text-white">{profile.initials}</div>
           <div className="min-w-0">

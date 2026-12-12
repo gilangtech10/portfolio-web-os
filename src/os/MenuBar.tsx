@@ -233,7 +233,7 @@ export function MenuBar() {
         <div className="relative max-sm:hidden">
           <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-[5px] px-2 ${open === "status" ? "bg-black/10 dark:bg-white/15" : ""}`}>
             <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#28c840] opacity-60" />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#28c840] opacity-60 [animation-iteration-count:4] [animation-fill-mode:forwards]" />
               <span className="relative inline-flex size-2 rounded-full bg-[#28c840]" />
             </span>
             <span className="max-md:hidden">{profile.availability}</span>

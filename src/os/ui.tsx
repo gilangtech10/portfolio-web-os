@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
 
 export function Sidebar({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <aside className={`os-scroll glass flex w-52 shrink-0 flex-col gap-4 border-r border-line bg-sidebar px-2.5 py-3 ${className}`}>{children}</aside>;
+  return <aside className={`os-scroll flex w-52 shrink-0 flex-col gap-4 border-r border-line bg-sidebar px-2.5 py-3 ${className}`}>{children}</aside>;
 }
 
 export function SidebarSection({ title, children }: { title?: string; children: ReactNode }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useMotionValue } from "motion/react";
 import { useState, type PointerEvent as RPointerEvent, type ReactNode, type KeyboardEvent } from "react";
 import { DOCK_SPACE, MENUBAR_H, useOS, type Win } from "./store";
 import { appMeta } from "./meta";
@@ -52,6 +52,11 @@ export function Window({ win, children, toolbar }: { win: Win; children: ReactNo
 
   const [live, setLive] = useState<Rect | null>(null);
   const rect: Rect = live ?? win;
+  // Moving a window is a transform while it is being dragged, and becomes its position on release.
+  // Changing left/top on every move made the browser lay the window out again each time.
+  const x = useMotionValue(0);
+  const y = useMotionValue(14);
+  const [dragging, setDragging] = useState(false);
 
   function track(onMove: (dx: number, dy: number) => Rect, e: RPointerEvent) {
     const sx = e.clientX;
@@ -77,11 +82,34 @@ export function Window({ win, children, toolbar }: { win: Win; children: ReactNo
     focus(win.id);
     if (win.maximized) return;
     const o = { x: win.x, y: win.y, w: win.w, h: win.h };
-    track((dx, dy) => ({
-      ...o,
-      x: Math.min(Math.max(o.x + dx, -o.w + 120), window.innerWidth - 120),
-      y: Math.min(Math.max(o.y + dy, MENUBAR_H), window.innerHeight - 60),
-    }), e);
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let to: { x: number; y: number } | null = null;
+    const move = (ev: PointerEvent) => {
+      if (!to) {
+        x.stop();
+        y.stop();
+        setDragging(true);
+      }
+      to = {
+        x: Math.min(Math.max(o.x + ev.clientX - sx, -o.w + 120), window.innerWidth - 120),
+        y: Math.min(Math.max(o.y + ev.clientY - sy, MENUBAR_H), window.innerHeight - 60),
+      };
+      x.set(to.x - o.x);
+      y.set(to.y - o.y);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      if (!to) return;
+      setRect(win.id, to);
+      x.jump(0);
+      y.jump(0);
+      // Turn the position transition back on only once the new position has been drawn.
+      requestAnimationFrame(() => requestAnimationFrame(() => setDragging(false)));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
   }
 
   function onResizeDown(dir: Dir, e: RPointerEvent) {
@@ -128,9 +156,9 @@ export function Window({ win, children, toolbar }: { win: Win; children: ReactNo
       role="dialog"
       aria-label={`${win.title} window`}
       onPointerDownCapture={() => focus(win.id)}
-      className={`absolute flex flex-col overflow-hidden rounded-xl bg-win ${live ? "" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${win.maximized ? "rounded-none" : ""}`}
-      style={{ ...style, boxShadow: "var(--shadow-win)", pointerEvents: win.minimized ? "none" : "auto" }}
-      initial={{ opacity: 0, scale: 0.9, y: 14 }}
+      className={`absolute flex flex-col overflow-hidden rounded-xl bg-win ${live ? "" : dragging ? "will-change-transform" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${win.maximized ? "rounded-none" : ""}`}
+      style={{ ...style, x, y, boxShadow: "var(--shadow-win)", pointerEvents: win.minimized ? "none" : "auto" }}
+      initial={{ opacity: 0, scale: 0.9 }}
       animate={win.minimized ? { opacity: 0, scale: 0.12, x: toDock.x, y: toDock.y } : { opacity: 1, scale: 1, x: 0, y: 0 }}
       exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.16 } }}
       transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
