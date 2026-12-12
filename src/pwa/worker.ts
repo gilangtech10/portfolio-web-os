@@ -1,3 +1,4 @@
+import { credentials } from "@/content/certificates";
 import { articles } from "@/content/journal";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
@@ -5,6 +6,8 @@ import { projects } from "@/content/projects";
 /** Pages kept for offline use from the first visit. */
 const PAGES = ["/", "/work", "/about", "/resume", "/journal", "/research", "/certificates", "/contact", ...projects.map((p) => `/work/${p.slug}`), ...articles.map((a) => `/journal/${a.slug}`)];
 const FILES = ["/offline.html", profile.photo, "/icons/icon-192.png"].filter(Boolean);
+/** Nice to have: saved last, and not at all for visitors who asked to save data. */
+const PICTURES = credentials.map((c) => c.image);
 
 /**
  * The service worker, as source text: served by app/sw.js/route.ts with the build's version in
@@ -22,6 +25,7 @@ export const workerSource = (version: string) => `
 const CACHE = ${JSON.stringify(`gilangos-${version}`)};
 const PAGES = ${JSON.stringify(PAGES)};
 const FILES = ${JSON.stringify(FILES)};
+const PICTURES = ${JSON.stringify(PICTURES)};
 
 const keep = async (request, response) => {
   if (response.ok && response.type === "basic") {
@@ -63,6 +67,7 @@ self.addEventListener("install", (event) => {
       await savePage(cache, "/", seen);
       // One at a time, to stay out of the way of the page that is loading.
       for (const path of PAGES.slice(1)) await savePage(cache, path, seen).catch(() => {});
+      if (!self.navigator.connection?.saveData) for (const path of PICTURES) await cache.add(path).catch(() => {});
     })(),
   );
 });

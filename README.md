@@ -46,6 +46,10 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 
 **Browser app** (`os/apps/browser/`): shows sites in a sandboxed frame. `GET /api/browse` first reads a page's headers to see whether it allows framing; sites that don't (GitHub, LinkedIn…) get a preview card with a link to a real tab. It is not a proxy: it returns only the title, description and image, and refuses private network addresses. Links with `target="_blank"` inside the OS open in it automatically; add `data-external` to opt out. Start-page bookmarks are in `content/bookmarks.ts`.
 
+**Installable and offline** (`src/pwa/`): the site is a PWA. The service worker (`worker.ts`, served at `/sw.js`) saves every page, every app and the certificate pictures on the first visit, so the whole desktop works without a connection; weather, web pages and sending mail don't. Online, pages always come from the network. Each build gets its own cache (`BUILD_VERSION` in `next.config.ts`). It runs only in production builds: test it with `npm run build && npm start`. "Install" appears in the logo menu and the phone's Control Center when the browser allows it. The manifest's screenshots are in `public/icons/`.
+
+**Animation rules**: animate `transform` and `opacity` only, never `width`, `left` or `top`. The Dock (`os/useMagnify.ts`) and window dragging (`os/Window.tsx`) follow this. Avoid animations that never end on the desktop: each frame redraws the blurred glass around them.
+
 **Standalone pages**: `/work`, `/work/[slug]`, `/journal`, `/journal/[slug]`, `/resume` (open `/resume#print` to save as PDF), `/about`, `/contact`, custom 404.
 
 ## Project structure
