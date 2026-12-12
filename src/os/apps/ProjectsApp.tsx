@@ -5,7 +5,7 @@ import { STATUS_COLOR, getProject, projects } from "@/content/projects";
 import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectDetail } from "@/components/ProjectDetail";
 import { Finder } from "../finder/Finder";
-import { openProject } from "../finder/files";
+import { demoOf, openProject } from "../finder/files";
 import { useMediaQuery } from "../hooks";
 import { I } from "../icons";
 import { useOS, type Win } from "../store";
@@ -51,11 +51,19 @@ export function ProjectViewer({ slug }: { slug: string }) {
   if (!project) return <p className="p-8 text-muted">Project not found.</p>;
   const i = projects.indexOf(project);
   const next = projects[(i + 1) % projects.length];
+  const demo = demoOf(project);
   return (
     <div className="os-scroll h-full">
       <ProjectDetail
         project={project}
         compact
+        action={
+          demo && (
+            <button onClick={() => useOS.getState().open(demo.app)} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">
+              <I.play size={13} /> Try it
+            </button>
+          )
+        }
         footer={
           <div className="flex flex-wrap items-center justify-between gap-4">
             <button onClick={() => useOS.getState().open("projects")} className="flex items-center gap-1.5 text-sm text-muted hover:text-fg">

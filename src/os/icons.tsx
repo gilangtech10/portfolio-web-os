@@ -126,6 +126,23 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </>
     ),
   },
+  crypto: {
+    bg: "linear-gradient(180deg,#4A4E75 0%,#1F2136 100%)",
+    glyph: (
+      <>
+        <g fontFamily="var(--font-jetbrains)" fontSize="13" fontWeight="700" fill="#fff" opacity=".2">
+          <text x="10" y="24">K7$X</text>
+          <text x="62" y="24">Q#4</text>
+          <text x="8" y="92">9ZB</text>
+          <text x="58" y="92">M%2H</text>
+        </g>
+        <path d="M36 46V36a14 14 0 0 1 28 0v10" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+        <rect x="26" y="44" width="48" height="36" rx="9" fill="#EF8354" />
+        <circle cx="50" cy="59" r="5" fill="#1F2136" />
+        <rect x="47.5" y="60" width="5" height="11" rx="2.5" fill="#1F2136" />
+      </>
+    ),
+  },
   sketch: {
     bg: "linear-gradient(180deg,#FFFFFF 0%,#E9E9EE 100%)",
     glyph: (
@@ -362,6 +379,9 @@ export const I = {
   columns: make(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M15 4v16" /></>),
   eye: make(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>),
   info: make(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.8h.01" /></>),
+  copy: make(<><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5" /><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" /></>),
+  play: make(<path d="M7 4.5v15l12.5-7.5z" />, { fill: true }),
+  pause: make(<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" />, { fill: true }),
   compose: make(<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>),
   inbox: make(<><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z" /></>),
   send: make(<><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4z" /></>),

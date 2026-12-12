@@ -11,7 +11,7 @@ import { openSearchFromTap } from "./Panels";
 
 /** App Library groups, like the last page of an iPhone's home screen. Every app is in exactly one. */
 const GROUPS: { name: string; apps: AppId[] }[] = [
-  { name: "Work", apps: ["projects", "photos", "journal", "resume"] },
+  { name: "Work", apps: ["projects", "crypto", "photos", "journal", "resume"] },
   { name: "Credentials", apps: ["research", "certificates"] },
   { name: "Get in touch", apps: ["mail", "about", "calendar"] },
   { name: "Utilities", apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },

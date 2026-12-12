@@ -21,6 +21,7 @@ import { SketchTitleActions } from "./apps/sketch/TitleActions";
 const MailApp = dynamic(() => import("./apps/MailApp").then((m) => m.MailApp), { ssr: false });
 const TerminalApp = dynamic(() => import("./apps/TerminalApp").then((m) => m.TerminalApp), { ssr: false });
 const SettingsApp = dynamic(() => import("./apps/SettingsApp").then((m) => m.SettingsApp), { ssr: false });
+const CryptoApp = dynamic(() => import("./apps/crypto/CryptoApp").then((m) => m.CryptoApp), { ssr: false });
 const CalculatorApp = dynamic(() => import("./apps/CalculatorApp").then((m) => m.CalculatorApp), { ssr: false });
 const ClockApp = dynamic(() => import("./apps/ClockApp").then((m) => m.ClockApp), { ssr: false });
 const WeatherApp = dynamic(() => import("./apps/WeatherApp").then((m) => m.WeatherApp), { ssr: false });
@@ -45,6 +46,7 @@ export function preloadApps() {
     import("./apps/MailApp"),
     import("./apps/TerminalApp"),
     import("./apps/SettingsApp"),
+    import("./apps/crypto/CryptoApp"),
     import("./apps/CalculatorApp"),
     import("./apps/ClockApp"),
     import("./apps/WeatherApp"),
@@ -120,7 +122,7 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 }
 
 /** Apps that follow the text size. The others are laid out to the pixel (Calculator, Sketch, Maps) or show someone else's page. */
-const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "research", "certificates", "mail", "terminal", "reminders", "settings"];
+const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "research", "certificates", "mail", "terminal", "crypto", "reminders", "settings"];
 
 /** `still`: drawn as a picture, in the phone's app switcher. */
 export function AppContent(props: { win: Win; still?: boolean }) {
@@ -157,6 +159,8 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
       return <SketchApp win={win} />;
     case "settings":
       return <SettingsApp win={win} />;
+    case "crypto":
+      return <CryptoApp />;
     case "calculator":
       return <CalculatorApp win={win} />;
     case "clock":

@@ -5,6 +5,7 @@ import { STATUS_COLOR, getProject, projects } from "@/content/projects";
 import type { Article, Project } from "@/content/types";
 import { openArticle } from "../apps/JournalApp";
 import { openUrl } from "../apps/browser/store";
+import type { AppId } from "../meta";
 import { useOS } from "../store";
 
 /*
@@ -16,12 +17,19 @@ export interface FileItem {
   /** "project:itech-commerce": also what a window gets as its payload. */
   id: string;
   name: string;
-  type: "folder" | "case" | "architecture" | "challenges" | "code" | "link" | "note" | "pdf";
+  type: "folder" | "case" | "app" | "architecture" | "challenges" | "code" | "link" | "note" | "pdf";
   kind: string;
   project?: Project;
   article?: Article;
   href?: string;
+  app?: AppId;
 }
+
+/** Projects that can be tried right here, as an app. */
+const DEMOS: Record<string, { app: AppId; name: string }> = {
+  "cryptography-app": { app: "crypto", name: "Cryptography" },
+};
+export const demoOf = (p: Project | undefined) => (p ? DEMOS[p.slug] : undefined);
 
 const NOTE_NAMES: Record<string, string> = {
   "shipping-api-stopped-answering": "biteship-fix",
@@ -46,10 +54,12 @@ const contents = new Map<string, FileItem[]>(
   projects.map((p) => {
     const file = (type: FileItem["type"], name: string, kind: string, href?: string): FileItem => ({ id: `${type}:${p.slug}:${name}`, name, type, kind, project: p, href });
     const { live, liveLabel, repo, paper } = p.links;
+    const demo = demoOf(p);
     return [
       `project:${p.slug}`,
       [
         file("case", "Case Study", "Case study", `/work/${p.slug}`),
+        ...(demo ? [{ ...file("app", demo.name, "Application"), app: demo.app }] : []),
         file("architecture", "Architecture.md", "Markdown document"),
         file("challenges", "Hard Parts.md", "Markdown document"),
         ...(p.snippet ? [file("code", p.snippet.file.split(" ")[0].split("/").pop()!, "Source code")] : []),
@@ -107,6 +117,7 @@ export function openFile(f: FileItem) {
   useQuickLook.getState().close();
   if (f.type === "folder") useOS.getState().open("projects", f.id);
   else if (f.type === "case") openProject(f.project!.slug);
+  else if (f.type === "app") useOS.getState().open(f.app!);
   else if (f.type === "note") openArticle(f.article!.slug);
   else if (f.type === "link") openUrl(f.href!, f.name);
   else if (f.type === "pdf") window.open(f.href, "_blank", "noopener");

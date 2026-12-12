@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { projects } from "@/content/projects";
 import { ProjectCover } from "@/components/ProjectCover";
+import { AppIcon } from "../icons";
 import type { FileItem } from "./files";
 
 /** What is pressed into the front of a project's folder, on a 24px grid. */
@@ -102,6 +103,8 @@ export function FileIcon({ item, size }: { item: FileItem; size: number }) {
         <span className="block w-full overflow-hidden rounded-[2px] border-white" style={{ borderWidth: size >= 32 ? 2 : 1 }}>
           <ProjectCover project={item.project!} index={projects.indexOf(item.project!) + 1} variant="thumb" />
         </span>
+      ) : item.type === "app" ? (
+        <AppIcon app={item.app!} size={size * 0.84} />
       ) : (
         <Page item={item} size={size} />
       )}
