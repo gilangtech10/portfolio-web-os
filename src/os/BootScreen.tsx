@@ -6,7 +6,7 @@ import { profile } from "@/content/profile";
 import { useSettings, wallpapers, type WallpaperId } from "./store";
 import { I } from "./icons";
 import { Avatar } from "./ui";
-import { useMediaQuery, useNow, useWeather } from "./hooks";
+import { bigTime, useMediaQuery, useNow, useWeather } from "./hooks";
 import { IOS_EASE, usePan } from "./mobile/gesture";
 
 /**
@@ -96,7 +96,7 @@ export function BootScreen({ onDone, active }: { onDone: () => void; active: boo
 }
 
 function clock(now: Date | null) {
-  return now ? now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "") : "9:41";
+  return now ? bigTime(now) : "9:41";
 }
 
 function longDate(now: Date | null) {

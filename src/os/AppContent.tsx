@@ -1,8 +1,8 @@
 "use client";
 
 import { profile } from "@/content/profile";
-import { useOS, type Win } from "./store";
-import { appMeta } from "./meta";
+import { useOS, useSettings, type Win } from "./store";
+import { appMeta, type AppId } from "./meta";
 import { AppIcon, I } from "./icons";
 import { StandaloneLink } from "./Window";
 import { ProjectsApp, ProjectViewer, openProject } from "./apps/ProjectsApp";
@@ -117,11 +117,18 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
   }
 }
 
+/** Apps that follow the text size. The others are laid out to the pixel (Calculator, Sketch, Maps) or show someone else's page. */
+const READING: AppId[] = ["projects", "project", "about", "resume", "journal", "article", "research", "certificates", "mail", "terminal", "reminders", "settings"];
+
 /** `still`: drawn as a picture, in the phone's app switcher. */
 export function AppContent(props: { win: Win; still?: boolean }) {
+  const textSize = useSettings((s) => s.textSize);
   return (
     <AppBoundary>
-      <AppView {...props} />
+      {/* Always there, so changing the size doesn't start the app afresh. */}
+      <div className="h-full" style={{ zoom: READING.includes(props.win.app) ? textSize : 1 }}>
+        <AppView {...props} />
+      </div>
     </AppBoundary>
   );
 }

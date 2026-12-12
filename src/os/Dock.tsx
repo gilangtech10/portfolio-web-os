@@ -1,11 +1,11 @@
 "use client";
 
 import { motion, useAnimate } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { appMeta, dockApps, launcherApps, type AppId } from "./meta";
 import { copyWindow, measureWindow, settleCopies, whenDocked, windowElement } from "./genie";
 import { prefersLessMotion, useViewport } from "./hooks";
-import { DOCK_SPACE, MENUBAR_H, useOS, useSettings, type Win } from "./store";
+import { MENUBAR_H, dockSpace, useOS, useSettings, type Win } from "./store";
 import { AppIcon } from "./icons";
 import { LaunchpadGlyph, useLaunchpad } from "./Launchpad";
 import { MAGNIFY, useMagnify } from "./useMagnify";
@@ -55,7 +55,7 @@ function WindowThumb({ win, size }: { win: Win; size: number }) {
   const { vw, vh } = useViewport();
   const picture = useRef<HTMLSpanElement>(null);
   const w = win.maximized ? vw : win.w;
-  const h = win.maximized ? vh - MENUBAR_H - DOCK_SPACE + 6 : win.h;
+  const h = win.maximized ? vh - MENUBAR_H - dockSpace() + 6 : win.h;
   const scale = size / Math.max(w, h);
 
   useLayoutEffect(() => {
@@ -82,11 +82,37 @@ function WindowThumb({ win, size }: { win: Win; size: number }) {
 
 const Divider = () => <div data-dock-line className="relative mx-1 w-px self-stretch bg-[var(--menubar-fg)] opacity-20" />;
 
+/**
+ * Out of sight until the pointer reaches the bottom edge of the screen, or the keyboard gets to the Dock.
+ * Leaving has a short delay, so a pointer that slips off for a moment doesn't lose it.
+ */
+function useAutoHide(on: boolean) {
+  const [shown, setShown] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const show = () => {
+    clearTimeout(timer.current);
+    setShown(true);
+  };
+  const leave = (ms: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setShown(false), ms);
+  };
+  const hover = {
+    onPointerEnter: show,
+    // A finger leaves as soon as it lifts: give it time to tap an icon.
+    onPointerLeave: (e: PointerEvent) => leave(e.pointerType === "mouse" ? 350 : 3000),
+  };
+  return { away: on && !shown, hover, show, leave };
+}
+
 export function Dock({ hidden }: { hidden?: boolean }) {
   const row = useRef<HTMLDivElement>(null);
   const windows = useOS((s) => s.windows);
   const wanted = useSettings((s) => s.dockSize);
   const { vw } = useViewport();
+  const hides = useSettings((s) => s.dockAutoHide);
+  const { away, hover, show, leave } = useAutoHide(hides);
   const magnify = useSettings((s) => s.magnify);
   const os = useOS.getState();
 
@@ -106,44 +132,56 @@ export function Dock({ hidden }: { hidden?: boolean }) {
   useMagnify(row, { size: dockSize, enabled: magnify, items: [...visiting, ...minimized.map((w) => w.id)].join() });
 
   return (
-    <motion.div
-      initial={{ y: 120 }}
-      animate={{ y: hidden ? 120 : 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 28 }}
-      className="pointer-events-none fixed inset-x-0 bottom-1.5 z-[800] flex justify-center"
-    >
-      <div ref={row} role="toolbar" aria-label="Dock" className="group/dock pointer-events-auto relative flex items-end gap-[6px] border border-transparent px-2 pt-2 pb-1" style={{ height: dockSize + 18 }}>
-        {/* The glass is separate from the icons, so it can widen without moving them. */}
+    <>
+      {hides && <div {...hover} aria-hidden className="fixed inset-x-0 bottom-0 z-[799] h-1 pointer-coarse:h-4" />}
+      <motion.div
+        initial={{ y: 120 }}
+        animate={{ y: hidden || away ? 120 : 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 28 }}
+        className="pointer-events-none fixed inset-x-0 bottom-1.5 z-[800] flex justify-center"
+      >
         <div
-          data-dock-plate
-          className="glass absolute -inset-px rounded-[22px] border border-[var(--dock-line)] bg-[var(--dock)] shadow-[0_10px_40px_rgba(0,0,0,.25),inset_0_0_0_.5px_rgba(255,255,255,.2)]"
-        />
-        <DockItem size={dockSize} label="Launchpad" onClick={() => useLaunchpad.getState().setOpen(!useLaunchpad.getState().open)}>
-          <span className="block size-full drop-shadow-[0_3px_6px_rgba(0,0,0,.25)]">
-            <LaunchpadGlyph />
-          </span>
-        </DockItem>
-        {dockApps.map((app) => (
-          <DockItem key={app} size={dockSize} label={appMeta[app].title} running={runningApps.has(app)} onClick={() => launch(app)}>
-            <AppIcon app={app} size={dockSize * MAGNIFY} />
+          ref={row}
+          role="toolbar"
+          aria-label="Dock"
+          {...hover}
+          onFocus={(e) => e.target.matches(":focus-visible") && show()}
+          onBlur={() => leave(350)}
+          className="group/dock pointer-events-auto relative flex items-end gap-[6px] border border-transparent px-2 pt-2 pb-1"
+          style={{ height: dockSize + 18 }}
+        >
+          {/* The glass is separate from the icons, so it can widen without moving them. */}
+          <div
+            data-dock-plate
+            className="glass absolute -inset-px rounded-[22px] border border-[var(--dock-line)] bg-[var(--dock)] shadow-[0_10px_40px_rgba(0,0,0,.25),inset_0_0_0_.5px_rgba(255,255,255,.2)]"
+          />
+          <DockItem size={dockSize} label="Launchpad" onClick={() => useLaunchpad.getState().setOpen(!useLaunchpad.getState().open)}>
+            <span className="block size-full drop-shadow-[0_3px_6px_rgba(0,0,0,.25)]">
+              <LaunchpadGlyph />
+            </span>
           </DockItem>
-        ))}
-        {visiting.map((app) => (
-          <DockItem key={app} size={dockSize} label={appMeta[app].title} running onClick={() => launch(app)}>
-            <AppIcon app={app} size={dockSize * MAGNIFY} />
+          {dockApps.map((app) => (
+            <DockItem key={app} size={dockSize} label={appMeta[app].title} running={runningApps.has(app)} onClick={() => launch(app)}>
+              <AppIcon app={app} size={dockSize * MAGNIFY} />
+            </DockItem>
+          ))}
+          {visiting.map((app) => (
+            <DockItem key={app} size={dockSize} label={appMeta[app].title} running onClick={() => launch(app)}>
+              <AppIcon app={app} size={dockSize * MAGNIFY} />
+            </DockItem>
+          ))}
+          <Divider />
+          <DockItem size={dockSize} label="System Settings" running={runningApps.has("settings")} onClick={() => launch("settings")}>
+            <AppIcon app="settings" size={dockSize * MAGNIFY} />
           </DockItem>
-        ))}
-        <Divider />
-        <DockItem size={dockSize} label="System Settings" running={runningApps.has("settings")} onClick={() => launch("settings")}>
-          <AppIcon app="settings" size={dockSize * MAGNIFY} />
-        </DockItem>
-        {minimized.length > 0 && <Divider />}
-        {minimized.map((w) => (
-          <DockItem key={w.id} size={dockSize} label={w.title} onClick={() => os.focus(w.id)}>
-            <WindowThumb win={w} size={dockSize * MAGNIFY} />
-          </DockItem>
-        ))}
-      </div>
-    </motion.div>
+          {minimized.length > 0 && <Divider />}
+          {minimized.map((w) => (
+            <DockItem key={w.id} size={dockSize} label={w.title} onClick={() => os.focus(w.id)}>
+              <WindowThumb win={w} size={dockSize * MAGNIFY} />
+            </DockItem>
+          ))}
+        </div>
+      </motion.div>
+    </>
   );
 }

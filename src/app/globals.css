@@ -430,6 +430,57 @@ body {
   }
 }
 
+/* The same when it is switched on in System Settings. */
+[data-less-motion] *,
+[data-less-motion] *::before,
+[data-less-motion] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* System Settings → Accessibility → Reduce transparency: solid surfaces, nothing blurred. */
+[data-less-transparency] {
+  --titlebar: #f6f6f6;
+  --sidebar: #ececee;
+  --menubar: #f0f0f2;
+  --menu: #f6f6f6;
+  --dock: #d9d9de;
+  --dock-line: rgba(0, 0, 0, 0.12);
+}
+[data-less-transparency][data-theme="dark"] {
+  --titlebar: #2c2c2e;
+  --sidebar: #262628;
+  --menubar: #1e1e20;
+  --menu: #28282a;
+  --dock: #37373b;
+  --dock-line: rgba(255, 255, 255, 0.14);
+}
+[data-less-transparency] * {
+  backdrop-filter: none !important;
+}
+[data-less-transparency] .widgets[data-tone] .widget {
+  --w-bg: #ececef;
+}
+[data-less-transparency][data-theme="dark"] .widgets[data-tone] .widget {
+  --w-bg: #27272b;
+}
+[data-less-transparency] .widgets[data-dim][data-tone] .widget:not(:hover):not(:focus-within) {
+  --w-bg: #54575d;
+}
+[data-less-transparency] .widgets[data-dim][data-tone="light"] .widget:not(:hover):not(:focus-within) {
+  --w-bg: #d6d6dc;
+}
+/* Bars that stay in place while a page scrolls under them, full-screen backdrops, and glass on the phone. */
+[data-less-transparency] [class*="backdrop-blur"].sticky {
+  background-color: var(--win);
+}
+[data-less-transparency] [class*="backdrop-blur"].inset-0 {
+  background-color: rgba(30, 30, 34, 0.95);
+}
+[data-less-transparency] .glass[class*="bg-white/"] {
+  background-color: #5d6168;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -496,6 +547,9 @@ body {
 }
 .jiggle {
   animation: jiggle 0.28s ease-in-out infinite;
+}
+[data-less-motion] .jiggle {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .jiggle {

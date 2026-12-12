@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { create } from "zustand";
 import { profile } from "@/content/profile";
-import { useOS } from "../store";
-import { useNow } from "../hooks";
+import { useOS, useSettings } from "../store";
+import { formatTime, useNow } from "../hooks";
 import { ClockFace, pad, zoned } from "../Widgets";
 import { I } from "../icons";
 
@@ -132,6 +132,7 @@ const CITIES: { name: string; tz: string }[] = [
 
 function WorldClock() {
   const now = useNow(1000);
+  const clock24 = useSettings((s) => s.clock24);
   const visitorTz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
   const rows = [
     { name: profile.coords.city, tz: profile.timezone, note: `${profile.firstName}'s desk` },
@@ -163,8 +164,8 @@ function WorldClock() {
               {r.note && <div className="truncate text-[12px] text-white/45">{r.note}</div>}
             </div>
             <div className="text-[38px] font-light tracking-tight tabular-nums">
-              {z.h % 12 || 12}:{pad(z.m)}
-              <span className="ml-1 text-[15px]">{z.h < 12 ? "AM" : "PM"}</span>
+              {clock24 ? pad(z.h) : z.h % 12 || 12}:{pad(z.m)}
+              {!clock24 && <span className="ml-1 text-[15px]">{z.h < 12 ? "AM" : "PM"}</span>}
             </div>
           </div>
         );
@@ -287,7 +288,7 @@ function Timer() {
         {active ? (
           <div className="text-center">
             <div className="text-[clamp(44px,14vw,64px)] font-thin tabular-nums">{fmtTimer(left)}</div>
-            <div className="mt-1 text-[13px] text-white/50">{paused ? "Paused" : `Ends ${new Date(s.timerEnd!).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}</div>
+            <div className="mt-1 text-[13px] text-white/50">{paused ? "Paused" : `Ends ${formatTime(new Date(s.timerEnd!))}`}</div>
           </div>
         ) : (
           <div className="flex items-center gap-3 tabular-nums">

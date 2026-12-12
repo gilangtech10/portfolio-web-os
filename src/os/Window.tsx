@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type KeyboardEvent } from "react";
-import { DOCK_SPACE, MENUBAR_H, useOS, type Win } from "./store";
+import { MENUBAR_H, dockSpace, useOS, useSettings, type Win } from "./store";
 import { appMeta } from "./meta";
 import { cancelFlight, flyBack, flyToDock, setAway } from "./genie";
 import { prefersLessMotion } from "./hooks";
@@ -67,6 +67,7 @@ function appear(el: HTMLElement, { from, x, y, w, h }: Win) {
 export function Window({ win, children, toolbar, spot, pickable }: { win: Win; children: ReactNode; toolbar?: ReactNode; spot?: Spot; pickable?: boolean }) {
   const focusedId = useOS((s) => s.focusedId);
   const { focus, close, minimize, toggleMaximize, setRect } = useOS.getState();
+  const dockHides = useSettings((s) => s.dockAutoHide);
   const meta = appMeta[win.app];
   const resizable = meta.resizable !== false;
   const focused = focusedId === win.id;
@@ -180,7 +181,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
   }
 
   const style = win.maximized
-    ? { left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H + DOCK_SPACE - 6}px)`, zIndex: win.z }
+    ? { left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H + dockSpace(dockHides) - 6}px)`, zIndex: win.z }
     : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z };
 
   return (

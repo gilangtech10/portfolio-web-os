@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { DOCK_SPACE } from "./store";
+import { dockSpace } from "./store";
 import { useViewport } from "./hooks";
 import { Drop, confirmPick } from "./ui";
 
@@ -28,7 +28,7 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
       {at && (
         <div
           className="glass absolute w-max min-w-56 rounded-lg border border-line bg-menu p-1 text-[13px] text-fg shadow-[0_10px_40px_rgba(0,0,0,.3)]"
-          style={{ left: Math.min(at.x, vw - 260), top: Math.min(at.y, vh - DOCK_SPACE - height) }}
+          style={{ left: Math.min(at.x, vw - 260), top: Math.min(at.y, vh - dockSpace() - height) }}
           onPointerDown={(e) => e.stopPropagation()}
           onContextMenu={(e) => {
             e.preventDefault();

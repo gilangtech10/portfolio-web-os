@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { profile } from "@/content/profile";
@@ -23,6 +23,8 @@ export function OS() {
   const theme = useSettings((s) => s.theme);
   const accent = useSettings((s) => s.accent);
   const wallpaper = useSettings((s) => s.wallpaper);
+  const reduceMotion = useSettings((s) => s.reduceMotion);
+  const reduceTransparency = useSettings((s) => s.reduceTransparency);
   const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
   const isMobile = useMediaQuery("(max-width: 767px)");
 
@@ -41,6 +43,12 @@ export function OS() {
     root.style.setProperty("--accent", accent);
     root.style.setProperty("--accent-ink", accent === "#e5a800" ? "#1d1d1f" : "#ffffff");
   }, [theme, systemDark, accent]);
+
+  // See [data-less-motion] and [data-less-transparency] in globals.css.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-less-motion", reduceMotion);
+    document.documentElement.toggleAttribute("data-less-transparency", reduceTransparency);
+  }, [reduceMotion, reduceTransparency]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -115,7 +123,9 @@ export function OS() {
       <div className={`wp wp-${wallpaper} noise`} />
       {mounted &&
         (isMobile ? (
-          <MobileHome />
+          <MotionConfig reducedMotion={reduceMotion ? "always" : "never"}>
+            <MobileHome />
+          </MotionConfig>
         ) : (
           <DesktopShell booting={booting} />
         ))}

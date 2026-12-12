@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useOS, type Notice } from "../store";
 import { appMeta } from "../meta";
 import { AppIcon } from "../icons";
-import { useNow } from "../hooks";
+import { bigTime, useNow } from "../hooks";
 import { IOS_EASE, usePan } from "./gesture";
 import { closeSheetThen, settlePull, sheetProgress } from "./sheets";
 import { runNotice, timeAgo, useNotices, type Delivered } from "./notices";
@@ -48,7 +48,7 @@ export function NotificationCenter() {
           <motion.div {...up} style={{ opacity: headOpacity }} className="shrink-0 touch-none px-6 pt-[calc(env(safe-area-inset-top)+30px)] pb-5 text-center">
             <div className="text-[17px] font-semibold text-white/85">{now ? now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : ""}</div>
             <div className="text-[84px] leading-none font-bold tracking-tight tabular-nums">
-              {now ? now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "") : "9:41"}
+              {now ? bigTime(now) : "9:41"}
             </div>
           </motion.div>
 

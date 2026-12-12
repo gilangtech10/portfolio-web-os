@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { useNow, useWeather } from "../hooks";
+import { formatHour, formatTime, useNow, useWeather } from "../hooks";
+import { useSettings } from "../store";
 import { WeatherIcon, weatherLabel } from "../icons";
 import { sky, zoned } from "../Widgets";
 
@@ -18,6 +19,7 @@ function Card({ title, children, className = "" }: { title: string; children: Re
 /** Weather for the owner's city, live from Open-Meteo: now, the next 24 hours, five days and the details. */
 export function WeatherApp() {
   const w = useWeather();
+  const clock24 = useSettings((s) => s.clock24);
   const now = useNow(60_000);
   const local = now ? zoned(now, profile.timezone) : null;
   const night = local ? local.h < 6 || local.h >= 18 : false;
@@ -53,7 +55,7 @@ export function WeatherApp() {
           <div className="os-scroll -mx-1 flex gap-1 overflow-x-auto pb-1">
             {w.hourly.map((h, i) => (
               <div key={h.time} className="flex w-[54px] shrink-0 flex-col items-center gap-2 py-1 text-[14px] font-medium">
-                <span className="text-[13px]">{i === 0 ? "Now" : new Date(h.time).toLocaleTimeString("en-US", { hour: "numeric" }).replace(" ", "")}</span>
+                <span className="text-[13px]">{i === 0 ? "Now" : clock24 ? formatTime(new Date(h.time)) : formatTime(new Date(h.time), { minute: undefined }).replace(" ", "")}</span>
                 <WeatherIcon code={h.code} size={22} />
                 <span>{h.temp}°</span>
               </div>
@@ -92,11 +94,11 @@ export function WeatherApp() {
             <div className="text-[30px] font-light">{w.humidity}%</div>
           </Card>
           <Card title="Local time">
-            <div className="text-[30px] font-light tabular-nums">{local ? `${local.h % 12 || 12}:${String(local.m).padStart(2, "0")}` : "--"}</div>
+            <div className="text-[30px] font-light tabular-nums">{local ? formatHour(local.h, local.m) : "--"}</div>
             <div className="text-[12.5px] text-white/70">{profile.timezone.replace("_", " ")}</div>
           </Card>
           <Card title="Updated">
-            <div className="text-[30px] font-light tabular-nums">{new Date(w.updatedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div>
+            <div className="text-[30px] font-light tabular-nums">{formatTime(new Date(w.updatedAt))}</div>
             <div className="text-[12.5px] text-white/70">Open-Meteo</div>
           </Card>
         </div>

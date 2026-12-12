@@ -6,7 +6,10 @@ import { appMeta, type AppId } from "./meta";
 import { WIDGETS_MIN_W, placeWidgets, type WidgetId } from "./widgetLayout";
 
 export const MENUBAR_H = 28;
-export const DOCK_SPACE = 92;
+const DOCK_SPACE = 92;
+
+/** The height windows keep free at the bottom: almost none while the Dock hides itself. */
+export const dockSpace = (hides = useSettings.getState().dockAutoHide) => (hides ? 6 : DOCK_SPACE);
 
 /* ───────────────────────── Window manager ───────────────────────── */
 
@@ -112,7 +115,7 @@ export const useOS = create<OSState>()((set, get) => ({
     }
     const meta = appMeta[app];
     const { vw, vh } = viewport();
-    const availH = vh - MENUBAR_H - DOCK_SPACE - 16;
+    const availH = vh - MENUBAR_H - dockSpace() - 16;
     const w = Math.min(meta.w, vw - 32);
     const h = Math.min(meta.h, availH);
     const n = windows.filter((x) => !x.minimized).length;
@@ -228,6 +231,8 @@ interface SettingsState {
   wallpaper: WallpaperId;
   dockSize: number;
   magnify: boolean;
+  /** Out of sight until the pointer reaches the bottom of the screen. */
+  dockAutoHide: boolean;
   /** How a window goes into the Dock. */
   minimizeEffect: "genie" | "scale";
   showWidgets: boolean;
@@ -236,6 +241,13 @@ interface SettingsState {
   /** Fade the widgets' colours while a window is active. */
   dimWidgets: boolean;
   introEveryVisit: boolean;
+  /** Also on when the visitor's own system asks for it: see prefersLessMotion. */
+  reduceMotion: boolean;
+  reduceTransparency: boolean;
+  /** Scale of what there is to read in a window. */
+  textSize: number;
+  clock24: boolean;
+  fahrenheit: boolean;
   iconPositions: Record<string, { x: number; y: number }>;
   /** null until the visitor rearranges the phone's home screen. */
   mobileLayout: MobileLayout | null;
@@ -251,11 +263,17 @@ const defaults = {
   wallpaper: "architecture" as WallpaperId,
   dockSize: 52,
   magnify: true,
+  dockAutoHide: false,
   minimizeEffect: "genie" as SettingsState["minimizeEffect"],
   showWidgets: true,
   hiddenWidgets: [] as WidgetId[],
   dimWidgets: true,
   introEveryVisit: true,
+  reduceMotion: false,
+  reduceTransparency: false,
+  textSize: 1,
+  clock24: false,
+  fahrenheit: false,
   iconPositions: {},
   mobileLayout: null as MobileLayout | null,
   draft: null,

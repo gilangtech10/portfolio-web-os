@@ -41,7 +41,7 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 - Widgets (≥ 1180px; each can be switched off in System Settings or with a right click): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
 - Spotlight (⌘K / Ctrl K), notifications
 
-**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Browser (tabs, address bar, web search; every external link opens here) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (appearance, accent, wallpaper, Dock, widgets).
+**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Browser (tabs, address bar, web search; every external link opens here) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (search, appearance, accent, accessibility, wallpaper, Dock, widgets, time and units).
 
 **Mobile (< 768px)**: iOS-style home screen; apps open as full-screen sheets.
 

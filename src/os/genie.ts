@@ -116,7 +116,9 @@ export function measureWindow(root: HTMLElement) {
   const read = (el: Element, style: CSSStyleDeclaration, rect: DOMRect, from: { x: number; y: number }, clip: { top: number; bottom: number }): Part => {
     const top = (rect.top - box.top) / zoom;
     const bottom = top + rect.height / zoom;
-    const css = `position:absolute;inset:auto;left:${(rect.left - from.x) / zoom}px;top:${(rect.top - from.y) / zoom}px;width:${rect.width / zoom}px;height:${rect.height / zoom}px;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;box-sizing:border-box`;
+    // Lengths inside an app are multiplied by the text size (CSS zoom).
+    const px = zoom * (el.currentCSSZoom ?? 1);
+    const css = `position:absolute;inset:auto;left:${(rect.left - from.x) / px}px;top:${(rect.top - from.y) / px}px;width:${rect.width / px}px;height:${rect.height / px}px;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;box-sizing:border-box`;
 
     if (el instanceof SVGSVGElement && rect.height > 80) return { el, css, top: top - BLEED, bottom: bottom + BLEED, parts: shapes(el) };
 
@@ -131,7 +133,7 @@ export function measureWindow(root: HTMLElement) {
 
     const clips = style.overflowY !== "visible";
     const view = clips ? { top: Math.max(clip.top, top), bottom: Math.min(clip.bottom, bottom) } : clip;
-    const origin = { x: rect.left + el.clientLeft * zoom, y: rect.top + el.clientTop * zoom };
+    const origin = { x: rect.left + el.clientLeft * px, y: rect.top + el.clientTop * px };
     const parts = kids.map((k, i): Part => {
       const r = k.getBoundingClientRect();
       const t = (r.top - box.top) / zoom;
