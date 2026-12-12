@@ -60,12 +60,19 @@ export async function POST(request: Request) {
         subject: subject ? `[Portfolio] ${subject}` : `[Portfolio] New message from ${name}`,
         text: `${message}\n\nFrom: ${name} <${email}>`,
       }),
+    }).catch((e: unknown) => {
+      console.error("[contact] Resend unreachable", e);
+      return null;
     });
-    delivered = res.ok;
-    if (!res.ok) {
-      console.error("[contact] Resend error", res.status, await res.text());
+    delivered = res?.ok ?? false;
+    if (!delivered) {
+      if (res) console.error("[contact] Resend error", res.status, await res.text());
       return Response.json({ ok: false, error: "The mail server didn't accept the message. Please email me directly." } satisfies ContactResult, { status: 502 });
     }
+  } else if (process.env.NODE_ENV === "production") {
+    // Never tell a visitor their message was sent when there is nowhere to send it.
+    console.error("[contact] RESEND_API_KEY is not set: message refused");
+    return Response.json({ ok: false, error: `This form can't send email right now. Please write to ${profile.email} instead.` } satisfies ContactResult, { status: 503 });
   } else {
     console.info(`[contact] ${id} from ${name} <${email}>: ${subject || "(no subject)"}`);
   }

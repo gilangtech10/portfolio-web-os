@@ -70,4 +70,4 @@ src/
 2. Replace projects in `src/content/projects.ts`. Covers are drawn in code from each project's `theme` colours and `cover` type, so no images are required.
 3. Update `resume.ts`, `journal.ts` and `mail.ts`.
 4. The GitHub widget is live (`src/lib/github.ts`, `/api/github`); refresh the fallback snapshot in `activity.ts` now and then.
-5. Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` so the contact form delivers to your inbox. Without them, messages are validated and logged on the server.
+5. Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` so the contact form delivers to your inbox. Without a key, development only logs messages; production refuses them and shows your email address instead of pretending they were sent. The default `onboarding@resend.dev` sender can deliver only to the address of your own Resend account.
