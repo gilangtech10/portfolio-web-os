@@ -342,7 +342,7 @@ export function SettingsApp({ win }: { win: Win }) {
               {wallpapers.map((w) => (
                 <button key={w.id} onClick={() => s.update({ wallpaper: w.id })} className="group text-left">
                   <span className={`relative block aspect-[16/10] overflow-hidden rounded-xl border-[3px] transition ${s.wallpaper === w.id ? "border-accent" : "border-transparent group-hover:border-line-strong"}`}>
-                    <span className={`wp wp-${w.id}`} />
+                    <span className={`wp wp-thumb wp-${w.id}`} />
                   </span>
                   <span className="mt-1.5 block text-[12.5px] font-medium text-fg">{w.name}</span>
                   <span className="block text-[11px] text-muted">{w.note}</span>

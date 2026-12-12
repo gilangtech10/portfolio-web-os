@@ -34,6 +34,7 @@ type Menu = { x: number; y: number; target?: FileItem } | null;
 export function DesktopIcons() {
   const saved = useSettings((s) => s.iconPositions);
   const update = useSettings((s) => s.update);
+  const bright = useSettings((s) => wallpapers.find((w) => w.id === s.wallpaper)?.tone === "light");
   const { vw, vh } = useViewport();
   const tidy = columns(desktopItems, vw, vh);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -218,7 +219,7 @@ export function DesktopIcons() {
               <FileIcon item={it} size={ART} />
             </span>
             <span
-              className={`line-clamp-2 max-w-full shrink-0 rounded-[4px] px-1.5 text-center text-[12px] leading-[1.3] font-semibold [overflow-wrap:anywhere] ${sel ? "bg-accent text-accent-ink" : "text-white [text-shadow:0_1px_3px_rgba(0,0,0,.8)]"}`}
+              className={`line-clamp-2 max-w-full shrink-0 rounded-[4px] px-1.5 text-center text-[12px] leading-[1.3] font-semibold [overflow-wrap:anywhere] ${sel ? "bg-accent text-accent-ink" : bright ? "text-[#1d1d1f] [text-shadow:0_0_4px_rgba(255,255,255,.7)]" : "text-white [text-shadow:0_1px_3px_rgba(0,0,0,.8)]"}`}
             >
               {it.name}
             </span>

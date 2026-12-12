@@ -34,7 +34,7 @@ const keep = async (request, response) => {
   }
 };
 
-/** Save a script or style, and for scripts every chunk they can load later (apps, for one). */
+/** Save a script or style, with what they can load later: the chunks of apps, and the wallpapers. */
 async function saveFile(cache, path, seen) {
   if (seen.has(path)) return;
   seen.add(path);
@@ -43,6 +43,12 @@ async function saveFile(cache, path, seen) {
     response = await fetch(path);
     if (!response.ok) return;
     await cache.put(path, response.clone());
+  }
+  if (path.endsWith(".css")) {
+    if (self.navigator.connection?.saveData) return;
+    const pictures = (await response.text()).match(/media\\/[\\w.~-]+\\.avif/g) ?? [];
+    await Promise.allSettled(pictures.map((p) => saveFile(cache, "/_next/static/" + p, seen)));
+    return;
   }
   if (!path.endsWith(".js")) return;
   const chunks = (await response.text()).match(/static\\/chunks\\/[\\w.~-]+\\.(?:js|css)/g) ?? [];

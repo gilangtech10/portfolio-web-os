@@ -298,7 +298,7 @@ export function MenuBar() {
                   <div className="grid grid-cols-6 gap-1.5">
                     {wallpapers.map((w) => (
                       <button key={w.id} title={w.name} onClick={() => settings.update({ wallpaper: w.id })} className={`relative aspect-square overflow-hidden rounded-md ring-2 ${settings.wallpaper === w.id ? "ring-accent" : "ring-transparent"}`}>
-                        <span className={`wp wp-${w.id}`} />
+                        <span className={`wp wp-thumb wp-${w.id}`} />
                       </button>
                     ))}
                   </div>
