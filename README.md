@@ -34,20 +34,23 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 **Desktop (≥ 768px)**
 - Boot intro ("hello."), skippable with Enter/Esc; can replay from the menu or Settings
 - Menu bar: logo menu, active-app menu, File/View/Window/Help, availability status, Control Center, Spotlight, live weather, clock + calendar
-- Desktop icons: drag (positions saved), marquee multi-select, double-click to open, right-click context menu (sort, scatter, clean up, wallpaper…)
+- Desktop files, in columns from the top right: a folder per project, the résumé and field notes. Drag (positions saved), marquee multi-select, double-click to open, right-click menu (sort, clean up, wallpaper…)
+- Quick Look (Space) and Get Info (⌘I / Ctrl I) for any file, on the desktop and in the Projects window
 - Windows: drag, resize from 8 edges, minimise to the Dock with the Genie or Scale effect (hold Shift for slow motion), open from the icon that was double-clicked, zoom, focus/z-order, arrow keys move the focused title bar
 - Mission Control (Ctrl ↑) and Show Desktop, in the Window menu
 - Dock: magnification, tooltips, running indicators, launch bounce, live pictures of minimised windows, running apps that aren't pinned; icons glide aside when something is added
-- Widgets (≥ 1180px; each can be switched off in System Settings or with a right click): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
+- Widgets on the left (≥ 1180px; each can be switched off in System Settings or with a right click): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
 - Spotlight (⌘K / Ctrl K), notifications
 
-**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Browser (tabs, address bar, web search; every external link opens here) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (search, appearance, accent, accessibility, wallpaper, Dock, widgets, time and units).
+**Apps**: Projects (a Finder: icon, list and column views, preview, tags for each project's status, search, back/forward, arrow keys) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Browser (tabs, address bar, web search; every external link opens here) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (search, appearance, accent, accessibility, wallpaper, Dock, widgets, time and units).
 
 **Mobile (< 768px)**: iOS-style home screen; apps open as full-screen sheets.
 
 **Browser app** (`os/apps/browser/`): shows sites in a sandboxed frame. `GET /api/browse` first reads a page's headers to see whether it allows framing; sites that don't (GitHub, LinkedIn…) get a preview card with a link to a real tab. It is not a proxy: it returns only the title, description and image, and refuses private network addresses. Links with `target="_blank"` inside the OS open in it automatically; add `data-external` to opt out. Start-page bookmarks are in `content/bookmarks.ts`.
 
 **Installable and offline** (`src/pwa/`): the site is a PWA. The service worker (`worker.ts`, served at `/sw.js`) saves every page, every app and the certificate pictures on the first visit, so the whole desktop works without a connection; weather, web pages and sending mail don't. Online, pages always come from the network. Each build gets its own cache (`BUILD_VERSION` in `next.config.ts`). It runs only in production builds: test it with `npm run build && npm start`. "Install" appears in the logo menu and the phone's Control Center when the browser allows it. The manifest's screenshots are in `public/icons/`.
+
+**Files** (`os/finder/`): `files.ts` turns the content into files: each project is a folder with its case study, notes, code excerpt and links. The desktop, the Projects window, Quick Look and Get Info all show those same items, so a new project in `content/projects.ts` appears in all of them (give it a folder emblem in `FileIcon.tsx`). An app with `unified` in `meta.ts` draws its own title bar: mark it with `data-titlebar` and the window can be dragged by it.
 
 **Genie effect** (`os/genie.ts`): the window is copied into 16 horizontal strips, and each frame bends them to a funnel that ends in the window's slot in the Dock. The layout is measured once and a strip holds only what shows in it; copying the whole window for every strip froze the page for half a second. A window with a web page in it can't be copied, so it flies as itself.
 

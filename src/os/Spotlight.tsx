@@ -8,7 +8,7 @@ import { profile } from "@/content/profile";
 import { appMeta, launcherApps, type AppId } from "./meta";
 import { useOS, useSettings } from "./store";
 import { AppIcon, I } from "./icons";
-import { openProject } from "./apps/ProjectsApp";
+import { openProject } from "./finder/files";
 import { openArticle } from "./apps/JournalApp";
 import { looksLikeAddress, openUrl, resolveInput } from "./apps/browser/store";
 

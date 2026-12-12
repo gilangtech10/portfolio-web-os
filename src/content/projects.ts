@@ -1,4 +1,4 @@
-import type { Project } from "./types";
+import type { Project, ProjectStatus } from "./types";
 
 // Real projects. Facts come from the private resume master and the project repositories.
 // Rules: honest status, scope facts instead of invented impact numbers, and no source code
@@ -402,7 +402,14 @@ export const projects: Project[] = [
   },
 ];
 
-export const projectCategories = ["All", ...Array.from(new Set(projects.map((p) => p.category)))];
+/** The dot next to a project's status. */
+export const STATUS_COLOR: Record<ProjectStatus, string> = {
+  Staging: "#0a84ff",
+  "In development": "#f59e0b",
+  Demo: "#a550a7",
+  Published: "#22c55e",
+  "Personal tool": "#8e8e93",
+};
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

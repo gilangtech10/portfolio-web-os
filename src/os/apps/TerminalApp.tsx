@@ -7,7 +7,7 @@ import { articles } from "@/content/journal";
 import { experience, skillGroups } from "@/content/resume";
 import { useOS, useSettings, wallpapers, type Win, type ThemePref, type WallpaperId } from "../store";
 import { launcherApps, type AppId } from "../meta";
-import { openProject } from "./ProjectsApp";
+import { openProject } from "../finder/files";
 import { openArticle } from "./JournalApp";
 import { newBrowserTab, openUrl, resolveInput } from "./browser/store";
 

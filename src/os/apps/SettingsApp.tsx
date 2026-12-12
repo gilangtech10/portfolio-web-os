@@ -126,7 +126,7 @@ function WidgetsPane() {
       <h2 className="text-xl font-bold text-fg">Widgets</h2>
       {desktop && (
         <Group>
-          <Row label="Show widgets" hint={tooNarrow ? "Make the browser wider to see them" : "On the right side of the desktop"}>
+          <Row label="Show widgets" hint={tooNarrow ? "Make the browser wider to see them" : "On the left side of the desktop"}>
             <Toggle label="Show widgets" on={s.showWidgets} onChange={(v) => s.update({ showWidgets: v })} />
           </Row>
           <Row label="Widget style" hint="Automatic fades their colours while a window is active">
@@ -381,7 +381,7 @@ export function SettingsApp({ win }: { win: Win }) {
               <Row label="Play intro on every visit" hint="Boot screen, then the lock screen">
                 <Toggle label="Play intro" on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
               </Row>
-              <Row label="Desktop icons" hint="Return icons to their curated layout">
+              <Row label="Desktop icons" hint="Put the icons back in their columns">
                 <button onClick={() => s.update({ iconPositions: {} })} className="rounded-md border border-line-strong px-2.5 py-1 text-[12px] text-fg hover:bg-hover">
                   Clean Up
                 </button>

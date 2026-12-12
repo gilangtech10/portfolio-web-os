@@ -5,7 +5,9 @@ import { useOS, useSettings, type Win } from "./store";
 import { appMeta, type AppId } from "./meta";
 import { AppIcon, I } from "./icons";
 import { StandaloneLink } from "./Window";
-import { ProjectsApp, ProjectViewer, openProject } from "./apps/ProjectsApp";
+import { ProjectsApp, ProjectViewer } from "./apps/ProjectsApp";
+import { InfoApp } from "./finder/InfoApp";
+import { openProject } from "./finder/files";
 import { JournalApp, ArticleViewer, openArticle } from "./apps/JournalApp";
 import { Btn } from "./ui";
 import dynamic from "next/dynamic";
@@ -118,7 +120,7 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 }
 
 /** Apps that follow the text size. The others are laid out to the pixel (Calculator, Sketch, Maps) or show someone else's page. */
-const READING: AppId[] = ["projects", "project", "about", "resume", "journal", "article", "research", "certificates", "mail", "terminal", "reminders", "settings"];
+const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "research", "certificates", "mail", "terminal", "reminders", "settings"];
 
 /** `still`: drawn as a picture, in the phone's app switcher. */
 export function AppContent(props: { win: Win; still?: boolean }) {
@@ -136,9 +138,11 @@ export function AppContent(props: { win: Win; still?: boolean }) {
 function AppView({ win, still }: { win: Win; still?: boolean }) {
   switch (win.app) {
     case "projects":
-      return <ProjectsApp />;
+      return <ProjectsApp win={win} />;
     case "project":
       return <ProjectViewer slug={win.payload ?? ""} />;
+    case "info":
+      return <InfoApp id={win.payload ?? ""} />;
     case "journal":
       return <JournalApp win={win} />;
     case "article":
