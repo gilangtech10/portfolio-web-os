@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { useSettings, wallpapers, type WallpaperId } from "./store";
 import { I } from "./icons";
@@ -17,6 +17,9 @@ export const unlockProgress = motionValue(1);
 
 type Phase = "boot" | "lock";
 
+/** How long the boot screen shows; matches .boot-bar in globals.css. */
+const BOOT_MS = 2400;
+
 /**
  * The intro, as a real OS starts: a black boot screen with the "hello." mark and
  * a progress bar, then the lock screen (iOS on phones, the macOS login on
@@ -25,6 +28,7 @@ type Phase = "boot" | "lock";
 export function BootScreen({ onDone, active }: { onDone: () => void; active: boolean }) {
   const [phase, setPhase] = useState<Phase>("boot");
   const phone = useMediaQuery("(max-width: 767px)");
+  const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     unlockProgress.set(0);
@@ -33,7 +37,10 @@ export function BootScreen({ onDone, active }: { onDone: () => void; active: boo
 
   useEffect(() => {
     if (!active || phase !== "boot") return;
-    const t = setTimeout(() => setPhase("lock"), 2500);
+    // The boot animation is CSS and has been running since the first paint, while the scripts
+    // loaded. Only wait for what is left of it.
+    const played = Number(bar.current?.getAnimations()[0]?.currentTime ?? 0);
+    const t = setTimeout(() => setPhase("lock"), Math.max(200, BOOT_MS - played));
     return () => clearTimeout(t);
   }, [active, phase]);
 
@@ -72,22 +79,11 @@ export function BootScreen({ onDone, active }: { onDone: () => void; active: boo
             role="status"
             aria-label="Starting up"
           >
-            <motion.div
-              className="font-script text-[clamp(84px,21vw,190px)] leading-none"
-              initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.5 }}
-              animate={active ? { clipPath: "inset(0 0% 0 0)", opacity: 1 } : undefined}
-              transition={{ duration: 1.5, ease: [0.65, 0, 0.35, 1], delay: 0.1 }}
-              aria-hidden
-            >
+            <div className="boot-hello font-script text-[clamp(84px,21vw,190px)] leading-none" aria-hidden>
               hello.
-            </motion.div>
+            </div>
             <div className="mt-[clamp(28px,6vh,56px)] h-[5px] w-[min(210px,46vw)] overflow-hidden rounded-full bg-white/22">
-              <motion.div
-                className="h-full rounded-full bg-white"
-                initial={{ width: "0%" }}
-                animate={active ? { width: ["0%", "38%", "46%", "84%", "100%"] } : undefined}
-                transition={{ duration: 2.3, times: [0, 0.3, 0.55, 0.8, 1], ease: "easeInOut" }}
-              />
+              <div ref={bar} className="boot-bar h-full origin-left rounded-full bg-white" />
             </div>
             <button onClick={finish} className="absolute top-[calc(env(safe-area-inset-top)+18px)] right-6 text-[13px] text-white/45 transition hover:text-white/80">
               Skip intro

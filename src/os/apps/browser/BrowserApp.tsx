@@ -20,9 +20,9 @@ function checkSite(url: string) {
   if (!check) {
     check = fetch(`/api/browse?url=${encodeURIComponent(url)}`)
       .then((r) => (r.ok ? (r.json() as Promise<SiteCheck>) : Promise.reject(new Error(String(r.status)))))
-      .catch(() => {
+      .catch((): SiteCheck => {
         checks.delete(url);
-        return { status: "unknown" } satisfies SiteCheck;
+        return { status: navigator.onLine ? "unknown" : "offline" };
       });
     checks.set(url, check);
   }
@@ -231,7 +231,7 @@ function Page({ tab }: { tab: Tab }) {
     }
   }
 
-  if (check?.status === "blocked" || check?.status === "unreachable") return <Notice url={src} check={check} />;
+  if (check?.status === "blocked" || check?.status === "unreachable" || check?.status === "offline") return <Notice url={src} check={check} />;
 
   const pdf = check?.status === "pdf";
   return (
@@ -276,6 +276,20 @@ function onOwnClick(e: MouseEvent) {
 
 /** Shown in place of a page that can't be displayed. */
 function Notice({ url, check }: { url: string; check: SiteCheck }) {
+  if (check.status !== "offline") return <SiteCard url={url} check={check} />;
+  return (
+    <div className="grid h-full place-items-center bg-win-2 p-6 text-center">
+      <div>
+        <I.wifi size={34} className="mx-auto text-faint" />
+        <h2 className="mt-3 text-[17px] font-bold text-fg">You&apos;re offline</h2>
+        <p className="mt-1 mb-4 text-[13px] text-muted">Connect to the internet to open {hostOf(url)}.</p>
+        <Btn onClick={() => useBrowser.getState().reload()}>Try again</Btn>
+      </div>
+    </div>
+  );
+}
+
+function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
   const [image, setImage] = useState(check.image);
   // Avatars and logos are square: shown small, instead of cropped to a banner.
   const [square, setSquare] = useState(false);

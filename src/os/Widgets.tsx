@@ -132,7 +132,7 @@ function ProfileWidget() {
     <Widget size="medium" label={`${profile.name}, ${profile.role}`} delay={0.05}>
       <div className="flex h-full flex-col justify-between">
         <button onClick={() => os.open("about")} className="-m-1 flex items-center gap-3.5 rounded-2xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
-          <span className="w-media block shrink-0 overflow-hidden rounded-full shadow-[0_0_0_2px_rgba(255,255,255,.55)]">
+          <span className="block shrink-0 overflow-hidden rounded-full shadow-[0_0_0_2px_rgba(255,255,255,.55)]">
             <Avatar size={68} />
           </span>
           <span className="min-w-0">
@@ -377,7 +377,7 @@ function NowPlayingWidget({ className }: { className?: string }) {
       <div className="mt-2.5 truncate text-[13.5px] font-bold">{title}</div>
       <div className="truncate text-[12px] text-(--w-muted)">{artist}</div>
       <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-(--w-fill)">
-        <div className="h-full rounded-full bg-(--w-fg)" style={{ width: `${(elapsed / dur) * 100}%`, transition: "width 1s linear" }} />
+        <div className="h-full rounded-full bg-(--w-fg)" style={{ width: `${(elapsed / dur) * 100}%` }} />
       </div>
       <div className="mt-[3px] flex justify-between text-[9px] text-(--w-muted) tabular-nums">
         <span>{mmss(elapsed)}</span>

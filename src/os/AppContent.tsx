@@ -1,9 +1,5 @@
 "use client";
 
-import { AboutContent } from "@/components/AboutContent";
-import { ResumeContent } from "@/components/ResumeContent";
-import { ResearchContent } from "@/components/ResearchContent";
-import { CertificatesContent } from "@/components/CertificatesContent";
 import { profile } from "@/content/profile";
 import { useOS, type Win } from "./store";
 import { appMeta } from "./meta";
@@ -11,27 +7,57 @@ import { AppIcon, I } from "./icons";
 import { StandaloneLink } from "./Window";
 import { ProjectsApp, ProjectViewer, openProject } from "./apps/ProjectsApp";
 import { JournalApp, ArticleViewer, openArticle } from "./apps/JournalApp";
-import { MailApp } from "./apps/MailApp";
-import { TerminalApp } from "./apps/TerminalApp";
-import { SettingsApp } from "./apps/SettingsApp";
-import { CalculatorApp } from "./apps/CalculatorApp";
-import { ClockApp } from "./apps/ClockApp";
-import { WeatherApp } from "./apps/WeatherApp";
-import { CalendarApp } from "./apps/CalendarApp";
-import { PhotosApp } from "./apps/PhotosApp";
-import { MusicApp } from "./apps/MusicApp";
-import { RemindersApp } from "./apps/RemindersApp";
-import { MapsApp } from "./apps/MapsApp";
-import { BrowserApp } from "./apps/browser/BrowserApp";
 import { Btn } from "./ui";
 import dynamic from "next/dynamic";
+import { Component, type ReactNode } from "react";
 import { SketchTitleActions } from "./apps/sketch/TitleActions";
 
+/*
+ * Apps are separate chunks, so the desktop itself starts quickly. Once it is up and idle,
+ * preloadApps() fetches them in the background and opening one is still instant (also offline).
+ */
+const MailApp = dynamic(() => import("./apps/MailApp").then((m) => m.MailApp), { ssr: false });
+const TerminalApp = dynamic(() => import("./apps/TerminalApp").then((m) => m.TerminalApp), { ssr: false });
+const SettingsApp = dynamic(() => import("./apps/SettingsApp").then((m) => m.SettingsApp), { ssr: false });
+const CalculatorApp = dynamic(() => import("./apps/CalculatorApp").then((m) => m.CalculatorApp), { ssr: false });
+const ClockApp = dynamic(() => import("./apps/ClockApp").then((m) => m.ClockApp), { ssr: false });
+const WeatherApp = dynamic(() => import("./apps/WeatherApp").then((m) => m.WeatherApp), { ssr: false });
+const CalendarApp = dynamic(() => import("./apps/CalendarApp").then((m) => m.CalendarApp), { ssr: false });
+const PhotosApp = dynamic(() => import("./apps/PhotosApp").then((m) => m.PhotosApp), { ssr: false });
+const MusicApp = dynamic(() => import("./apps/MusicApp").then((m) => m.MusicApp), { ssr: false });
+const RemindersApp = dynamic(() => import("./apps/RemindersApp").then((m) => m.RemindersApp), { ssr: false });
+const MapsApp = dynamic(() => import("./apps/MapsApp").then((m) => m.MapsApp), { ssr: false });
+const BrowserApp = dynamic(() => import("./apps/browser/BrowserApp").then((m) => m.BrowserApp), { ssr: false });
+const AboutContent = dynamic(() => import("@/components/AboutContent").then((m) => m.AboutContent), { ssr: false });
+const ResumeContent = dynamic(() => import("@/components/ResumeContent").then((m) => m.ResumeContent), { ssr: false });
+const ResearchContent = dynamic(() => import("@/components/ResearchContent").then((m) => m.ResearchContent), { ssr: false });
+const CertificatesContent = dynamic(() => import("@/components/CertificatesContent").then((m) => m.CertificatesContent), { ssr: false });
 // Sketch pulls in rough.js and a handwriting font, so it loads only when opened.
 const SketchApp = dynamic(() => import("./apps/sketch/SketchApp").then((m) => m.SketchApp), {
   ssr: false,
   loading: () => <div className="grid h-full place-items-center text-[13px] text-muted">Opening Sketch…</div>,
 });
+
+export function preloadApps() {
+  return Promise.allSettled([
+    import("./apps/MailApp"),
+    import("./apps/TerminalApp"),
+    import("./apps/SettingsApp"),
+    import("./apps/CalculatorApp"),
+    import("./apps/ClockApp"),
+    import("./apps/WeatherApp"),
+    import("./apps/CalendarApp"),
+    import("./apps/PhotosApp"),
+    import("./apps/MusicApp"),
+    import("./apps/RemindersApp"),
+    import("./apps/MapsApp"),
+    import("./apps/browser/BrowserApp"),
+    import("@/components/AboutContent"),
+    import("@/components/ResumeContent"),
+    import("@/components/ResearchContent"),
+    import("@/components/CertificatesContent"),
+  ]);
+}
 
 const compose = (subject = "") => useOS.getState().open("mail", `compose:${subject}`);
 
@@ -71,8 +97,36 @@ export function windowToolbar(win: Win) {
   return href ? <StandaloneLink href={href} /> : null;
 }
 
+/** Keeps trouble in one app (say, its files can't be fetched) from taking the whole desktop down. */
+class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="grid h-full place-items-center bg-win p-6 text-center">
+        <div>
+          <h2 className="text-[17px] font-bold text-fg">This app couldn&apos;t open</h2>
+          <p className="mt-1 mb-4 text-[13px] text-muted">Check your connection, then reload the page.</p>
+          <Btn onClick={() => window.location.reload()}>Reload</Btn>
+        </div>
+      </div>
+    );
+  }
+}
+
 /** `still`: drawn as a picture, in the phone's app switcher. */
-export function AppContent({ win, still }: { win: Win; still?: boolean }) {
+export function AppContent(props: { win: Win; still?: boolean }) {
+  return (
+    <AppBoundary>
+      <AppView {...props} />
+    </AppBoundary>
+  );
+}
+
+function AppView({ win, still }: { win: Win; still?: boolean }) {
   switch (win.app) {
     case "projects":
       return <ProjectsApp />;

@@ -9,6 +9,7 @@ import { I } from "../icons";
 import { usePan } from "./gesture";
 import { closeSheet, closeSheetThen, settlePull, sheetProgress } from "./sheets";
 import { useNotices } from "./notices";
+import { install, useCanInstall } from "@/pwa/install";
 import { openUrl } from "../apps/browser/store";
 
 function Toggle({ on, label, icon, onClick }: { on: boolean; label: string; icon: ReactNode; onClick: () => void }) {
@@ -47,6 +48,7 @@ function NoteGlyph() {
 
 /** Control Centre: pulled down from the top right. Every control here does something real. */
 export function ControlCenter() {
+  const canInstall = useCanInstall();
   const s = useSettings();
   const dnd = useNotices((n) => n.dnd);
   const setDnd = useNotices((n) => n.setDnd);
@@ -126,6 +128,16 @@ export function ControlCenter() {
             ))}
           </div>
         </div>
+
+        {canInstall && (
+          <button onClick={() => closeSheetThen(() => void install())} className="col-span-4 flex items-center gap-3 rounded-[24px] bg-white/18 p-4 text-left active:bg-white/30">
+            <I.download size={22} className="shrink-0" />
+            <span>
+              <span className="block text-[14px] font-semibold">Install {profile.osName}</span>
+              <span className="block text-[12px] text-white/75">Full screen, from your home screen</span>
+            </span>
+          </button>
+        )}
 
         <Shortcut label="Calculator" icon={<CalcGlyph />} onClick={() => closeSheetThen(() => useOS.getState().open("calculator"))} />
         <Shortcut label="Clock" icon={<I.clock size={24} />} onClick={() => closeSheetThen(() => useOS.getState().open("clock"))} />

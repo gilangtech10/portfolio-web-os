@@ -1,35 +1,16 @@
 "use client";
 
 import { AnimatePresence } from "motion/react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { profile } from "@/content/profile";
 import { useOS, useSettings } from "./store";
 import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
-import { MenuBar } from "./MenuBar";
-import { Dock } from "./Dock";
-import { DesktopIcons } from "./Desktop";
-import { Widgets } from "./Widgets";
-import { Window } from "./Window";
-import { AppContent, windowToolbar } from "./AppContent";
-import { Spotlight } from "./Spotlight";
-import { Notifications } from "./Notifications";
-import { MobileHome } from "./MobileHome";
-import { Launchpad } from "./Launchpad";
 import { catchLinks } from "./apps/browser/store";
 
-function WindowLayer() {
-  const windows = useOS((s) => s.windows);
-  return (
-    <AnimatePresence>
-      {windows.map((w) => (
-        <Window key={w.id} win={w} toolbar={windowToolbar(w)}>
-          <AppContent win={w} />
-        </Window>
-      ))}
-    </AnimatePresence>
-  );
-}
+const DesktopShell = dynamic(() => import("./DesktopShell").then((m) => m.DesktopShell), { ssr: false });
+const MobileHome = dynamic(() => import("./MobileHome").then((m) => m.MobileHome), { ssr: false });
 
 const INTRO_KEY = "gilang-intro-seen";
 
@@ -42,10 +23,8 @@ export function OS() {
   const theme = useSettings((s) => s.theme);
   const accent = useSettings((s) => s.accent);
   const wallpaper = useSettings((s) => s.wallpaper);
-  const showWidgets = useSettings((s) => s.showWidgets);
   const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
   const isMobile = useMediaQuery("(max-width: 767px)");
-  const roomForWidgets = useMediaQuery("(min-width: 1180px)");
 
   // Load persisted settings once on the client (keeps the server render deterministic).
   useEffect(() => {
@@ -94,6 +73,25 @@ export function OS() {
     };
   }, []);
 
+  // The desktop is up: fetch the apps in the background, so they open at once.
+  useEffect(() => {
+    if (booting) return;
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const load = () => void import("./AppContent").then((m) => m.preloadApps());
+    if (!("requestIdleCallback" in window)) {
+      const t = setTimeout(load, 1500);
+      return () => clearTimeout(t);
+    }
+    const id = requestIdleCallback(load, { timeout: 4000 });
+    return () => cancelIdleCallback(id);
+  }, [booting]);
+
+  useEffect(() => {
+    const offline = () => useOS.getState().notify({ app: "system", title: "You're offline", body: "The desktop and its apps keep working. Weather, web pages and sending mail need a connection." });
+    window.addEventListener("offline", offline);
+    return () => window.removeEventListener("offline", offline);
+  }, []);
+
   const finishBoot = useCallback(() => {
     setBootedNonce(useOS.getState().bootNonce);
     const first = !sessionStorage.getItem(INTRO_KEY);
@@ -119,16 +117,7 @@ export function OS() {
         (isMobile ? (
           <MobileHome />
         ) : (
-          <>
-            <DesktopIcons />
-            {showWidgets && roomForWidgets && <Widgets />}
-            <WindowLayer />
-            <MenuBar />
-            <Dock hidden={booting} />
-            <Launchpad />
-            <Spotlight />
-            <Notifications />
-          </>
+          <DesktopShell booting={booting} />
         ))}
       <AnimatePresence>{booting && <BootScreen key={bootNonce} active={mounted} onDone={finishBoot} />}</AnimatePresence>
     </div>
