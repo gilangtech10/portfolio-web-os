@@ -304,7 +304,7 @@ export function AppIcon({ app, size = 56, className = "" }: { app: AppId; size?:
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.225,
+        borderRadius: size * 0.25,
         background: s.bg,
         boxShadow: `inset 0 0 0 0.5px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.35), 0 ${size * 0.04}px ${size * 0.12}px rgba(0,0,0,.28)`,
       }}

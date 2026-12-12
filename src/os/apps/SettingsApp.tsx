@@ -50,7 +50,7 @@ function Search({ onPick, children }: { onPick: (pane: Pane, row?: string) => vo
   const pick = (s: (typeof searchable)[number] | undefined) => s && onPick(s.pane, s.row);
   return (
     <>
-      <label className="mb-2 flex h-7 items-center gap-1.5 rounded-md border border-line bg-win/70 px-2 text-muted focus-within:ring-2 focus-within:ring-accent">
+      <label className="mb-2 flex capsule h-7 items-center gap-1.5 px-2.5 text-muted focus-within:ring-2 focus-within:ring-accent">
         <I.search size={13} />
         <input
           value={q}
@@ -123,7 +123,6 @@ function WidgetsPane() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-fg">Widgets</h2>
       {desktop && (
         <Group>
           <Row label="Show widgets" hint={tooNarrow ? "Make the browser wider to see them" : "On the left side of the desktop"}>
@@ -162,7 +161,6 @@ function AccessibilityPane() {
   const systemMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-fg">Accessibility</h2>
       <Group>
         <Row label="Reduce motion" hint={systemMotion ? "Your device already asks for this, so it is on" : "Windows, menus and the Dock change without moving"}>
           <Toggle label="Reduce motion" on={s.reduceMotion || systemMotion} disabled={systemMotion} onChange={(v) => s.update({ reduceMotion: v })} />
@@ -194,7 +192,6 @@ function TimePane() {
   const now = useNow(1000);
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-fg">Date, Time & Units</h2>
       <Group>
         <Row label="24-hour time" hint={now ? `It is ${formatTime(now)} where you are` : undefined}>
           <Toggle label="24-hour time" on={s.clock24} onChange={(v) => s.update({ clock24: v })} />
@@ -244,7 +241,8 @@ export function SettingsApp({ win }: { win: Win }) {
 
   return (
     <div className="flex h-full">
-      <aside className="os-scroll w-52 shrink-0 border-r border-line bg-sidebar p-2.5 max-sm:hidden">
+      <aside className="os-scroll floating w-52 shrink-0 p-2 max-sm:hidden">
+        <div data-titlebar className="-mx-2 -mt-2 h-11 max-md:hidden" />
         <div className="mb-3 flex items-center gap-2.5 rounded-lg p-2">
           <div className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-[#5b5bd6] to-[#2b1d5c] text-[13px] font-bold text-white">{profile.initials}</div>
           <div className="min-w-0">
@@ -257,7 +255,7 @@ export function SettingsApp({ win }: { win: Win }) {
             <button
               key={p.id}
               onClick={() => setPane(p.id)}
-              className={`mb-px flex w-full items-center gap-2 rounded-md px-2 py-[5px] text-left text-[13px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-fg hover:bg-hover"}`}
+              className={`mb-px flex w-full items-center gap-2 rounded-lg px-2 py-[5px] text-left text-[13px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-fg hover:bg-hover"}`}
             >
               <span className="grid size-5 place-items-center rounded-[5px] text-white" style={{ background: p.color }}>
                 {p.icon}
@@ -268,167 +266,168 @@ export function SettingsApp({ win }: { win: Win }) {
         </Search>
       </aside>
 
-      <div ref={page} className="os-scroll min-w-0 flex-1 px-7 py-6 max-sm:px-4">
-        <div className="sm:hidden">
-          <Search onPick={goTo}>
-            <div className="mb-4 flex flex-wrap gap-1">
-              {panes.map((p) => (
-                <button key={p.id} onClick={() => setPane(p.id)} className={`rounded-md px-2 py-1 text-[12px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-muted"}`}>
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </Search>
-        </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h2 data-titlebar className="flex h-13 shrink-0 items-center px-7 text-[17px] font-bold text-fg max-sm:px-4">
+          {panes.find((p) => p.id === pane)!.label}
+        </h2>
+        <div ref={page} className="os-scroll min-h-0 flex-1 px-7 pt-1 pb-6 max-sm:px-4">
+          <div className="sm:hidden">
+            <Search onPick={goTo}>
+              <div className="mb-4 flex flex-wrap gap-1">
+                {panes.map((p) => (
+                  <button key={p.id} onClick={() => setPane(p.id)} className={`rounded-md px-2 py-1 text-[12px] ${pane === p.id ? "bg-accent text-accent-ink" : "text-muted"}`}>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </Search>
+          </div>
 
-        {pane === "appearance" && (
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold text-fg">Appearance</h2>
-            <Group>
-              <div data-setting="Appearance" className="px-4 py-4">
-                <div className="mb-3 text-[13px] text-fg">Appearance</div>
-                <div className="flex gap-4">
-                  {(["light", "dark", "auto"] as ThemePref[]).map((t) => (
-                    <button key={t} onClick={() => s.update({ theme: t })} className="group flex flex-col items-center gap-1.5">
-                      <span
-                        className={`relative block h-[60px] w-[88px] overflow-hidden rounded-lg border-[3px] transition ${s.theme === t ? "border-accent" : "border-transparent group-hover:border-line-strong"}`}
-                        style={{
-                          background:
-                            t === "light" ? "linear-gradient(135deg,#dbeafe,#f5f5f7)" : t === "dark" ? "linear-gradient(135deg,#1e293b,#0b0b0d)" : "linear-gradient(90deg,#dbeafe 0 50%,#0f172a 50% 100%)",
-                        }}
-                      >
-                        <span className={`absolute top-2 left-2 h-[34px] w-[54px] rounded-[5px] shadow ${t === "dark" ? "bg-[#2c2c2e]" : "bg-white"}`}>
-                          <span className="absolute top-1.5 left-1.5 flex gap-0.5">
-                            <i className="size-1.5 rounded-full bg-[#ff5f57]" />
-                            <i className="size-1.5 rounded-full bg-[#febc2e]" />
-                            <i className="size-1.5 rounded-full bg-[#28c840]" />
+          {pane === "appearance" && (
+            <div className="space-y-6">
+              <Group>
+                <div data-setting="Appearance" className="px-4 py-4">
+                  <div className="mb-3 text-[13px] text-fg">Appearance</div>
+                  <div className="flex gap-4">
+                    {(["light", "dark", "auto"] as ThemePref[]).map((t) => (
+                      <button key={t} onClick={() => s.update({ theme: t })} className="group flex flex-col items-center gap-1.5">
+                        <span
+                          className={`relative block h-[60px] w-[88px] overflow-hidden rounded-lg border-[3px] transition ${s.theme === t ? "border-accent" : "border-transparent group-hover:border-line-strong"}`}
+                          style={{
+                            background:
+                              t === "light" ? "linear-gradient(135deg,#dbeafe,#f5f5f7)" : t === "dark" ? "linear-gradient(135deg,#1e293b,#0b0b0d)" : "linear-gradient(90deg,#dbeafe 0 50%,#0f172a 50% 100%)",
+                          }}
+                        >
+                          <span className={`absolute top-2 left-2 h-[34px] w-[54px] rounded-[5px] shadow ${t === "dark" ? "bg-[#2c2c2e]" : "bg-white"}`}>
+                            <span className="absolute top-1.5 left-1.5 flex gap-0.5">
+                              <i className="size-1.5 rounded-full bg-[#ff5f57]" />
+                              <i className="size-1.5 rounded-full bg-[#febc2e]" />
+                              <i className="size-1.5 rounded-full bg-[#28c840]" />
+                            </span>
+                            <span className="absolute bottom-1.5 left-1.5 h-1.5 w-6 rounded-full" style={{ background: s.accent }} />
                           </span>
-                          <span className="absolute bottom-1.5 left-1.5 h-1.5 w-6 rounded-full" style={{ background: s.accent }} />
                         </span>
-                      </span>
-                      <span className={`text-[12px] capitalize ${s.theme === t ? "font-semibold text-fg" : "text-muted"}`}>{t}</span>
-                    </button>
-                  ))}
+                        <span className={`text-[12px] capitalize ${s.theme === t ? "font-semibold text-fg" : "text-muted"}`}>{t}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <div data-setting="Accent colour" className="px-4 py-4">
-                <div className="mb-3 text-[13px] text-fg">Accent colour</div>
-                <div className="flex flex-wrap gap-2.5">
-                  {accents.map((a) => (
-                    <button
-                      key={a.value}
-                      title={a.name}
-                      aria-label={`Accent ${a.name}`}
-                      onClick={() => s.update({ accent: a.value })}
-                      className="grid size-6 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.15)]"
-                      style={{ background: a.value }}
-                    >
-                      {s.accent === a.value && <span className="size-2 rounded-full bg-white" />}
-                    </button>
-                  ))}
+                <div data-setting="Accent colour" className="px-4 py-4">
+                  <div className="mb-3 text-[13px] text-fg">Accent colour</div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {accents.map((a) => (
+                      <button
+                        key={a.value}
+                        title={a.name}
+                        aria-label={`Accent ${a.name}`}
+                        onClick={() => s.update({ accent: a.value })}
+                        className="grid size-6 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.15)]"
+                        style={{ background: a.value }}
+                      >
+                        {s.accent === a.value && <span className="size-2 rounded-full bg-white" />}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+              </Group>
+              <p className="text-[12px] leading-relaxed text-muted">
+                Design rule: the shell stays restrained: app icons, case-study colours and primary actions keep their contrast. Every choice is saved on this device.
+              </p>
+            </div>
+          )}
+
+          {pane === "wallpaper" && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                {wallpapers.map((w) => (
+                  <button key={w.id} onClick={() => s.update({ wallpaper: w.id })} className="group text-left">
+                    <span className={`relative block aspect-[16/10] overflow-hidden rounded-xl border-[3px] transition ${s.wallpaper === w.id ? "border-accent" : "border-transparent group-hover:border-line-strong"}`}>
+                      <span className={`wp wp-thumb wp-${w.id}`} />
+                    </span>
+                    <span className="mt-1.5 block text-[12.5px] font-medium text-fg">{w.name}</span>
+                    <span className="block text-[11px] text-muted">{w.note}</span>
+                  </button>
+                ))}
               </div>
-            </Group>
-            <p className="text-[12px] leading-relaxed text-muted">
-              Design rule: the shell stays restrained: app icons, case-study colours and primary actions keep their contrast. Every choice is saved on this device.
-            </p>
-          </div>
-        )}
-
-        {pane === "wallpaper" && (
-          <div className="space-y-5">
-            <h2 className="text-xl font-bold text-fg">Wallpaper</h2>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {wallpapers.map((w) => (
-                <button key={w.id} onClick={() => s.update({ wallpaper: w.id })} className="group text-left">
-                  <span className={`relative block aspect-[16/10] overflow-hidden rounded-xl border-[3px] transition ${s.wallpaper === w.id ? "border-accent" : "border-transparent group-hover:border-line-strong"}`}>
-                    <span className={`wp wp-thumb wp-${w.id}`} />
-                  </span>
-                  <span className="mt-1.5 block text-[12.5px] font-medium text-fg">{w.name}</span>
-                  <span className="block text-[11px] text-muted">{w.note}</span>
-                </button>
-              ))}
             </div>
-          </div>
-        )}
+          )}
 
-        {pane === "desktop" && (
-          <div className="space-y-5">
-            <h2 className="text-xl font-bold text-fg">Desktop & Dock</h2>
-            <Group>
-              <Row label="Size" hint="Dock icon size">
-                <input type="range" min={40} max={68} value={s.dockSize} onChange={(e) => s.update({ dockSize: Number(e.target.value) })} className="w-40 accent-[var(--accent)]" />
-              </Row>
-              <Row label="Magnification" hint="Icons grow as the pointer passes over them">
-                <Toggle label="Magnification" on={s.magnify} onChange={(v) => s.update({ magnify: v })} />
-              </Row>
-              <Row label="Automatically hide the Dock" hint="Move the pointer to the bottom of the screen to see it">
-                <Toggle label="Automatically hide the Dock" on={s.dockAutoHide} onChange={(v) => s.update({ dockAutoHide: v })} />
-              </Row>
-              <Row label="Minimize windows using" hint="Hold Shift while minimizing for slow motion">
-                <Segmented
-                  size="sm"
-                  value={s.minimizeEffect}
-                  options={[
-                    { value: "genie", label: "Genie Effect" },
-                    { value: "scale", label: "Scale Effect" },
-                  ]}
-                  onChange={(v) => s.update({ minimizeEffect: v })}
-                />
-              </Row>
-            </Group>
-            <Group>
-              <Row label="Play intro on every visit" hint="Boot screen, then the lock screen">
-                <Toggle label="Play intro" on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
-              </Row>
-              <Row label="Desktop icons" hint="Put the icons back in their columns">
-                <button onClick={() => s.update({ iconPositions: {} })} className="rounded-md border border-line-strong px-2.5 py-1 text-[12px] text-fg hover:bg-hover">
-                  Clean Up
-                </button>
-              </Row>
-            </Group>
-            <Group>
-              <Row label="Replay intro" hint="Watch the boot sequence again">
-                <button onClick={() => useOS.getState().replayIntro()} className="rounded-md border border-line-strong px-2.5 py-1 text-[12px] text-fg hover:bg-hover">
-                  Replay
-                </button>
-              </Row>
-              <Row label="Reset all settings" hint="Theme, wallpaper, dock, drafts and sent items">
-                <button onClick={() => s.reset()} className="rounded-md border border-[#ff453a]/40 px-2.5 py-1 text-[12px] text-[#ff453a] hover:bg-[#ff453a]/10">
-                  Reset
-                </button>
-              </Row>
-            </Group>
-          </div>
-        )}
-
-        {pane === "widgets" && <WidgetsPane />}
-        {pane === "accessibility" && <AccessibilityPane />}
-        {pane === "time" && <TimePane />}
-
-        {pane === "about" && (
-          <div className="space-y-5">
-            <h2 className="text-xl font-bold text-fg">About</h2>
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-line bg-win-2/60 py-8 text-center">
-              <AppIcon app="system" size={72} />
-              <div className="mt-2 text-lg font-bold text-fg">{profile.osName}</div>
-              <div className="text-[12px] text-muted">Version 26.1 (Jakarta)</div>
-            </div>
-            <Group>
-              {[
-                ["Built with", "Next.js 16 · React 19 · TypeScript"],
-                ["Styling", "Tailwind CSS 4 · Motion"],
-                ["State", "Zustand (persisted to localStorage)"],
-                ["Backend", "Route Handlers · Zod validation"],
-                ["Weather", "Open-Meteo API"],
-              ].map(([k, v]) => (
-                <Row key={k} label={k}>
-                  <span className="text-right text-[12.5px] text-muted">{v}</span>
+          {pane === "desktop" && (
+            <div className="space-y-5">
+              <Group>
+                <Row label="Size" hint="Dock icon size">
+                  <input type="range" min={40} max={68} value={s.dockSize} onChange={(e) => s.update({ dockSize: Number(e.target.value) })} className="w-40 accent-[var(--accent)]" />
                 </Row>
-              ))}
-            </Group>
-          </div>
-        )}
+                <Row label="Magnification" hint="Icons grow as the pointer passes over them">
+                  <Toggle label="Magnification" on={s.magnify} onChange={(v) => s.update({ magnify: v })} />
+                </Row>
+                <Row label="Automatically hide the Dock" hint="Move the pointer to the bottom of the screen to see it">
+                  <Toggle label="Automatically hide the Dock" on={s.dockAutoHide} onChange={(v) => s.update({ dockAutoHide: v })} />
+                </Row>
+                <Row label="Minimize windows using" hint="Hold Shift while minimizing for slow motion">
+                  <Segmented
+                    size="sm"
+                    value={s.minimizeEffect}
+                    options={[
+                      { value: "genie", label: "Genie Effect" },
+                      { value: "scale", label: "Scale Effect" },
+                    ]}
+                    onChange={(v) => s.update({ minimizeEffect: v })}
+                  />
+                </Row>
+              </Group>
+              <Group>
+                <Row label="Play intro on every visit" hint="Boot screen, then the lock screen">
+                  <Toggle label="Play intro" on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
+                </Row>
+                <Row label="Desktop icons" hint="Put the icons back in their columns">
+                  <button onClick={() => s.update({ iconPositions: {} })} className="rounded-md border border-line-strong px-2.5 py-1 text-[12px] text-fg hover:bg-hover">
+                    Clean Up
+                  </button>
+                </Row>
+              </Group>
+              <Group>
+                <Row label="Replay intro" hint="Watch the boot sequence again">
+                  <button onClick={() => useOS.getState().replayIntro()} className="rounded-md border border-line-strong px-2.5 py-1 text-[12px] text-fg hover:bg-hover">
+                    Replay
+                  </button>
+                </Row>
+                <Row label="Reset all settings" hint="Theme, wallpaper, dock, drafts and sent items">
+                  <button onClick={() => s.reset()} className="rounded-md border border-[#ff453a]/40 px-2.5 py-1 text-[12px] text-[#ff453a] hover:bg-[#ff453a]/10">
+                    Reset
+                  </button>
+                </Row>
+              </Group>
+            </div>
+          )}
+
+          {pane === "widgets" && <WidgetsPane />}
+          {pane === "accessibility" && <AccessibilityPane />}
+          {pane === "time" && <TimePane />}
+
+          {pane === "about" && (
+            <div className="space-y-5">
+              <div className="flex flex-col items-center gap-2 rounded-xl border border-line bg-win-2/60 py-8 text-center">
+                <AppIcon app="system" size={72} />
+                <div className="mt-2 text-lg font-bold text-fg">{profile.osName}</div>
+                <div className="text-[12px] text-muted">Version 26.1 (Jakarta)</div>
+              </div>
+              <Group>
+                {[
+                  ["Built with", "Next.js 16 · React 19 · TypeScript"],
+                  ["Styling", "Tailwind CSS 4 · Motion"],
+                  ["State", "Zustand (persisted to localStorage)"],
+                  ["Backend", "Route Handlers · Zod validation"],
+                  ["Weather", "Open-Meteo API"],
+                ].map(([k, v]) => (
+                  <Row key={k} label={k}>
+                    <span className="text-right text-[12.5px] text-muted">{v}</span>
+                  </Row>
+                ))}
+              </Group>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

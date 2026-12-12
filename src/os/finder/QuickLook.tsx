@@ -44,21 +44,21 @@ export function QuickLook() {
           key="quick-look"
           role="dialog"
           aria-label={`Quick Look: ${item.name}`}
-          className="fixed z-[780] flex flex-col overflow-hidden rounded-xl bg-win"
+          className="fixed z-[780] flex flex-col overflow-hidden rounded-[18px] bg-win"
           style={{ left: x, top: y, width: w, height: h, boxShadow: "var(--shadow-win)" }}
           initial={small}
           animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
           exit={{ ...small, transition: { duration: 0.2, ease: "easeIn" } }}
           transition={{ type: "spring", stiffness: 420, damping: 36, mass: 0.8 }}
         >
-          <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-titlebar px-3">
+          <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-win px-4">
             <button onClick={close} aria-label="Close Quick Look" className="grid size-[18px] shrink-0 place-items-center rounded-full bg-black/45 text-white hover:bg-black/65 dark:bg-white/30">
               <I.x size={11} strokeWidth={3} />
             </button>
             <div className="min-w-0 flex-1 truncate text-[13px] font-semibold text-fg">{item.name}</div>
             {/* Text has no app of its own: this is where it is read. */}
             {item.type !== "architecture" && item.type !== "challenges" && item.type !== "code" && (
-              <button onClick={() => openFile(item)} className="shrink-0 rounded-md border border-line-strong bg-win px-2.5 py-0.5 text-[12px] font-medium text-fg hover:bg-hover">
+              <button onClick={() => openFile(item)} className="shrink-0 capsule px-3 py-0.5 text-[12px] font-medium text-fg hover:bg-hover">
                 {item.type === "folder" ? "Open Folder" : "Open"}
               </button>
             )}

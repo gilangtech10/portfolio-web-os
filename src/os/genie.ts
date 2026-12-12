@@ -288,7 +288,7 @@ function takeOff(id: string, el: HTMLElement, p: number, slot: Rect): Flight {
     layer.style.cssText = `position:fixed;inset:0;z-index:${Z};overflow:hidden;pointer-events:none`;
 
     const shadow = document.createElement("div");
-    shadow.style.cssText = `position:absolute;left:${home.x}px;top:${home.y}px;width:${home.w}px;height:${home.h}px;border-radius:12px;box-shadow:var(--shadow-win);will-change:opacity`;
+    shadow.style.cssText = `position:absolute;left:${home.x}px;top:${home.y}px;width:${home.w}px;height:${home.h}px;border-radius:18px;box-shadow:var(--shadow-win);will-change:opacity`;
     layer.append(shadow);
     flight.shadow = shadow;
 

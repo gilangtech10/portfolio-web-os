@@ -19,7 +19,7 @@ function Toast({ n }: { n: Notice }) {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 380, transition: { duration: 0.2 } }}
       transition={{ type: "spring", stiffness: 380, damping: 32 }}
-      className="group glass pointer-events-auto relative w-[350px] cursor-pointer rounded-2xl border border-line bg-menu p-3 text-fg shadow-[0_10px_40px_rgba(0,0,0,.25)]"
+      className="group glass panel pointer-events-auto relative w-[350px] cursor-pointer rounded-[22px]! p-3.5 text-fg"
       onClick={() => {
         if (n.action) useOS.getState().open(n.action.app, n.action.payload);
         dismiss(n.id);

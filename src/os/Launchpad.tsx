@@ -19,7 +19,7 @@ export function LaunchpadGlyph() {
   const colors = ["#ff9f0a", "#30d158", "#0a84ff", "#ff375f", "#bf5af2", "#64d2ff", "#ffd60a", "#ff453a", "#5e5ce6"];
   return (
     <svg viewBox="0 0 100 100" className="block size-full" aria-hidden>
-      <rect width="100" height="100" rx="22.5" fill="url(#lp-bg)" />
+      <rect width="100" height="100" rx="25" fill="url(#lp-bg)" />
       <defs>
         <linearGradient id="lp-bg" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#5a5f6b" />

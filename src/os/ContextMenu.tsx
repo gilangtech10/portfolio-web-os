@@ -22,12 +22,12 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
     };
   }, [open, onClose]);
 
-  const height = 10 + items.reduce((sum, m) => sum + (m === "sep" ? 9 : 26), 0);
+  const height = 12 + items.reduce((sum, m) => sum + (m === "sep" ? 9 : 26), 0);
   return (
     <Drop show={open} className="absolute top-0 left-0 z-[700]">
       {at && (
         <div
-          className="glass absolute w-max min-w-56 rounded-lg border border-line bg-menu p-1 text-[13px] text-fg shadow-[0_10px_40px_rgba(0,0,0,.3)]"
+          className="glass panel absolute w-max min-w-56 p-1.5 text-[13px] text-fg"
           style={{ left: Math.min(at.x, vw - 260), top: Math.min(at.y, vh - dockSpace() - height) }}
           onPointerDown={(e) => e.stopPropagation()}
           onContextMenu={(e) => {
@@ -51,7 +51,7 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
                     m.onClick();
                   })
                 }
-                className="block w-full rounded-[5px] px-3 py-[3px] text-left hover:bg-accent hover:text-accent-ink"
+                className="block w-full rounded-lg px-3 py-[3px] text-left hover:bg-accent hover:text-accent-ink"
               >
                 {m.label}
               </button>

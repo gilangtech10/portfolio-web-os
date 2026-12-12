@@ -153,7 +153,7 @@ export function Dock({ hidden }: { hidden?: boolean }) {
           {/* The glass is separate from the icons, so it can widen without moving them. */}
           <div
             data-dock-plate
-            className="glass absolute -inset-px rounded-[22px] border border-[var(--dock-line)] bg-[var(--dock)] shadow-[0_10px_40px_rgba(0,0,0,.25),inset_0_0_0_.5px_rgba(255,255,255,.2)]"
+            className="glass absolute -inset-px rounded-[26px] border border-[var(--dock-line)] bg-[var(--dock)] shadow-[0_10px_40px_rgba(0,0,0,.22),inset_0_1px_1px_rgba(255,255,255,.35)]"
           />
           <DockItem size={dockSize} label="Launchpad" onClick={() => useLaunchpad.getState().setOpen(!useLaunchpad.getState().open)}>
             <span className="block size-full drop-shadow-[0_3px_6px_rgba(0,0,0,.25)]">

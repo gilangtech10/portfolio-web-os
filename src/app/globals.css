@@ -10,18 +10,19 @@
   --win: #ffffff;
   --win-2: #f5f5f7;
   --titlebar: rgba(246, 246, 246, 0.92);
-  --sidebar: rgba(236, 236, 238, 0.78);
+  --sidebar: #f5f5f7;
   --fg: #1d1d1f;
   --muted: #6e6e73;
   --faint: #a1a1a6;
   --line: rgba(0, 0, 0, 0.09);
   --line-strong: rgba(0, 0, 0, 0.16);
   --hover: rgba(0, 0, 0, 0.05);
-  --menubar: rgba(246, 246, 246, 0.72);
   --menubar-fg: #1d1d1f;
-  --menu: rgba(246, 246, 246, 0.94);
-  --dock: rgba(255, 255, 255, 0.34);
-  --dock-line: rgba(255, 255, 255, 0.45);
+  --menu: rgba(248, 248, 250, 0.82);
+  --glass-edge: inset 0 0 0 0.5px rgba(255, 255, 255, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+  --capsule: #ffffff;
+  --dock: rgba(255, 255, 255, 0.24);
+  --dock-line: rgba(255, 255, 255, 0.4);
   --widget: rgba(255, 255, 255, 0.62);
   --shadow-win: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 22px 70px rgba(0, 0, 0, 0.42), 0 8px 20px rgba(0, 0, 0, 0.18);
   --code-bg: #f6f8fa;
@@ -31,17 +32,18 @@
   --win: #1e1e20;
   --win-2: #2a2a2d;
   --titlebar: rgba(44, 44, 46, 0.94);
-  --sidebar: rgba(38, 38, 40, 0.8);
+  --sidebar: #29292c;
   --fg: #f5f5f7;
   --muted: #a1a1a6;
   --faint: #6e6e73;
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.16);
   --hover: rgba(255, 255, 255, 0.07);
-  --menubar: rgba(30, 30, 32, 0.55);
   --menubar-fg: #f5f5f7;
-  --menu: rgba(40, 40, 42, 0.94);
-  --dock: rgba(40, 40, 44, 0.42);
+  --menu: rgba(38, 38, 41, 0.8);
+  --glass-edge: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  --capsule: #39393d;
+  --dock: rgba(40, 40, 44, 0.34);
   --dock-line: rgba(255, 255, 255, 0.14);
   --widget: rgba(36, 36, 40, 0.58);
   --shadow-win: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 22px 70px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.35);
@@ -186,7 +188,67 @@ body {
 }
 
 .glass {
-  backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(140%) blur(24px);
+}
+
+/* Menus and panels that float over everything: light catches their edge. */
+.panel {
+  border-radius: 14px;
+  background: var(--menu);
+  box-shadow:
+    var(--glass-edge),
+    0 0 0 0.5px rgba(0, 0, 0, 0.14),
+    0 12px 44px rgba(0, 0, 0, 0.28);
+}
+
+/* A sidebar: its own sheet on top of the window. */
+.floating {
+  margin: 8px 0 8px 8px;
+  border-radius: 12px;
+  background-color: var(--sidebar);
+  box-shadow:
+    0 0 0 0.5px var(--line-strong),
+    0 2px 10px rgba(0, 0, 0, 0.07);
+}
+
+/* A rounded group of toolbar buttons, or a search field. */
+.capsule {
+  border-radius: 999px;
+  background: var(--capsule);
+  box-shadow:
+    0 0 0 0.5px var(--line-strong),
+    0 1px 5px rgba(0, 0, 0, 0.08);
+}
+
+/* ───────────── Menu bar ─────────────
+   No bar at all, only text on the wallpaper: white on most, black on the bright ones (data-tone).
+   A soft shade at the top keeps it readable. Nothing is blurred, so it costs nothing. */
+.menubar {
+  --menubar-fg: #ffffff;
+  --menubar-chip: #1d1d1f;
+  --menubar-open: rgba(255, 255, 255, 0.24);
+  color: var(--menubar-fg);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+}
+.menubar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -20px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, 0.36), transparent);
+}
+.menubar[data-tone="light"] {
+  --menubar-fg: #1d1d1f;
+  --menubar-chip: #ffffff;
+  --menubar-open: rgba(0, 0, 0, 0.1);
+  text-shadow: none;
+}
+.menubar[data-tone="light"]::before {
+  background: linear-gradient(rgba(255, 255, 255, 0.5), transparent);
+}
+.menubar .panel {
+  text-shadow: none;
 }
 
 /* ───────────── Desktop widgets ─────────────
@@ -219,7 +281,7 @@ body {
 
   position: relative;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 24px;
   color: var(--w-fg);
   background: var(--w-bg);
   border: 1px solid var(--w-border);
@@ -505,16 +567,12 @@ body {
 /* System Settings → Accessibility → Reduce transparency: solid surfaces, nothing blurred. */
 [data-less-transparency] {
   --titlebar: #f6f6f6;
-  --sidebar: #ececee;
-  --menubar: #f0f0f2;
   --menu: #f6f6f6;
   --dock: #d9d9de;
   --dock-line: rgba(0, 0, 0, 0.12);
 }
 [data-less-transparency][data-theme="dark"] {
   --titlebar: #2c2c2e;
-  --sidebar: #262628;
-  --menubar: #1e1e20;
   --menu: #28282a;
   --dock: #37373b;
   --dock-line: rgba(255, 255, 255, 0.14);

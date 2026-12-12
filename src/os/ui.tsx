@@ -36,8 +36,9 @@ export function confirmPick(item: HTMLElement, then: () => void) {
   item.animate([{ ...off, offset: 0, easing: "steps(1)" }, { ...on, offset: 0.5 }, { ...on, offset: 1 }], { duration: 130 }).onfinish = then;
 }
 
+/** Floats inside the window, a little away from its edge. */
 export function Sidebar({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <aside className={`os-scroll flex w-52 shrink-0 flex-col gap-4 border-r border-line bg-sidebar px-2.5 py-3 ${className}`}>{children}</aside>;
+  return <aside className={`os-scroll floating flex w-52 shrink-0 flex-col gap-4 px-2 py-3 ${className}`}>{children}</aside>;
 }
 
 export function SidebarSection({ title, children }: { title?: string; children: ReactNode }) {
@@ -53,7 +54,7 @@ export function SidebarItem({ active, onClick, icon, label, count }: { active?: 
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-md px-2 py-[5px] text-left text-[13px] transition ${active ? "bg-black/[.08] font-medium text-fg dark:bg-white/[.1]" : "text-fg/85 hover:bg-hover"}`}
+      className={`flex items-center gap-2 rounded-lg px-2 py-[5px] text-left text-[13px] transition ${active ? "bg-black/[.08] font-medium text-fg dark:bg-white/[.1]" : "text-fg/85 hover:bg-hover"}`}
     >
       {icon && <span className={active ? "text-accent" : "text-accent/90"}>{icon}</span>}
       <span className="flex-1 truncate">{label}</span>
@@ -64,14 +65,14 @@ export function SidebarItem({ active, onClick, icon, label, count }: { active?: 
 
 export function Segmented<T extends string>({ value, options, onChange, size = "md" }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; size?: "sm" | "md" }) {
   return (
-    <div className="inline-flex rounded-lg bg-black/[.06] p-0.5 dark:bg-white/[.08]" role="tablist">
+    <div className="inline-flex rounded-full bg-black/[.06] p-0.5 dark:bg-white/[.08]" role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded-md font-medium whitespace-nowrap transition ${size === "sm" ? "px-2 py-0.5 text-[12px]" : "px-3 py-1 text-[13px]"} ${
+          className={`rounded-full font-medium whitespace-nowrap transition ${size === "sm" ? "px-2 py-0.5 text-[12px]" : "px-3 py-1 text-[13px]"} ${
             value === o.value ? "bg-win text-fg shadow-[0_1px_2px_rgba(0,0,0,.15),0_0_0_.5px_rgba(0,0,0,.06)]" : "text-muted hover:text-fg"
           }`}
         >
@@ -89,7 +90,7 @@ export function Btn({ children, onClick, variant = "default", className = "", ty
     ghost: "text-fg hover:bg-hover",
   }[variant];
   return (
-    <button type={type} onClick={onClick} className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition ${styles} ${className}`}>
+    <button type={type} onClick={onClick} className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${styles} ${className}`}>
       {children}
     </button>
   );

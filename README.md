@@ -56,6 +56,8 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 
 **Wallpapers** (`src/wallpapers/`): pictures are AVIF in three sizes (desktop, phone, picker) and referenced from `globals.css`, so a visitor downloads only the one in use, about 50 KB. The service worker saves the rest later for offline use. To add one: three files, its rules in `globals.css` and an entry in `wallpapers` (`os/store.ts`), with `tone` saying whether it is bright. The six pictures come from 4kwallpapers.com and their licence is not confirmed.
 
+**Surfaces** (`globals.css`): the menu bar is only text on the wallpaper (`.menubar`, white or black by the wallpaper's `tone`). `.panel` with `.glass` is for menus and whatever else floats over everything, `.floating` for sidebars, `.capsule` for groups of toolbar buttons and search fields. Blur is kept to a few small surfaces, because it is the most expensive thing on the screen.
+
 **Animation rules**: animate `transform` and `opacity` only, never `width`, `left` or `top`. The Dock (`os/useMagnify.ts`) and window dragging (`os/Window.tsx`) follow this. Avoid animations that never end on the desktop: each frame redraws the blurred glass around them. Write `backdrop-filter` without the `-webkit-` line: the CSS compiler adds that itself, and given both it drops the standard one, which turns the glass off in Chrome.
 
 **Standalone pages**: `/work`, `/work/[slug]`, `/journal`, `/journal/[slug]`, `/resume` (open `/resume#print` to save as PDF), `/about`, `/contact`, custom 404.
