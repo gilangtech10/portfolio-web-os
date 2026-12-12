@@ -38,7 +38,7 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 - Windows: drag, resize from 8 edges, minimise to the Dock with the Genie or Scale effect (hold Shift for slow motion), open from the icon that was double-clicked, zoom, focus/z-order, arrow keys move the focused title bar
 - Mission Control (Ctrl ↑) and Show Desktop, in the Window menu
 - Dock: magnification, tooltips, running indicators, launch bounce, live pictures of minimised windows, running apps that aren't pinned; icons glide aside when something is added
-- Widgets (≥ 1180px): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
+- Widgets (≥ 1180px; each can be switched off in System Settings or with a right click): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
 - Spotlight (⌘K / Ctrl K), notifications
 
 **Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Browser (tabs, address bar, web search; every external link opens here) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (appearance, accent, wallpaper, Dock, widgets).

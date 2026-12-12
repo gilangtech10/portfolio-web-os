@@ -1,13 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { bookings, contributionLevels, github, nowPlaying, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
-import { useNow, useWeather } from "./hooks";
+import { useNow, useViewport, useWeather } from "./hooks";
+import { placeWidgets, tidy, widgetList, type WidgetId } from "./widgetLayout";
+import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { Avatar } from "./ui";
 import { openProject } from "./apps/ProjectsApp";
 import { openUrl } from "./apps/browser/store";
@@ -83,7 +85,6 @@ function Widget({
   delay = 0,
   onOpen,
   surface,
-  className = "",
 }: {
   children: ReactNode;
   label: string;
@@ -92,7 +93,6 @@ function Widget({
   onOpen?: () => void;
   /** Background painted under the content; fades away when widgets are dimmed. */
   surface?: string;
-  className?: string;
 }) {
   return (
     <motion.div
@@ -113,7 +113,7 @@ function Widget({
             }
           : undefined
       }
-      className={`widget h-[164px] outline-none focus-visible:ring-2 focus-visible:ring-accent ${size === "medium" ? "col-span-2" : ""} ${surface ? "w-has-surface" : ""} ${onOpen ? "cursor-pointer" : ""} ${className}`}
+      className={`widget h-[164px] outline-none focus-visible:ring-2 focus-visible:ring-accent ${size === "medium" ? "col-span-2" : ""} ${surface ? "w-has-surface" : ""} ${onOpen ? "cursor-pointer" : ""}`}
     >
       {surface && <div className="w-surface" style={{ background: surface }} />}
       <div className="relative h-full p-3.5">{children}</div>
@@ -289,10 +289,10 @@ function WeatherWidget() {
 
 /* ───────────────────────── Calendar / availability · small ───────────────────────── */
 
-function CalendarWidget({ className }: { className?: string }) {
+function CalendarWidget() {
   const os = useOS.getState();
   const avail = useAvailability();
-  if (!avail) return <Widget label="Calendar" delay={0.2} className={className}>{null}</Widget>;
+  if (!avail) return <Widget label="Calendar" delay={0.2}>{null}</Widget>;
 
   const { today: t, next } = avail;
   const first = new Date(Date.UTC(t.y, t.mo, 1)).getUTCDay();
@@ -307,7 +307,6 @@ function CalendarWidget({ className }: { className?: string }) {
       label={`Availability calendar. ${next?.today ? "Open for work today" : `Next opening ${nextLabel}`}. Click to open Calendar.`}
       delay={0.2}
       onOpen={() => os.open("calendar")}
-      className={className}
     >
       <div className="flex items-baseline justify-between">
         <span className="text-[10.5px] font-bold tracking-[0.02em] text-(--w-red) uppercase">{month}</span>
@@ -352,13 +351,13 @@ function CalendarWidget({ className }: { className?: string }) {
 
 /* ───────────────────────── Now playing · small ───────────────────────── */
 
-function NowPlayingWidget({ className }: { className?: string }) {
+function NowPlayingWidget() {
   const now = useNow(1000);
   const { title, artist, durationSec: dur, art } = nowPlaying;
   const elapsed = now ? Math.floor(now.getTime() / 1000) % dur : 0;
   const mmss = (v: number) => `${Math.floor(v / 60)}:${pad(v % 60)}`;
   return (
-    <Widget label={`Now playing: ${title} by ${artist}`} delay={0.25} onOpen={() => useOS.getState().open("music")} className={className}>
+    <Widget label={`Now playing: ${title} by ${artist}`} delay={0.25} onOpen={() => useOS.getState().open("music")}>
       <div className="flex items-start justify-between">
         <div
           className="w-media relative size-[66px] overflow-hidden rounded-[11px] shadow-[0_6px_16px_rgba(0,0,0,.25)]"
@@ -415,7 +414,7 @@ function useContributions() {
   return data;
 }
 
-function ContributionsWidget({ className }: { className?: string }) {
+function ContributionsWidget() {
   const c = useContributions();
   const asOf = new Date(`${c.asOf}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const period = c.source === "live" ? "past year" : c.asOf.slice(0, 4);
@@ -425,7 +424,6 @@ function ContributionsWidget({ className }: { className?: string }) {
       label={`GitHub contributions: ${c.total.toLocaleString("en-US")} in the ${c.source === "live" ? "past year" : `year ${period}`}. Opens GitHub.`}
       delay={0.3}
       onOpen={() => openUrl(github.url, "GitHub")}
-      className={className}
     >
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[13px] font-bold">
@@ -458,7 +456,7 @@ function ContributionsWidget({ className }: { className?: string }) {
 
 /* ───────────────────────── Featured work · medium ───────────────────────── */
 
-function FeaturedWidget({ className }: { className?: string }) {
+function FeaturedWidget() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const p = projects[i];
@@ -471,7 +469,7 @@ function FeaturedWidget({ className }: { className?: string }) {
 
   const metric = p.metrics[0];
   return (
-    <Widget size="medium" label={`Featured work: ${p.name}. ${p.tagline}`} delay={0.35} onOpen={() => openProject(p.slug)} surface={p.theme.bg} className={className}>
+    <Widget size="medium" label={`Featured work: ${p.name}. ${p.tagline}`} delay={0.35} onOpen={() => openProject(p.slug)} surface={p.theme.bg}>
       <div className="absolute inset-0 overflow-hidden rounded-[21px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <div className="absolute top-3.5 left-4 flex gap-[5px]" aria-hidden>
           {projects.map((x, n) => (
@@ -524,40 +522,81 @@ function FeaturedWidget({ className }: { className?: string }) {
 
 /* ───────────────────────── Column ───────────────────────── */
 
-// Rows are 164px + 12px gap below a 46px top offset; lower-priority rows drop out on short screens.
-const HIDE_ROW3 = "[@media(max-height:577px)]:hidden";
-const HIDE_ROW4 = "[@media(max-height:753px)]:hidden";
-const HIDE_ROW5 = "[@media(max-height:929px)]:hidden";
+const widgets: Record<WidgetId, () => ReactNode> = {
+  profile: ProfileWidget,
+  clock: ClockWidget,
+  weather: WeatherWidget,
+  calendar: CalendarWidget,
+  music: NowPlayingWidget,
+  contributions: ContributionsWidget,
+  featured: FeaturedWidget,
+};
 
 export function Widgets() {
   const wallpaper = useSettings((s) => s.wallpaper);
-  const dim = useOS((s) => s.focusedId !== null);
+  const hidden = useSettings((s) => s.hiddenWidgets);
+  const dims = useSettings((s) => s.dimWidgets);
+  const active = useOS((s) => s.focusedId !== null);
+  const { vh } = useViewport();
+  const [menu, setMenu] = useState<{ x: number; y: number; id: WidgetId } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const tone = wallpapers.find((w) => w.id === wallpaper)?.tone ?? "dark";
+  const { shown } = placeWidgets(hidden, vh);
+  const { update } = useSettings.getState();
+
+  const items: MenuItem[] = menu
+    ? [
+        { label: `Remove “${widgetList.find((w) => w.id === menu.id)!.name}”`, onClick: () => update({ hiddenWidgets: [...hidden, menu.id] }) },
+        "sep",
+        { label: "Edit Widgets…", onClick: () => useOS.getState().open("settings", "widgets") },
+      ]
+    : [];
+
   return (
-    <div className="widgets pointer-events-auto absolute top-[46px] right-5 grid w-[340px] grid-cols-2 gap-3" data-tone={tone} data-dim={dim ? "" : undefined}>
-      <ProfileWidget />
-      <ClockWidget />
-      <WeatherWidget />
-      <CalendarWidget className={HIDE_ROW3} />
-      <NowPlayingWidget className={HIDE_ROW3} />
-      <ContributionsWidget className={HIDE_ROW4} />
-      <FeaturedWidget className={HIDE_ROW5} />
-    </div>
+    <>
+      <div className="widgets pointer-events-none absolute top-[46px] right-5 grid w-[340px] grid-cols-2 gap-3" data-tone={tone} data-dim={dims && active ? "" : undefined}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {shown.map((id) => {
+            const Content = widgets[id];
+            return (
+              <motion.div
+                key={id}
+                // Glides to its new place when another widget comes or goes, and only then.
+                layout="position"
+                layoutDependency={shown.join()}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.18 } }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                className={`pointer-events-auto ${widgetList.find((w) => w.id === id)!.size === "medium" ? "col-span-2" : ""}`}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setMenu({ x: e.clientX, y: e.clientY, id });
+                }}
+              >
+                <Content />
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </div>
+      <ContextMenu at={menu} items={items} onClose={closeMenu} />
+    </>
   );
 }
+
+const TODAY: WidgetId[] = ["clock", "weather", "featured", "calendar", "music", "contributions"];
 
 /** The phone's Today page: the same widgets, full width, in one scrolling column. */
 export function TodayWidgets() {
   const wallpaper = useSettings((s) => s.wallpaper);
+  const hidden = useSettings((s) => s.hiddenWidgets);
   const tone = wallpapers.find((w) => w.id === wallpaper)?.tone ?? "dark";
   return (
-    <div className="widgets grid grid-cols-2 gap-3" data-tone={tone}>
-      <ClockWidget />
-      <WeatherWidget />
-      <FeaturedWidget />
-      <CalendarWidget />
-      <NowPlayingWidget />
-      <ContributionsWidget />
+    <div className="widgets grid grid-flow-dense grid-cols-2 gap-3" data-tone={tone}>
+      {tidy(TODAY.filter((id) => !hidden.includes(id))).map((id) => {
+        const Content = widgets[id];
+        return <Content key={id} />;
+      })}
     </div>
   );
 }
