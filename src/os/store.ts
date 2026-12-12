@@ -179,11 +179,17 @@ export const useOS = create<OSState>()((set, get) => ({
 /* ───────────────────────── Persisted settings ───────────────────────── */
 
 export type ThemePref = "light" | "dark" | "auto";
-export type WallpaperId = "architecture" | "sonoma" | "aurora" | "contour" | "graphite" | "daylight";
+export type WallpaperId = "hills" | "sunrise" | "shoreline" | "dusk" | "fold" | "ribbon" | "architecture" | "sonoma" | "aurora" | "contour" | "graphite" | "daylight";
 
 /** `tone` = overall brightness of the wallpaper, so desktop widgets can keep their contrast on it. */
 export const wallpapers: { id: WallpaperId; name: string; note: string; tone: "light" | "dark" }[] = [
-  { id: "architecture", name: "Architecture", note: "Default · light through glass", tone: "dark" },
+  { id: "hills", name: "Hills", note: "Default · green hills by the sea", tone: "dark" },
+  { id: "sunrise", name: "Sunrise", note: "A lighthouse in the valley", tone: "dark" },
+  { id: "shoreline", name: "Shoreline", note: "Glowing waves at night", tone: "dark" },
+  { id: "dusk", name: "Dusk", note: "Dark violet curves", tone: "dark" },
+  { id: "fold", name: "Fold", note: "Blue light on black", tone: "dark" },
+  { id: "ribbon", name: "Ribbon", note: "White fabric", tone: "light" },
+  { id: "architecture", name: "Architecture", note: "Light through glass", tone: "dark" },
   { id: "sonoma", name: "Sonoma", note: "Warm gradient hills", tone: "light" },
   { id: "aurora", name: "Aurora", note: "Night sky glow", tone: "dark" },
   { id: "contour", name: "Contour", note: "Topographic lines", tone: "dark" },
@@ -262,7 +268,7 @@ interface SettingsState {
 const defaults = {
   theme: "light" as ThemePref,
   accent: "#0a84ff",
-  wallpaper: "architecture" as WallpaperId,
+  wallpaper: "hills" as WallpaperId,
   dockSize: 52,
   magnify: true,
   dockAutoHide: false,
@@ -292,9 +298,15 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "gilang-os-settings",
-      version: 2,
-      // 2: the desktop icons moved to the right and are files now, so places saved for the old ones mean nothing.
-      migrate: (old) => ({ ...(old as SettingsState), iconPositions: {} }),
+      version: 3,
+      migrate: (old, version) => {
+        const s = old as SettingsState;
+        // 2: the desktop icons moved to the right and are files now, so places saved for the old ones mean nothing.
+        if (version < 2) s.iconPositions = {};
+        // 3: Hills took over from Architecture as the default, which is saved along with any other setting.
+        if (version < 3 && s.wallpaper === "architecture") s.wallpaper = "hills";
+        return s;
+      },
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
     },

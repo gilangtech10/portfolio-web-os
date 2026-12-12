@@ -123,7 +123,7 @@ export function ControlCenter() {
                 aria-pressed={s.wallpaper === w.id}
                 className={`relative aspect-[3/4] overflow-hidden rounded-lg ${s.wallpaper === w.id ? "ring-2 ring-white" : ""}`}
               >
-                <span className={`wp wp-${w.id}`} />
+                <span className={`wp wp-thumb wp-${w.id}`} />
               </button>
             ))}
           </div>

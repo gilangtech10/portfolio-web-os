@@ -194,7 +194,7 @@ body {
    light/dark theme, bright/dark wallpaper (data-tone) and the dimmed state (data-dim) that
    macOS uses while an app window has focus. */
 .widget {
-  --w-bg: rgba(255, 255, 255, 0.58);
+  --w-bg: rgba(255, 255, 255, 0.68);
   --w-border: rgba(255, 255, 255, 0.42);
   --w-hi: rgba(255, 255, 255, 0.8);
   --w-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
@@ -309,6 +309,8 @@ body {
   --w-heat-2: rgba(255, 255, 255, 0.46);
   --w-heat-3: rgba(255, 255, 255, 0.66);
   --w-heat-4: rgba(255, 255, 255, 0.9);
+  /* Less colour and a little darker, or a bright wallpaper glows through. */
+  backdrop-filter: blur(34px) saturate(115%) brightness(0.82);
 }
 .widgets[data-dim][data-tone="light"] .widget:not(:hover):not(:focus-within) {
   --w-bg: rgba(255, 255, 255, 0.26);
@@ -326,6 +328,7 @@ body {
   --w-heat-2: rgba(0, 0, 0, 0.34);
   --w-heat-3: rgba(0, 0, 0, 0.52);
   --w-heat-4: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(34px) saturate(115%);
 }
 .widgets[data-dim] .widget:not(:hover):not(:focus-within) .w-surface {
   opacity: 0;
@@ -345,7 +348,7 @@ body {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* ───────────── Wallpapers (pure CSS, no image downloads) ───────────── */
+/* ───────────── Wallpapers: drawn in CSS ───────────── */
 .wp {
   position: absolute;
   inset: 0;
@@ -398,6 +401,67 @@ body {
     radial-gradient(60% 60% at 85% 30%, #bfdbfe 0%, transparent 60%),
     radial-gradient(70% 60% at 50% 100%, #fbcfe8 0%, transparent 65%),
     linear-gradient(160deg, #e0f2fe 0%, #ede9fe 55%, #fce7f3 100%);
+}
+
+/* ───────────── Wallpapers: pictures ─────────────
+   Made from docs/wallpaper: 2560×1600, 1080×2340 for phones and 360×225 for the pickers (wp-thumb).
+   Only the one in use is downloaded. The colour shows until it is there. */
+.wp-hills {
+  background: #1f7fe0 url("../wallpapers/hills.avif") center / cover;
+}
+.wp-sunrise {
+  background: #ff7a88 url("../wallpapers/sunrise.avif") center / cover;
+}
+.wp-shoreline {
+  background: #02061c url("../wallpapers/shoreline.avif") center / cover;
+}
+.wp-dusk {
+  background: #1c1a26 url("../wallpapers/dusk.avif") center / cover;
+}
+.wp-fold {
+  background: #010718 url("../wallpapers/fold.avif") center / cover;
+}
+.wp-ribbon {
+  background: #cfcfcf url("../wallpapers/ribbon.avif") center / cover;
+}
+/* On phones the names under the icons are white, so the bright ones get a shade over them. */
+@media (max-width: 767px) {
+  .wp-hills {
+    background-image: url("../wallpapers/hills-phone.avif");
+  }
+  .wp-sunrise {
+    background-image: linear-gradient(rgba(40, 10, 40, 0.42), rgba(40, 10, 40, 0.42)), url("../wallpapers/sunrise-phone.avif");
+  }
+  .wp-shoreline {
+    background-image: url("../wallpapers/shoreline-phone.avif");
+  }
+  .wp-dusk {
+    background-image: url("../wallpapers/dusk-phone.avif");
+  }
+  .wp-fold {
+    background-image: url("../wallpapers/fold-phone.avif");
+  }
+  .wp-ribbon {
+    background-image: linear-gradient(rgba(20, 22, 28, 0.5), rgba(20, 22, 28, 0.5)), url("../wallpapers/ribbon-phone.avif");
+  }
+}
+.wp-thumb.wp-hills {
+  background-image: url("../wallpapers/hills-thumb.avif");
+}
+.wp-thumb.wp-sunrise {
+  background-image: url("../wallpapers/sunrise-thumb.avif");
+}
+.wp-thumb.wp-shoreline {
+  background-image: url("../wallpapers/shoreline-thumb.avif");
+}
+.wp-thumb.wp-dusk {
+  background-image: url("../wallpapers/dusk-thumb.avif");
+}
+.wp-thumb.wp-fold {
+  background-image: url("../wallpapers/fold-thumb.avif");
+}
+.wp-thumb.wp-ribbon {
+  background-image: url("../wallpapers/ribbon-thumb.avif");
 }
 
 /* Boot screen backdrop */
