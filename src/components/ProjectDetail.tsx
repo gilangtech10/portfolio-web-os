@@ -5,7 +5,7 @@ import { ProjectCover } from "./ProjectCover";
 import { CodeBlock, Kicker } from "./Rich";
 import { I } from "@/os/icons";
 
-export function ProjectDetail({ project, footer, compact = false }: { project: Project; footer?: ReactNode; compact?: boolean }) {
+export function ProjectDetail({ project, action, footer, compact = false }: { project: Project; action?: ReactNode; footer?: ReactNode; compact?: boolean }) {
   const index = projects.findIndex((p) => p.slug === project.slug) + 1;
   return (
     <article className={`mx-auto w-full ${compact ? "max-w-3xl px-6 py-8" : "max-w-4xl px-6 py-14"}`}>
@@ -16,6 +16,7 @@ export function ProjectDetail({ project, footer, compact = false }: { project: P
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{project.summary}</p>
 
       <div className="mt-6 flex flex-wrap gap-2">
+        {action}
         {project.links.live && (
           <a href={project.links.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">
             <I.globe size={15} /> {project.links.liveLabel ?? "Live site"}

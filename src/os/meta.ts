@@ -8,6 +8,7 @@ export type AppId =
   | "mail"
   | "browser"
   | "terminal"
+  | "crypto"
   | "sketch"
   | "settings"
   | "calculator"
@@ -49,6 +50,7 @@ export const appMeta: Record<AppId, AppMeta> = {
   browser: { title: "Browser", w: 1100, h: 740, minW: 480, minH: 380, hint: "Browse the web, with tabs & search" },
   sketch: { title: "Sketch", w: 1080, h: 720, minW: 560, minH: 420, hint: "Whiteboard for diagrams & notes" },
   terminal: { title: "Terminal", w: 720, h: 460, minW: 420, minH: 260, hint: "Type help to start" },
+  crypto: { title: "Cryptography", w: 900, h: 680, minW: 640, minH: 440, unified: true, hint: "Encrypt a message, step by step" },
   settings: { title: "System Settings", w: 820, h: 600, minW: 660, minH: 420, unified: true, hint: "Appearance, wallpaper & dock" },
   calculator: { title: "Calculator", w: 300, h: 540, minW: 300, minH: 540, resizable: false, hint: "Quick sums" },
   clock: { title: "Clock", w: 440, h: 560, minW: 360, minH: 460, hint: "World clock, stopwatch & timer" },
@@ -79,6 +81,7 @@ export const launcherApps: AppId[] = [
   "browser",
   "sketch",
   "terminal",
+  "crypto",
   "settings",
   "calculator",
   "clock",

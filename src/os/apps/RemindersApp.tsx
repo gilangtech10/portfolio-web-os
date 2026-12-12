@@ -25,6 +25,7 @@ interface Suggestion {
 const SUGGESTED: Suggestion[] = [
   { id: "work", title: "Browse the selected work", note: `Projects · ${projects.length} case studies`, color: "#0a84ff", go: () => useOS.getState().open("projects"), doneWhen: ["projects", "project", "photos"] },
   { id: "note", title: "Read a field note", note: "Journal", color: "#ff9f0a", go: () => useOS.getState().open("journal"), doneWhen: ["journal", "article"] },
+  { id: "crypto", title: "Encrypt a message", note: "Cryptography", color: "#ef8354", go: () => useOS.getState().open("crypto"), doneWhen: ["crypto"] },
   { id: "terminal", title: "Type “help” in the Terminal", note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
   { id: "calendar", title: "Check when I'm free", note: "Calendar", color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
   { id: "cv", title: "Download the CV", note: "PDF résumé", color: "#bf5af2", go: () => window.open(profile.resumePdf, "_blank", "noopener") },

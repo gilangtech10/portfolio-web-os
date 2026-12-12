@@ -9,9 +9,12 @@ import { ArticleView } from "@/components/ArticleView";
 import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectDetail } from "@/components/ProjectDetail";
 import { CodeBlock } from "@/components/Rich";
+import { I } from "../icons";
 import { Btn } from "../ui";
 import { FileIcon } from "./FileIcon";
-import { filesIn, openFile, openProject, type FileItem } from "./files";
+import { demoOf, filesIn, openFile, openProject, type FileItem } from "./files";
+import { useOS } from "../store";
+import { appMeta } from "../meta";
 
 const ResumeContent = dynamic(() => import("@/components/ResumeContent").then((m) => m.ResumeContent), { ssr: false });
 
@@ -108,6 +111,7 @@ function TextFile({ item }: { item: FileItem }) {
 /** The right-hand side of the Finder window. */
 export function PreviewPane({ item }: { item: FileItem }) {
   const p = item.project;
+  const demo = demoOf(p);
   if (p && (item.type === "folder" || item.type === "case")) {
     return (
       <div className="mx-auto max-w-[460px] p-4">
@@ -119,6 +123,11 @@ export function PreviewPane({ item }: { item: FileItem }) {
         <Btn variant="primary" className="mt-3 w-full" onClick={() => openProject(p.slug)}>
           Open Case Study
         </Btn>
+        {demo && (
+          <Btn className="mt-2 w-full" onClick={() => useOS.getState().open(demo.app)}>
+            <I.play size={12} /> Try It
+          </Btn>
+        )}
         <h3 className="mt-5 mb-1 text-[12px] font-bold text-fg">Information</h3>
         <Facts rows={factsOf(item)} />
         <h3 className="mt-4 mb-2 text-[12px] font-bold text-fg">Stack</h3>
@@ -126,7 +135,7 @@ export function PreviewPane({ item }: { item: FileItem }) {
       </div>
     );
   }
-  if (p && item.type !== "link") {
+  if (p && item.type !== "link" && item.type !== "app") {
     return (
       <div className="p-5">
         <TextFile item={item} />
@@ -138,6 +147,7 @@ export function PreviewPane({ item }: { item: FileItem }) {
       <FileIcon item={item} size={112} />
       <h2 className="mt-4 text-center text-[16px] font-bold tracking-tight text-fg">{item.article?.title ?? item.name}</h2>
       <p className="text-[12px] text-muted">{item.kind}</p>
+      {item.app && <p className="mt-3 text-[13px] text-fg/80">{appMeta[item.app].hint}</p>}
       {item.article && <p className="mt-3 text-[13px] leading-relaxed text-fg/80">{item.article.excerpt}</p>}
       <Btn variant="primary" className="my-4 w-full" onClick={() => openFile(item)}>
         Open
@@ -177,7 +187,7 @@ export function FullPreview({ item }: { item: FileItem }) {
       </div>
     );
   }
-  if (p && item.type !== "link") {
+  if (p && item.type !== "link" && item.type !== "app") {
     return (
       <div className="mx-auto max-w-2xl p-7">
         <TextFile item={item} />
@@ -191,7 +201,7 @@ export function FullPreview({ item }: { item: FileItem }) {
           <FileIcon item={item} size={140} />
         </div>
         <h2 className="text-[18px] font-bold text-fg">{item.name}</h2>
-        <p className="selectable mt-1 text-[13px] text-muted [overflow-wrap:anywhere]">{item.href}</p>
+        <p className="selectable mt-1 text-[13px] text-muted [overflow-wrap:anywhere]">{item.app ? appMeta[item.app].hint : item.href}</p>
       </div>
     </div>
   );
