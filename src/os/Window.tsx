@@ -157,7 +157,7 @@ export function Window({ win, children, toolbar }: { win: Win; children: ReactNo
   );
 }
 
-export function StandaloneLink({ href, label = "Open as web page" }: { href: string; label?: string }) {
+export function StandaloneLink({ href, label = "Open web page in Browser" }: { href: string; label?: string }) {
   return (
     <a
       href={href}

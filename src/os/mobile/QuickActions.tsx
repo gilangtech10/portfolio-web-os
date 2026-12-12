@@ -10,6 +10,7 @@ import type { AppId } from "../meta";
 import { AppIcon, I } from "../icons";
 import { openProject } from "../apps/ProjectsApp";
 import { openArticle } from "../apps/JournalApp";
+import { newBrowserTab, openUrl } from "../apps/browser/store";
 import { IOS_EASE } from "./gesture";
 import { useHome } from "./home";
 import { launch, markLaunch } from "./tasks";
@@ -46,6 +47,15 @@ function actionsFor(app: AppId): Action[] {
       return [
         { label: "New Message", icon: <I.compose size={18} />, run: compose("") },
         { label: "Say Hello", icon: <I.send size={18} />, run: compose("Hello from your portfolio") },
+      ];
+    case "browser":
+      return [
+        { label: "New Tab", icon: <I.plus size={18} />, run: (from) => (markLaunch("browser", from), newBrowserTab()) },
+        ...profile.socials.map((s) => ({
+          label: s.label,
+          icon: s.label === "GitHub" ? <I.github size={18} /> : <I.globe size={18} />,
+          run: (from: Element) => (markLaunch("browser", from), openUrl(s.url, s.label)),
+        })),
       ];
     case "about":
       return [

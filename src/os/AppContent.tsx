@@ -22,6 +22,7 @@ import { PhotosApp } from "./apps/PhotosApp";
 import { MusicApp } from "./apps/MusicApp";
 import { RemindersApp } from "./apps/RemindersApp";
 import { MapsApp } from "./apps/MapsApp";
+import { BrowserApp } from "./apps/browser/BrowserApp";
 import { Btn } from "./ui";
 import dynamic from "next/dynamic";
 import { SketchTitleActions } from "./apps/sketch/TitleActions";
@@ -70,7 +71,8 @@ export function windowToolbar(win: Win) {
   return href ? <StandaloneLink href={href} /> : null;
 }
 
-export function AppContent({ win }: { win: Win }) {
+/** `still`: drawn as a picture, in the phone's app switcher. */
+export function AppContent({ win, still }: { win: Win; still?: boolean }) {
   switch (win.app) {
     case "projects":
       return <ProjectsApp />;
@@ -82,6 +84,8 @@ export function AppContent({ win }: { win: Win }) {
       return <ArticleViewer slug={win.payload ?? ""} />;
     case "mail":
       return <MailApp win={win} />;
+    case "browser":
+      return <BrowserApp win={win} still={still} />;
     case "terminal":
       return <TerminalApp win={win} />;
     case "sketch":

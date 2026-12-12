@@ -53,14 +53,33 @@ function apply(fn: () => void) {
   }
 }
 
-/** Back one screen: the same path as the browser and Android back button. */
+/**
+ * Back one screen: the same path as the browser and Android back button. Except from the
+ * Browser app: pages visited in its frame sit on top of our own history entries, so going
+ * back there would turn back a page. Its screen is closed first and the history follows.
+ */
 export function navBack() {
+  const open = visibleStack(useOS.getState().windows);
+  if (open.at(-1)?.app === "browser") {
+    void popDirectly(open);
+    return;
+  }
   if (histDepth > 0) {
     window.history.back();
     return;
   }
   const top = visibleStack(useOS.getState().windows).at(-1);
   if (top) useOS.getState().minimize(top.id);
+}
+
+async function popDirectly(stack: Win[]) {
+  const top = stack[stack.length - 1];
+  if (stack.length > 1) await animatePop(top.id);
+  apply(() => {
+    if (stack.length > 1) useOS.getState().close(top.id);
+    else useOS.getState().minimize(top.id);
+  });
+  reconcile();
 }
 
 /**
@@ -87,7 +106,25 @@ function reconcile() {
     ignorePops++;
     window.history.go(depth - histDepth);
     histDepth = depth;
+    awaitPop();
   }
+}
+
+let popTimer: number | undefined;
+
+/**
+ * Pages visited in the Browser app's frame add history entries of their own. Going back over
+ * those doesn't fire popstate, so if nothing has landed after a while, look where we are and
+ * carry on from there (one step closer each time).
+ */
+function awaitPop() {
+  window.clearTimeout(popTimer);
+  popTimer = window.setTimeout(() => {
+    if (ignorePops === 0) return;
+    ignorePops = 0;
+    histDepth = Number(window.history.state?.[KEY] ?? 0);
+    reconcile();
+  }, 350);
 }
 
 async function onPopState(e: PopStateEvent) {

@@ -10,6 +10,7 @@ import type { AppId } from "./meta";
 import { AppIcon } from "./icons";
 import { openProject } from "./apps/ProjectsApp";
 import { openArticle } from "./apps/JournalApp";
+import { openUrl } from "./apps/browser/store";
 
 type IconKind = { type: "project"; slug: string } | { type: "article"; slug: string } | { type: "app"; app: AppId } | { type: "pdf" };
 interface DesktopItem {
@@ -237,7 +238,7 @@ export function DesktopIcons() {
   const menuItems: MI[] = menu?.target
     ? [
         { label: "Open", onClick: () => openDesktopItem(menu.target!) },
-        ...(menu.target.href ? [{ label: "Open as Web Page ↗", onClick: () => window.open(menu.target!.href, "_blank") }] : []),
+        ...(menu.target.href ? [{ label: "Open in Browser", onClick: () => openUrl(menu.target!.href!) }] : []),
         "sep",
         { label: "Clean Up Desktop", onClick: () => update({ iconPositions: {} }) },
       ]

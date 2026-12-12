@@ -9,6 +9,7 @@ import { useOS, useSettings, wallpapers, type Win, type ThemePref, type Wallpape
 import { launcherApps, type AppId } from "../meta";
 import { openProject } from "./ProjectsApp";
 import { openArticle } from "./JournalApp";
+import { newBrowserTab, openUrl, resolveInput } from "./browser/store";
 
 type Line = { id: number; node: ReactNode };
 
@@ -26,6 +27,7 @@ const HELP: [string, string][] = [
   ["blog", "list journal articles"],
   ["read <slug>", "open an article"],
   ["open <app>", `launch an app (${APPS.join(", ")})`],
+  ["browse <url|words>", "open a website or search the web"],
   ["contact", "how to reach me"],
   ["mail [subject]", "compose a message"],
   ["theme <light|dark|auto>", "switch appearance"],
@@ -33,7 +35,7 @@ const HELP: [string, string][] = [
   ["ls · cat <file> · echo · date · history · clear · exit", "the usual suspects"],
 ];
 
-const COMMANDS = ["help", "whoami", "about", "neofetch", "skills", "experience", "projects", "project", "blog", "read", "open", "contact", "mail", "theme", "wallpaper", "ls", "cat", "echo", "date", "history", "clear", "exit", "sudo"];
+const COMMANDS = ["help", "whoami", "about", "neofetch", "skills", "experience", "projects", "project", "blog", "read", "open", "browse", "contact", "mail", "theme", "wallpaper", "ls", "cat", "echo", "date", "history", "clear", "exit", "sudo"];
 
 const FILES: Record<string, string> = {
   "about.txt": profile.bio.join("\n\n"),
@@ -207,6 +209,11 @@ export function TerminalApp({ win }: { win: Win }) {
         if (!APPS.includes(app)) return print(<span className="text-[#ff453a]">open: unknown app “{arg}”. Available: {APPS.join(", ")}</span>);
         os.open(app);
         return print(`Launching ${app}…`);
+      }
+      case "browse": {
+        if (!arg) newBrowserTab();
+        else openUrl(resolveInput(arg));
+        return print(arg ? `Opening ${arg} in Browser…` : "Opening Browser…");
       }
       case "contact":
         return print(

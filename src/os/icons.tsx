@@ -103,6 +103,19 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </>
     ),
   },
+  browser: {
+    bg: "linear-gradient(180deg,#4FD6C8 0%,#0B7C8F 100%)",
+    glyph: (
+      <>
+        <circle cx="50" cy="50" r="31" fill="#fff" />
+        <g fill="none" stroke="#0B7C8F" strokeWidth="3.5" opacity=".55">
+          <ellipse cx="50" cy="50" rx="13" ry="29" />
+          <path d="M21 50h58M25 35h50M25 65h50" />
+        </g>
+        <path d="m54 52 29 11-12.5 5.5L65 81z" fill="#FF6A3D" stroke="#fff" strokeWidth="3.5" strokeLinejoin="round" />
+      </>
+    ),
+  },
   terminal: {
     bg: "linear-gradient(180deg,#3A3A3C 0%,#0B0B0C 100%)",
     glyph: (
@@ -345,6 +358,8 @@ export const I = {
   tag: make(<><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" /></>),
   github: make(<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />),
   globe: make(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>),
+  lock: make(<><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
+  reload: make(<><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5" /><path d="M20 3.5v5h-5" /></>),
   mail: make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
   pin: make(<><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>),
   download: make(<><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></>),

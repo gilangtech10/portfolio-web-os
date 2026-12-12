@@ -97,6 +97,24 @@ body {
   -webkit-user-select: text;
 }
 
+[data-pressing] .os-root iframe {
+  pointer-events: none;
+}
+
+/* Browser app: page loading bar */
+.browser-progress {
+  width: 40%;
+  animation: browser-progress 1.1s ease-in-out infinite;
+}
+@keyframes browser-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
 /* Thin, macOS-like scrollbars */
 .os-scroll {
   overflow: auto;

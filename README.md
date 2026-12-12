@@ -40,9 +40,11 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 - Widgets (≥ 1180px): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
 - Spotlight (⌘K / Ctrl K), notifications
 
-**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (appearance, accent, wallpaper, Dock, widgets).
+**Apps**: Projects (Finder-style, grid/list, search, categories) · Case-study viewer · About · Résumé (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Browser (tabs, address bar, web search; every external link opens here) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (appearance, accent, wallpaper, Dock, widgets).
 
 **Mobile (< 768px)**: iOS-style home screen; apps open as full-screen sheets.
+
+**Browser app** (`os/apps/browser/`): shows sites in a sandboxed frame. `GET /api/browse` first reads a page's headers to see whether it allows framing; sites that don't (GitHub, LinkedIn…) get a preview card with a link to a real tab. It is not a proxy: it returns only the title, description and image, and refuses private network addresses. Links with `target="_blank"` inside the OS open in it automatically; add `data-external` to opt out. Start-page bookmarks are in `content/bookmarks.ts`.
 
 **Standalone pages**: `/work`, `/work/[slug]`, `/journal`, `/journal/[slug]`, `/resume` (open `/resume#print` to save as PDF), `/about`, `/contact`, custom 404.
 
@@ -50,7 +52,7 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 
 ```
 src/
-  app/                  routes: "/" (desktop), (site)/* standalone pages, api/contact
+  app/                  routes: "/" (desktop), (site)/* standalone pages, api/contact, api/browse, api/github
   content/              ← site content: profile, projects, journal, resume, mail, activity
   components/           content shared by windows and pages (ProjectDetail, ResumeContent…)
   os/                   the desktop: OS, MenuBar, Dock, Window, Desktop, Widgets, Spotlight…
