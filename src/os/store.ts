@@ -26,7 +26,10 @@ export interface Win {
   h: number;
   z: number;
   minimized: boolean;
+  /** Zoomed: as large as fits between the menu bar and the Dock. */
   maximized: boolean;
+  /** The whole screen. While it has the focus, the menu bar and the Dock are out of sight. */
+  fullscreen: boolean;
   /** The middle of the desktop icon it was opened from: it grows out of there. */
   from?: { x: number; y: number };
 }
@@ -46,6 +49,8 @@ interface OSState {
   spotlightOpen: boolean;
   /** Windows moved aside for a moment: all in view (Mission Control) or out of the way (Show Desktop). */
   spread: "mission" | "desktop" | null;
+  /** The menu bar was called back over a full-screen window. */
+  menuBarShown: boolean;
   notices: Notice[];
   bootNonce: number;
   open: (app: AppId, payload?: string, title?: string) => void;
@@ -55,6 +60,8 @@ interface OSState {
   blur: () => void;
   minimize: (id: string) => void;
   toggleMaximize: (id: string) => void;
+  toggleFullscreen: (id: string) => void;
+  setMenuBarShown: (shown: boolean) => void;
   setRect: (id: string, rect: Partial<Pick<Win, "x" | "y" | "w" | "h">>) => void;
   closeAll: () => void;
   minimizeAll: () => void;
@@ -91,6 +98,7 @@ export const useOS = create<OSState>()((set, get) => ({
   focusedId: null,
   spotlightOpen: false,
   spread: null,
+  menuBarShown: false,
   notices: [],
   bootNonce: 0,
 
@@ -131,7 +139,7 @@ export const useOS = create<OSState>()((set, get) => ({
       spread: null,
       windows: [
         ...windows,
-        { id, app, payload, nonce: 0, title: title ?? meta.title, x: Math.max(12, Math.min(x, vw - w - 12)), y, w, h, z, minimized: false, maximized: false, from: openingFrom },
+        { id, app, payload, nonce: 0, title: title ?? meta.title, x: Math.max(12, Math.min(x, vw - w - 12)), y, w, h, z, minimized: false, maximized: false, fullscreen: false, from: openingFrom },
       ],
     });
   },
@@ -159,6 +167,10 @@ export const useOS = create<OSState>()((set, get) => ({
 
   toggleMaximize: (id) => set((s) => ({ windows: s.windows.map((w) => (w.id === id ? { ...w, maximized: !w.maximized } : w)) })),
 
+  toggleFullscreen: (id) => set((s) => ({ menuBarShown: false, windows: s.windows.map((w) => (w.id === id ? { ...w, fullscreen: !w.fullscreen } : w)) })),
+
+  setMenuBarShown: (menuBarShown) => set({ menuBarShown }),
+
   setRect: (id, rect) => set((s) => ({ windows: s.windows.map((w) => (w.id === id ? { ...w, ...rect } : w)) })),
 
   closeAll: () => set({ windows: [], focusedId: null, spread: null }),
@@ -175,6 +187,12 @@ export const useOS = create<OSState>()((set, get) => ({
 
   replayIntro: () => set((s) => ({ bootNonce: s.bootNonce + 1, windows: [], focusedId: null, spotlightOpen: false, spread: null })),
 }));
+
+/** The window that has the whole screen right now, if any. */
+export const immersiveId = (s: Pick<OSState, "windows" | "focusedId" | "spread">) => (s.spread ? null : (s.windows.find((w) => w.id === s.focusedId && w.fullscreen && !w.minimized)?.id ?? null));
+
+/** Not at its own size and place: it can't be dragged or resized. */
+export const fills = (w: Win) => w.maximized || w.fullscreen;
 
 /* ───────────────────────── Persisted settings ───────────────────────── */
 

@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type R
 import { appMeta, dockApps, launcherApps, type AppId } from "./meta";
 import { copyWindow, measureWindow, settleCopies, whenDocked, windowElement } from "./genie";
 import { prefersLessMotion, useViewport } from "./hooks";
-import { MENUBAR_H, dockSpace, useOS, useSettings, type Win } from "./store";
+import { MENUBAR_H, dockSpace, fills, immersiveId, useOS, useSettings, type Win } from "./store";
 import { AppIcon } from "./icons";
 import { LaunchpadGlyph, useLaunchpad } from "./Launchpad";
 import { MAGNIFY, useMagnify } from "./useMagnify";
@@ -54,8 +54,8 @@ function DockItem({ size, label, running, onClick, children }: { size: number; l
 function WindowThumb({ win, size }: { win: Win; size: number }) {
   const { vw, vh } = useViewport();
   const picture = useRef<HTMLSpanElement>(null);
-  const w = win.maximized ? vw : win.w;
-  const h = win.maximized ? vh - MENUBAR_H - dockSpace() + 6 : win.h;
+  const w = fills(win) ? vw : win.w;
+  const h = fills(win) ? vh - MENUBAR_H - dockSpace() + 6 : win.h;
   const scale = size / Math.max(w, h);
 
   useLayoutEffect(() => {
@@ -111,7 +111,8 @@ export function Dock({ hidden }: { hidden?: boolean }) {
   const windows = useOS((s) => s.windows);
   const wanted = useSettings((s) => s.dockSize);
   const { vw } = useViewport();
-  const hides = useSettings((s) => s.dockAutoHide);
+  const immersive = useOS((s) => !!immersiveId(s));
+  const hides = useSettings((s) => s.dockAutoHide) || immersive;
   const { away, hover, show, leave } = useAutoHide(hides);
   const magnify = useSettings((s) => s.magnify);
   const os = useOS.getState();
@@ -133,7 +134,12 @@ export function Dock({ hidden }: { hidden?: boolean }) {
 
   return (
     <>
-      {hides && <div {...hover} aria-hidden className="fixed inset-x-0 bottom-0 z-[799] h-1 pointer-coarse:h-4" />}
+      {hides && (
+        <div {...hover} aria-hidden className="fixed inset-x-0 bottom-0 z-[799] h-1 touch-none pointer-coarse:h-5">
+          {/* Where to touch, on a screen without a pointer. */}
+          <span className="absolute bottom-1.5 left-1/2 hidden h-[5px] w-36 -translate-x-1/2 rounded-full bg-[#8e8e93]/70 pointer-coarse:block" />
+        </div>
+      )}
       <motion.div
         initial={{ y: 120 }}
         animate={{ y: hidden || away ? 120 : 0 }}

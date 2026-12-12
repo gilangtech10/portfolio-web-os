@@ -111,7 +111,9 @@ export function OS() {
           title: `${profile.name}`,
           body: window.matchMedia("(max-width: 767px)").matches
             ? "Thanks for stopping by 👋 Swipe up from the bottom to go home, press and hold an icon for shortcuts, pull down to search. Tap to say hi."
-            : "Thanks for stopping by 👋 Double-click a folder to open it, press Space to peek inside, or ⌘K / Ctrl K to search. Click to say hi.",
+            : window.matchMedia("(pointer: coarse)").matches
+              ? "Thanks for stopping by 👋 Tap a folder to open it, drag windows by their top edge, or tap the magnifier to search. Tap to say hi."
+              : "Thanks for stopping by 👋 Double-click a folder to open it, press Space to peek inside, or ⌘K / Ctrl K to search. Click to say hi.",
           action: { app: "mail", payload: "compose:Hello from your portfolio" },
         });
       }, 6000);

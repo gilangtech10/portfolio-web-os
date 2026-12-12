@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { appMeta, type AppId } from "./meta";
-import { useOS, useSettings, wallpapers } from "./store";
+import { immersiveId, useOS, useSettings, wallpapers } from "./store";
 import { install, useCanInstall } from "@/pwa/install";
 import { newBrowserTab, openUrl } from "./apps/browser/store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
@@ -103,6 +103,31 @@ export function MenuBar() {
     };
   }, [open]);
 
+  // Over a full-screen window it is out of sight until the pointer reaches the top edge.
+  const immersive = useOS((s) => !!immersiveId(s));
+  const shown = useOS((s) => s.menuBarShown) || !immersive;
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Out of sight again, unless a menu is open or the mouse is still on it. */
+  const tuck = useCallback((ms: number) => {
+    clearTimeout(leaving.current);
+    leaving.current = setTimeout(() => {
+      const bar = barRef.current;
+      if (bar?.querySelector("[aria-expanded=true]") || (window.matchMedia("(hover: hover)").matches && bar?.matches(":hover"))) return;
+      useOS.getState().setMenuBarShown(false);
+    }, ms);
+  }, []);
+  useEffect(() => {
+    if (!open) tuck(400);
+    return () => clearTimeout(leaving.current);
+  }, [open, tuck]);
+  const reveal = {
+    onPointerEnter: () => {
+      clearTimeout(leaving.current);
+      if (immersive) os.setMenuBarShown(true);
+    },
+    onPointerLeave: (e: RPointerEvent) => tuck(e.pointerType === "mouse" ? 400 : 4000),
+  };
+
   const close = () => setOpen(null);
   const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
   const isDark = settings.theme === "dark" || (settings.theme === "auto" && systemDark);
@@ -170,6 +195,8 @@ export function MenuBar() {
         { label: "Dark Appearance", checked: settings.theme === "dark", onClick: () => settings.update({ theme: "dark" }) },
         { label: "Match System", checked: settings.theme === "auto", onClick: () => settings.update({ theme: "auto" }) },
         "sep",
+        { label: focused?.fullscreen ? "Exit Full Screen" : "Enter Full Screen", disabled: !focused || appMeta[focused.app].resizable === false, onClick: () => focused && os.toggleFullscreen(focused.id) },
+        "sep",
         { label: settings.showWidgets ? "Hide Widgets" : "Show Widgets", onClick: () => settings.update({ showWidgets: !settings.showWidgets }) },
         { label: "Next Wallpaper", onClick: () => {
           const i = wallpapers.findIndex((w) => w.id === settings.wallpaper);
@@ -184,7 +211,7 @@ export function MenuBar() {
       label: "Window",
       items: [
         { label: "Minimize", shortcut: "⌘M", disabled: !focused, onClick: () => focused && os.minimize(focused.id) },
-        { label: "Zoom", disabled: !focused, onClick: () => focused && os.toggleMaximize(focused.id) },
+        { label: "Zoom", disabled: !focused || focused.fullscreen || appMeta[focused.app].resizable === false, onClick: () => focused && os.toggleMaximize(focused.id) },
         "sep",
         { label: "Mission Control", shortcut: "⌃↑", disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("mission") },
         { label: "Show Desktop", disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("desktop") },
@@ -217,194 +244,198 @@ export function MenuBar() {
   const temp = weather ? `${weather.temp}°` : "--°";
 
   return (
-    <header
-      ref={barRef}
-      className="menubar fixed inset-x-0 top-0 z-[900] flex h-7 items-center justify-between px-2 text-[13px] font-medium"
-      data-tone={wallpapers.find((w) => w.id === settings.wallpaper)?.tone}
-      aria-label="Menu bar"
-    >
-      <nav className="flex items-center" aria-label="App menus">
-        {menus.map((m, i) => (
-          <div key={m.id} className={`relative ${i > 2 ? "max-lg:hidden" : ""}`}>
-            <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-full px-2.5 ${m.bold ? "font-bold" : ""} ${open === m.id ? "bg-(--menubar-open)" : ""}`}>
-              {m.label}
+    <>
+      {immersive && <div {...reveal} aria-hidden className="fixed inset-x-0 top-0 z-[899] h-1 touch-none pointer-coarse:h-2.5" />}
+      <header
+        ref={barRef}
+        {...reveal}
+        className={`menubar fixed inset-x-0 top-0 z-[900] flex h-7 items-center justify-between px-2 text-[13px] font-medium transition-[translate,visibility] duration-200 ${shown ? "" : "invisible -translate-y-full"}`}
+        data-tone={wallpapers.find((w) => w.id === settings.wallpaper)?.tone}
+        aria-label="Menu bar"
+      >
+        <nav className="flex items-center" aria-label="App menus">
+          {menus.map((m, i) => (
+            <div key={m.id} className={`relative ${i > 2 ? "max-lg:hidden" : ""}`}>
+              <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-full px-2.5 ${m.bold ? "font-bold" : ""} ${open === m.id ? "bg-(--menubar-open)" : ""}`}>
+                {m.label}
+              </button>
+              <Drop show={open === m.id} swap={!!open} className="absolute top-[28px] left-0">
+                <MenuList items={m.items} close={close} />
+              </Drop>
+            </div>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-0.5">
+          <div className="relative max-sm:hidden">
+            <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-full px-2 ${open === "status" ? "bg-(--menubar-open)" : ""}`}>
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#28c840] opacity-60 [animation-iteration-count:4] [animation-fill-mode:forwards]" />
+                <span className="relative inline-flex size-2 rounded-full bg-[#28c840]" />
+              </span>
+              <span className="max-md:hidden">{profile.availability}</span>
             </button>
-            <Drop show={open === m.id} swap={!!open} className="absolute top-[28px] left-0">
-              <MenuList items={m.items} close={close} />
+            <Drop show={open === "status"} swap={!!open} className="absolute top-[28px] right-0">
+              <MenuList
+                close={close}
+                items={[
+                  { heading: profile.availabilityDetail },
+                  { label: "Get in touch", onClick: () => os.open("mail", "compose:Hello from your portfolio") },
+                  { label: "Download CV", onClick: () => window.open(profile.resumePdf, "_blank") },
+                ]}
+              />
             </Drop>
           </div>
-        ))}
-      </nav>
 
-      <div className="flex items-center gap-0.5">
-        <div className="relative max-sm:hidden">
-          <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-full px-2 ${open === "status" ? "bg-(--menubar-open)" : ""}`}>
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#28c840] opacity-60 [animation-iteration-count:4] [animation-fill-mode:forwards]" />
-              <span className="relative inline-flex size-2 rounded-full bg-[#28c840]" />
-            </span>
-            <span className="max-md:hidden">{profile.availability}</span>
-          </button>
-          <Drop show={open === "status"} swap={!!open} className="absolute top-[28px] right-0">
-            <MenuList
-              close={close}
-              items={[
-                { heading: profile.availabilityDetail },
-                { label: "Get in touch", onClick: () => os.open("mail", "compose:Hello from your portfolio") },
-                { label: "Download CV", onClick: () => window.open(profile.resumePdf, "_blank") },
-              ]}
-            />
-          </Drop>
-        </div>
+          <span className="px-1.5 opacity-90 max-md:hidden" aria-hidden>
+            <I.battery size={20} strokeWidth={1.5} />
+          </span>
+          <span className="px-1.5 opacity-90 max-md:hidden" aria-hidden>
+            <I.wifi size={15} />
+          </span>
 
-        <span className="px-1.5 opacity-90 max-md:hidden" aria-hidden>
-          <I.battery size={20} strokeWidth={1.5} />
-        </span>
-        <span className="px-1.5 opacity-90 max-md:hidden" aria-hidden>
-          <I.wifi size={15} />
-        </span>
-
-        <div className="relative">
-          <button {...trigger("cc")} aria-label="Control Center" className={`flex h-[22px] items-center rounded-full px-2 ${open === "cc" ? "bg-(--menubar-open)" : ""}`}>
-            <I.toggles size={15} />
-          </button>
-          <AnimatePresence>
-            {open === "cc" && (
-              <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-2.5 text-fg">
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => settings.update({ theme: isDark ? "light" : "dark" })}
-                    className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm"
-                  >
-                    <span className={`grid size-7 place-items-center rounded-full ${isDark ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
-                      <I.moon size={14} />
-                    </span>
-                    <span className="text-[12px] leading-tight">
-                      <b className="block">Dark Mode</b>
-                      <span className="text-muted">{isDark ? "On" : "Off"}</span>
-                    </span>
-                  </button>
-                  <button onClick={() => settings.update({ showWidgets: !settings.showWidgets })} className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm">
-                    <span className={`grid size-7 place-items-center rounded-full ${settings.showWidgets ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
-                      <I.grid size={14} />
-                    </span>
-                    <span className="text-[12px] leading-tight">
-                      <b className="block">Widgets</b>
-                      <span className="text-muted">{settings.showWidgets ? "Shown" : "Hidden"}</span>
-                    </span>
-                  </button>
-                </div>
-                <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
-                  <div className="mb-2 text-[12px] font-semibold">Wallpaper</div>
-                  <div className="grid grid-cols-6 gap-1.5">
-                    {wallpapers.map((w) => (
-                      <button key={w.id} title={w.name} onClick={() => settings.update({ wallpaper: w.id })} className={`relative aspect-square overflow-hidden rounded-md ring-2 ${settings.wallpaper === w.id ? "ring-accent" : "ring-transparent"}`}>
-                        <span className={`wp wp-thumb wp-${w.id}`} />
-                      </button>
-                    ))}
+          <div className="relative">
+            <button {...trigger("cc")} aria-label="Control Center" className={`flex h-[22px] items-center rounded-full px-2 ${open === "cc" ? "bg-(--menubar-open)" : ""}`}>
+              <I.toggles size={15} />
+            </button>
+            <AnimatePresence>
+              {open === "cc" && (
+                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-2.5 text-fg">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => settings.update({ theme: isDark ? "light" : "dark" })}
+                      className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm"
+                    >
+                      <span className={`grid size-7 place-items-center rounded-full ${isDark ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
+                        <I.moon size={14} />
+                      </span>
+                      <span className="text-[12px] leading-tight">
+                        <b className="block">Dark Mode</b>
+                        <span className="text-muted">{isDark ? "On" : "Off"}</span>
+                      </span>
+                    </button>
+                    <button onClick={() => settings.update({ showWidgets: !settings.showWidgets })} className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm">
+                      <span className={`grid size-7 place-items-center rounded-full ${settings.showWidgets ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
+                        <I.grid size={14} />
+                      </span>
+                      <span className="text-[12px] leading-tight">
+                        <b className="block">Widgets</b>
+                        <span className="text-muted">{settings.showWidgets ? "Shown" : "Hidden"}</span>
+                      </span>
+                    </button>
                   </div>
-                </div>
-                <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
-                  <div className="mb-1 flex justify-between text-[12px] font-semibold">
-                    <span>Dock size</span>
-                    <span className="text-muted">{settings.dockSize}px</span>
+                  <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
+                    <div className="mb-2 text-[12px] font-semibold">Wallpaper</div>
+                    <div className="grid grid-cols-6 gap-1.5">
+                      {wallpapers.map((w) => (
+                        <button key={w.id} title={w.name} onClick={() => settings.update({ wallpaper: w.id })} className={`relative aspect-square overflow-hidden rounded-md ring-2 ${settings.wallpaper === w.id ? "ring-accent" : "ring-transparent"}`}>
+                          <span className={`wp wp-thumb wp-${w.id}`} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <input type="range" min={40} max={68} value={settings.dockSize} onChange={(e) => settings.update({ dockSize: Number(e.target.value) })} className="w-full accent-[var(--accent)]" />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                  <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
+                    <div className="mb-1 flex justify-between text-[12px] font-semibold">
+                      <span>Dock size</span>
+                      <span className="text-muted">{settings.dockSize}px</span>
+                    </div>
+                    <input type="range" min={40} max={68} value={settings.dockSize} onChange={(e) => settings.update({ dockSize: Number(e.target.value) })} className="w-full accent-[var(--accent)]" />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
-        <button onClick={() => os.setSpotlight(true)} aria-label="Open Spotlight Search" className="flex h-[22px] items-center rounded-full px-2">
-          <I.search size={14} />
-        </button>
-
-        <div className="relative max-sm:hidden">
-          <button {...trigger("weather")} className={`flex h-[22px] items-center gap-1 rounded-full px-2 ${open === "weather" ? "bg-(--menubar-open)" : ""}`}>
-            <WeatherIcon code={weather?.code} size={15} />
-            <span className="font-medium">{temp}</span>
-            <span className="text-[12px] opacity-70 max-md:hidden">{profile.coords.city}</span>
+          <button onClick={() => os.setSpotlight(true)} aria-label="Open Spotlight Search" className="flex h-[22px] items-center rounded-full px-2">
+            <I.search size={14} />
           </button>
-          <Drop show={open === "weather"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-4 text-fg">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Weather / {profile.coords.city}</span>
-              <button onClick={close} aria-label="Close weather" className="text-muted hover:text-fg">
-                <I.x size={14} />
-              </button>
-            </div>
-            <div className="mt-2 flex items-center gap-3">
-              <WeatherIcon code={weather?.code} size={34} />
-              <span className="text-4xl font-light">{temp}</span>
-              <span className="text-[13px] leading-tight text-muted">
-                {weatherLabel(weather?.code)}
-                {weather && (
-                  <>
-                    <br />H:{weather.high}° L:{weather.low}°
-                  </>
-                )}
-              </span>
-            </div>
-            {weather && (
-              <>
-                <div className="mt-3 flex justify-between text-[12px] text-muted">
-                  <span>Humidity {weather.humidity}%</span>
-                  <span>Wind {weather.wind} km/h</span>
-                </div>
-                <div className="mt-3 grid grid-cols-5 gap-1 border-t border-line pt-3 text-center text-[11px]">
-                  {weather.daily.map((d) => {
-                    return (
-                      <div key={d.date} className="flex flex-col items-center gap-1">
-                        <span className="text-muted">{new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" })}</span>
-                        <WeatherIcon code={d.code} size={16} />
-                        <span>
-                          {d.max}°<span className="text-faint"> {d.min}°</span>
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-muted">
-              <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">
-                Data: Open-Meteo ↗
-              </a>
-              <button onClick={() => refreshWeather()} className="font-semibold tracking-wider uppercase hover:text-fg">
-                Refresh
-              </button>
-            </div>
-          </Drop>
-        </div>
 
-        <div className="relative">
-          <button {...trigger("clock")} className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
-            {now ? (
-              <>
-                <span className="max-sm:hidden">{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}&nbsp;&nbsp;</span>
-                {formatTime(now)}
-              </>
-            ) : (
-              "--:--"
-            )}
-          </button>
-          <Drop show={open === "clock"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-64 rounded-[22px]! p-4 text-fg">
-            {now && <MiniCalendar now={now} />}
-            <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
-              <div className="flex justify-between">
-                <span className="text-muted">Your time</span>
-                <span className="tabular-nums">{now && formatTime(now)}</span>
+          <div className="relative max-sm:hidden">
+            <button {...trigger("weather")} className={`flex h-[22px] items-center gap-1 rounded-full px-2 ${open === "weather" ? "bg-(--menubar-open)" : ""}`}>
+              <WeatherIcon code={weather?.code} size={15} />
+              <span className="font-medium">{temp}</span>
+              <span className="text-[12px] opacity-70 max-md:hidden">{profile.coords.city}</span>
+            </button>
+            <Drop show={open === "weather"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-4 text-fg">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Weather / {profile.coords.city}</span>
+                <button onClick={close} aria-label="Close weather" className="text-muted hover:text-fg">
+                  <I.x size={14} />
+                </button>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted">
-                  {profile.coords.city} ({profile.timezoneLabel})
+              <div className="mt-2 flex items-center gap-3">
+                <WeatherIcon code={weather?.code} size={34} />
+                <span className="text-4xl font-light">{temp}</span>
+                <span className="text-[13px] leading-tight text-muted">
+                  {weatherLabel(weather?.code)}
+                  {weather && (
+                    <>
+                      <br />H:{weather.high}° L:{weather.low}°
+                    </>
+                  )}
                 </span>
-                <span className="tabular-nums">{now && formatTime(now, { timeZone: profile.timezone })}</span>
               </div>
-            </div>
-          </Drop>
+              {weather && (
+                <>
+                  <div className="mt-3 flex justify-between text-[12px] text-muted">
+                    <span>Humidity {weather.humidity}%</span>
+                    <span>Wind {weather.wind} km/h</span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-5 gap-1 border-t border-line pt-3 text-center text-[11px]">
+                    {weather.daily.map((d) => {
+                      return (
+                        <div key={d.date} className="flex flex-col items-center gap-1">
+                          <span className="text-muted">{new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" })}</span>
+                          <WeatherIcon code={d.code} size={16} />
+                          <span>
+                            {d.max}°<span className="text-faint"> {d.min}°</span>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-[11px] text-muted">
+                <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">
+                  Data: Open-Meteo ↗
+                </a>
+                <button onClick={() => refreshWeather()} className="font-semibold tracking-wider uppercase hover:text-fg">
+                  Refresh
+                </button>
+              </div>
+            </Drop>
+          </div>
+
+          <div className="relative">
+            <button {...trigger("clock")} className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
+              {now ? (
+                <>
+                  <span className="max-sm:hidden">{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}&nbsp;&nbsp;</span>
+                  {formatTime(now)}
+                </>
+              ) : (
+                "--:--"
+              )}
+            </button>
+            <Drop show={open === "clock"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-64 rounded-[22px]! p-4 text-fg">
+              {now && <MiniCalendar now={now} />}
+              <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
+                <div className="flex justify-between">
+                  <span className="text-muted">Your time</span>
+                  <span className="tabular-nums">{now && formatTime(now)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted">
+                    {profile.coords.city} ({profile.timezoneLabel})
+                  </span>
+                  <span className="tabular-nums">{now && formatTime(now, { timeZone: profile.timezone })}</span>
+                </div>
+              </div>
+            </Drop>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { MENUBAR_H, dockSpace, type Win } from "./store";
+import { MENUBAR_H, dockSpace, fills, type Win } from "./store";
 
 /** How far a window moves from its place, and how much it shrinks. */
 export interface Spot {
@@ -11,7 +11,7 @@ const GAP = 36;
 /** How much of a window stays in view at the side of the screen while the desktop is shown. */
 const PEEK = 8;
 
-const homeOf = (w: Win, vw: number, vh: number) => (w.maximized ? { x: 0, y: MENUBAR_H, w: vw, h: vh - MENUBAR_H - dockSpace() + 6 } : w);
+const homeOf = (w: Win, vw: number, vh: number) => (fills(w) ? { x: 0, y: MENUBAR_H, w: vw, h: vh - MENUBAR_H - dockSpace() + 6 } : w);
 
 /** Mission Control: every window side by side, as large as fits, roughly where it was. */
 export function missionSpots(windows: Win[], vw: number, vh: number): Record<string, Spot> {

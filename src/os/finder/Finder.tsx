@@ -211,14 +211,14 @@ export function Finder({ win }: { win: Win }) {
   const column = (list: FileItem[], within: boolean, label: string) => {
     const active = within === inside;
     return (
-      <div data-files role="group" aria-label={label} className="os-scroll w-[206px] shrink-0 border-r border-line p-1.5">
+      <div data-files role="group" aria-label={label} className="os-scroll w-[206px] shrink-0 @max-4xl:w-[168px] border-r border-line p-1.5">
         {list.map((f) => {
           const on = f.id === (within ? chosen?.id : picked?.id);
           return (
             <div
               key={f.id}
               {...fileProps(f, within)}
-              className={`flex h-[26px] items-center gap-2 rounded-lg px-2 text-[13px] ${on ? (active ? "bg-accent text-accent-ink" : "bg-black/[.09] text-fg dark:bg-white/[.13]") : "text-fg"}`}
+              className={`flex h-[26px] items-center gap-2 rounded-lg px-2 text-[13px] pointer-coarse:h-9 ${on ? (active ? "bg-accent text-accent-ink" : "bg-black/[.09] text-fg dark:bg-white/[.13]") : "text-fg"}`}
             >
               <FileIcon item={f} size={18} />
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
@@ -265,7 +265,7 @@ export function Finder({ win }: { win: Win }) {
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div data-titlebar className="flex h-13 shrink-0 items-center gap-2 px-3 @max-2xl:pl-23">
+        <div data-titlebar className="flex h-13 shrink-0 items-center gap-2 px-3 @max-2xl:pl-23 @max-2xl:pointer-coarse:pl-28">
           <div className="capsule flex shrink-0">
             <ToolButton label="Back" className="w-7" disabled={trail.at === 0} onClick={() => step(-1)}>
               <I.chevronLeft size={18} />
@@ -377,7 +377,7 @@ export function Finder({ win }: { win: Win }) {
           </div>
 
           {view === "columns" && target && (
-            <div key={target.id} className="os-scroll min-w-[270px] flex-1">
+            <div key={target.id} className="os-scroll min-w-[240px] flex-1">
               <PreviewPane item={target} />
             </div>
           )}

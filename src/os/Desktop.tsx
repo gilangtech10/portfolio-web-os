@@ -87,14 +87,17 @@ export function DesktopIcons() {
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - sx;
       const dy = ev.clientY - sy;
-      if (!moved && Math.hypot(dx, dy) < 4) return;
+      // A finger is never quite still.
+      if (!moved && Math.hypot(dx, dy) < (ev.pointerType === "touch" ? 10 : 4)) return;
       moved = true;
       setDrag({ ids, dx, dy });
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       setDrag(null);
+      if (ev.type === "pointercancel") return;
       if (!moved) {
         if (ev.pointerType === "touch") openItem(it); // tap-to-open on tablets
         return;
@@ -113,6 +116,7 @@ export function DesktopIcons() {
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   }
 
   function onBackgroundDown(e: RPointerEvent) {
@@ -140,10 +144,12 @@ export function DesktopIcons() {
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       setMarquee(null);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   }
 
   const sortByName = () => update({ iconPositions: columns([...desktopItems].sort((a, b) => a.name.localeCompare(b.name)), vw, vh) });
@@ -185,7 +191,7 @@ export function DesktopIcons() {
   return (
     <div
       ref={rootRef}
-      className="absolute inset-0"
+      className="absolute inset-0 touch-none"
       onPointerDown={onBackgroundDown}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -212,7 +218,7 @@ export function DesktopIcons() {
               setSelected(new Set([it.id]));
               setMenu({ x: e.clientX, y: e.clientY, target: it });
             }}
-            className={`absolute flex flex-col items-center gap-0.5 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "z-10 opacity-80" : "transition-[left,top] duration-300"}`}
+            className={`no-callout absolute flex touch-none flex-col items-center gap-0.5 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "z-10 opacity-80" : "transition-[left,top] duration-300"}`}
             style={{ left: p.x + off.x, top: p.y + off.y, width: ICON_W, height: ICON_H }}
           >
             <span className={`rounded-lg p-1.5 ${sel ? "bg-black/25 shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]" : ""}`}>

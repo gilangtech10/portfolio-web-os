@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { MENUBAR_H, dockSpace, useOS, useSettings, type Win } from "./store";
+import { MENUBAR_H, dockSpace, fills, immersiveId, useOS, useSettings, type Win } from "./store";
 import { appMeta } from "./meta";
 import { cancelFlight, flyBack, flyToDock, setAway } from "./genie";
 import { prefersLessMotion } from "./hooks";
@@ -12,35 +12,39 @@ import { I } from "./icons";
 type Rect = { x: number; y: number; w: number; h: number };
 type Dir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 
+/** For fingers the sides are wider, and the bottom right corner is marked as the place to pull. */
 const handleClass: Record<Dir, string> = {
   n: "top-0 left-2 right-2 h-1.5 cursor-ns-resize",
-  s: "bottom-0 left-2 right-2 h-1.5 cursor-ns-resize",
-  e: "right-0 top-2 bottom-2 w-1.5 cursor-ew-resize",
-  w: "left-0 top-2 bottom-2 w-1.5 cursor-ew-resize",
+  s: "bottom-0 left-2 right-2 h-1.5 cursor-ns-resize pointer-coarse:h-3",
+  e: "right-0 top-2 bottom-2 w-1.5 cursor-ew-resize pointer-coarse:w-3",
+  w: "left-0 top-2 bottom-2 w-1.5 cursor-ew-resize pointer-coarse:w-3",
   ne: "top-0 right-0 size-3 cursor-nesw-resize",
   nw: "top-0 left-0 size-3 cursor-nwse-resize",
-  se: "bottom-0 right-0 size-3 cursor-nwse-resize",
-  sw: "bottom-0 left-0 size-3 cursor-nesw-resize",
+  se: "bottom-0 right-0 size-3 cursor-nwse-resize pointer-coarse:size-9 pointer-coarse:after:absolute pointer-coarse:after:right-1.5 pointer-coarse:after:bottom-1.5 pointer-coarse:after:size-4 pointer-coarse:after:rounded-br-[12px] pointer-coarse:after:border-r-[3px] pointer-coarse:after:border-b-[3px] pointer-coarse:after:border-fg/30",
+  sw: "bottom-0 left-0 size-3 cursor-nesw-resize pointer-coarse:size-7",
 };
 
-export function TrafficLights({ focused, onClose, onMinimize, onMaximize, disableMax }: { focused: boolean; onClose: () => void; onMinimize: () => void; onMaximize: () => void; disableMax?: boolean }) {
-  const base = "grid size-3 place-items-center rounded-full text-black/60 transition-colors";
+/** A finger can't hover, so on a touch screen the buttons are larger and always show what they do. */
+export function TrafficLights({ focused, full, onClose, onMinimize, onFull, disableMax }: { focused: boolean; full?: boolean; onClose: () => void; onMinimize: () => void; onFull: (e: MouseEvent) => void; disableMax?: boolean }) {
+  const base = "grid size-3 place-items-center rounded-full text-black/60 transition-colors pointer-coarse:size-[18px]";
+  const glyph = "opacity-0 group-hover/tl:opacity-100 pointer-coarse:scale-125 pointer-coarse:opacity-100";
   const idle = "bg-[#d4d4d6] dark:bg-[#4a4a4d]";
   return (
     <div className="group/tl flex items-center gap-2" role="group" aria-label="Window controls">
       <button aria-label="Close window" onClick={onClose} className={`${base} ${focused ? "bg-[#ff5f57]" : idle} group-hover/tl:bg-[#ff5f57]`}>
-        <I.x size={8} strokeWidth={3} className="opacity-0 group-hover/tl:opacity-100" />
+        <I.x size={8} strokeWidth={3} className={glyph} />
       </button>
       <button aria-label="Minimize window" onClick={onMinimize} className={`${base} ${focused ? "bg-[#febc2e]" : idle} group-hover/tl:bg-[#febc2e]`}>
-        <I.minus size={8} strokeWidth={3} className="opacity-0 group-hover/tl:opacity-100" />
+        <I.minus size={8} strokeWidth={3} className={glyph} />
       </button>
       <button
-        aria-label="Zoom window"
-        onClick={onMaximize}
+        aria-label={full ? "Exit full screen" : "Enter full screen"}
+        title={disableMax ? undefined : full ? "Exit full screen" : "Full screen (Alt-click: zoom)"}
+        onClick={onFull}
         disabled={disableMax}
         className={`${base} ${focused && !disableMax ? "bg-[#28c840]" : idle} ${disableMax ? "" : "group-hover/tl:bg-[#28c840]"}`}
       >
-        {!disableMax && <I.expand size={7} strokeWidth={3} className="opacity-0 group-hover/tl:opacity-100" />}
+        {!disableMax && (full ? <I.shrink size={8} strokeWidth={3} className={glyph} /> : <I.expand size={7} strokeWidth={3} className={glyph} />)}
       </button>
     </div>
   );
@@ -66,7 +70,9 @@ function appear(el: HTMLElement, { from, x, y, w, h }: Win) {
 /** `spot`: where the window is while Mission Control or Show Desktop has moved it; `pickable`: a click anywhere on it chooses it. */
 export function Window({ win, children, toolbar, spot, pickable }: { win: Win; children: ReactNode; toolbar?: ReactNode; spot?: Spot; pickable?: boolean }) {
   const focusedId = useOS((s) => s.focusedId);
-  const { focus, close, minimize, toggleMaximize, setRect } = useOS.getState();
+  const { focus, close, minimize, toggleMaximize, toggleFullscreen, setRect } = useOS.getState();
+  const immersive = useOS((s) => immersiveId(s) === win.id);
+  const menuBarShown = useOS((s) => s.menuBarShown);
   const dockHides = useSettings((s) => s.dockAutoHide);
   const meta = appMeta[win.app];
   const resizable = meta.resizable !== false;
@@ -96,6 +102,21 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
   useEffect(() => () => cancelFlight(win.id), [win.id]);
   const [dragging, setDragging] = useState(false);
 
+  /** Follows this one finger or mouse until it lets go, or the system takes it away. */
+  function follow(e: RPointerEvent, move: (ev: PointerEvent) => void, up: () => void) {
+    const mine = (fn: (ev: PointerEvent) => void) => (ev: PointerEvent) => ev.pointerId === e.pointerId && fn(ev);
+    const onMove = mine(move);
+    const onUp = mine(() => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      up();
+    });
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
+
   function track(onMove: (dx: number, dy: number) => Rect, e: RPointerEvent) {
     const sx = e.clientX;
     const sy = e.clientY;
@@ -105,20 +126,17 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       setLive(latest);
     };
     const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
       if (latest) setRect(win.id, latest);
       setLive(null);
       document.body.style.cursor = "";
     };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    follow(e, move, up);
   }
 
   function onTitleDown(e: RPointerEvent) {
     if (e.button !== 0 || (e.target as HTMLElement).closest("button,a,input")) return;
     focus(win.id);
-    if (win.maximized) return;
+    if (fills(win)) return;
     const o = { x: win.x, y: win.y, w: win.w, h: win.h };
     const sx = e.clientX;
     const sy = e.clientY;
@@ -137,8 +155,6 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       y.set(to.y - o.y);
     };
     const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
       if (!to) return;
       setRect(win.id, to);
       x.jump(0);
@@ -146,8 +162,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       // Turn the position transition back on only once the new position has been drawn.
       requestAnimationFrame(() => requestAnimationFrame(() => setDragging(false)));
     };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    follow(e, move, up);
   }
 
   function onResizeDown(dir: Dir, e: RPointerEvent) {
@@ -175,19 +190,22 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
     const step = e.shiftKey ? 50 : 12;
     const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     const delta = d[e.key];
-    if (!delta || win.maximized) return;
+    if (!delta || fills(win)) return;
     e.preventDefault();
     setRect(win.id, { x: win.x + delta[0], y: Math.max(MENUBAR_H, win.y + delta[1]) });
   }
 
-  const style = win.maximized
-    ? { left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H + dockSpace(dockHides) - 6}px)`, zIndex: win.z }
-    : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z };
+  const top = menuBarShown ? MENUBAR_H : 0;
+  const style = immersive
+    ? { left: 0, top, width: "100vw", height: `calc(100dvh - ${top}px)`, zIndex: win.z }
+    : fills(win)
+      ? { left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H + dockSpace(dockHides) - 6}px)`, zIndex: win.z }
+      : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z };
 
-  const lights = <TrafficLights focused={focused} onClose={() => close(win.id)} onMinimize={() => minimize(win.id)} onMaximize={() => toggleMaximize(win.id)} disableMax={!resizable} />;
+  const lights = <TrafficLights focused={focused} onClose={() => close(win.id)} onMinimize={() => minimize(win.id)} full={win.fullscreen} onFull={(e) => (e.altKey && !win.fullscreen ? toggleMaximize : toggleFullscreen)(win.id)} disableMax={!resizable} />;
   const titleKeys = { tabIndex: 0, onKeyDown: onTitleKey, "aria-label": `${win.title} title bar. Arrow keys move the window; hold Shift for larger steps.` };
   const onTitleDouble = (e: MouseEvent) => {
-    if (!(e.target as HTMLElement).closest("button,a,input") && resizable) toggleMaximize(win.id);
+    if (!(e.target as HTMLElement).closest("button,a,input") && resizable && !win.fullscreen) toggleMaximize(win.id);
   };
   const inAppBar = (e: { target: EventTarget }) => !!(e.target as HTMLElement).closest("[data-titlebar]");
 
@@ -198,7 +216,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       role="dialog"
       aria-label={`${win.title} window`}
       onPointerDownCapture={() => focus(win.id)}
-      className={`absolute flex flex-col overflow-hidden rounded-[18px] bg-win ${live ? "" : dragging ? "will-change-transform" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${win.maximized ? "rounded-none" : ""}`}
+      className={`absolute flex flex-col overflow-hidden rounded-[18px] bg-win ${live ? "" : dragging ? "will-change-transform" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${fills(win) ? "rounded-none!" : ""}`}
       style={{ ...style, x, y, boxShadow: "var(--shadow-win)", pointerEvents: win.minimized ? "none" : "auto" }}
       initial={false}
       animate={{ opacity: 1, scale: 1, x: 0, y: 0, ...spot }}
@@ -213,7 +231,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
           {lights}
         </div>
       ) : (
-        <div className={`relative flex h-11 shrink-0 items-center border-b border-line bg-win px-4 ${focused ? "" : "opacity-[.92]"}`} onPointerDown={onTitleDown} onDoubleClick={onTitleDouble} {...titleKeys}>
+        <div className={`relative flex h-11 shrink-0 touch-none items-center border-b border-line bg-win px-4 ${focused ? "" : "opacity-[.92]"}`} onPointerDown={onTitleDown} onDoubleClick={onTitleDouble} {...titleKeys}>
           {lights}
           <div className={`pointer-events-none absolute ${rect.w < 360 ? "right-3 left-19" : "inset-x-28"} truncate text-center text-[13px] font-semibold ${focused ? "text-fg" : "text-faint"}`}>{win.title}</div>
           <div className="ml-auto flex items-center gap-1">{toolbar}</div>
@@ -226,8 +244,8 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       >
         {children}
       </div>
-      {resizable && !win.maximized && (Object.keys(handleClass) as Dir[]).map((d) => (
-        <div key={d} className={`absolute z-20 ${handleClass[d]}`} onPointerDown={(e) => onResizeDown(d, e)} aria-hidden />
+      {resizable && !fills(win) && (Object.keys(handleClass) as Dir[]).map((d) => (
+        <div key={d} className={`absolute z-20 touch-none ${handleClass[d]}`} onPointerDown={(e) => onResizeDown(d, e)} aria-hidden />
       ))}
       {pickable && (
         <div className="group/pick absolute inset-0 z-30 grid cursor-pointer place-items-center rounded-[inherit] transition-shadow hover:shadow-[inset_0_0_0_6px_var(--accent)]">

@@ -99,6 +99,11 @@ body {
   -webkit-user-select: text;
 }
 
+/* Dragged by a finger, a title bar must move the window and not scroll the page. */
+[data-window] [data-titlebar] {
+  touch-action: none;
+}
+
 [data-pressing] .os-root iframe {
   pointer-events: none;
 }
