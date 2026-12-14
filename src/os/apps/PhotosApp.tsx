@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { projects } from "@/content/projects";
 import { ProjectCover } from "@/components/ProjectCover";
 import { I } from "../icons";
@@ -15,9 +16,13 @@ const byYear = [...new Set(projects.map((p) => p.year))]
 /** The work as a photo library: one picture per project, grouped by year, opening into a swipeable viewer. */
 export function PhotosApp() {
   const [open, setOpen] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  /** On the phone a photo covers the whole screen, with the status bar. */
+  const [stage, setStage] = useState<Element | null>(null);
+  useEffect(() => setStage(root.current?.closest(".phone-app") ?? root.current), []);
 
   return (
-    <div className="relative h-full bg-win text-fg">
+    <div ref={root} className="relative h-full bg-win text-fg">
       <div className="os-scroll h-full px-1 pb-6">
         <div className="flex items-end justify-between px-3 pb-2 md:sticky md:top-0 md:z-10 md:bg-win/85 md:pt-4 md:backdrop-blur">
           <div>
@@ -47,7 +52,7 @@ export function PhotosApp() {
         ))}
       </div>
 
-      <AnimatePresence>{open !== null && <Viewer key="viewer" index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}</AnimatePresence>
+      {stage && createPortal(<AnimatePresence>{open !== null && <Viewer key="viewer" index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}</AnimatePresence>, stage)}
     </div>
   );
 }
@@ -92,7 +97,7 @@ function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (i: numbe
 
   return (
     <motion.div
-      className="absolute inset-0 z-20 flex flex-col bg-black text-white"
+      className="absolute inset-0 z-20 flex flex-col bg-black text-white max-md:z-30 max-md:pt-[calc(var(--status)*.6)]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.2 } }}

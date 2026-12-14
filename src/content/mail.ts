@@ -18,6 +18,16 @@ export const inbox: MailMessage[] = [
       "When you're ready to talk, hit Compose: the form sends straight to my inbox.",
       profile.firstName,
     ],
+    onPhone: {
+      subject: "Welcome to my phone 👋",
+      body: [
+        "Hi there,",
+        "Thanks for stopping by! This portfolio works like a phone: swipe up from the bottom to go home, swipe between the pages, press and hold an icon for shortcuts, and pull down to search everything.",
+        "If you're short on time, start with Projects for case studies or the Résumé. On a computer it turns into a desktop, with windows to drag around.",
+        "When you're ready to talk, tap the button below.",
+        profile.firstName,
+      ],
+    },
     cta: { label: "Compose a message", action: "compose" },
   },
   {

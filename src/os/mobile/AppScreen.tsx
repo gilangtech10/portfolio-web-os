@@ -33,12 +33,13 @@ const CHROME: Partial<Record<AppId, Chrome>> = {
   terminal: { bar: "none", light: true, bg: "#141416" },
   messages: { bar: "none" },
   browser: { bar: "none", bg: "var(--win-2)" },
-  notes: { bar: "scroll", bg: "var(--win-2)" },
+  notes: { bar: "scroll", bg: "var(--group)" },
+  projects: { bar: "scroll", bg: "var(--group)" },
+  journal: { bar: "scroll", bg: "var(--group)" },
+  settings: { bar: "scroll", bg: "var(--group)" },
+  setting: { bar: "title", bg: "var(--group)" },
   sketch: { bar: "title" },
   crypto: { bar: "title" },
-  settings: { bar: "title" },
-  mail: { bar: "title" },
-  journal: { bar: "title" },
 };
 
 const BAR = "2.75rem";
@@ -74,7 +75,7 @@ export function AppScreen({ win, still, backLabel, onBack }: { win: Win; still?:
   /** 1: something has gone under the bar. 2: so has the large heading. */
   const [scrolled, setScrolled] = useState(0);
   const hasBar = chrome.bar !== "none" || !!onBack;
-  const href = pageOf(win);
+  const href = win.app === "mail" ? undefined : pageOf(win);
   // With nothing in it, the bar takes no room: it comes in over the app once there is a title to show.
   const overlay = chrome.bar === "scroll" && !onBack && !href;
 

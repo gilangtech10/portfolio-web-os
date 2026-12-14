@@ -64,6 +64,8 @@ export interface Experience {
 }
 
 export interface MailMessage {
+  /** Said differently on a phone, where there is no desktop. */
+  onPhone?: { subject: string; body: string[] };
   id: string;
   from: string;
   fromEmail: string;

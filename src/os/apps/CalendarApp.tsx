@@ -50,7 +50,7 @@ export function CalendarApp() {
     <div className="flex h-full flex-col bg-win text-fg md:flex-row">
       <div className="flex min-h-0 flex-1 flex-col p-4 md:p-5">
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="flex-1 text-[24px] font-bold tracking-tight">
+          <h2 className="flex-1 text-[24px] font-bold tracking-tight whitespace-nowrap max-md:text-[26px]">
             {fmt(y, mo, 1, { month: "long" })} <span className="font-normal text-muted">{y}</span>
           </h2>
           <button onClick={() => go(-1)} aria-label="Previous month" className="rounded-md p-1.5 text-muted hover:bg-hover active:bg-hover">
@@ -61,7 +61,7 @@ export function CalendarApp() {
               setView(null);
               setPicked(null);
             }}
-            className="rounded-md border border-line-strong px-2.5 py-1 text-[12.5px] font-medium hover:bg-hover"
+            className="rounded-md border border-line-strong px-2.5 py-1 text-[12.5px] font-medium hover:bg-hover max-md:border-0 max-md:text-[17px] max-md:text-[#ff3b30]"
           >
             Today
           </button>

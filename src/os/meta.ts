@@ -25,6 +25,9 @@ export type AppId =
   | "project"
   | "article"
   | "note"
+  | "message"
+  | "compose"
+  | "setting"
   | "product"
   | "info"
   | "system";
@@ -72,6 +75,9 @@ export const appMeta: Record<AppId, AppMeta> = {
   article: { title: "Article", w: 820, h: 700, minW: 480, minH: 400, hint: "Journal article" },
   note: { title: "Note", w: 560, h: 560, minW: 380, minH: 320, hint: "A note" },
   product: { title: "App Store", w: 900, h: 700, minW: 480, minH: 400, hint: "A project in the App Store" },
+  message: { title: "Message", w: 560, h: 560, minW: 380, minH: 320, hint: "A message in Mail" },
+  compose: { title: "New Message", w: 560, h: 560, minW: 380, minH: 320, hint: "Write a message" },
+  setting: { title: "Settings", w: 560, h: 560, minW: 380, minH: 320, hint: "A pane of Settings" },
   info: { title: "Info", w: 290, h: 540, minW: 260, minH: 240, hint: "Facts about a file" },
   system: { title: "About This Portfolio", w: 300, h: 420, minW: 300, minH: 420, resizable: false, hint: "System information" },
 };

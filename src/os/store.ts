@@ -72,7 +72,7 @@ interface OSState {
   replayIntro: () => void;
 }
 
-const MULTI_INSTANCE: AppId[] = ["project", "article", "note", "product", "info"];
+const MULTI_INSTANCE: AppId[] = ["project", "article", "note", "product", "message", "setting", "info"];
 
 function viewport() {
   if (typeof window === "undefined") return { vw: 1440, vh: 900 };
@@ -103,6 +103,11 @@ export const useOS = create<OSState>()((set, get) => ({
   bootNonce: 0,
 
   open: (app, payload, title) => {
+    // On a phone a new message is a sheet over whatever is open, or over Mail.
+    if (app === "mail" && payload?.startsWith("compose") && viewport().vw < 768) {
+      if (get().windows.every((w) => w.minimized)) get().open("mail");
+      return get().open("compose", payload.slice("compose:".length));
+    }
     const multi = MULTI_INSTANCE.includes(app);
     const id = multi && payload ? `${app}:${payload}` : app;
     const { windows, zTop } = get();

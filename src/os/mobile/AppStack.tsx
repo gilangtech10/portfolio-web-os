@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { useOS, useSettings, type Win } from "../store";
 import { appMeta, type AppId } from "../meta";
 import { AppIcon } from "../icons";
+import { AppContent } from "../AppContent";
 import { AppScreen, shortTitle } from "./AppScreen";
 import { IOS_EASE, usePan } from "./gesture";
 import { navBack, navHome, setPopAnimator, visibleStack } from "./history";
@@ -193,7 +194,7 @@ function AppFrame({ stack }: { stack: Win[] }) {
       exit="icon"
     >
       <motion.div
-        className="absolute inset-0 overflow-hidden bg-win text-fg shadow-[0_20px_60px_rgba(0,0,0,.35)]"
+        className={`absolute inset-0 overflow-hidden text-fg shadow-[0_20px_60px_rgba(0,0,0,.35)] ${isSheet(top) ? "bg-black" : "bg-win"}`}
         style={{ y, scale, borderRadius: radius, transformOrigin: "50% 100%" }}
       >
         {stack.map((w, i) => (
@@ -206,6 +207,7 @@ function AppFrame({ stack }: { stack: Win[] }) {
             born={born}
             backLabel={i === 0 ? "Home" : shortTitle(stack[i - 1])}
             screens={xs}
+            underSheet={!!stack[i + 1] && isSheet(stack[i + 1])}
           />
         ))}
 
@@ -213,9 +215,10 @@ function AppFrame({ stack }: { stack: Win[] }) {
           {...indicator}
           role="button"
           aria-label={`Close ${top.title} and go home`}
-          className="absolute inset-x-0 bottom-0 z-30 flex touch-none justify-center pt-3 pb-[max(8px,env(safe-area-inset-bottom))]"
+          // Dark on light and light on dark, whatever is under it.
+          className="absolute inset-x-0 bottom-0 z-30 flex touch-none justify-center pt-3 pb-[max(8px,env(safe-area-inset-bottom))] mix-blend-difference"
         >
-          <span className="block h-[5px] w-[134px] rounded-full bg-white mix-blend-difference" />
+          <span className="block h-[5px] w-[134px] rounded-full bg-white" />
         </div>
         <HomeHint />
       </motion.div>
@@ -254,6 +257,9 @@ function HomeHint() {
   );
 }
 
+/** Comes up from the bottom over the screen before it, which steps back a little. Pull its top edge down to put it away. */
+const isSheet = (w: Win) => w.app === "compose";
+
 function Screen({
   win,
   index,
@@ -262,6 +268,7 @@ function Screen({
   born,
   backLabel,
   screens,
+  underSheet,
 }: {
   win: Win;
   index: number;
@@ -272,6 +279,7 @@ function Screen({
   backLabel: string;
   /** Where each screen's slide position is kept, so a back press can animate it away. */
   screens: RefObject<Map<string, MotionValue<number>>>;
+  underSheet: boolean;
 }) {
   const isTop = index === depth - 1;
   const isUnder = index === depth - 2;
@@ -282,6 +290,12 @@ function Screen({
   const x = useMotionValue(slideIn ? window.innerWidth : 0);
   const underX = useTransform(cover, (v) => -v * PARALLAX * window.innerWidth);
   const shade = useTransform(cover, [0, 1], [0, 0.14]);
+  const sheet = pushed && isSheet(win);
+  // A sheet's way down is measured along the width too, so everything below works the same for both.
+  const y = useTransform(x, (v) => (v / window.innerWidth) * window.innerHeight);
+  const back = useTransform(cover, (v) => 1 - v * 0.07);
+  const backRadius = useTransform(cover, (v) => v * 34);
+  const backY = useTransform(cover, (v) => v * 12);
 
   useEffect(() => {
     const map = screens.current;
@@ -317,10 +331,38 @@ function Screen({
     },
   });
 
+  const drop = usePan({
+    onStart: () => x.stop(),
+    onMove: ({ dy }) => x.set((Math.max(0, dy) / window.innerHeight) * window.innerWidth),
+    onEnd: ({ dy, vy }) => {
+      if (dy > window.innerHeight * 0.22 || vy > 0.6) animate(x, window.innerWidth, { duration: 0.26, ease: IOS_EASE, onComplete: navBack });
+      else animate(x, 0, { type: "spring", stiffness: 520, damping: 44 });
+    },
+  });
+
+  if (sheet)
+    return (
+      <motion.div
+        {...drop}
+        onPointerDown={(e) => {
+          const at = e.target as Element;
+          if (isTop && at.closest("[data-sheet-handle]") && !at.closest("button")) drop.onPointerDown(e);
+        }}
+        className="phone-app absolute inset-x-0 top-[calc(var(--status)+6px)] bottom-0 overflow-hidden rounded-t-[36px] bg-(--cell) shadow-[0_-8px_40px_rgba(0,0,0,.2)]"
+        style={{ y }}
+        inert={!isTop}
+        role="dialog"
+        aria-label={win.title}
+      >
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-1.5 z-10 mx-auto h-[5px] w-9 rounded-full bg-fg/20" />
+        <AppContent win={win} />
+      </motion.div>
+    );
+
   return (
     <motion.div
       className={`absolute inset-0 overflow-hidden bg-win ${pushed ? "shadow-[-10px_0_30px_rgba(0,0,0,.12)]" : ""} ${!isTop && !isUnder ? "invisible" : ""}`}
-      style={{ x: isTop ? x : underX }}
+      style={underSheet ? { x: 0, y: backY, scale: back, borderRadius: backRadius, transformOrigin: "50% 0%" } : { x: isTop ? x : underX, y: 0, scale: 1, borderRadius: 0 }}
       inert={!isTop}
       role={isTop ? "dialog" : undefined}
       aria-label={isTop ? win.title : undefined}

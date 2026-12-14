@@ -6,6 +6,7 @@ import { explore, favorites, type Bookmark } from "@/content/bookmarks";
 import { profile } from "@/content/profile";
 import { education, experience } from "@/content/resume";
 import { useOS, type Win } from "../../store";
+import { useMediaQuery } from "../../hooks";
 import { AppIcon, I } from "../../icons";
 import { Avatar, Btn, Segmented } from "../../ui";
 import { START, canGoBack, catchLinks, current, hostOf, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
@@ -40,11 +41,15 @@ export function BrowserApp({ win, still = false }: { win: Win; still?: boolean }
   // Tabs load when first looked at, and then stay loaded in the background.
   const [seen, setSeen] = useState<string[]>([active.id]);
   if (!seen.includes(active.id)) setSeen([...seen, active.id]);
+  // On the phone the address is at the bottom, within reach of a thumb, and the tabs are cards.
+  const phone = useMediaQuery("(max-width: 767px)");
+  const [overview, setOverview] = useState(false);
 
   return (
-    <div className="flex h-full flex-col bg-win-2">
-      <Toolbar key={`${active.id}:${active.index}:${active.nav}:${current(active).url}`} tab={active} focusAddress={focused && !still} />
-      {tabs.length > 1 && <TabStrip tabs={tabs} activeId={active.id} />}
+    <div className="relative flex h-full flex-col bg-win-2 max-md:flex-col-reverse">
+      <Toolbar key={`${active.id}:${active.index}:${active.nav}:${current(active).url}`} tab={active} focusAddress={focused && !still} onTabs={phone ? () => setOverview(true) : undefined} />
+      {!phone && tabs.length > 1 && <TabStrip tabs={tabs} activeId={active.id} />}
+      {phone && overview && <TabCards tabs={tabs} activeId={active.id} onClose={() => setOverview(false)} />}
       <div className="relative min-h-0 flex-1 bg-win">
         {still ? (
           <StillPage tab={active} />
@@ -64,9 +69,11 @@ export function BrowserApp({ win, still = false }: { win: Win; still?: boolean }
   );
 }
 
-const toolButton = "grid size-8 shrink-0 place-items-center rounded-md text-fg/80 transition enabled:hover:bg-hover disabled:text-faint/60 max-md:size-9";
+const toolButton = "grid size-8 shrink-0 place-items-center rounded-md text-fg/80 transition enabled:hover:bg-hover disabled:text-faint/60";
+const roundButton = "capsule grid size-11 shrink-0 place-items-center text-fg transition active:opacity-50 disabled:text-faint/70";
 
-function Toolbar({ tab, focusAddress }: { tab: Tab; focusAddress: boolean }) {
+/** `onTabs`: on the phone, shows every tab. */
+function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolean; onTabs?: () => void }) {
   const { back, forward, reload, go, newTab } = useBrowser.getState();
   const { url } = current(tab);
   const terms = searchTerms(url);
@@ -81,16 +88,20 @@ function Toolbar({ tab, focusAddress }: { tab: Tab; focusAddress: boolean }) {
   }, [onStart, focusAddress]);
 
   return (
-    <div className="flex h-11 shrink-0 items-center gap-0.5 border-b border-line bg-titlebar px-2">
-      <button onClick={back} disabled={!canGoBack(tab)} aria-label="Back" title="Back" className={toolButton}>
-        <I.chevronLeft size={19} />
-      </button>
-      <button onClick={forward} disabled={tab.index >= tab.entries.length - 1} aria-label="Forward" title="Forward" className={toolButton}>
-        <I.chevronRight size={19} />
-      </button>
+    <div className={onTabs ? "flex shrink-0 items-center gap-2 px-4 pt-2.5 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))]" : "flex h-11 shrink-0 items-center gap-0.5 border-b border-line bg-titlebar px-2"}>
+      {!(onTabs && typed !== null) && (
+        <button onClick={back} disabled={!canGoBack(tab)} aria-label="Back" title="Back" className={onTabs ? roundButton : toolButton}>
+          <I.chevronLeft size={onTabs ? 22 : 19} />
+        </button>
+      )}
+      {(!onTabs || tab.index < tab.entries.length - 1) && !(onTabs && typed !== null) && (
+        <button onClick={forward} disabled={tab.index >= tab.entries.length - 1} aria-label="Forward" title="Forward" className={onTabs ? roundButton : toolButton}>
+          <I.chevronRight size={onTabs ? 22 : 19} />
+        </button>
+      )}
       <form
         role="search"
-        className="relative mx-1.5 min-w-0 flex-1"
+        className={`relative min-w-0 flex-1 ${onTabs ? "capsule" : "mx-1.5"}`}
         onSubmit={(e) => {
           e.preventDefault();
           const to = resolveInput(typed ?? full);
@@ -114,7 +125,7 @@ function Toolbar({ tab, focusAddress }: { tab: Tab; focusAddress: boolean }) {
           onKeyDown={(e) => {
             if (e.key === "Escape") e.currentTarget.blur();
           }}
-          placeholder="Search or type a URL"
+          placeholder={onTabs ? "Search or website" : "Search or type a URL"}
           aria-label="Address and search bar"
           title={tab.drifted ? "You followed a link on this page. Sites don't share the new address." : undefined}
           inputMode="url"
@@ -122,7 +133,11 @@ function Toolbar({ tab, focusAddress }: { tab: Tab; focusAddress: boolean }) {
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          className="h-[30px] w-full rounded-lg border border-transparent bg-black/[.06] pr-8 pl-7 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent focus:bg-win focus:ring-3 focus:ring-accent/20 max-md:h-9 max-md:text-[16px] dark:bg-white/[.08]"
+          className={
+            onTabs
+              ? "h-11 w-full rounded-full bg-transparent pr-9 pl-8 text-center text-[16px] text-fg outline-none placeholder:text-muted focus:text-left"
+              : "h-[30px] w-full rounded-lg border border-transparent bg-black/[.06] pr-8 pl-7 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent focus:bg-win focus:ring-3 focus:ring-accent/20 dark:bg-white/[.08]"
+          }
         />
         {!onStart && (
           <button type="button" onClick={reload} aria-label="Reload page" title="Reload" className="absolute inset-y-0 right-0 grid w-8 place-items-center text-muted hover:text-fg">
@@ -130,14 +145,68 @@ function Toolbar({ tab, focusAddress }: { tab: Tab; focusAddress: boolean }) {
           </button>
         )}
       </form>
-      {!onStart && (
-        <a href={url} target="_blank" rel="noreferrer" data-external aria-label="Open in a real browser tab" title="Open in a real browser tab" className={`${toolButton} hover:bg-hover`}>
-          <I.arrowUpRight size={17} />
+      {!onStart && !(onTabs && typed !== null) && (
+        <a href={url} target="_blank" rel="noreferrer" data-external aria-label="Open in a real browser tab" title="Open in a real browser tab" className={onTabs ? roundButton : `${toolButton} hover:bg-hover`}>
+          <I.arrowUpRight size={onTabs ? 20 : 17} />
         </a>
       )}
-      <button onClick={() => newTab()} aria-label="New tab" title="New tab" className={toolButton}>
-        <I.plus size={18} />
-      </button>
+      {!(onTabs && typed !== null) && (
+        <button onClick={onTabs ?? (() => newTab())} aria-label={onTabs ? "Tabs" : "New tab"} title={onTabs ? "Tabs" : "New tab"} className={onTabs ? roundButton : toolButton}>
+          {onTabs ? <I.tabs size={20} /> : <I.plus size={18} />}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Every tab as a card: tap one to go to it, or close it. */
+function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; onClose: () => void }) {
+  const { select, closeTab, newTab } = useBrowser.getState();
+  return (
+    <div role="dialog" aria-label="Tabs" className="absolute inset-0 z-20 flex flex-col bg-win-2">
+      <div className="os-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-4 px-4 pt-2 pb-4">
+        {tabs.map((t) => {
+          const mark = [...favorites, ...explore].find((b) => b.url === current(t).url);
+          return (
+            <div key={t.id} className="relative">
+              <button
+                onClick={() => {
+                  select(t.id);
+                  onClose();
+                }}
+                aria-pressed={t.id === activeId}
+                className={`grid aspect-[4/5] w-full place-items-center rounded-[20px] bg-(--cell) shadow-[0_2px_12px_rgba(0,0,0,.12)] active:opacity-70 ${t.id === activeId ? "ring-3 ring-accent" : ""}`}
+              >
+                <span className="grid size-16 place-items-center rounded-[17px] text-[20px] font-bold text-white" style={{ background: mark?.color ?? "#8e8e93" }}>
+                  {mark?.mark ?? (current(t).url === START ? <I.star size={26} /> : <I.globe size={28} />)}
+                </span>
+              </button>
+              <button onClick={() => closeTab(t.id)} aria-label={`Close tab: ${tabTitle(t)}`} className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-black/10 text-fg active:opacity-50 dark:bg-white/15">
+                <I.x size={12} strokeWidth={2.6} />
+              </button>
+              <p className="mt-2 truncate px-1 text-center text-[13px] font-medium text-fg">{tabTitle(t)}</p>
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex shrink-0 items-center justify-between px-4 pt-2.5 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))]">
+        <button
+          onClick={() => {
+            newTab();
+            onClose();
+          }}
+          aria-label="New tab"
+          className={roundButton}
+        >
+          <I.plus size={22} />
+        </button>
+        <span className="text-[16px] font-semibold text-fg">
+          {tabs.length} {tabs.length === 1 ? "Tab" : "Tabs"}
+        </span>
+        <button onClick={onClose} aria-label="Done" className="grid size-11 place-items-center rounded-full bg-accent text-accent-ink active:opacity-60">
+          <I.check size={20} strokeWidth={2.4} />
+        </button>
+      </div>
     </div>
   );
 }

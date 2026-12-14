@@ -7,6 +7,7 @@ import { ProjectDetail } from "@/components/ProjectDetail";
 import { Finder } from "../finder/Finder";
 import { demoOf, openProject } from "../finder/files";
 import { useMediaQuery } from "../hooks";
+import { SearchField } from "../mobile/List";
 import { I } from "../icons";
 import { useOS, type Win } from "../store";
 
@@ -17,19 +18,16 @@ function ProjectCards() {
   return (
     <div className="os-scroll h-full px-4 pb-10">
       <h2 className="mb-2 px-1 text-[34px] leading-tight font-bold tracking-tight text-fg">Projects</h2>
-      <label className="mb-4 flex items-center gap-2 rounded-xl bg-black/[.06] px-3 py-2 text-muted dark:bg-white/[.1]">
-        <I.search size={15} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search projects" className="w-full bg-transparent text-[16px] text-fg outline-none placeholder:text-faint" />
-      </label>
+      <SearchField value={q} onChange={setQ} label="Search projects" />
       <div className="grid gap-4">
         {list.map((p) => (
-          <button key={p.slug} onClick={() => openProject(p.slug)} className="rounded-2xl border border-line bg-win p-2 text-left active:bg-hover">
-            <div className="overflow-hidden rounded-xl">
+          <button key={p.slug} onClick={() => openProject(p.slug)} className="rounded-[22px] bg-(--cell) p-2 text-left active:opacity-60">
+            <div className="overflow-hidden rounded-[15px]">
               <ProjectCover project={p} index={projects.indexOf(p) + 1} />
             </div>
             <div className="px-2 pt-3 pb-2">
-              <div className="font-semibold text-fg">{p.name}</div>
-              <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted">{p.tagline}</p>
+              <div className="text-[17px] font-semibold text-fg">{p.name}</div>
+              <p className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-muted">{p.tagline}</p>
               <div className="mt-2.5 flex items-center gap-1.5 text-[12px] text-muted">
                 <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {p.status} · {p.year}
               </div>

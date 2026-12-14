@@ -112,6 +112,21 @@ body {
     visibility: hidden;
   }
 }
+/* Lists on the phone: light cells on grey, or grey cells on black. */
+.os-root {
+  --group: #f2f2f7;
+  --cell: #ffffff;
+}
+[data-theme="dark"] .os-root {
+  --group: #000000;
+  --cell: #1c1c1e;
+}
+[data-theme="dark"] .phone-app {
+  --win: #000000;
+  --win-2: #1c1c1e;
+  --capsule: #2c2c2e;
+}
+
 /* Pages that are shared with the site, inside an app on the phone: the bar above them has the title, and small
    labels are plain text as everywhere else on it. */
 .phone-app .page-top {
