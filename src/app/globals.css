@@ -206,6 +206,19 @@ body {
     0 12px 44px rgba(0, 0, 0, 0.28);
 }
 
+.os-alert::backdrop {
+  background: rgba(0, 0, 0, 0.16);
+}
+.os-alert[open] {
+  animation: os-alert-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@keyframes os-alert-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
 /* A sidebar: its own sheet on top of the window. */
 .floating {
   margin: 8px 0 8px 8px;

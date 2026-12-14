@@ -275,6 +275,9 @@ interface SettingsState {
   /** How the Projects window shows its files. */
   finderView: "icons" | "list" | "columns";
   iconPositions: Record<string, { x: number; y: number }>;
+  /** Desktop files in the Trash, the newest first, and those that went when it was emptied. */
+  trash: string[];
+  erased: string[];
   /** null until the visitor rearranges the phone's home screen. */
   mobileLayout: MobileLayout | null;
   draft: Draft | null;
@@ -302,6 +305,8 @@ const defaults = {
   fahrenheit: false,
   finderView: "columns" as SettingsState["finderView"],
   iconPositions: {},
+  trash: [] as string[],
+  erased: [] as string[],
   mobileLayout: null as MobileLayout | null,
   draft: null,
   sent: [],

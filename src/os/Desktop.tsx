@@ -7,6 +7,7 @@ import { openUrl } from "./apps/browser/store";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { FileIcon } from "./finder/FileIcon";
 import { folders, getInfo, notes, openFile, openProject, resumeFile, toggleQuickLook, type FileItem } from "./finder/files";
+import { flyToTrash, markTrash, moveToTrash, overTrash, restoreErased } from "./finder/trash";
 import { useViewport } from "./hooks";
 
 const CELL_W = 108;
@@ -15,8 +16,8 @@ const ICON_W = 100;
 const ICON_H = 98;
 const ART = 62;
 
-/** What lies on the desktop. Apps are in the Dock and in Launchpad. */
-const desktopItems: FileItem[] = [...folders, resumeFile, ...notes];
+/** What lies on the desktop, less what the visitor threw away. Apps are in the Dock and in Launchpad. */
+const everything: FileItem[] = [...folders, resumeFile, ...notes];
 
 type Place = { x: number; y: number };
 
@@ -24,6 +25,24 @@ type Place = { x: number; y: number };
 function columns(items: FileItem[], vw: number, vh: number): Record<string, Place> {
   const perCol = Math.max(1, Math.floor((vh - MENUBAR_H - 12 - dockSpace()) / CELL_H));
   return Object.fromEntries(items.map((it, i) => [it.id, { x: vw - 12 - ICON_W - Math.floor(i / perCol) * CELL_W, y: MENUBAR_H + 12 + (i % perCol) * CELL_H }]));
+}
+
+const overlaps = (a: Place, b: Place) => Math.abs(a.x - b.x) < ICON_W && Math.abs(a.y - b.y) < ICON_H;
+
+/** Where each file is: where the visitor put it, or else the first free place in the columns. */
+function arrange(items: FileItem[], saved: Record<string, Place>, vw: number, vh: number): Record<string, Place> {
+  const tidy = columns(items, vw, vh);
+  const places: Record<string, Place> = {};
+  for (const { id } of items) {
+    const p = saved[id];
+    // Never out of reach, also when the browser is smaller than when the icon was put there.
+    if (p) places[id] = { x: Math.min(p.x, vw - ICON_W), y: Math.max(MENUBAR_H, Math.min(p.y, vh - ICON_H)) };
+  }
+  if (!Object.keys(places).length) return tidy;
+  for (const { id } of items) {
+    places[id] ??= Object.values(tidy).find((cell) => !Object.values(places).some((p) => overlaps(p, cell))) ?? tidy[id];
+  }
+  return places;
 }
 
 const middle = (p: Place) => ({ x: p.x + ICON_W / 2, y: p.y + 34 });
@@ -36,7 +55,10 @@ export function DesktopIcons() {
   const update = useSettings((s) => s.update);
   const bright = useSettings((s) => wallpapers.find((w) => w.id === s.wallpaper)?.tone === "light");
   const { vw, vh } = useViewport();
-  const tidy = columns(desktopItems, vw, vh);
+  const trash = useSettings((s) => s.trash);
+  const erased = useSettings((s) => s.erased);
+  const desktopItems = everything.filter((it) => !trash.includes(it.id) && !erased.includes(it.id));
+  const places = arrange(desktopItems, saved, vw, vh);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [drag, setDrag] = useState<{ ids: string[]; dx: number; dy: number } | null>(null);
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -44,12 +66,15 @@ export function DesktopIcons() {
   const closeMenu = useCallback(() => setMenu(null), []);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const posOf = (id: string): Place => {
-    const p = saved[id];
-    // Never out of reach, also when the browser is smaller than when the icon was put there.
-    return p ? { x: Math.min(p.x, vw - ICON_W), y: Math.max(MENUBAR_H, Math.min(p.y, vh - ICON_H)) } : tidy[id];
-  };
+  const posOf = (id: string) => places[id];
   const openItem = (it: FileItem) => openAt(it, posOf(it.id));
+
+  const iconOf = (id: string) => rootRef.current?.querySelector<HTMLElement>(`[data-icon="${CSS.escape(id)}"]`);
+  function throwAway(ids: string[]) {
+    ids.forEach((id) => flyToTrash(iconOf(id)));
+    moveToTrash(ids);
+    setSelected(new Set());
+  }
 
   // Keys for the selected files, while no window has the focus.
   useEffect(() => {
@@ -60,6 +85,7 @@ export function DesktopIcons() {
       if (e.key === "Enter") files.forEach(openItem);
       else if (e.key === " ") toggleQuickLook(files[0].id, middle(posOf(files[0].id)));
       else if (e.key === "i" && (e.metaKey || e.ctrlKey)) files.forEach(getInfo);
+      else if (e.key === "Delete" || (e.key === "Backspace" && e.metaKey)) throwAway(files.map((f) => f.id));
       else return;
       e.preventDefault();
     };
@@ -91,20 +117,23 @@ export function DesktopIcons() {
       if (!moved && Math.hypot(dx, dy) < (ev.pointerType === "touch" ? 10 : 4)) return;
       moved = true;
       setDrag({ ids, dx, dy });
+      markTrash(overTrash(ev.clientX, ev.clientY));
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
       setDrag(null);
+      markTrash(false);
       if (ev.type === "pointercancel") return;
       if (!moved) {
         if (ev.pointerType === "touch") openItem(it); // tap-to-open on tablets
         return;
       }
+      if (overTrash(ev.clientX, ev.clientY)) return throwAway(ids);
       const dx = ev.clientX - sx;
       const dy = ev.clientY - sy;
-      const next = { ...Object.fromEntries(desktopItems.map((d) => [d.id, posOf(d.id)])) };
+      const next = { ...saved, ...places };
       for (const id of ids) {
         const p = posOf(id);
         next[id] = {
@@ -165,6 +194,8 @@ export function DesktopIcons() {
         { label: "Get Info", onClick: () => getInfo(menu.target!) },
         { label: "Quick Look", onClick: () => toggleQuickLook(menu.target!.id, middle(posOf(menu.target!.id))) },
         "sep",
+        { label: "Move to Trash", onClick: () => throwAway([menu.target!.id]) },
+        "sep",
         { label: "Clean Up Desktop", onClick: () => update({ iconPositions: {} }) },
       ]
     : [
@@ -184,6 +215,7 @@ export function DesktopIcons() {
         "sep",
         { label: "Clean Up", onClick: () => update({ iconPositions: {} }) },
         { label: "Sort by Name", onClick: sortByName },
+        ...(erased.length ? [{ label: "Restore Erased Files", onClick: restoreErased }] : []),
         "sep",
         { label: "Open All Projects", onClick: () => projects.forEach((p) => openProject(p.slug)) },
       ];
@@ -205,6 +237,7 @@ export function DesktopIcons() {
         return (
           <button
             key={it.id}
+            data-icon={it.id}
             aria-label={`Open ${it.name}`}
             onPointerDown={(e) => onIconDown(e, it)}
             onDoubleClick={() => openItem(it)}
@@ -218,7 +251,7 @@ export function DesktopIcons() {
               setSelected(new Set([it.id]));
               setMenu({ x: e.clientX, y: e.clientY, target: it });
             }}
-            className={`no-callout absolute flex touch-none flex-col items-center gap-0.5 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "z-10 opacity-80" : "transition-[left,top] duration-300"}`}
+            className={`no-callout absolute flex touch-none flex-col items-center gap-0.5 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "pointer-events-none z-[850] opacity-80" : "transition-[left,top] duration-300"}`}
             style={{ left: p.x + off.x, top: p.y + off.y, width: ICON_W, height: ICON_H }}
           >
             <span className={`rounded-lg p-1.5 ${sel ? "bg-black/25 shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]" : ""}`}>

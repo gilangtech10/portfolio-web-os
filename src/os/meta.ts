@@ -66,8 +66,8 @@ export const appMeta: Record<AppId, AppMeta> = {
   system: { title: "About This Portfolio", w: 300, h: 420, minW: 300, minH: 420, resizable: false, hint: "System information" },
 };
 
-/** Kept in the Dock. Everything else is in Launchpad, and joins the Dock while it runs. */
-export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "research", "certificates", "mail", "browser", "terminal"];
+/** Kept in the Dock: the first one, the Finder, comes before Launchpad. Everything else is in Launchpad, and joins the Dock while it runs. */
+export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "research", "certificates", "mail", "browser", "terminal", "settings"];
 
 /** Every app a visitor can launch, in Launchpad / home-screen order. */
 export const launcherApps: AppId[] = [

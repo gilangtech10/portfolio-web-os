@@ -12,13 +12,17 @@ import { useSettings, type Win } from "../store";
 import { Sidebar, SidebarItem, SidebarSection } from "../ui";
 import { FileIcon } from "./FileIcon";
 import { PreviewPane } from "./Preview";
+import { TrashGlyph, emptyTrash, putBack } from "./trash";
 import { filesIn, folders, getFile, getInfo, notes, openFile, openProject, resumeFile, tagOf, toggleQuickLook, useQuickLook, type FileItem } from "./files";
 
 const statuses = [...new Set(projects.map((p) => p.status))];
 const documents = [resumeFile, ...notes];
 
-/** A place in the sidebar: "projects", "documents", or a tag such as "tag:Staging". */
-const placeName = (place: string) => (place === "projects" ? "Projects" : place === "documents" ? "Documents" : place.slice(4));
+/** A place: "projects", "documents" or a tag such as "tag:Staging" in the sidebar, or "trash" from the Dock. */
+const PLACES: Record<string, string> = { projects: "Projects", documents: "Documents", trash: "Trash" };
+const placeName = (place: string) => PLACES[place] ?? place.slice(4);
+
+const trashed = () => useSettings.getState().trash.flatMap((id) => getFile(id) ?? []);
 
 function itemsAt(place: string, q: string) {
   if (q) {
@@ -28,6 +32,7 @@ function itemsAt(place: string, q: string) {
   }
   if (place === "projects") return folders;
   if (place === "documents") return documents;
+  if (place === "trash") return trashed();
   return folders.filter((f) => `tag:${f.project!.status}` === place);
 }
 
@@ -76,6 +81,7 @@ const Dot = ({ color, on }: { color?: string; on?: boolean }) => (color ? <span 
 export function Finder({ win }: { win: Win }) {
   const view = useSettings((s) => s.finderView);
   const spotFor = (payload?: string): Spot => {
+    if (payload === "trash") return { place: "trash", picked: null, inside: false };
     const folder = getFile(payload);
     return folder?.type === "folder" ? { place: "projects", picked: folder.id, inside: view !== "columns" } : { place: "projects", picked: folders[0].id, inside: false };
   };
@@ -110,7 +116,9 @@ export function Finder({ win }: { win: Win }) {
   // The arrow keys work from the start, as they do in a new Finder window.
   useEffect(() => area.current?.focus({ preventScroll: true }), []);
 
+  useSettings((s) => s.trash); // What itemsAt("trash") reads: draw again when it changes.
   const items = itemsAt(spot.place, q);
+  const inTrash = spot.place === "trash" && !q;
   const picked = items.find((f) => f.id === spot.picked);
   const files = picked ? filesIn(picked.id) : [];
   const inside = spot.inside && files.length > 0;
@@ -205,6 +213,7 @@ export function Finder({ win }: { win: Win }) {
         "sep",
         { label: "Get Info", onClick: () => getInfo(menu.item) },
         { label: "Quick Look", onClick: () => look(menu.item) },
+        ...(inTrash && !inside ? (["sep", { label: "Put Back", onClick: () => putBack([menu.item.id]) }, { label: "Empty Trash…", onClick: emptyTrash }] as MenuItem[]) : []),
       ]
     : [];
 
@@ -232,7 +241,7 @@ export function Finder({ win }: { win: Win }) {
   };
 
   const title = q ? "Search" : inside && view !== "columns" ? picked!.name : placeName(spot.place);
-  const path = [profile.osName, q ? "Search" : spot.place === "documents" ? "Documents" : "Projects", ...(picked && (inside || view === "columns") ? [picked.name] : []), ...(chosen ? [chosen.name] : [])];
+  const path = [profile.osName, q ? "Search" : (PLACES[spot.place] ?? "Projects"), ...(picked && (inside || view === "columns") ? [picked.name] : []), ...(chosen ? [chosen.name] : [])];
   const place = (id: string) => ({ active: !q && spot.place === id, onClick: () => go({ place: id, picked: itemsAt(id, "")[0]?.id ?? null, inside: false }) });
   const listCols = "grid-cols-[minmax(0,1fr)_130px_140px_56px] @max-xl:grid-cols-[minmax(0,1fr)_120px]";
 
@@ -305,6 +314,18 @@ export function Finder({ win }: { win: Win }) {
             />
           </label>
         </div>
+
+        {inTrash && items.length > 0 && (
+          <div className="flex h-9 shrink-0 items-center gap-2 border-t border-line px-3">
+            <span className="min-w-0 flex-1 truncate text-[12px] text-muted">Taken off the desktop. The originals are still in Projects and Documents.</span>
+            <button disabled={!picked} onClick={() => picked && putBack([picked.id])} className="capsule shrink-0 px-3 py-0.5 text-[12px] font-medium text-fg enabled:hover:bg-hover disabled:text-faint">
+              Put Back
+            </button>
+            <button onClick={emptyTrash} className="capsule shrink-0 px-3 py-0.5 text-[12px] font-medium text-fg hover:bg-hover">
+              Empty
+            </button>
+          </div>
+        )}
 
         <div className="flex min-h-0 flex-1 overflow-x-auto border-t border-line">
           <div
@@ -381,7 +402,19 @@ export function Finder({ win }: { win: Win }) {
               <PreviewPane item={target} />
             </div>
           )}
-          {!items.length && <p className="flex-1 self-center p-6 text-center text-[13px] text-muted">Nothing matches “{q}”.</p>}
+          {!items.length &&
+            (inTrash ? (
+              <div className="flex-1 self-center p-6 text-center text-[13px] text-muted">
+                <div className="mx-auto mb-3 size-20 opacity-70">
+                  <TrashGlyph />
+                </div>
+                The Trash is empty.
+                <br />
+                Drag something from the desktop onto it.
+              </div>
+            ) : (
+              <p className="flex-1 self-center p-6 text-center text-[13px] text-muted">Nothing matches “{q}”.</p>
+            ))}
         </div>
 
         <div className="flex h-6 shrink-0 items-center gap-2 border-t border-line px-3 text-[11px] text-muted">

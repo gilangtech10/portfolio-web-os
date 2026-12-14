@@ -5,7 +5,7 @@ import { dockSpace } from "./store";
 import { useViewport } from "./hooks";
 import { Drop, confirmPick } from "./ui";
 
-export type MenuItem = { label: string; onClick: () => void } | "sep";
+export type MenuItem = { label: string; onClick: () => void; disabled?: boolean } | "sep";
 
 /** The menu behind a right click, at the pointer but always fully in view. */
 export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number } | null; items: MenuItem[]; onClose: () => void }) {
@@ -43,6 +43,7 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
               <button
                 key={i}
                 role="menuitem"
+                disabled={m.disabled}
                 // Enter would also count as "any key closes the menu", before the click it makes.
                 onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}
                 onClick={(e) =>
@@ -51,7 +52,7 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
                     m.onClick();
                   })
                 }
-                className="block w-full rounded-lg px-3 py-[3px] text-left hover:bg-accent hover:text-accent-ink"
+                className="block w-full rounded-lg px-3 py-[3px] text-left enabled:hover:bg-accent enabled:hover:text-accent-ink disabled:text-faint"
               >
                 {m.label}
               </button>

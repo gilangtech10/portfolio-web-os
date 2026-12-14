@@ -7,6 +7,7 @@ import { appMeta, type AppId } from "./meta";
 import { immersiveId, useOS, useSettings, wallpapers } from "./store";
 import { install, useCanInstall } from "@/pwa/install";
 import { newBrowserTab, openUrl } from "./apps/browser/store";
+import { emptyTrash } from "./finder/trash";
 import { I, WeatherIcon, weatherLabel } from "./icons";
 import { Drop, confirmPick } from "./ui";
 import { formatTime, refreshWeather, useMediaQuery, useNow, useWeather } from "./hooks";
@@ -168,6 +169,9 @@ export function MenuBar() {
             { label: "Selected Projects", onClick: () => os.open("projects") },
             { label: "View Résumé", onClick: () => os.open("resume") },
             { label: "Journal", onClick: () => os.open("journal") },
+            "sep",
+            { label: "Open Trash", onClick: () => os.open("projects", "trash") },
+            { label: "Empty Trash…", disabled: !settings.trash.length, onClick: emptyTrash },
             "sep",
             { label: "New Message", onClick: () => os.open("mail", "compose:") },
           ],
