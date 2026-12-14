@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { projects } from "@/content/projects";
+import type { Project } from "@/content/types";
 import { ProjectCover } from "@/components/ProjectCover";
 import { AppIcon } from "../icons";
 import type { FileItem } from "./files";
 
-/** What is pressed into the front of a project's folder, on a 24px grid. */
+/** What is pressed into the front of a project's folder, and on its icon, on a 24px grid. */
 const EMBLEMS: Record<string, ReactNode> = {
   "itech-commerce": (
     <>
@@ -34,6 +35,29 @@ const EMBLEMS: Record<string, ReactNode> = {
     </>
   ),
 };
+
+/** A project as an app: its emblem on its own colour. */
+export function ProjectIcon({ project, size, className = "" }: { project: Project; size: number; className?: string }) {
+  const { bg } = project.theme;
+  const shade = (light: number) => `oklch(from ${bg} ${light} min(c * 1.45, .16) h)`;
+  return (
+    <span
+      aria-hidden
+      className={`grid shrink-0 place-items-center ${className}`}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.25,
+        background: `linear-gradient(180deg, ${shade(0.7)}, ${shade(0.48)})`,
+        boxShadow: `inset 0 0 0 0.5px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.35), 0 ${size * 0.04}px ${size * 0.12}px rgba(0,0,0,.22)`,
+      }}
+    >
+      <svg viewBox="0 0 24 24" width={size * 0.62} height={size * 0.62} fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {EMBLEMS[project.slug]}
+      </svg>
+    </span>
+  );
+}
 
 /** A folder in the project's own colour. */
 function Folder({ item, size }: { item: FileItem; size: number }) {
