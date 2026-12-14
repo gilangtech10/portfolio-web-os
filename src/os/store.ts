@@ -13,6 +13,8 @@ export const dockSpace = (hides = useSettings.getState().dockAutoHide) => (hides
 
 /* ───────────────────────── Window manager ───────────────────────── */
 
+export type Tile = "left" | "right" | "top" | "bottom" | "topLeft" | "topRight" | "bottomLeft" | "bottomRight" | "fill";
+
 export interface Win {
   id: string;
   app: AppId;
@@ -28,6 +30,9 @@ export interface Win {
   minimized: boolean;
   /** Zoomed: as large as fits between the menu bar and the Dock. */
   maximized: boolean;
+  /** Fills this part of the screen, and the place and size it had before. See tiling.tsx. */
+  tile?: Tile;
+  untiled?: { x: number; y: number; w: number; h: number };
   /** The whole screen. While it has the focus, the menu bar and the Dock are out of sight. */
   fullscreen: boolean;
   /** The middle of the desktop icon it was opened from: it grows out of there. */
@@ -62,7 +67,7 @@ interface OSState {
   toggleMaximize: (id: string) => void;
   toggleFullscreen: (id: string) => void;
   setMenuBarShown: (shown: boolean) => void;
-  setRect: (id: string, rect: Partial<Pick<Win, "x" | "y" | "w" | "h">>) => void;
+  setRect: (id: string, rect: Partial<Pick<Win, "x" | "y" | "w" | "h" | "tile" | "untiled" | "maximized">>) => void;
   closeAll: () => void;
   minimizeAll: () => void;
   setSpotlight: (open: boolean) => void;

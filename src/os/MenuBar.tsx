@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { appMeta, type AppId } from "./meta";
@@ -9,9 +8,12 @@ import { install, useCanInstall } from "@/pwa/install";
 import { newBrowserTab, openUrl } from "./apps/browser/store";
 import { newNote } from "./apps/notes/store";
 import { emptyTrash } from "./finder/trash";
+import { ControlCenter } from "./ControlCenter";
 import { I, WeatherIcon, weatherLabel } from "./icons";
+import { NotificationCenter } from "./NotificationCenter";
+import { arrange, canTile, tileWindow, untileWindow } from "./tiling";
 import { Drop, confirmPick } from "./ui";
-import { formatTime, refreshWeather, useMediaQuery, useNow, useWeather } from "./hooks";
+import { formatTime, refreshWeather, useNow, useWeather } from "./hooks";
 
 type Item = { label: string; shortcut?: string; onClick?: () => void; disabled?: boolean; checked?: boolean } | "sep" | { heading: string };
 
@@ -131,8 +133,6 @@ export function MenuBar() {
   };
 
   const close = () => setOpen(null);
-  const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
-  const isDark = settings.theme === "dark" || (settings.theme === "auto" && systemDark);
 
   const menus: { id: string; label: ReactNode; bold?: boolean; items: Item[] }[] = [
     {
@@ -223,6 +223,12 @@ export function MenuBar() {
       label: "Window",
       items: [
         { label: "Minimize", shortcut: "⌘M", disabled: !focused, onClick: () => focused && os.minimize(focused.id) },
+        { label: "Left Half", shortcut: "⌃⌥←", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "left") },
+        { label: "Right Half", shortcut: "⌃⌥→", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "right") },
+        { label: "Fill", shortcut: "⌃⌥↑", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "fill") },
+        { label: "Arrange Side by Side", disabled: !canTile(focused), onClick: () => focused && arrange(focused.id, ["left", "right"]) },
+        ...(focused?.untiled ? [{ label: "Return to Previous Size", shortcut: "⌃⌥↓", onClick: () => untileWindow(focused.id) }] : []),
+        "sep",
         { label: "Zoom", disabled: !focused || focused.fullscreen || appMeta[focused.app].resizable === false, onClick: () => focused && os.toggleMaximize(focused.id) },
         "sep",
         { label: "Mission Control", shortcut: "⌃↑", disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("mission") },
@@ -310,52 +316,9 @@ export function MenuBar() {
             <button {...trigger("cc")} aria-label="Control Center" className={`flex h-[22px] items-center rounded-full px-2 ${open === "cc" ? "bg-(--menubar-open)" : ""}`}>
               <I.toggles size={15} />
             </button>
-            <AnimatePresence>
-              {open === "cc" && (
-                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-2.5 text-fg">
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => settings.update({ theme: isDark ? "light" : "dark" })}
-                      className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm"
-                    >
-                      <span className={`grid size-7 place-items-center rounded-full ${isDark ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
-                        <I.moon size={14} />
-                      </span>
-                      <span className="text-[12px] leading-tight">
-                        <b className="block">Dark Mode</b>
-                        <span className="text-muted">{isDark ? "On" : "Off"}</span>
-                      </span>
-                    </button>
-                    <button onClick={() => settings.update({ showWidgets: !settings.showWidgets })} className="flex items-center gap-2 rounded-[14px] bg-win/70 p-2.5 text-left shadow-sm">
-                      <span className={`grid size-7 place-items-center rounded-full ${settings.showWidgets ? "bg-accent text-white" : "bg-black/10 dark:bg-white/15"}`}>
-                        <I.grid size={14} />
-                      </span>
-                      <span className="text-[12px] leading-tight">
-                        <b className="block">Widgets</b>
-                        <span className="text-muted">{settings.showWidgets ? "Shown" : "Hidden"}</span>
-                      </span>
-                    </button>
-                  </div>
-                  <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
-                    <div className="mb-2 text-[12px] font-semibold">Wallpaper</div>
-                    <div className="grid grid-cols-6 gap-1.5">
-                      {wallpapers.map((w) => (
-                        <button key={w.id} title={w.name} onClick={() => settings.update({ wallpaper: w.id })} className={`relative aspect-square overflow-hidden rounded-md ring-2 ${settings.wallpaper === w.id ? "ring-accent" : "ring-transparent"}`}>
-                          <span className={`wp wp-thumb wp-${w.id}`} />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mt-2 rounded-[14px] bg-win/70 p-2.5 shadow-sm">
-                    <div className="mb-1 flex justify-between text-[12px] font-semibold">
-                      <span>Dock size</span>
-                      <span className="text-muted">{settings.dockSize}px</span>
-                    </div>
-                    <input type="range" min={40} max={68} value={settings.dockSize} onChange={(e) => settings.update({ dockSize: Number(e.target.value) })} className="w-full accent-[var(--accent)]" />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <Drop show={open === "cc"} swap={!!open} className="glass panel absolute top-[28px] right-0 rounded-[30px]! p-2.5 text-fg">
+              <ControlCenter close={close} />
+            </Drop>
           </div>
 
           <button onClick={() => os.setSpotlight(true)} aria-label="Open Spotlight Search" className="flex h-[22px] items-center rounded-full px-2">
@@ -420,7 +383,7 @@ export function MenuBar() {
           </div>
 
           <div className="relative">
-            <button {...trigger("clock")} className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("clock")} title="Notification Center" className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
               {now ? (
                 <>
                   <span className="max-sm:hidden">{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}&nbsp;&nbsp;</span>
@@ -430,23 +393,9 @@ export function MenuBar() {
                 "--:--"
               )}
             </button>
-            <Drop show={open === "clock"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-64 rounded-[22px]! p-4 text-fg">
-              {now && <MiniCalendar now={now} />}
-              <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
-                <div className="flex justify-between">
-                  <span className="text-muted">Your time</span>
-                  <span className="tabular-nums">{now && formatTime(now)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted">
-                    {profile.coords.city} ({profile.timezoneLabel})
-                  </span>
-                  <span className="tabular-nums">{now && formatTime(now, { timeZone: profile.timezone })}</span>
-                </div>
-              </div>
-            </Drop>
           </div>
         </div>
+        <NotificationCenter open={open === "clock"} close={close} now={now} calendar={now && <MiniCalendar now={now} />} />
       </header>
     </>
   );

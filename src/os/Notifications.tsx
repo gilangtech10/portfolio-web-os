@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useOS, type Notice } from "./store";
 import { AppIcon, I } from "./icons";
 import { appMeta } from "./meta";
+import { runNotice, useNotices } from "./mobile/notices";
 
 function Toast({ n }: { n: Notice }) {
   const dismiss = useOS((s) => s.dismiss);
@@ -21,7 +22,8 @@ function Toast({ n }: { n: Notice }) {
       transition={{ type: "spring", stiffness: 380, damping: 32 }}
       className="group glass panel pointer-events-auto relative w-[350px] cursor-pointer rounded-[22px]! p-3.5 text-fg"
       onClick={() => {
-        if (n.action) useOS.getState().open(n.action.app, n.action.payload);
+        runNotice(n);
+        useNotices.getState().remove(n.id);
         dismiss(n.id);
       }}
       role="status"
@@ -53,10 +55,15 @@ function Toast({ n }: { n: Notice }) {
 
 export function Notifications() {
   const notices = useOS((s) => s.notices);
+  const dnd = useNotices((s) => s.dnd);
+  // With Focus on they go to Notification Center without a banner.
+  useEffect(() => {
+    if (dnd) notices.forEach((n) => useOS.getState().dismiss(n.id));
+  }, [dnd, notices]);
   return (
     <div className="pointer-events-none fixed top-9 right-3 z-[920] flex flex-col gap-2">
       <AnimatePresence>
-        {notices.map((n) => (
+        {(dnd ? [] : notices).map((n) => (
           <Toast key={n.id} n={n} />
         ))}
       </AnimatePresence>

@@ -46,8 +46,9 @@ function DesktopMail({ win }: { win: Win }) {
   const sentItem = sent.find((m) => m.id === selected);
 
   return (
-    <div className="flex h-full">
-      <Sidebar className="w-48 max-md:hidden">
+    <div className="@container flex h-full">
+      {/* In half a screen the message needs the room more. */}
+      <Sidebar className="w-48 @max-3xl:hidden">
         <SidebarSection title="Favorites">
           <SidebarItem active={box === "inbox"} onClick={() => { setBox("inbox"); setSelected(inbox[0].id); setComposing(null); }} icon={<I.inbox size={15} />} label="Inbox" count={inbox.length} />
           <SidebarItem active={box === "drafts"} onClick={() => { setBox("drafts"); setComposing(draft ? { subject: draft.subject, key: Date.now() } : null); }} icon={<I.file size={15} />} label="Drafts" count={draft ? 1 : 0} />

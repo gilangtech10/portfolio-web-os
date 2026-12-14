@@ -2,36 +2,19 @@
 
 import { motion, useTransform } from "motion/react";
 import { useRef, type PointerEvent, type ReactNode } from "react";
-import { create } from "zustand";
 import { github, playlist } from "@/content/activity";
 import { profile } from "@/content/profile";
 import { install, useCanInstall } from "@/pwa/install";
 import { openUrl } from "../apps/browser/store";
 import { newNote, openNoteWindow } from "../apps/notes/store";
-import { Artwork, skip, toggle, usePlayer } from "../apps/player";
+import { Artwork, Glyph, NEXT, PAUSE, PLAY, skip, toggle, usePlayer } from "../apps/player";
+import { setBrightness, setWarmth, useDisplay } from "../Display";
 import { I } from "../icons";
 import type { AppId } from "../meta";
 import { useOS, useSettings, wallpapers } from "../store";
 import { usePan } from "./gesture";
-import { Glyph, NEXT, PAUSE, PLAY } from "./Island";
 import { closeSheet, closeSheetThen, settlePull, sheetProgress } from "./sheets";
 import { useNotices } from "./notices";
-
-/* ───────────────────────── Brightness and Night Shift ───────────────────────── */
-
-/** Both 0 to 1. Not kept for a next visit: nobody wants to come back to a dark screen. */
-const useDisplay = create(() => ({ brightness: 1, warmth: 0 }));
-
-/** Lies over everything: darker, or warmer. */
-export function DisplayFilter() {
-  const { brightness, warmth } = useDisplay();
-  return (
-    <>
-      {warmth > 0.01 && <div aria-hidden className="pointer-events-none absolute inset-0 z-[95] mix-blend-multiply" style={{ background: `rgba(255, 160, 60, ${warmth * 0.5})` }} />}
-      {brightness < 0.99 && <div aria-hidden className="pointer-events-none absolute inset-0 z-[96] bg-black" style={{ opacity: (1 - brightness) * 0.72 }} />}
-    </>
-  );
-}
 
 /** A tall slider: it fills up from the bottom, and follows the finger from wherever that starts. */
 function TallSlider({ label, value, onChange, icon }: { label: string; value: number; onChange: (v: number) => void; icon: ReactNode }) {
@@ -194,8 +177,8 @@ export function ControlCenter() {
           </span>
           <span className="text-[13px] leading-tight font-semibold">{profile.availability}</span>
         </button>
-        <TallSlider label="Brightness" value={display.brightness} onChange={(brightness) => useDisplay.setState({ brightness: Math.max(0.12, brightness) })} icon={<I.sun size={27} />} />
-        <TallSlider label="Night Shift" value={display.warmth} onChange={(warmth) => useDisplay.setState({ warmth })} icon={<I.moon size={25} />} />
+        <TallSlider label="Brightness" value={display.brightness} onChange={setBrightness} icon={<I.sun size={27} />} />
+        <TallSlider label="Night Shift" value={display.warmth} onChange={setWarmth} icon={<I.moon size={25} />} />
         <Circle label="Next wallpaper" onClick={nextWallpaper}>
           <I.sparkle size={27} />
         </Circle>

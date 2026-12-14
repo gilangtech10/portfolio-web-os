@@ -25,7 +25,7 @@ import { QuickActions } from "./mobile/QuickActions";
 import { useLongPress } from "./mobile/gesture";
 import { dragScale, dragX, dragY, homePages, openMenu, startDrag, useHome, useLayout } from "./mobile/home";
 import { AppLibrary } from "./mobile/AppLibrary";
-import { DisplayFilter } from "./mobile/ControlCenter";
+import { DisplayFilter } from "./Display";
 import { Island } from "./mobile/Island";
 import { Panels, focusSearch, openSearchFromTap } from "./mobile/Panels";
 import { Banners } from "./mobile/NotificationCenter";
