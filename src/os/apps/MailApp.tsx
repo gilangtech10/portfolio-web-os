@@ -5,12 +5,19 @@ import { inbox } from "@/content/mail";
 import { profile } from "@/content/profile";
 import { ContactForm } from "@/components/ContactForm";
 import { useOS, useSettings, type Win } from "../store";
+import { useMediaQuery } from "../hooks";
 import { I } from "../icons";
+import { PhoneMail } from "./MailPhone";
 import { Sidebar, SidebarItem, SidebarSection } from "../ui";
 
 type Box = "inbox" | "drafts" | "sent";
 
 export function MailApp({ win }: { win: Win }) {
+  const phone = useMediaQuery("(max-width: 767px)");
+  return phone ? <PhoneMail /> : <DesktopMail win={win} />;
+}
+
+function DesktopMail({ win }: { win: Win }) {
   const [box, setBox] = useState<Box>("inbox");
   const [selected, setSelected] = useState<string>(inbox[0].id);
   const [composing, setComposing] = useState<{ subject: string; key: number } | null>(() =>
@@ -54,7 +61,7 @@ export function MailApp({ win }: { win: Win }) {
         </div>
       </Sidebar>
 
-      <div className="flex w-72 shrink-0 flex-col border-r border-line max-sm:hidden">
+      <div className="flex w-72 shrink-0 flex-col border-r border-line">
         <div className="flex h-12 items-center justify-between border-b border-line px-4">
           <div>
             <div className="text-[14px] font-bold text-fg">{box === "inbox" ? "Inbox" : box === "drafts" ? "Drafts" : "Sent"}</div>

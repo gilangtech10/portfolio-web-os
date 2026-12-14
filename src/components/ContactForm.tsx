@@ -1,11 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import type { ContactInput, ContactResult } from "@/lib/contact";
+import type { ContactInput } from "@/lib/contact";
+import { useContactForm, type ContactValues } from "./useContactForm";
 import { I } from "@/os/icons";
 import { profile } from "@/content/profile";
-
-type Values = { name: string; email: string; subject: string; message: string };
 
 export function ContactForm({
   initial,
@@ -14,49 +12,13 @@ export function ContactForm({
   dense = false,
   submitLabel = "Send message",
 }: {
-  initial?: Partial<Values>;
-  onChange?: (v: Values) => void;
-  onSent?: (v: Values, id: string) => void;
+  initial?: Partial<ContactValues>;
+  onChange?: (v: ContactValues) => void;
+  onSent?: (v: ContactValues, id: string) => void;
   dense?: boolean;
   submitLabel?: string;
 }) {
-  const [values, setValues] = useState<Values>({ name: "", email: "", subject: "", message: "", ...initial });
-  const [company, setCompany] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [error, setError] = useState<string | null>(null);
-  const [fields, setFields] = useState<Partial<Record<keyof ContactInput, string>>>({});
-
-  function set<K extends keyof Values>(k: K, v: string) {
-    const next = { ...values, [k]: v };
-    setValues(next);
-    onChange?.(next);
-    if (fields[k]) setFields({ ...fields, [k]: undefined });
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setState("sending");
-    setError(null);
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, company }),
-      });
-      const data = (await res.json()) as ContactResult;
-      if (!data.ok) {
-        setState("error");
-        setError(data.error);
-        setFields(data.fields ?? {});
-        return;
-      }
-      setState("sent");
-      onSent?.(values, data.id);
-    } catch {
-      setState("error");
-      setError("Network error. Check your connection and try again.");
-    }
-  }
+  const { values, set, company, setCompany, state, error, fields, send, again } = useContactForm({ initial, onChange, onSent });
 
   if (state === "sent") {
     return (
@@ -68,10 +30,7 @@ export function ContactForm({
         <p className="max-w-sm text-sm text-muted">Thanks, {values.name.split(" ")[0]}! I usually reply within two working days.</p>
         <button
           type="button"
-          onClick={() => {
-            setValues({ name: values.name, email: values.email, subject: "", message: "" });
-            setState("idle");
-          }}
+          onClick={again}
           className="mt-2 rounded-lg border border-line-strong px-3 py-1.5 text-sm text-fg hover:bg-hover"
         >
           Write another
@@ -87,7 +46,12 @@ export function ContactForm({
     fields[k] ? <span className="mt-1 block text-xs text-[#ff453a]">{fields[k]}</span> : null;
 
   return (
-    <form onSubmit={submit} className={dense ? "space-y-3" : "space-y-4"} noValidate>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+      className={dense ? "space-y-3" : "space-y-4"} noValidate>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className={label}>Your name</span>

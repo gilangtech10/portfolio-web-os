@@ -7,6 +7,7 @@ import { askFirst } from "../../Alert";
 import { ContextMenu, type MenuItem } from "../../ContextMenu";
 import { useMediaQuery, useNow } from "../../hooks";
 import { AppIcon, I } from "../../icons";
+import { SearchField } from "../../mobile/List";
 import { Sidebar, SidebarItem, SidebarSection } from "../../ui";
 import { FormatButtons, NoteButton, NoteEditor } from "./Editor";
 import { KEEP_DAYS, deleteNote, eraseNote, findNote, isOwners, newNote, notesIn, openNote, openNoteWindow, recoverNote, showFolder, togglePin, useNotes, type Folder, type Note } from "./store";
@@ -47,7 +48,7 @@ function NoteList({ notes, selected, onPick, onMenu, now }: { notes: Note[]; sel
   return groups.map((g) => (
     <section key={g} className="mb-3">
       <h3 className="px-2.5 pb-1 text-[12px] font-bold text-muted max-md:text-[17px] max-md:text-fg">{g}</h3>
-      <div className="max-md:overflow-hidden max-md:rounded-xl max-md:bg-win">
+      <div className="max-md:overflow-hidden max-md:rounded-[22px] max-md:bg-(--cell)">
         {notes
           .filter((n) => groupOf(n, now) === g)
           .map((n) => (
@@ -126,18 +127,17 @@ function PhoneNotes() {
   const list = notesIn(s, bin ? "deleted" : "all", q).filter((n) => n.title || n.snippet);
   const gone = notesIn(s, "deleted").length;
   return (
-    <div className="h-full bg-win-2">
+    <div className="h-full">
       <div className="os-scroll h-full px-4 pb-28">
         <h2 className="px-1 text-[34px] leading-tight font-bold tracking-tight text-fg">{bin ? "Recently Deleted" : "Notes"}</h2>
-        <label className="my-3 flex items-center gap-2 rounded-xl bg-black/[.06] px-3 py-2 text-muted dark:bg-white/[.1]">
-          <I.search size={15} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search notes" className="w-full bg-transparent text-[16px] text-fg outline-none placeholder:text-faint" />
-        </label>
+        <div className="pt-2">
+          <SearchField value={q} onChange={setQ} label="Search notes" />
+        </div>
         {bin && <DeletedHint />}
         <NoteList notes={list} now={now} onPick={(n) => openNoteWindow(n.id)} />
         {!list.length && <p className="p-8 text-center text-sm text-muted">No notes</p>}
         {(gone > 0 || bin) && (
-          <button onClick={() => showFolder(bin ? "all" : "deleted")} className="flex w-full items-center gap-2.5 rounded-xl bg-win px-3 py-3 text-[16px] text-fg active:bg-hover">
+          <button onClick={() => showFolder(bin ? "all" : "deleted")} className="flex w-full items-center gap-2.5 rounded-[22px] bg-(--cell) px-4 py-3 text-[16px] text-fg active:bg-hover">
             <span className="text-[#d99a00]">{bin ? <I.folder size={19} /> : <I.trash size={19} />}</span>
             <span className="flex-1 text-left">{bin ? "All Notes" : "Recently Deleted"}</span>
             {!bin && <span className="text-muted">{gone}</span>}

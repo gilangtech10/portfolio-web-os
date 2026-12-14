@@ -31,6 +31,9 @@ const NoteWindow = dynamic(() => import("./apps/notes/NotesApp").then((m) => m.N
 const StoreApp = dynamic(() => import("./apps/StoreApp").then((m) => m.StoreApp), { ssr: false });
 const StoreProduct = dynamic(() => import("./apps/StoreApp").then((m) => m.StoreProduct), { ssr: false });
 const MessagesApp = dynamic(() => import("./apps/MessagesApp").then((m) => m.MessagesApp), { ssr: false });
+const MessageScreen = dynamic(() => import("./apps/MailPhone").then((m) => m.MessageScreen), { ssr: false });
+const ComposeSheet = dynamic(() => import("./apps/MailPhone").then((m) => m.ComposeSheet), { ssr: false });
+const SettingScreen = dynamic(() => import("./apps/settings/Phone").then((m) => m.SettingScreen), { ssr: false });
 const PhotosApp = dynamic(() => import("./apps/PhotosApp").then((m) => m.PhotosApp), { ssr: false });
 const MusicApp = dynamic(() => import("./apps/MusicApp").then((m) => m.MusicApp), { ssr: false });
 const RemindersApp = dynamic(() => import("./apps/RemindersApp").then((m) => m.RemindersApp), { ssr: false });
@@ -135,7 +138,7 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 }
 
 /** Apps that follow the text size. The others are laid out to the pixel (Calculator, Sketch, Maps) or show someone else's page. */
-const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "notes", "note", "store", "product", "research", "certificates", "mail", "messages", "terminal", "crypto", "reminders", "settings"];
+const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "notes", "note", "store", "product", "message", "compose", "setting", "research", "certificates", "mail", "messages", "terminal", "crypto", "reminders", "settings"];
 
 /** `still`: drawn as a picture, in the phone's app switcher. */
 export function AppContent(props: { win: Win; still?: boolean }) {
@@ -168,6 +171,13 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
       return <StoreProduct slug={win.payload ?? ""} />;
     case "messages":
       return <MessagesApp />;
+    // Screens of the phone.
+    case "message":
+      return <MessageScreen id={win.payload ?? ""} />;
+    case "compose":
+      return <ComposeSheet subject={win.payload ?? ""} nonce={win.nonce} />;
+    case "setting":
+      return <SettingScreen payload={win.payload ?? "about"} />;
     case "notes":
       return <NotesApp />;
     case "note":

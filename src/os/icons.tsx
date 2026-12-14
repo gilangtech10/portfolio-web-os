@@ -324,6 +324,18 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
     bg: "linear-gradient(180deg,#4FC3FF 0%,#1B6DF3 100%)",
     glyph: <path d="M50 28v36M33 49l17 17 17-17" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />,
   },
+  message: {
+    bg: "linear-gradient(180deg,#FF7AB6 0%,#E02478 100%)",
+    glyph: <path d="m22 34 28 22 28-22v34a5 5 0 0 1-5 5H27a5 5 0 0 1-5-5z" fill="#fff" />,
+  },
+  compose: {
+    bg: "linear-gradient(180deg,#FF7AB6 0%,#E02478 100%)",
+    glyph: <path d="m24 76 5-19 34-34 14 14-34 34z" fill="#fff" />,
+  },
+  setting: {
+    bg: "linear-gradient(180deg,#B8BCC4 0%,#6B7079 100%)",
+    glyph: <circle cx="50" cy="50" r="20" fill="none" stroke="#fff" strokeWidth="12" />,
+  },
   note: {
     bg: "linear-gradient(180deg,#FFF6CF 0%,#FFE48A 100%)",
     glyph: (
@@ -446,6 +458,8 @@ export const I = {
   lock: make(<><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   reload: make(<><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5" /><path d="M20 3.5v5h-5" /></>),
   mail: make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
+  gear: make(<><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /><circle cx="12" cy="12" r="6.2" /></>),
+  tabs: make(<><rect x="8" y="8" width="12" height="12" rx="3" /><path d="M4 15.5V7a3 3 0 0 1 3-3h8.5" /></>),
   share: make(<><path d="M12 15V3.5M8 7l4-4 4 4" /><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5H16" /></>),
   arrowUp: make(<path d="M12 19V5.5M6 11l6-6 6 6" />),
   pushpin: make(<><path d="M9 4h6l-.8 6 3.3 3.5h-11L9.8 10z" /><path d="M12 13.5V20" /></>),

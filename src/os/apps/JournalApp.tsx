@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { articles, formatDate, getArticle } from "@/content/journal";
 import { ArticleView } from "@/components/ArticleView";
 import { useOS, type Win } from "../store";
+import { useMediaQuery } from "../hooks";
 import { I } from "../icons";
+import { LargeTitle, SearchField } from "../mobile/List";
 
 export function openArticle(slug: string) {
   const a = getArticle(slug);
@@ -14,6 +16,40 @@ export function openArticle(slug: string) {
 const categories = ["All", ...Array.from(new Set(articles.map((a) => a.category)))];
 
 export function JournalApp({ win }: { win: Win }) {
+  const phone = useMediaQuery("(max-width: 767px)");
+  return phone ? <PhoneJournal win={win} /> : <DesktopJournal win={win} />;
+}
+
+/** On a phone: the list, and each article on a screen of its own. */
+function PhoneJournal({ win }: { win: Win }) {
+  const [q, setQ] = useState("");
+  const { payload, nonce } = win;
+  useEffect(() => {
+    if (payload) openArticle(payload);
+  }, [payload, nonce]);
+  const list = articles.filter((a) => `${a.title} ${a.excerpt} ${a.tags.join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div className="os-scroll h-full px-4 pb-14">
+      <LargeTitle sub="Notes from the work">Journal</LargeTitle>
+      <SearchField value={q} onChange={setQ} label="Search articles" />
+      <div className="space-y-3.5">
+        {list.map((a) => (
+          <button key={a.slug} onClick={() => openArticle(a.slug)} className="block w-full rounded-[22px] bg-(--cell) p-4 text-left active:opacity-60">
+            <span className="text-[13px] font-semibold text-[#17945a] dark:text-[#4fd08f]">{a.category}</span>
+            <span className="mt-0.5 block text-[20px] leading-tight font-bold tracking-tight text-fg">{a.title}</span>
+            <span className="mt-1.5 line-clamp-3 text-[15px] leading-snug text-muted">{a.excerpt}</span>
+            <span className="mt-3 block border-t border-line pt-2.5 text-[13px] text-muted">
+              {formatDate(a.date)} · {a.readTime}
+            </span>
+          </button>
+        ))}
+      </div>
+      {!list.length && <p className="pt-16 text-center text-[16px] text-muted">No results for “{q}”</p>}
+    </div>
+  );
+}
+
+function DesktopJournal({ win }: { win: Win }) {
   const [selected, setSelected] = useState(win.payload ?? articles[0].slug);
   const [seenNonce, setSeenNonce] = useState(win.nonce);
   const [cat, setCat] = useState("All");
