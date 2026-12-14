@@ -9,6 +9,7 @@ import { Dock } from "./Dock";
 import { DesktopIcons } from "./Desktop";
 import { Widgets } from "./Widgets";
 import { Window } from "./Window";
+import { Alert } from "./Alert";
 import { AppContent, windowToolbar } from "./AppContent";
 import { Spotlight } from "./Spotlight";
 import { Notifications } from "./Notifications";
@@ -64,6 +65,7 @@ export function DesktopShell({ booting }: { booting: boolean }) {
       <Launchpad />
       <Spotlight />
       <Notifications />
+      <Alert />
     </MotionConfig>
   );
 }
