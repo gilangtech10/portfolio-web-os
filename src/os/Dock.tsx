@@ -6,14 +6,14 @@ import { appMeta, dockApps, launcherApps, type AppId } from "./meta";
 import { copyWindow, measureWindow, settleCopies, whenDocked, windowElement } from "./genie";
 import { prefersLessMotion, useViewport } from "./hooks";
 import { MENUBAR_H, dockSpace, fills, immersiveId, useOS, useSettings, type Win } from "./store";
-import { AppIcon } from "./icons";
+import { AppIcon, Badge } from "./icons";
 import { ContextMenu } from "./ContextMenu";
 import { TrashGlyph, emptyTrash } from "./finder/trash";
 import { LaunchpadGlyph, useLaunchpad } from "./Launchpad";
 import { MAGNIFY, useMagnify } from "./useMagnify";
 
 /** One slot in the Dock. Its size is fixed; useMagnify moves the slot and scales the icon with transforms. */
-function DockItem({ size, label, running, trash, onClick, onContextMenu, children }: { size: number; label: string; running?: boolean; trash?: boolean; onClick: () => void; onContextMenu?: (e: MouseEvent) => void; children: ReactNode }) {
+function DockItem({ size, label, running, badge, trash, onClick, onContextMenu, children }: { size: number; label: string; running?: boolean; badge?: boolean; trash?: boolean; onClick: () => void; onContextMenu?: (e: MouseEvent) => void; children: ReactNode }) {
   const [icon, animate] = useAnimate<HTMLSpanElement>();
   const full = size * MAGNIFY;
 
@@ -47,6 +47,7 @@ function DockItem({ size, label, running, trash, onClick, onContextMenu, childre
           style={{ width: full, height: full, marginLeft: -full / 2, transform: `scale(${1 / MAGNIFY})` }}
         >
           {children}
+          {badge && <Badge size={full} />}
         </span>
       </span>
       <span className={`absolute bottom-0 left-1/2 -ml-0.5 size-1 rounded-full bg-[var(--menubar-fg)] transition-opacity ${running ? "opacity-80" : "opacity-0"}`} />
@@ -119,6 +120,7 @@ export function Dock({ hidden }: { hidden?: boolean }) {
   const hides = useSettings((s) => s.dockAutoHide) || immersive;
   const { away, hover, show, leave } = useAutoHide(hides);
   const magnify = useSettings((s) => s.magnify);
+  const unread = useSettings((s) => !s.messagesRead);
   const trashed = useSettings((s) => s.trash.length);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
@@ -140,7 +142,7 @@ export function Dock({ hidden }: { hidden?: boolean }) {
   useMagnify(row, { size: dockSize, enabled: magnify, items: [...visiting, ...minimized.map((w) => w.id)].join() });
 
   const appItem = (app: AppId) => (
-    <DockItem key={app} size={dockSize} label={appMeta[app].title} running={runningApps.has(app)} onClick={() => launch(app)}>
+    <DockItem key={app} size={dockSize} label={appMeta[app].title} running={runningApps.has(app)} badge={app === "messages" && unread} onClick={() => launch(app)}>
       <AppIcon app={app} size={dockSize * MAGNIFY} />
     </DockItem>
   );

@@ -13,7 +13,7 @@ import { openSearchFromTap } from "./Panels";
 const GROUPS: { name: string; apps: AppId[] }[] = [
   { name: "Work", apps: ["projects", "store", "crypto", "photos", "journal", "resume"] },
   { name: "Credentials", apps: ["research", "certificates"] },
-  { name: "Get in touch", apps: ["mail", "about", "calendar"] },
+  { name: "Get in touch", apps: ["mail", "messages", "about", "calendar"] },
   { name: "Utilities", apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },
   { name: "Creativity", apps: ["notes", "sketch", "reminders", "music", "terminal"] },
 ];

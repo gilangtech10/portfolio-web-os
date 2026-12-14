@@ -161,6 +161,21 @@ body {
   }
 }
 
+/* Messages: an answer is on its way */
+.typing-dot {
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
 /* Notes: what is written in a note */
 .note-text {
   font-size: 14.5px;
