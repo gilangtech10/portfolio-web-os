@@ -15,7 +15,7 @@ const GROUPS: { name: string; apps: AppId[] }[] = [
   { name: "Credentials", apps: ["research", "certificates"] },
   { name: "Get in touch", apps: ["mail", "about", "calendar"] },
   { name: "Utilities", apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },
-  { name: "Creativity", apps: ["music", "sketch", "reminders", "terminal"] },
+  { name: "Creativity", apps: ["notes", "sketch", "reminders", "music", "terminal"] },
 ];
 
 // Anything added to the launcher later still shows up somewhere.

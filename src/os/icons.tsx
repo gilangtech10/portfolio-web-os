@@ -57,14 +57,27 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
     ),
   },
   journal: {
-    bg: "linear-gradient(180deg,#FFE27A 0%,#F5B700 100%)",
+    bg: "linear-gradient(180deg,#6FDCA0 0%,#17945A 100%)",
     glyph: (
       <>
-        <rect x="24" y="18" width="52" height="64" rx="7" fill="#FFFBEA" />
-        <rect x="24" y="18" width="52" height="13" rx="7" fill="#fff" />
-        <rect x="31" y="22" width="38" height="4" rx="2" fill="#F5B700" opacity=".7" />
-        {[40, 49, 58, 67].map((y) => (
-          <rect key={y} x="32" y={y} width={y === 67 ? 22 : 36} height="3" rx="1.5" fill="#C99A00" opacity=".55" />
+        <path d="M50 30c-8-7-20-9-32-7v48c12-2 24 0 32 7 8-7 20-9 32-7V23c-12-2-24 0-32 7z" fill="#fff" />
+        <path d="M50 30v48" stroke="#17945A" strokeOpacity=".35" strokeWidth="2.5" />
+        <path d="M26 35c6-.6 11 .2 16 2.6M26 45c6-.6 11 .2 16 2.6M26 55c6-.6 11 .2 16 2.6M58 47.6c5-2.4 10-3.2 16-2.6M58 57.6c5-2.4 10-3.2 16-2.6" fill="none" stroke="#17945A" strokeOpacity=".45" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M62 24.5c3.6-1.2 7.3-1.8 11-1.9V40l-5.5-4.5L62 41z" fill="#FF6B57" />
+      </>
+    ),
+  },
+  notes: {
+    bg: "linear-gradient(180deg,#FFFFFF 0%,#F1F0EC 100%)",
+    glyph: (
+      <>
+        <path d="M0 0h100v27H0z" fill="#FFCB2E" />
+        <path d="M0 27h100v3H0z" fill="#E9AE0B" />
+        {[12, 24, 36, 48, 60, 72, 84].map((x) => (
+          <circle key={x} cx={x + 2} cy="35.5" r="1.5" fill="#B9B6AE" />
+        ))}
+        {[50, 64, 78].map((y) => (
+          <rect key={y} x="17" y={y} width={y === 78 ? 38 : 66} height="3.2" rx="1.6" fill="#C9C6BE" />
         ))}
       </>
     ),
@@ -293,6 +306,16 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </>
     ),
   },
+  note: {
+    bg: "linear-gradient(180deg,#FFF6CF 0%,#FFE48A 100%)",
+    glyph: (
+      <>
+        {[30, 44, 58, 72].map((y) => (
+          <rect key={y} x="20" y={y - 2} width={y === 72 ? 34 : 60} height="4" rx="2" fill="#C99A00" opacity=".5" />
+        ))}
+      </>
+    ),
+  },
   info: {
     bg: "linear-gradient(180deg,#F2F2F4 0%,#D4D6DB 100%)",
     glyph: (
@@ -395,6 +418,8 @@ export const I = {
   lock: make(<><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   reload: make(<><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5" /><path d="M20 3.5v5h-5" /></>),
   mail: make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
+  pushpin: make(<><path d="M9 4h6l-.8 6 3.3 3.5h-11L9.8 10z" /><path d="M12 13.5V20" /></>),
+  checklist: make(<><circle cx="6" cy="7" r="2.6" /><circle cx="6" cy="17" r="2.6" /><path d="M4.9 17l.9.9 1.5-1.8M12 7h8M12 17h8" /></>),
   pin: make(<><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>),
   download: make(<><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></>),
   check: make(<path d="m5 12 5 5 9-10" />),

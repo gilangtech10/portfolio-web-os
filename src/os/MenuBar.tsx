@@ -7,6 +7,7 @@ import { appMeta, type AppId } from "./meta";
 import { immersiveId, useOS, useSettings, wallpapers } from "./store";
 import { install, useCanInstall } from "@/pwa/install";
 import { newBrowserTab, openUrl } from "./apps/browser/store";
+import { newNote } from "./apps/notes/store";
 import { emptyTrash } from "./finder/trash";
 import { I, WeatherIcon, weatherLabel } from "./icons";
 import { Drop, confirmPick } from "./ui";
@@ -86,7 +87,7 @@ export function MenuBar() {
   const canInstall = useCanInstall();
   const focused = windows.find((w) => w.id === focusedId);
   const activeApp: AppId | null = focused?.app ?? null;
-  const activeTitle = activeApp ? (activeApp === "project" ? "Preview" : activeApp === "article" ? "Journal" : activeApp === "info" ? "Finder" : appMeta[activeApp].title) : "Finder";
+  const activeTitle = activeApp ? (activeApp === "project" ? "Preview" : activeApp === "article" ? "Journal" : activeApp === "note" ? "Notes" : activeApp === "info" ? "Finder" : appMeta[activeApp].title) : "Finder";
 
   useEffect(() => {
     if (!open) return;
@@ -181,6 +182,13 @@ export function MenuBar() {
       label: "File",
       items: [
         { label: "New Message", shortcut: "⌥N", onClick: () => os.open("mail", "compose:") },
+        {
+          label: "New Note",
+          onClick: () => {
+            newNote();
+            os.open("notes");
+          },
+        },
         { label: "New Browser Tab", onClick: () => newBrowserTab() },
         { label: "New Terminal", onClick: () => os.open("terminal") },
         "sep",

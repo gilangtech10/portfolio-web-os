@@ -34,14 +34,14 @@ export function JournalApp({ win }: { win: Win }) {
         <div className="border-b border-line p-3">
           <label className="flex items-center gap-1.5 rounded-md bg-black/[.06] px-2 py-1.5 text-muted dark:bg-white/[.08]">
             <I.search size={13} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes" className="w-full bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles" className="w-full bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint" />
           </label>
           <div className="mt-2 flex flex-wrap gap-1">
             {categories.map((c) => (
               <button
                 key={c}
                 onClick={() => setCat(c)}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${cat === c ? "bg-[#f5b700] text-black" : "text-muted hover:bg-hover"}`}
+                className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${cat === c ? "bg-accent text-accent-ink" : "text-muted hover:bg-hover"}`}
               >
                 {c}
               </button>
@@ -53,18 +53,18 @@ export function JournalApp({ win }: { win: Win }) {
             <button
               key={a.slug}
               onClick={() => setSelected(a.slug)}
-              className={`mb-1 block w-full rounded-lg px-3 py-2.5 text-left transition ${selected === a.slug ? "bg-[#f5b700]/90 text-black" : "hover:bg-hover"}`}
+              className={`mb-1 block w-full rounded-lg px-3 py-2.5 text-left transition ${selected === a.slug ? "bg-accent text-accent-ink" : "hover:bg-hover"}`}
             >
               <div className={`line-clamp-1 text-[13px] font-semibold ${selected === a.slug ? "" : "text-fg"}`}>{a.title}</div>
-              <div className={`mt-0.5 flex gap-2 text-[11.5px] ${selected === a.slug ? "text-black/70" : "text-muted"}`}>
+              <div className={`mt-0.5 flex gap-2 text-[11.5px] ${selected === a.slug ? "opacity-80" : "text-muted"}`}>
                 <span className="shrink-0">{formatDate(a.date, { day: "2-digit", month: "2-digit", year: "2-digit" })}</span>
                 <span className="line-clamp-1">{a.excerpt}</span>
               </div>
             </button>
           ))}
-          {list.length === 0 && <p className="p-4 text-center text-xs text-muted">No notes found.</p>}
+          {list.length === 0 && <p className="p-4 text-center text-xs text-muted">No articles found.</p>}
         </div>
-        <div className="border-t border-line px-4 py-2 text-[11px] text-faint">{articles.length} notes · synced</div>
+        <div className="border-t border-line px-4 py-2 text-[11px] text-faint">{articles.length} articles</div>
       </div>
       <div className="os-scroll min-w-0 flex-1">
         <div className="sticky top-0 z-10 flex items-center justify-end gap-1 border-b border-line bg-win/85 px-3 py-1.5 backdrop-blur md:hidden">

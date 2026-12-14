@@ -6,6 +6,7 @@ import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { appMeta, type AppId } from "./meta";
 import { useOS } from "./store";
+import { Alert } from "./Alert";
 import { AppIcon, I } from "./icons";
 import { bigTime, useNow, useWeather } from "./hooks";
 import { Avatar } from "./ui";
@@ -70,6 +71,7 @@ export function MobileHome() {
       <AppStack />
       <Switcher />
       <Panels />
+      <Alert />
       <Banners />
     </motion.div>
   );
