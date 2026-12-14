@@ -1,0 +1,247 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { profile } from "@/content/profile";
+import { askFirst } from "../../Alert";
+import { ContextMenu, type MenuItem } from "../../ContextMenu";
+import { useMediaQuery, useNow } from "../../hooks";
+import { AppIcon, I } from "../../icons";
+import { Sidebar, SidebarItem, SidebarSection } from "../../ui";
+import { FormatButtons, NoteButton, NoteEditor } from "./Editor";
+import { KEEP_DAYS, deleteNote, eraseNote, findNote, isOwners, newNote, notesIn, openNote, openNoteWindow, recoverNote, showFolder, togglePin, useNotes, type Folder, type Note } from "./store";
+
+const FOLDERS: Record<Folder, { name: string; icon: ReactNode }> = {
+  all: { name: "All Notes", icon: <I.folder size={15} /> },
+  owner: { name: `From ${profile.firstName}`, icon: <I.person size={15} /> },
+  mine: { name: "My Notes", icon: <I.compose size={14} /> },
+  deleted: { name: "Recently Deleted", icon: <I.trash size={15} /> },
+};
+
+const DAY = 86_400_000;
+const midnight = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
+
+function groupOf(n: Note, now: number) {
+  if (n.pinned) return "Pinned";
+  const days = Math.round((midnight(now) - midnight(n.at)) / DAY);
+  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days <= 7 ? "Previous 7 Days" : days <= 30 ? "Previous 30 Days" : "Earlier";
+}
+
+function when(n: Note, now: number) {
+  if (!n.at) return profile.firstName;
+  const at = new Date(n.at);
+  return midnight(n.at) === midnight(now) ? at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : at.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "2-digit" });
+}
+
+const eraseFirst = (n: Note) =>
+  askFirst({
+    title: `Are you sure you want to delete “${n.title || "New Note"}”?`,
+    body: "This note will be deleted for good. You can't undo this.",
+    confirm: "Delete",
+    icon: <AppIcon app="notes" size={56} />,
+    run: () => eraseNote(n.id),
+  });
+
+function NoteList({ notes, selected, onPick, onMenu, now }: { notes: Note[]; selected?: string; onPick: (n: Note) => void; onMenu?: (at: { x: number; y: number }, n: Note) => void; now: number }) {
+  const groups = [...new Set(notes.map((n) => groupOf(n, now)))];
+  return groups.map((g) => (
+    <section key={g} className="mb-3">
+      <h3 className="px-2.5 pb-1 text-[12px] font-bold text-muted max-md:text-[17px] max-md:text-fg">{g}</h3>
+      <div className="max-md:overflow-hidden max-md:rounded-xl max-md:bg-win">
+        {notes
+          .filter((n) => groupOf(n, now) === g)
+          .map((n) => (
+            <button
+              key={n.id}
+              aria-current={n.id === selected || undefined}
+              onClick={() => onPick(n)}
+              onDoubleClick={() => selected && openNoteWindow(n.id)}
+              onContextMenu={(e) => {
+                if (!onMenu) return;
+                e.preventDefault();
+                e.stopPropagation();
+                onMenu({ x: e.clientX, y: e.clientY }, n);
+              }}
+              className={`block w-full px-3 py-2 text-left max-md:border-b max-md:border-line max-md:py-2.5 max-md:last:border-0 max-md:active:bg-hover md:rounded-lg ${n.id === selected ? "bg-[#f5b700]/35" : "md:hover:bg-hover"}`}
+            >
+              <div className="truncate text-[13px] font-semibold text-fg max-md:text-[16px]">{n.title || "New Note"}</div>
+              <div className="mt-0.5 flex gap-1.5 text-[12px] max-md:text-[14px]">
+                <span className="shrink-0 text-fg/80">{when(n, now)}</span>
+                <span className="truncate text-muted">{n.snippet || "No additional text"}</span>
+              </div>
+            </button>
+          ))}
+      </div>
+    </section>
+  ));
+}
+
+/** The tools above a note, and the note. `children`: more tools. */
+function NoteView({ note, focus, children }: { note: Note; focus?: boolean; children?: ReactNode }) {
+  const owners = isOwners(note.id);
+  return (
+    <div className="flex h-full min-w-0 flex-1 flex-col">
+      <div data-titlebar className="flex h-13 shrink-0 items-center gap-2 px-3">
+        {note.deleted ? (
+          <button onClick={() => recoverNote(note.id)} className="capsule px-3 py-1 text-[12.5px] font-medium text-fg hover:bg-hover">
+            Recover
+          </button>
+        ) : (
+          <FormatButtons disabled={owners} />
+        )}
+        <div className="min-w-0 flex-1" />
+        {children}
+        {!owners && (
+          <div className="capsule flex shrink-0">
+            {!note.deleted && (
+              <NoteButton label={note.pinned ? "Unpin Note" : "Pin Note"} active={!!note.pinned} onClick={() => togglePin(note)}>
+                <I.pushpin size={16} />
+              </NoteButton>
+            )}
+            <NoteButton label={note.deleted ? "Delete for Good" : "Delete Note"} onClick={() => (note.deleted ? eraseFirst(note) : deleteNote(note.id))}>
+              <I.trash size={16} />
+            </NoteButton>
+          </div>
+        )}
+      </div>
+      <div className="os-scroll min-h-0 flex-1 px-7 pb-10 max-md:px-5">
+        <p className="pt-1 pb-3 text-center text-[11.5px] text-faint">
+          {owners ? `A note from ${profile.name} · View only` : new Date(note.at).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}
+        </p>
+        <NoteEditor key={note.id} note={note} focus={focus} />
+      </div>
+    </div>
+  );
+}
+
+const DeletedHint = () => <p className="px-3 pb-3 text-[12px] leading-snug text-muted">Deleted notes are kept here for {KEEP_DAYS} days.</p>;
+
+/** On a phone: the list first, and each note on a screen of its own. */
+function PhoneNotes() {
+  const s = useNotes();
+  const [q, setQ] = useState("");
+  const now = useNow(60_000)?.getTime() ?? 0;
+  const bin = s.folder === "deleted";
+  // A new note that was left blank has no place in the list.
+  const list = notesIn(s, bin ? "deleted" : "all", q).filter((n) => n.title || n.snippet);
+  const gone = notesIn(s, "deleted").length;
+  return (
+    <div className="h-full bg-win-2">
+      <div className="os-scroll h-full px-4 pt-3 pb-28">
+        <h2 className="px-1 text-[30px] font-bold text-fg">{bin ? "Recently Deleted" : "Notes"}</h2>
+        <label className="my-3 flex items-center gap-2 rounded-xl bg-black/[.06] px-3 py-2 text-muted dark:bg-white/[.1]">
+          <I.search size={15} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search notes" className="w-full bg-transparent text-[16px] text-fg outline-none placeholder:text-faint" />
+        </label>
+        {bin && <DeletedHint />}
+        <NoteList notes={list} now={now} onPick={(n) => openNoteWindow(n.id)} />
+        {!list.length && <p className="p-8 text-center text-sm text-muted">No notes</p>}
+        {(gone > 0 || bin) && (
+          <button onClick={() => showFolder(bin ? "all" : "deleted")} className="flex w-full items-center gap-2.5 rounded-xl bg-win px-3 py-3 text-[16px] text-fg active:bg-hover">
+            <span className="text-[#d99a00]">{bin ? <I.folder size={19} /> : <I.trash size={19} />}</span>
+            <span className="flex-1 text-left">{bin ? "All Notes" : "Recently Deleted"}</span>
+            {!bin && <span className="text-muted">{gone}</span>}
+            <I.chevronRight size={16} className="text-faint" />
+          </button>
+        )}
+      </div>
+      <button
+        aria-label="New Note"
+        onClick={() => openNoteWindow(newNote())}
+        className="capsule absolute right-5 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] grid size-13 place-items-center text-[#d99a00] active:opacity-60"
+      >
+        <I.compose size={22} />
+      </button>
+    </div>
+  );
+}
+
+function DesktopNotes() {
+  const s = useNotes();
+  const [q, setQ] = useState("");
+  const [menu, setMenu] = useState<{ x: number; y: number; note: Note } | null>(null);
+  const now = useNow(60_000)?.getTime() ?? 0;
+  const list = notesIn(s, s.folder, q);
+  const found = findNote(s, s.openId);
+  const note = found && (!q || list.includes(found)) ? found : list[0];
+  const write = () => {
+    setQ("");
+    newNote();
+  };
+  const count = (f: Folder) => notesIn(s, f).length;
+  const folder = (f: Folder) => <SidebarItem key={f} active={s.folder === f} onClick={() => showFolder(f)} icon={FOLDERS[f].icon} label={FOLDERS[f].name} count={count(f)} />;
+
+  const menuItems: MenuItem[] = menu ? [{ label: "Open in New Window", onClick: () => openNoteWindow(menu.note.id) }] : [];
+  if (menu?.note.deleted) menuItems.push("sep", { label: "Recover", onClick: () => recoverNote(menu.note.id) }, { label: "Delete…", onClick: () => eraseFirst(menu.note) });
+  else if (menu && !isOwners(menu.note.id)) menuItems.push("sep", { label: menu.note.pinned ? "Unpin Note" : "Pin Note", onClick: () => togglePin(menu.note) }, { label: "Delete", onClick: () => deleteNote(menu.note.id) });
+
+  return (
+    <div className="@container flex h-full">
+      <Sidebar className="max-w-[176px] pt-0! @max-3xl:hidden">
+        <div data-titlebar className="-mx-2 -mb-4 h-11 shrink-0" />
+        <SidebarSection title="On This Device">
+          {(["all", "owner", "mine"] as const).map(folder)}
+          {(count("deleted") > 0 || s.folder === "deleted") && folder("deleted")}
+        </SidebarSection>
+        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">Your notes stay in this browser. Nobody else can read them.</p>
+      </Sidebar>
+
+      <div className="flex w-64 shrink-0 flex-col border-r border-line @max-2xl:w-52">
+        <div data-titlebar className="flex h-13 shrink-0 items-center gap-2 px-4 @max-3xl:pl-23 @max-3xl:pointer-coarse:pl-28">
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[14px] leading-tight font-bold text-fg">{FOLDERS[s.folder].name}</div>
+            <div className="text-[11px] text-muted">
+              {list.length} {list.length === 1 ? "note" : "notes"}
+            </div>
+          </div>
+        </div>
+        <div className="os-scroll min-h-0 flex-1 px-2 pb-3">
+          {s.folder === "deleted" && <DeletedHint />}
+          <NoteList notes={list} now={now} selected={note?.id} onPick={(n) => openNote(n.id)} onMenu={(at, n) => setMenu({ ...at, note: n })} />
+          {!list.length && <p className="p-6 text-center text-[12.5px] text-muted">{q ? `Nothing matches “${q}”.` : "No notes"}</p>}
+        </div>
+      </div>
+
+      {note ? (
+        // A new note is ready to be typed in.
+        <NoteView note={note} focus={!note.title && !note.snippet}>
+          <div className="capsule flex shrink-0">
+            <NoteButton label="New Note" onClick={write}>
+              <I.compose size={15} />
+            </NoteButton>
+          </div>
+          <label className="capsule order-last flex h-7 w-36 min-w-16 shrink items-center gap-1.5 px-2.5 text-muted focus-within:outline-2 focus-within:outline-accent">
+            <I.search size={13} className="shrink-0" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search notes" className="w-full min-w-0 bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint" />
+          </label>
+        </NoteView>
+      ) : (
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div data-titlebar className="h-13 shrink-0" />
+          <div className="grid flex-1 place-content-center justify-items-center gap-3 text-[13px] text-muted">
+            {q ? "No note selected" : s.folder === "deleted" ? "Nothing was deleted" : "You have no notes yet"}
+            {(q || s.folder !== "deleted") && (
+              <button onClick={q ? () => setQ("") : write} className="capsule px-3 py-1 text-[12.5px] font-medium text-fg hover:bg-hover">
+                {q ? "Clear Search" : "New Note"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {createPortal(<ContextMenu at={menu} items={menuItems} onClose={() => setMenu(null)} />, document.querySelector(".os-root") ?? document.body)}
+    </div>
+  );
+}
+
+export function NotesApp() {
+  const phone = useMediaQuery("(max-width: 767px)");
+  return phone ? <PhoneNotes /> : <DesktopNotes />;
+}
+
+/** One note in its own window. */
+export function NoteWindow({ id }: { id: string }) {
+  const note = useNotes((s) => findNote(s, id));
+  if (!note) return <p className="p-8 text-[13px] text-muted">This note was deleted.</p>;
+  return <NoteView note={note} focus={!note.title && !note.snippet} />;
+}

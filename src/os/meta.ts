@@ -3,6 +3,7 @@ export type AppId =
   | "about"
   | "resume"
   | "journal"
+  | "notes"
   | "research"
   | "certificates"
   | "mail"
@@ -21,6 +22,7 @@ export type AppId =
   | "maps"
   | "project"
   | "article"
+  | "note"
   | "info"
   | "system";
 
@@ -44,6 +46,7 @@ export const appMeta: Record<AppId, AppMeta> = {
   about: { title: "About Me", w: 880, h: 640, minW: 480, minH: 400, href: "/about", hint: "Who I am and how I work" },
   resume: { title: "Résumé", w: 920, h: 700, minW: 520, minH: 420, href: "/resume", hint: "Experience, skills & education" },
   journal: { title: "Journal", w: 1000, h: 660, minW: 560, minH: 400, href: "/journal", hint: "Engineering field notes" },
+  notes: { title: "Notes", w: 980, h: 640, minW: 600, minH: 400, unified: true, hint: "Write something down" },
   research: { title: "Research", w: 900, h: 680, minW: 520, minH: 420, href: "/research", hint: "Published papers" },
   certificates: { title: "Certificates", w: 980, h: 700, minW: 520, minH: 420, href: "/certificates", hint: "BNSP certification, TOEFL & courses" },
   mail: { title: "Mail", w: 1020, h: 640, minW: 620, minH: 400, href: "/contact", hint: "Send me a message" },
@@ -62,12 +65,13 @@ export const appMeta: Record<AppId, AppMeta> = {
   maps: { title: "Maps", w: 900, h: 620, minW: 520, minH: 420, hint: "Where I work from" },
   project: { title: "Project", w: 980, h: 700, minW: 520, minH: 400, hint: "Case study" },
   article: { title: "Article", w: 820, h: 700, minW: 480, minH: 400, hint: "Journal article" },
+  note: { title: "Note", w: 560, h: 560, minW: 380, minH: 320, hint: "A note" },
   info: { title: "Info", w: 290, h: 540, minW: 260, minH: 240, hint: "Facts about a file" },
   system: { title: "About This Portfolio", w: 300, h: 420, minW: 300, minH: 420, resizable: false, hint: "System information" },
 };
 
 /** Kept in the Dock: the first one, the Finder, comes before Launchpad. Everything else is in Launchpad, and joins the Dock while it runs. */
-export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "research", "certificates", "mail", "browser", "terminal", "settings"];
+export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "research", "certificates", "mail", "notes", "browser", "terminal", "settings"];
 
 /** Every app a visitor can launch, in Launchpad / home-screen order. */
 export const launcherApps: AppId[] = [
@@ -78,6 +82,7 @@ export const launcherApps: AppId[] = [
   "research",
   "certificates",
   "mail",
+  "notes",
   "browser",
   "sketch",
   "terminal",

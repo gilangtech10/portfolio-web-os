@@ -161,6 +161,67 @@ body {
   }
 }
 
+/* Notes: what is written in a note */
+.note-text {
+  font-size: 14.5px;
+  line-height: 1.5;
+  caret-color: #e0a100;
+  overflow-wrap: anywhere;
+}
+.note-text h1 {
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 0.25em;
+}
+.note-text h2 {
+  font-size: 1.2em;
+  font-weight: 700;
+  margin: 0.8em 0 0.15em;
+}
+.note-text ul,
+.note-text ol {
+  padding-left: 1.6em;
+  margin: 0.2em 0;
+}
+.note-text ul {
+  list-style: disc;
+}
+.note-text ol {
+  list-style: decimal;
+}
+.note-text ul.todo {
+  list-style: none;
+  padding-left: 0;
+}
+.note-text ul.todo > li {
+  position: relative;
+  padding: 1.5px 0 1.5px 28px;
+}
+.note-text ul.todo > li::before {
+  content: "";
+  position: absolute;
+  top: 3.5px;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+  cursor: default;
+}
+.note-text ul.todo > li[data-done] {
+  color: var(--muted);
+}
+.note-text ul.todo > li[data-done]::before {
+  border-color: #f5b700;
+  background: #f5b700 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.8 9.3 2.7 2.7 5.5-6'/%3E%3C/svg%3E") center / 18px;
+}
+@media (pointer: coarse) {
+  .note-text {
+    font-size: 17px;
+  }
+}
+
 /* Browser app: page loading bar */
 .browser-progress {
   width: 40%;

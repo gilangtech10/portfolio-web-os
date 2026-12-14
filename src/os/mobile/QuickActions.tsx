@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, type ReactNode } from "react";
 import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
+import { newNote, openNoteWindow } from "../apps/notes/store";
 import { profile } from "@/content/profile";
 import { useOS, useSettings, wallpapers } from "../store";
 import type { AppId } from "../meta";
@@ -43,6 +44,17 @@ function actionsFor(app: AppId): Action[] {
         icon: <I.file size={18} />,
         run: (from) => launch(`article:${a.slug}`, from, () => openArticle(a.slug)),
       }));
+    case "notes":
+      return [
+        {
+          label: "New Note",
+          icon: <I.compose size={18} />,
+          run: (from) => {
+            const id = newNote();
+            launch(`note:${id}`, from, () => openNoteWindow(id));
+          },
+        },
+      ];
     case "mail":
       return [
         { label: "New Message", icon: <I.compose size={18} />, run: compose("") },
