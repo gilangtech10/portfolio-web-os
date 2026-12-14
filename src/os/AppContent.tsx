@@ -30,6 +30,7 @@ const NotesApp = dynamic(() => import("./apps/notes/NotesApp").then((m) => m.Not
 const NoteWindow = dynamic(() => import("./apps/notes/NotesApp").then((m) => m.NoteWindow), { ssr: false });
 const StoreApp = dynamic(() => import("./apps/StoreApp").then((m) => m.StoreApp), { ssr: false });
 const StoreProduct = dynamic(() => import("./apps/StoreApp").then((m) => m.StoreProduct), { ssr: false });
+const MessagesApp = dynamic(() => import("./apps/MessagesApp").then((m) => m.MessagesApp), { ssr: false });
 const PhotosApp = dynamic(() => import("./apps/PhotosApp").then((m) => m.PhotosApp), { ssr: false });
 const MusicApp = dynamic(() => import("./apps/MusicApp").then((m) => m.MusicApp), { ssr: false });
 const RemindersApp = dynamic(() => import("./apps/RemindersApp").then((m) => m.RemindersApp), { ssr: false });
@@ -57,6 +58,7 @@ export function preloadApps() {
     import("./apps/CalendarApp"),
     import("./apps/notes/NotesApp"),
     import("./apps/StoreApp"),
+    import("./apps/MessagesApp"),
     import("./apps/PhotosApp"),
     import("./apps/MusicApp"),
     import("./apps/RemindersApp"),
@@ -128,7 +130,7 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 }
 
 /** Apps that follow the text size. The others are laid out to the pixel (Calculator, Sketch, Maps) or show someone else's page. */
-const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "notes", "note", "store", "product", "research", "certificates", "mail", "terminal", "crypto", "reminders", "settings"];
+const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "notes", "note", "store", "product", "research", "certificates", "mail", "messages", "terminal", "crypto", "reminders", "settings"];
 
 /** `still`: drawn as a picture, in the phone's app switcher. */
 export function AppContent(props: { win: Win; still?: boolean }) {
@@ -159,6 +161,8 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
       return <StoreApp win={win} />;
     case "product":
       return <StoreProduct slug={win.payload ?? ""} />;
+    case "messages":
+      return <MessagesApp />;
     case "notes":
       return <NotesApp />;
     case "note":

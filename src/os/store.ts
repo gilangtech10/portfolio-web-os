@@ -281,6 +281,8 @@ interface SettingsState {
   /** null until the visitor rearranges the phone's home screen. */
   mobileLayout: MobileLayout | null;
   draft: Draft | null;
+  /** Messages was opened once: no more badge on its icon. */
+  messagesRead: boolean;
   sent: SentMail[];
   update: (patch: Partial<Omit<SettingsState, "update" | "reset">>) => void;
   reset: () => void;
@@ -309,6 +311,7 @@ const defaults = {
   erased: [] as string[],
   mobileLayout: null as MobileLayout | null,
   draft: null,
+  messagesRead: false,
   sent: [],
 };
 

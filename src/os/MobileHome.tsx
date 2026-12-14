@@ -5,9 +5,9 @@ import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent 
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { appMeta, type AppId } from "./meta";
-import { useOS } from "./store";
+import { useOS, useSettings } from "./store";
 import { Alert } from "./Alert";
-import { AppIcon, I } from "./icons";
+import { AppIcon, Badge, I } from "./icons";
 import { bigTime, useNow, useWeather } from "./hooks";
 import { Avatar } from "./ui";
 import { TodayWidgets } from "./Widgets";
@@ -322,6 +322,7 @@ function Dock() {
 function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDock?: boolean }) {
   const editing = useHome((s) => s.editing);
   const lifted = useHome((s) => s.drag?.app === app);
+  const unread = useSettings((s) => app === "messages" && !s.messagesRead);
   const hold = useLongPress((el) => openMenu(app, el.querySelector("[data-launch]")));
   const handlers = editing
     ? {
@@ -353,10 +354,11 @@ function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDoc
       >
         <span
           data-launch={app}
-          className={`block ${editing ? "jiggle" : ""}`}
+          className={`relative block ${editing ? "jiggle" : ""}`}
           style={{ animationDelay: `${(index % 4) * -0.07}s`, visibility: lifted ? "hidden" : undefined }}
         >
           <AppIcon app={app} size={inDock ? 56 : 60} />
+          {unread && <Badge size={60} />}
         </span>
         {!inDock && <span className="text-[11.5px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{label(app)}</span>}
       </button>

@@ -116,6 +116,10 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </>
     ),
   },
+  messages: {
+    bg: "linear-gradient(180deg,#6BE28A 0%,#1FB855 100%)",
+    glyph: <path d="M50 23c-18.2 0-33 11.2-33 25 0 8 5 15.2 12.8 19.7-.5 4.3-2.6 7.8-5.6 10.4 5.8-.2 11-2.3 14.9-6 3.4.6 7.1.9 10.9.9 18.2 0 33-11.2 33-25S68.2 23 50 23z" fill="#fff" />,
+  },
   browser: {
     bg: "linear-gradient(180deg,#4FD6C8 0%,#0B7C8F 100%)",
     glyph: (
@@ -371,6 +375,16 @@ export function AppIcon({ app, size = 56, className = "" }: { app: AppId; size?:
   );
 }
 
+/** The red "1" in the corner of an icon that is `size` wide. */
+export function Badge({ size }: { size: number }) {
+  const d = size * 0.36;
+  return (
+    <span className="absolute grid place-items-center rounded-full bg-[#ff3b30] leading-none font-semibold text-white shadow-[0_1px_3px_rgba(0,0,0,.3)]" style={{ width: d, height: d, top: -d * 0.28, right: -d * 0.28, fontSize: d * 0.62 }}>
+      1<span className="sr-only"> new message</span>
+    </span>
+  );
+}
+
 /* ───────────────────────── Glyph icons ───────────────────────── */
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
@@ -432,6 +446,7 @@ export const I = {
   lock: make(<><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   reload: make(<><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5" /><path d="M20 3.5v5h-5" /></>),
   mail: make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
+  arrowUp: make(<path d="M12 19V5.5M6 11l6-6 6 6" />),
   pushpin: make(<><path d="M9 4h6l-.8 6 3.3 3.5h-11L9.8 10z" /><path d="M12 13.5V20" /></>),
   checklist: make(<><circle cx="6" cy="7" r="2.6" /><circle cx="6" cy="17" r="2.6" /><path d="M4.9 17l.9.9 1.5-1.8M12 7h8M12 17h8" /></>),
   pin: make(<><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>),
