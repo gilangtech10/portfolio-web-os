@@ -306,6 +306,20 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </>
     ),
   },
+  store: {
+    bg: "linear-gradient(180deg,#4FC3FF 0%,#1B6DF3 100%)",
+    glyph: (
+      <>
+        <path d="M37 38v-5a13 13 0 0 1 26 0v5" fill="none" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" />
+        <path d="M27.5 36h45a5 5 0 0 1 5 4.6l2.7 34a7 7 0 0 1-7 7.4H26.800a7 7 0 0 1-7-7.4l2.7-34a5 5 0 0 1 5-4.6z" fill="#fff" />
+        <path d="M50 47v20M41 59l9 9 9-9" fill="none" stroke="#1B6DF3" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    ),
+  },
+  product: {
+    bg: "linear-gradient(180deg,#4FC3FF 0%,#1B6DF3 100%)",
+    glyph: <path d="M50 28v36M33 49l17 17 17-17" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />,
+  },
   note: {
     bg: "linear-gradient(180deg,#FFF6CF 0%,#FFE48A 100%)",
     glyph: (
