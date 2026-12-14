@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { playlist } from "@/content/activity";
-import { pad } from "../Widgets";
 
 /** What is playing. It goes on with Music closed. */
 export type Track = (typeof playlist)[number];
@@ -76,4 +75,13 @@ export function Artwork({ t, className = "" }: { t: Track; className?: string })
   );
 }
 
-export const mmss = (v: number) => `${Math.floor(v / 60)}:${pad(Math.floor(v % 60))}`;
+export const mmss = (v: number) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`;
+
+export const PLAY = "M7 4.5v15l12.5-7.5z";
+export const PAUSE = "M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z";
+export const NEXT = "M4 5l8.5 7L4 19zM12.5 5l8.5 7-8.5 7z";
+export const Glyph = ({ d, size = 24, flip }: { d: string; size?: number; flip?: boolean }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={flip ? "-scale-x-100" : ""} aria-hidden>
+    <path d={d} stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
+  </svg>
+);

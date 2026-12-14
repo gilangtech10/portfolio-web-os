@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { playlist } from "@/content/activity";
 import { cancelTimer, fmtTimer, pauseTimer, resumeTimer, swElapsed, swToggle, useClock } from "../apps/clockState";
-import { Artwork, mmss, position, skip, toggle, usePlayer } from "../apps/player";
+import { Artwork, Glyph, NEXT, PAUSE, PLAY, mmss, position, skip, toggle, usePlayer } from "../apps/player";
 import { useNow } from "../hooks";
 import type { AppId } from "../meta";
 import { useOS } from "../store";
@@ -37,15 +37,6 @@ function Round({ label, onClick, className = "bg-white/15", children }: { label:
     </button>
   );
 }
-
-export const PLAY = "M7 4.5v15l12.5-7.5z";
-export const PAUSE = "M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z";
-export const NEXT = "M4 5l8.5 7L4 19zM12.5 5l8.5 7-8.5 7z";
-export const Glyph = ({ d, size = 24, flip }: { d: string; size?: number; flip?: boolean }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={flip ? "-scale-x-100" : ""} aria-hidden>
-    <path d={d} stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
-  </svg>
-);
 
 interface Activity {
   id: "timer" | "stopwatch" | "music";

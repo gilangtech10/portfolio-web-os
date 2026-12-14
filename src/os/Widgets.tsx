@@ -4,13 +4,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
-import { bookings, contributionLevels, github, nowPlaying, workingHours } from "@/content/activity";
+import { bookings, contributionLevels, github, playlist, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
 import { formatHour, useNow, useViewport, useWeather } from "./hooks";
 import { placeWidgets, tidy, widgetList, type WidgetId } from "./widgetLayout";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { Avatar } from "./ui";
+import { mmss, position, usePlayer } from "./apps/player";
 import { openProject } from "./finder/files";
 import { openUrl } from "./apps/browser/store";
 import type { Contributions } from "@/lib/github";
@@ -352,12 +353,12 @@ function CalendarWidget() {
 /* ───────────────────────── Now playing · small ───────────────────────── */
 
 function NowPlayingWidget() {
-  const now = useNow(1000);
-  const { title, artist, durationSec: dur, art } = nowPlaying;
-  const elapsed = now ? Math.floor(now.getTime() / 1000) % dur : 0;
-  const mmss = (v: number) => `${Math.floor(v / 60)}:${pad(v % 60)}`;
+  const player = usePlayer();
+  const now = useNow(player.playing ? 1000 : 60_000);
+  const { title, artist, durationSec: dur, art } = playlist[player.index];
+  const elapsed = Math.floor(now ? position(player, Math.max(now.getTime(), player.since)) : player.base);
   return (
-    <Widget label={`Now playing: ${title} by ${artist}`} delay={0.25} onOpen={() => useOS.getState().open("music")}>
+    <Widget label={`${player.playing ? "Now playing" : "Paused"}: ${title} by ${artist}`} delay={0.25} onOpen={() => useOS.getState().open("music")}>
       <div className="flex items-start justify-between">
         <div
           className="w-media relative size-[66px] overflow-hidden rounded-[11px] shadow-[0_6px_16px_rgba(0,0,0,.25)]"

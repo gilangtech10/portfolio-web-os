@@ -38,6 +38,8 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 - Trash, at the end of the Dock: drop desktop files on it (or Delete / ⌘⌫), put them back, or empty it. Only the desktop loses them; Projects keeps everything. An emptied file returns with "Restore Erased Files" in the desktop's right-click menu
 - Quick Look (Space) and Get Info (⌘I / Ctrl I) for any file, on the desktop and in the Projects window
 - Windows: drag, resize from 8 edges, minimise to the Dock with the Genie or Scale effect (hold Shift for slow motion), open from the icon that was double-clicked, full screen (green button: the menu bar and the Dock hide until the pointer reaches the edge), zoom (double-click the title bar or Alt-click green: the Dock stays), focus/z-order, arrow keys move the focused title bar
+- Tiling (`os/tiling.tsx`): hold a window against a side, a corner or the menu bar, rest the pointer on the green button, or Ctrl Alt and an arrow key. Dragged away, it gets its own size back
+- Notification Center behind the clock: what arrived, with the calendar. Control Center: dark mode, Focus, what is playing, brightness and Night Shift, wallpaper
 - Mission Control (Ctrl ↑) and Show Desktop, in the Window menu
 - Dock: magnification, tooltips, running indicators, launch bounce, live pictures of minimised windows, running apps that aren't pinned; icons glide aside when something is added
 - Widgets on the left (≥ 1180px; each can be switched off in System Settings or with a right click): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"

@@ -2,12 +2,13 @@
 
 import { motion, useMotionValue } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { MENUBAR_H, dockSpace, fills, immersiveId, useOS, useSettings, type Win } from "./store";
+import { MENUBAR_H, dockSpace, fills, immersiveId, useOS, useSettings, type Tile, type Win } from "./store";
 import { appMeta } from "./meta";
 import { cancelFlight, flyBack, flyToDock, setAway } from "./genie";
 import { prefersLessMotion } from "./hooks";
 import type { Spot } from "./spread";
 import { I } from "./icons";
+import { TileMenu, previewTile, tileAt, tileWindow } from "./tiling";
 
 type Rect = { x: number; y: number; w: number; h: number };
 type Dir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
@@ -25,7 +26,7 @@ const handleClass: Record<Dir, string> = {
 };
 
 /** A finger can't hover, so on a touch screen the buttons are larger and always show what they do. */
-export function TrafficLights({ focused, full, onClose, onMinimize, onFull, disableMax }: { focused: boolean; full?: boolean; onClose: () => void; onMinimize: () => void; onFull: (e: MouseEvent) => void; disableMax?: boolean }) {
+export function TrafficLights({ win, focused, full, onClose, onMinimize, onFull, disableMax }: { win: Win; focused: boolean; full?: boolean; onClose: () => void; onMinimize: () => void; onFull: (e: MouseEvent) => void; disableMax?: boolean }) {
   const base = "grid size-3 place-items-center rounded-full text-black/60 transition-colors pointer-coarse:size-[18px]";
   const glyph = "opacity-0 group-hover/tl:opacity-100 pointer-coarse:scale-125 pointer-coarse:opacity-100";
   const idle = "bg-[#d4d4d6] dark:bg-[#4a4a4d]";
@@ -37,15 +38,17 @@ export function TrafficLights({ focused, full, onClose, onMinimize, onFull, disa
       <button aria-label="Minimize window" onClick={onMinimize} className={`${base} ${focused ? "bg-[#febc2e]" : idle} group-hover/tl:bg-[#febc2e]`}>
         <I.minus size={8} strokeWidth={3} className={glyph} />
       </button>
-      <button
-        aria-label={full ? "Exit full screen" : "Enter full screen"}
-        title={disableMax ? undefined : full ? "Exit full screen" : "Full screen (Alt-click: zoom)"}
-        onClick={onFull}
-        disabled={disableMax}
-        className={`${base} ${focused && !disableMax ? "bg-[#28c840]" : idle} ${disableMax ? "" : "group-hover/tl:bg-[#28c840]"}`}
-      >
-        {!disableMax && (full ? <I.shrink size={8} strokeWidth={3} className={glyph} /> : <I.expand size={7} strokeWidth={3} className={glyph} />)}
-      </button>
+      <TileMenu win={win}>
+        <button
+          aria-label={full ? "Exit full screen" : "Enter full screen"}
+          title={disableMax || !full ? undefined : "Exit full screen"}
+          onClick={onFull}
+          disabled={disableMax}
+          className={`${base} ${focused && !disableMax ? "bg-[#28c840]" : idle} ${disableMax ? "" : "group-hover/tl:bg-[#28c840]"}`}
+        >
+          {!disableMax && (full ? <I.shrink size={8} strokeWidth={3} className={glyph} /> : <I.expand size={7} strokeWidth={3} className={glyph} />)}
+        </button>
+      </TileMenu>
     </div>
   );
 }
@@ -126,7 +129,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       setLive(latest);
     };
     const up = () => {
-      if (latest) setRect(win.id, latest);
+      if (latest) setRect(win.id, { ...latest, tile: undefined, untiled: undefined });
       setLive(null);
       document.body.style.cursor = "";
     };
@@ -137,16 +140,25 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
     if (e.button !== 0 || (e.target as HTMLElement).closest("button,a,input")) return;
     focus(win.id);
     if (fills(win)) return;
-    const o = { x: win.x, y: win.y, w: win.w, h: win.h };
+    let o = { x: win.x, y: win.y, w: win.w, h: win.h };
     const sx = e.clientX;
     const sy = e.clientY;
     let to: { x: number; y: number } | null = null;
+    let tile: Tile | null = null;
     const move = (ev: PointerEvent) => {
       if (!to) {
         x.stop();
         y.stop();
         setDragging(true);
+        if (win.untiled) {
+          // Pulled out of its part of the screen: its own size again, under the pointer at the same point of the title bar.
+          const { w, h } = win.untiled;
+          o = { x: Math.round(sx - ((sx - o.x) / o.w) * w), y: o.y, w, h };
+          setRect(win.id, { ...o, tile: undefined, untiled: undefined });
+        }
       }
+      tile = resizable && ev.pointerType === "mouse" ? tileAt(ev.clientX, ev.clientY) : null;
+      previewTile(tile, win.z);
       to = {
         x: Math.min(Math.max(o.x + ev.clientX - sx, -o.w + 120), window.innerWidth - 120),
         y: Math.min(Math.max(o.y + ev.clientY - sy, MENUBAR_H), window.innerHeight - 60),
@@ -155,12 +167,21 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       y.set(to.y - o.y);
     };
     const up = () => {
+      previewTile(null);
       if (!to) return;
       setRect(win.id, to);
       x.jump(0);
       y.jump(0);
       // Turn the position transition back on only once the new position has been drawn.
-      requestAnimationFrame(() => requestAnimationFrame(() => setDragging(false)));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setDragging(false);
+          if (!tile) return;
+          tileWindow(win.id, tile);
+          // What it goes back to is the place it was taken from, not the edge it was held against.
+          if (!win.untiled) setRect(win.id, { untiled: { x: o.x, y: o.y, w: o.w, h: o.h } });
+        }),
+      );
     };
     follow(e, move, up);
   }
@@ -202,7 +223,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       ? { left: 0, top: MENUBAR_H, width: "100vw", height: `calc(100dvh - ${MENUBAR_H + dockSpace(dockHides) - 6}px)`, zIndex: win.z }
       : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z };
 
-  const lights = <TrafficLights focused={focused} onClose={() => close(win.id)} onMinimize={() => minimize(win.id)} full={win.fullscreen} onFull={(e) => (e.altKey && !win.fullscreen ? toggleMaximize : toggleFullscreen)(win.id)} disableMax={!resizable} />;
+  const lights = <TrafficLights win={win} focused={focused} onClose={() => close(win.id)} onMinimize={() => minimize(win.id)} full={win.fullscreen} onFull={(e) => (e.altKey && !win.fullscreen ? toggleMaximize : toggleFullscreen)(win.id)} disableMax={!resizable} />;
   const titleKeys = { tabIndex: 0, onKeyDown: onTitleKey, "aria-label": `${win.title} title bar. Arrow keys move the window; hold Shift for larger steps.` };
   const onTitleDouble = (e: MouseEvent) => {
     if (!(e.target as HTMLElement).closest("button,a,input") && resizable && !win.fullscreen) toggleMaximize(win.id);

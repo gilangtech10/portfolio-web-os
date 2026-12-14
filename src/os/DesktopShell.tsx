@@ -10,6 +10,9 @@ import { DesktopIcons } from "./Desktop";
 import { Widgets } from "./Widgets";
 import { Window } from "./Window";
 import { Alert } from "./Alert";
+import { DisplayFilter } from "./Display";
+import { useNoticeHistory } from "./mobile/notices";
+import { TilePreview, tileKey, useRetile } from "./tiling";
 import { AppContent, windowToolbar } from "./AppContent";
 import { Spotlight } from "./Spotlight";
 import { Notifications } from "./Notifications";
@@ -26,8 +29,10 @@ function WindowLayer() {
   const spots = useMemo(() => (spread ? (spread === "mission" ? missionSpots : desktopSpots)(windows, vw, vh) : null), [spread, windows, vw, vh]);
 
   useEffect(watchDock, []);
+  useRetile();
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (tileKey(e)) return;
       const os = useOS.getState();
       if (e.ctrlKey && e.key === "ArrowUp") {
         e.preventDefault();
@@ -39,13 +44,16 @@ function WindowLayer() {
   }, []);
 
   return (
-    <AnimatePresence>
-      {windows.map((w) => (
-        <Window key={w.id} win={w} toolbar={windowToolbar(w)} spot={spots?.[w.id]} pickable={!!spread}>
-          <AppContent win={w} />
-        </Window>
-      ))}
-    </AnimatePresence>
+    <>
+      <TilePreview />
+      <AnimatePresence>
+        {windows.map((w) => (
+          <Window key={w.id} win={w} toolbar={windowToolbar(w)} spot={spots?.[w.id]} pickable={!!spread}>
+            <AppContent win={w} />
+          </Window>
+        ))}
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -53,6 +61,7 @@ function WindowLayer() {
 export function DesktopShell({ booting }: { booting: boolean }) {
   const showWidgets = useSettings((s) => s.showWidgets);
   const reduceMotion = useSettings((s) => s.reduceMotion);
+  useNoticeHistory();
   const roomForWidgets = useMediaQuery(`(min-width: ${WIDGETS_MIN_W}px)`);
   return (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
@@ -66,6 +75,7 @@ export function DesktopShell({ booting }: { booting: boolean }) {
       <Spotlight />
       <Notifications />
       <Alert />
+      <DisplayFilter />
     </MotionConfig>
   );
 }

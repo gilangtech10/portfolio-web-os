@@ -30,9 +30,9 @@ function starters(): Delivered[] {
   const article = articles[0];
   const project = projects[0];
   return [
-    { id: "seed:journal", app: "journal", title: "New note", body: article.title, action: { app: "journal", payload: article.slug }, at: now - 2 * HOUR },
+    { id: "seed:journal", app: "journal", title: "New article", body: article.title, action: { app: "journal", payload: article.slug }, at: now - 2 * HOUR },
     { id: "seed:projects", app: "projects", title: `Case study · ${project.name}`, body: project.tagline, action: { app: "projects" }, at: now - 5 * HOUR },
-    { id: "seed:availability", app: "mail", title: profile.availability, body: `${profile.availabilityDetail}. Tap to start a conversation.`, action: { app: "mail", payload: "compose:Let's work together" }, at: now - 26 * HOUR },
+    { id: "seed:availability", app: "mail", title: profile.availability, body: `${profile.availabilityDetail}. Write to me to start a conversation.`, action: { app: "mail", payload: "compose:Let's work together" }, at: now - 26 * HOUR },
   ];
 }
 
