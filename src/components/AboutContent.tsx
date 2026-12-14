@@ -6,8 +6,8 @@ import { Kicker } from "./Rich";
 
 export function AboutContent({ actions }: { actions?: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10">
-      <Kicker>About me</Kicker>
+    <div className="mx-auto w-full max-w-3xl px-6 py-10 page-top">
+      <Kicker className="page-label">About me</Kicker>
       <div className="mt-4 flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center">
         <h1 className="flex-1 text-4xl font-bold leading-[1.05] tracking-tight text-fg md:text-5xl">{profile.headline}</h1>
         <Avatar size={112} className="rotate-3 shadow-xl" />

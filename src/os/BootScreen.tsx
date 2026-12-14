@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { useSettings, wallpapers, type WallpaperId } from "./store";
 import { I } from "./icons";
+import { StatusIcons } from "./mobile/StatusBar";
 import { Avatar } from "./ui";
 import { bigTime, useMediaQuery, useNow, useWeather } from "./hooks";
 import { IOS_EASE, usePan } from "./mobile/gesture";
@@ -180,17 +181,9 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
       <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
 
       <motion.div className="relative flex h-full flex-col" style={{ opacity: fade }}>
-        <div className="flex h-[calc(2.75rem+env(safe-area-inset-top))] items-center justify-between px-6 pt-[env(safe-area-inset-top)] text-[14px] font-semibold">
+        <div className="phone-status flex h-(--status) items-center justify-between px-7 pt-1 text-[15px] font-semibold">
           <span>{profile.osName}</span>
-          <span className="flex items-center gap-1.5">
-            <span className="flex items-end gap-[2px]" aria-hidden>
-              {[4, 6, 8, 10].map((h) => (
-                <i key={h} className="block w-[3px] rounded-sm bg-white" style={{ height: h }} />
-              ))}
-            </span>
-            <I.wifi size={15} />
-            <I.battery size={22} strokeWidth={1.5} />
-          </span>
+          <StatusIcons />
         </div>
 
         <div className="flex flex-col items-center [text-shadow:0_2px_12px_rgba(0,0,0,.25)]">

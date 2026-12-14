@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useOS, type Win } from "../store";
 import { appMeta, type AppId } from "../meta";
 import { AppIcon } from "../icons";
-import { AppContent } from "../AppContent";
+import { AppScreen } from "./AppScreen";
 import { IOS_EASE, usePan } from "./gesture";
 import { visibleStack } from "./history";
 import { quit, switchTo, useTasks } from "./tasks";
@@ -121,13 +121,8 @@ function Card({ wins, current, onPick, onQuit }: { wins: Win[]; current: boolean
         className="relative touch-pan-x overflow-hidden rounded-[24px] bg-win shadow-[0_18px_50px_rgba(0,0,0,.45)]"
         style={{ height: H * CARD }}
       >
-        <div className="pointer-events-none absolute top-0 left-0 flex origin-top-left flex-col bg-win text-fg" style={{ width: W, height: H, transform: `scale(${CARD})` }} inert>
-          <div className="flex h-12 shrink-0 items-center justify-center border-b border-line bg-titlebar px-4 pt-[env(safe-area-inset-top)] text-[15px] font-semibold">
-            <span className="truncate">{top.title}</span>
-          </div>
-          <div className="relative min-h-0 flex-1">
-            <AppContent win={top} still />
-          </div>
+        <div className="pointer-events-none absolute top-0 left-0 origin-top-left bg-win text-fg" style={{ width: W, height: H, transform: `scale(${CARD})` }} inert>
+          <AppScreen win={top} still />
         </div>
       </div>
     </motion.div>

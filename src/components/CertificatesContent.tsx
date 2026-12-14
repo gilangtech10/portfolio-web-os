@@ -48,8 +48,8 @@ export function CertificatesContent({
   return (
     <div className={contained ? "relative h-full" : "relative"}>
       <div className={contained ? "os-scroll h-full" : undefined}>
-        <div className="mx-auto w-full max-w-4xl px-6 py-10">
-          <Kicker>Certificates</Kicker>
+        <div className="mx-auto w-full max-w-4xl px-6 py-10 page-top">
+          <Kicker className="page-label">Certificates</Kicker>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-fg md:text-5xl">
             Certificates & courses.
           </h1>

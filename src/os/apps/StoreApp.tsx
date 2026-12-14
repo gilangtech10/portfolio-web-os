@@ -317,9 +317,9 @@ const pushProduct: Show = (slug) => useOS.getState().open("product", slug, getPr
 export function StoreApp({ win }: { win: Win }) {
   const phone = useMediaQuery("(max-width: 767px)");
   return phone ? (
-    <div className="os-scroll @container h-full px-5 pt-4 pb-12">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[30px] font-bold text-fg">Discover</h2>
+    <div className="os-scroll @container h-full px-5 pb-12">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-[34px] leading-tight font-bold tracking-tight text-fg">Discover</h2>
         <button onClick={() => open("about")} aria-label={`About ${profile.name}`}>
           <Avatar size={34} className="rounded-full!" />
         </button>

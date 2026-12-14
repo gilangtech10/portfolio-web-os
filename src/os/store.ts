@@ -283,6 +283,8 @@ interface SettingsState {
   draft: Draft | null;
   /** Messages was opened once: no more badge on its icon. */
   messagesRead: boolean;
+  /** On the phone: went home once by swiping up, so that needs no explaining any more. */
+  knowsHome: boolean;
   sent: SentMail[];
   update: (patch: Partial<Omit<SettingsState, "update" | "reset">>) => void;
   reset: () => void;
@@ -312,6 +314,7 @@ const defaults = {
   mobileLayout: null as MobileLayout | null,
   draft: null,
   messagesRead: false,
+  knowsHome: false,
   sent: [],
 };
 

@@ -51,6 +51,8 @@ interface HomeState {
   draft: MobileLayout | null;
   /** Which home page is showing: 0 = Today, 1 = apps. */
   page: number;
+  /** The pages are being turned. */
+  turning: boolean;
   setEditing: (editing: boolean) => void;
   setMenu: (menu: Menu | null) => void;
   setPage: (page: number) => void;
@@ -62,6 +64,7 @@ export const useHome = create<HomeState>()((set) => ({
   drag: null,
   draft: null,
   page: 1,
+  turning: false,
   setEditing: (editing) => set({ editing, menu: null }),
   setMenu: (menu) => set({ menu }),
   setPage: (page) => set((s) => (s.page === page ? s : { page })),

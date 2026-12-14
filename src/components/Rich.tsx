@@ -83,5 +83,5 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
 }
 
 export function Kicker({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted ${className}`}>{children}</div>;
+  return <div className={`kicker font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted ${className}`}>{children}</div>;
 }

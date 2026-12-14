@@ -101,11 +101,16 @@ function SystemAbout() {
   );
 }
 
+/** The page on the site with the same content, if there is one. */
+export function pageOf(win: Win) {
+  if ((win.app === "project" || win.app === "product") && win.payload) return `/work/${win.payload}`;
+  if (win.app === "article" && win.payload) return `/journal/${win.payload}`;
+  return appMeta[win.app].href;
+}
+
 export function windowToolbar(win: Win) {
-  if (win.app === "project" && win.payload) return <StandaloneLink href={`/work/${win.payload}`} />;
-  if (win.app === "article" && win.payload) return <StandaloneLink href={`/journal/${win.payload}`} />;
   if (win.app === "sketch") return <SketchTitleActions />;
-  const href = appMeta[win.app].href;
+  const href = pageOf(win);
   return href ? <StandaloneLink href={href} /> : null;
 }
 

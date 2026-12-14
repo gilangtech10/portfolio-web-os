@@ -15,7 +15,8 @@ function ProjectCards() {
   const [q, setQ] = useState("");
   const list = projects.filter((p) => !q || `${p.name} ${p.tagline} ${p.category} ${p.stack.join(" ")}`.toLowerCase().includes(q.toLowerCase()));
   return (
-    <div className="os-scroll h-full p-4">
+    <div className="os-scroll h-full px-4 pb-10">
+      <h2 className="mb-2 px-1 text-[34px] leading-tight font-bold tracking-tight text-fg">Projects</h2>
       <label className="mb-4 flex items-center gap-2 rounded-xl bg-black/[.06] px-3 py-2 text-muted dark:bg-white/[.1]">
         <I.search size={15} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search projects" className="w-full bg-transparent text-[16px] text-fg outline-none placeholder:text-faint" />

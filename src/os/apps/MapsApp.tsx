@@ -140,7 +140,7 @@ export function MapsApp() {
         </motion.div>
       </div>
 
-      <div className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-xl border border-line bg-win/90 shadow-lg backdrop-blur">
+      <div className="absolute top-[calc(.75rem+var(--phone-top))] right-3 flex flex-col overflow-hidden rounded-xl border border-line bg-win/90 shadow-lg backdrop-blur">
         <button onClick={() => zoom(1.4)} aria-label="Zoom in" className="p-2.5 hover:bg-hover active:bg-hover">
           <I.plus size={18} />
         </button>
@@ -195,7 +195,7 @@ export function MapsApp() {
         </motion.div>
       )}
 
-      <div className="pointer-events-none absolute top-2 left-3 text-[10px] text-muted/70 md:top-auto md:bottom-2 md:left-2">Illustration, not to scale</div>
+      <div className="pointer-events-none absolute top-[calc(.5rem+var(--phone-top))] left-4 text-[10px] text-muted/70 md:top-auto md:bottom-2 md:left-2">Illustration, not to scale</div>
     </div>
   );
 }

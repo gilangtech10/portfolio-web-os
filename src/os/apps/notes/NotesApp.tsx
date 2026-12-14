@@ -127,8 +127,8 @@ function PhoneNotes() {
   const gone = notesIn(s, "deleted").length;
   return (
     <div className="h-full bg-win-2">
-      <div className="os-scroll h-full px-4 pt-3 pb-28">
-        <h2 className="px-1 text-[30px] font-bold text-fg">{bin ? "Recently Deleted" : "Notes"}</h2>
+      <div className="os-scroll h-full px-4 pb-28">
+        <h2 className="px-1 text-[34px] leading-tight font-bold tracking-tight text-fg">{bin ? "Recently Deleted" : "Notes"}</h2>
         <label className="my-3 flex items-center gap-2 rounded-xl bg-black/[.06] px-3 py-2 text-muted dark:bg-white/[.1]">
           <I.search size={15} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search notes" className="w-full bg-transparent text-[16px] text-fg outline-none placeholder:text-faint" />

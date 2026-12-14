@@ -41,7 +41,7 @@ export function WeatherApp() {
 
   return (
     <div className="os-scroll h-full text-white [text-shadow:0_1px_2px_rgba(0,0,0,.15)]" style={{ background: sky(w.code, night) }}>
-      <div className="mx-auto max-w-[520px] px-4 pt-8 pb-10">
+      <div className="mx-auto max-w-[520px] px-4 pt-[calc(2rem+var(--phone-top))] pb-10">
         <header className="mb-6 text-center">
           <div className="text-[30px] font-medium">{profile.coords.city}</div>
           <div className="text-[96px] leading-none font-thin tracking-[-0.04em]">{w.temp}°</div>

@@ -19,8 +19,8 @@ export function ResearchContent({
   const chip =
     "inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-[13px] font-medium text-fg hover:bg-hover";
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10">
-      <Kicker>Research / Publications</Kicker>
+    <div className="mx-auto w-full max-w-3xl px-6 py-10 page-top">
+      <Kicker className="page-label">Research / Publications</Kicker>
       <h1 className="mt-3 text-4xl font-bold tracking-tight text-fg md:text-5xl">
         Two papers, both from things I built.
       </h1>

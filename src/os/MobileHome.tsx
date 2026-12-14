@@ -1,20 +1,21 @@
 "use client";
 
 import { motion, useTransform } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/projects";
 import { appMeta, type AppId } from "./meta";
 import { useOS, useSettings } from "./store";
 import { Alert } from "./Alert";
 import { AppIcon, Badge, I } from "./icons";
-import { bigTime, useNow, useWeather } from "./hooks";
+import { useNow } from "./hooks";
 import { Avatar } from "./ui";
+import { STATUS_COLOR, projects } from "@/content/projects";
+import { ProjectIcon } from "./finder/FileIcon";
 import { TodayWidgets } from "./Widgets";
 import { unlockProgress } from "./BootScreen";
 import { openProject } from "./finder/files";
-import { ProjectCover } from "@/components/ProjectCover";
 import { AppStack } from "./mobile/AppStack";
+import { StatusRow } from "./mobile/StatusBar";
 import { useStackHistory } from "./mobile/history";
 import { launch, useTaskTracking } from "./mobile/tasks";
 import { HomeBar, Switcher } from "./mobile/Switcher";
@@ -24,7 +25,7 @@ import { dragScale, dragX, dragY, homePages, openMenu, startDrag, useHome, useLa
 import { AppLibrary } from "./mobile/AppLibrary";
 import { Panels, focusSearch, openSearchFromTap } from "./mobile/Panels";
 import { Banners } from "./mobile/NotificationCenter";
-import { useNoticeHistory, useNotices } from "./mobile/notices";
+import { useNoticeHistory } from "./mobile/notices";
 import { beginPull, settlePull, sheetProgress, useSheet } from "./mobile/sheets";
 
 function label(app: AppId) {
@@ -61,10 +62,7 @@ export function MobileHome() {
     <motion.div className="absolute inset-0 flex flex-col text-white" style={{ scale: zoom }}>
       <StatusBar />
       <Pager />
-      <div className="absolute inset-x-3 bottom-[calc(max(6px,env(safe-area-inset-bottom))+16px)]">
-        <SearchPill />
-        <Dock />
-      </div>
+      <Bottom />
       <HomeBar />
       <DragOverlay />
       <QuickActions />
@@ -78,29 +76,16 @@ export function MobileHome() {
 }
 
 function StatusBar() {
-  const now = useNow(15000);
   const editing = useHome((s) => s.editing);
-  const dnd = useNotices((s) => s.dnd);
   return (
-    <div className="relative flex h-[calc(2.75rem+env(safe-area-inset-top))] shrink-0 items-center justify-between px-6 pt-[calc(.25rem+env(safe-area-inset-top))] text-[14px] font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,.3)]">
-      {/* Installed as an app, the phone shows its own clock and battery right above. */}
-      <span className="tabular-nums [@media(display-mode:standalone)]:invisible">{now ? bigTime(now) : "9:41"}</span>
-      <span className="flex items-center gap-1.5 [@media(display-mode:standalone)]:invisible">
-        {dnd && <I.moon size={14} aria-label="Focus on" />}
-        <span className="flex items-end gap-[2px]" aria-hidden>
-          {[4, 6, 8, 10].map((h) => (
-            <i key={h} className="block w-[3px] rounded-sm bg-white" style={{ height: h }} />
-          ))}
-        </span>
-        <I.wifi size={15} />
-        <I.battery size={22} strokeWidth={1.5} />
-      </span>
+    <div className="relative shrink-0">
+      <StatusRow className="[text-shadow:0_1px_2px_rgba(0,0,0,.25)]" />
       {editing && (
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           onClick={() => useHome.getState().setEditing(false)}
-          className="glass absolute right-4 bottom-0 rounded-full bg-white/30 px-4 py-1 text-[14px] font-semibold [text-shadow:none] active:bg-white/45"
+          className="glass absolute top-[calc(env(safe-area-inset-top)+10px)] right-4 z-[59] rounded-full bg-white/30 px-4 py-1 text-[14px] font-semibold [text-shadow:none] active:bg-white/45"
         >
           Done
         </motion.button>
@@ -183,10 +168,12 @@ function Pager() {
       onScroll={(e) => {
         const el = e.currentTarget;
         useHome.getState().setPage(Math.round(el.scrollLeft / el.clientWidth));
+        // Only while it is being turned, not when it is put on a page (see useLayoutEffect above).
+        if (Math.abs(el.scrollLeft / el.clientWidth - useHome.getState().page) > 0.02) turning();
       }}
       className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      <section aria-label="Today" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-40">
+      <section aria-label="Today" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-12">
         <TodayPage />
       </section>
       {pages.map((pg, i) => (
@@ -195,29 +182,54 @@ function Pager() {
           <HomePage first={i === 0} start={pg.start} cap={pg.cap} apps={pg.apps} />
         </section>
       ))}
-      <section aria-label="App Library" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-40" onClick={editingTap}>
+      <section aria-label="App Library" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-12" onClick={editingTap}>
         <AppLibrary onEditingTap={editingTap} />
       </section>
     </div>
   );
 }
 
-/** Above the dock: tap Search (or pull down on the page) to search; the dots switch pages. */
-function SearchPill() {
+let settled: ReturnType<typeof setTimeout>;
+/** The pages are moving: the Search button shows the dots until a moment after they stop. */
+function turning() {
+  clearTimeout(settled);
+  if (!useHome.getState().turning) useHome.setState({ turning: true });
+  settled = setTimeout(() => useHome.setState({ turning: false }), 1100);
+}
+
+/** The dock and the Search button. Today and the App Library have the whole screen to themselves. */
+function Bottom() {
   const page = useHome((s) => s.page);
   const count = usePageCount();
+  const hidden = page === 0 || page === count - 1;
+  return (
+    <motion.div
+      className="absolute inset-x-3 bottom-[calc(max(6px,env(safe-area-inset-bottom))+16px)]"
+      initial={false}
+      animate={{ opacity: hidden ? 0 : 1, y: hidden ? 26 : 0 }}
+      transition={{ duration: 0.24, ease: "easeOut" }}
+      inert={hidden}
+    >
+      <SearchPill page={page} count={count} />
+      <Dock />
+    </motion.div>
+  );
+}
+
+/** Tap it (or pull down on the page) to search. While the pages turn it shows where you are, and the dots can be tapped. */
+function SearchPill({ page, count }: { page: number; count: number }) {
+  const dots = useHome((s) => s.turning || s.editing);
   const go = (i: number) => {
     const el = document.querySelector<HTMLElement>("[data-pager]");
     el?.scrollTo({ left: el.clientWidth * i, behavior: "smooth" });
   };
   return (
     <div className="mb-2.5 flex justify-center">
-      <div className="glass flex items-center rounded-full bg-white/20 text-[13px] font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,.25)]">
-        <button onClick={openSearchFromTap} className="flex items-center gap-1.5 py-1.5 pr-2.5 pl-3 active:opacity-60">
-          <I.search size={14} strokeWidth={2.4} /> Search
+      <div className="glass relative flex h-[30px] items-center justify-center rounded-full bg-white/20 text-[13px] font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,.25)]">
+        <button onClick={openSearchFromTap} inert={dots} className={`flex h-full items-center gap-1.5 px-3.5 transition-opacity duration-200 active:opacity-60 ${dots ? "opacity-0" : ""}`}>
+          <I.search size={13} strokeWidth={2.6} /> Search
         </button>
-        <span className="h-3.5 w-px bg-white/35" aria-hidden />
-        <div className="flex items-center gap-1.5 py-1.5 pr-3 pl-2.5" role="tablist" aria-label="Home pages">
+        <div inert={!dots} className={`absolute inset-0 flex items-center justify-center gap-[7px] transition-opacity duration-200 ${dots ? "" : "opacity-0"}`} role="tablist" aria-label="Home pages">
           {Array.from({ length: count }, (_, i) => (
             <button
               key={i}
@@ -247,57 +259,54 @@ function TodayPage() {
   );
 }
 
-/**
- * A home page: up to a screenful of apps. The first one also carries the
- * profile and featured-work cards, so it holds fewer apps.
- */
-function HomePage({ first, start, cap, apps }: { first: boolean; start: number; cap: number; apps: AppId[] }) {
-  const weather = useWeather();
-  const featured = projects[0];
+/** A small widget on the home screen: as wide as two icons and the space between them, with its app's name below. */
+function HomeWidget({ label: name, onOpen, className = "", children }: { label: string; onOpen: (el: Element) => void; className?: string; children: ReactNode }) {
+  return (
+    <button onClick={(e) => editingTap(e) || onOpen(e.currentTarget.firstElementChild!)} className="block min-w-0 px-[9px] text-center active:scale-[.97]">
+      <span className={`relative block aspect-square w-full overflow-hidden rounded-[24px] text-left shadow-[0_2px_10px_rgba(0,0,0,.14)] ${className}`}>{children}</span>
+      <span className="mt-1.5 block text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{name}</span>
+    </button>
+  );
+}
 
+/** Who this is, and the main project. */
+function HomeWidgets() {
+  const work = projects[0];
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-x-3">
+      <HomeWidget label="About Me" className="bg-win text-fg" onOpen={(el) => launch("about", el, () => useOS.getState().open("about"))}>
+        <span className="flex h-full flex-col p-3.5">
+          <Avatar size={44} className="rounded-full! bg-gradient-to-b from-[#dbe7f5] to-[#b4c9e2]" />
+          <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{profile.name}</span>
+          <span className="mt-1 text-[11.5px] leading-tight text-muted">{profile.role}</span>
+          <span className="mt-0.5 text-[10.8px] leading-tight font-semibold whitespace-nowrap text-[#1f8f37] dark:text-[#30d158]">{profile.availability}</span>
+        </span>
+      </HomeWidget>
+      <HomeWidget label="Projects" onOpen={(el) => launch(`project:${work.slug}`, el, () => openProject(work.slug))}>
+        <span className="flex h-full flex-col p-3.5" style={{ background: work.theme.bg, color: work.theme.ink }}>
+          <ProjectIcon project={work} size={44} />
+          <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{work.name}</span>
+          <span className="mt-1 text-[11.5px] leading-tight opacity-75">{work.category}</span>
+          <span className="mt-0.5 flex items-center gap-1 text-[10.8px] leading-tight font-semibold" style={{ color: work.theme.accent }}>
+            <span className="size-[6px] rounded-full" style={{ background: STATUS_COLOR[work.status] }} /> {work.status}
+          </span>
+        </span>
+      </HomeWidget>
+    </div>
+  );
+}
+
+/** A home page: up to a screenful of apps. The first one also carries two widgets, so it holds fewer apps. */
+function HomePage({ first, start, cap, apps }: { first: boolean; start: number; cap: number; apps: AppId[] }) {
   return (
     <>
-      {first && (
-        <motion.button
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          onClick={(e) => editingTap(e) || launch("about", e.currentTarget, () => useOS.getState().open("about"))}
-          className="glass mb-6 flex w-full items-center gap-3.5 rounded-[26px] border border-white/25 bg-white/20 p-4 text-left"
-        >
-          <Avatar size={58} />
-          <div className="min-w-0 flex-1">
-            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/75">Personal space</div>
-            <div className="text-[19px] leading-tight font-bold">{profile.name}</div>
-            <div className="text-[12.5px] text-white/80">{profile.role}</div>
-          </div>
-          <div className="text-right text-[12px] leading-tight text-white/85">
-            <div className="text-[22px] font-light">{weather ? `${weather.temp}°` : "--°"}</div>
-            {profile.coords.city}
-          </div>
-        </motion.button>
-      )}
+      {first && <HomeWidgets />}
 
       <div data-grid data-start={start} data-cap={cap} className="grid grid-cols-4 gap-x-3 gap-y-5">
         {apps.map((app, i) => (
           <Tile key={app} app={app} index={start + i} />
         ))}
       </div>
-
-      {first && (
-        <button
-          onClick={(e) => editingTap(e) || launch(`project:${featured.slug}`, e.currentTarget.querySelector("[data-launch]"), () => openProject(featured.slug))}
-          className="glass mt-6 flex w-full items-center gap-3 rounded-[22px] border border-white/25 bg-white/20 p-3 text-left"
-        >
-          <span data-launch={`project:${featured.slug}`} className="block w-24 shrink-0 overflow-hidden rounded-xl">
-            <ProjectCover project={featured} index={1} variant="thumb" />
-          </span>
-          <span className="min-w-0">
-            <span className="block font-mono text-[10px] tracking-[0.16em] text-white/75 uppercase">Featured / Work file</span>
-            <span className="block font-semibold">{featured.name}</span>
-            <span className="block truncate text-[12px] text-white/80">{featured.tagline}</span>
-          </span>
-        </button>
-      )}
     </>
   );
 }
@@ -360,7 +369,7 @@ function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDoc
           <AppIcon app={app} size={inDock ? 56 : 60} />
           {unread && <Badge size={60} />}
         </span>
-        {!inDock && <span className="text-[11.5px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{label(app)}</span>}
+        {!inDock && <span className="text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{label(app)}</span>}
       </button>
     </motion.div>
   );
