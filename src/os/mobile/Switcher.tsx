@@ -146,7 +146,7 @@ export function HomeBar() {
   });
   return (
     <div {...pan} role="button" aria-label="Show open apps" className="absolute inset-x-0 bottom-0 z-40 flex touch-none justify-center pt-2 pb-[max(6px,env(safe-area-inset-bottom))]">
-      <motion.span className="block h-[5px] w-[134px] rounded-full bg-white/85" style={{ y: lift }} />
+      <motion.span className="home-bar block h-[5px] w-[134px] rounded-full bg-white/85" style={{ y: lift }} />
     </div>
   );
 }

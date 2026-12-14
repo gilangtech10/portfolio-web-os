@@ -254,7 +254,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
           >
             Swipe up to open
           </motion.span>
-          <span className="block h-[5px] w-[134px] rounded-full bg-white" />
+          <span className="home-bar block h-[5px] w-[134px] rounded-full bg-white" />
         </button>
       </motion.div>
     </motion.div>

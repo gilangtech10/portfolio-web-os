@@ -4,7 +4,7 @@ import { motion, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { appMeta, type AppId } from "./meta";
-import { useOS, useSettings } from "./store";
+import { useOS, useSettings, wallpapers } from "./store";
 import { Alert } from "./Alert";
 import { AppIcon, Badge, I } from "./icons";
 import { useNow } from "./hooks";
@@ -14,9 +14,11 @@ import { ProjectIcon } from "./finder/FileIcon";
 import { TodayWidgets } from "./Widgets";
 import { unlockProgress } from "./BootScreen";
 import { openProject } from "./finder/files";
+import { topColor } from "./mobile/AppScreen";
 import { AppStack } from "./mobile/AppStack";
+import { AssistiveTouch, hasSystemBar } from "./mobile/Assist";
 import { StatusRow } from "./mobile/StatusBar";
-import { useStackHistory } from "./mobile/history";
+import { useStackHistory, visibleStack } from "./mobile/history";
 import { launch, useTaskTracking } from "./mobile/tasks";
 import { HomeBar, Switcher } from "./mobile/Switcher";
 import { QuickActions } from "./mobile/QuickActions";
@@ -73,10 +75,40 @@ export function MobileHome() {
       <Panels />
       <Alert />
       <Island />
+      <AssistiveTouch />
+      <SystemBars />
       <Banners />
       <DisplayFilter />
     </motion.div>
   );
+}
+
+/** The bars around the page belong to the phone or its browser: they take the colour of what is on screen. */
+function SystemBars() {
+  const top = useOS((s) => visibleStack(s.windows).at(-1));
+  const theme = useSettings((s) => s.theme);
+  const wallpaper = useSettings((s) => s.wallpaper);
+  const app = top?.app;
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) return;
+    const before = meta.content;
+    // After the theme has been applied.
+    const frame = requestAnimationFrame(() => {
+      const screen = [...document.querySelectorAll(".phone-app")].at(-1);
+      meta.content = (app && topColor(app)) || (screen && getComputedStyle(screen).backgroundColor) || wallpapers.find((w) => w.id === wallpaper)!.top;
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      meta.content = before;
+    };
+  }, [app, theme, wallpaper]);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute("data-system-bar", hasSystemBar());
+    return () => root.removeAttribute("data-system-bar");
+  }, []);
+  return null;
 }
 
 function StatusBar() {

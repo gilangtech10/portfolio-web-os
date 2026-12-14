@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { profile } from "@/content/profile";
 
-const shortcut = (name: string, url: string) => ({ name, url, icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }] });
+/** Press and hold the icon: straight to an app (see openAsked in os/OS.tsx). */
+const shortcut = (name: string, app: string, icon = app) => ({ name, url: `/?app=${app}`, icons: [{ src: `/icons/app-${icon}.png`, sizes: "192x192", type: "image/png" }] });
+const wide = (file: string, label: string) => ({ src: `/icons/${file}.jpg`, sizes: "1440x900", type: "image/jpeg", form_factor: "wide" as const, label });
+const narrow = (file: string, label: string) => ({ src: `/icons/${file}.jpg`, sizes: "780x1688", type: "image/jpeg", form_factor: "narrow" as const, label });
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -21,10 +24,13 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    shortcuts: [shortcut("Projects", "/work"), shortcut("Résumé", "/resume"), shortcut("Contact", "/contact")],
+    shortcuts: [shortcut("Projects", "projects"), shortcut("Messages", "messages"), shortcut("Résumé", "resume"), shortcut("Write to me", "compose", "mail")],
     screenshots: [
-      { src: "/icons/screenshot-desktop.jpg", sizes: "1440x900", type: "image/jpeg", form_factor: "wide", label: "The desktop" },
-      { src: "/icons/screenshot-phone.jpg", sizes: "780x1688", type: "image/jpeg", form_factor: "narrow", label: "The phone home screen" },
+      wide("screenshot-desktop", "The desktop"),
+      wide("screenshot-desktop-store", "The projects in the App Store"),
+      narrow("screenshot-phone", "The home screen"),
+      narrow("screenshot-phone-store", "The projects in the App Store"),
+      narrow("screenshot-phone-messages", "Ask a question in Messages"),
     ],
   };
 }

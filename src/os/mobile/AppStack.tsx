@@ -6,6 +6,7 @@ import { useOS, useSettings, type Win } from "../store";
 import { appMeta, type AppId } from "../meta";
 import { AppIcon } from "../icons";
 import { AppContent } from "../AppContent";
+import { hasSystemBar } from "./Assist";
 import { AppScreen, isDark, shortTitle } from "./AppScreen";
 import { IOS_EASE, usePan } from "./gesture";
 import { navBack, navHome, setPopAnimator, visibleStack } from "./history";
@@ -249,7 +250,7 @@ function HomeHint() {
           exit={{ opacity: 0 }}
           transition={{ delay: 0.9, duration: 1.8, times: [0, 0.2, 0.55, 0.75, 1] }}
         >
-          <span className="rounded-full bg-[rgba(40,40,44,.92)] px-4 py-2 text-[14px] font-medium text-white shadow-lg">Swipe up to go home</span>
+          <span className="rounded-full bg-[rgba(40,40,44,.92)] px-4 py-2 text-[14px] font-medium text-white shadow-lg">{hasSystemBar() ? "Tap the round button to go home" : "Swipe up to go home"}</span>
         </motion.div>
       )}
     </AnimatePresence>

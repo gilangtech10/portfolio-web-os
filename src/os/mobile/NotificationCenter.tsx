@@ -74,7 +74,7 @@ export function NotificationCenter() {
         </motion.div>
 
         <div {...up} role="button" aria-label="Close Notification Centre" className="absolute inset-x-0 bottom-0 flex touch-none justify-center pt-3 pb-[max(10px,env(safe-area-inset-bottom))]">
-          <span className="block h-[5px] w-[134px] rounded-full bg-white/85" />
+          <span className="home-bar block h-[5px] w-[134px] rounded-full bg-white/85" />
         </div>
       </motion.div>
     </>

@@ -51,7 +51,8 @@ export function Panels() {
 
 /**
  * The top edge: pull down from the left for Notification Centre, from the
- * right for Control Centre. It is as high as the status bar.
+ * right for Control Centre. It is as high as the status bar, or where an installed app hardly has one,
+ * high enough for a finger without covering the buttons below it.
  */
 function TopEdge() {
   const editing = useHome((s) => s.editing);
@@ -77,7 +78,7 @@ function TopEdge() {
     <div
       {...pan}
       aria-hidden
-      className={`absolute inset-x-0 top-0 z-[58] h-(--status) touch-none ${sheet && !pulling ? "pointer-events-none" : ""}`}
+      className={`absolute inset-x-0 top-0 z-[58] h-[max(var(--status),1.25rem)] touch-none ${sheet && !pulling ? "pointer-events-none" : ""}`}
     />
   );
 }

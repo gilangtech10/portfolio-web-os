@@ -12,7 +12,7 @@ import { PhoneSettings } from "./settings/Phone";
 function Search({ onPick, children }: { onPick: (pane: Pane, row?: string) => void; children: ReactNode }) {
   const [q, setQ] = useState("");
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = searchable.filter((s) => terms.every((t) => `${s.title} ${s.words ?? ""}`.toLowerCase().includes(t)));
+  const found = searchable.filter((s) => s.title !== "AssistiveTouch" && terms.every((t) => `${s.title} ${s.words ?? ""}`.toLowerCase().includes(t)));
   const pick = (s: (typeof searchable)[number] | undefined) => s && onPick(s.pane, s.row);
   return (
     <>

@@ -220,6 +220,11 @@ body {
   }
 }
 
+/* Installed on an iPhone, the phone has its own bar there. */
+[data-system-bar] .home-bar {
+  visibility: hidden;
+}
+
 /* A photo on black, in an app that is otherwise light. */
 .os-root:has([data-dark-stage]) .home-bar {
   background: #fff;
