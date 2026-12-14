@@ -5,6 +5,7 @@ import { accents, useOS, useSettings, wallpapers, type ThemePref } from "../../s
 import { WIDGETS_MIN_W, placeWidgets, widgetList, type WidgetId } from "../../widgetLayout";
 import { formatTime, useMediaQuery, useNow, useViewport } from "../../hooks";
 import { I, AppIcon } from "../../icons";
+import { useAssist } from "../../mobile/Assist";
 import { profile } from "@/content/profile";
 import { Segmented } from "../../ui";
 
@@ -27,6 +28,7 @@ export const searchable: { pane: Pane; title: string; row?: string; words?: stri
   { pane: "accessibility", title: "Reduce motion", row: "Reduce motion", words: "animation accessibility" },
   { pane: "accessibility", title: "Reduce transparency", row: "Reduce transparency", words: "blur glass solid accessibility performance slow" },
   { pane: "accessibility", title: "Text size", row: "Text size", words: "font zoom bigger larger reading accessibility" },
+  { pane: "accessibility", title: "AssistiveTouch", row: "AssistiveTouch", words: "home button floating accessibility phone" },
   { pane: "wallpaper", title: "Wallpaper", words: `background desktop picture ${wallpapers.map((w) => w.name).join(" ")}` },
   { pane: "desktop", title: "Dock size", row: "Size", words: "icons" },
   { pane: "desktop", title: "Dock magnification", row: "Magnification", words: "zoom grow hover" },
@@ -118,6 +120,7 @@ function WidgetsPane() {
 
 function AccessibilityPane() {
   const s = useSettings();
+  const assist = useAssist();
   const systemMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const desktop = useMediaQuery("(min-width: 768px)");
   return (
@@ -144,6 +147,13 @@ function AccessibilityPane() {
           />
         </Row>
       </Group>
+      {!desktop && (
+        <Group>
+          <Row label="AssistiveTouch" hint="A floating button. Tap it to go home, hold it for the open apps">
+            <Toggle label="AssistiveTouch" on={assist} onChange={(v) => s.update({ assistiveTouch: v })} />
+          </Row>
+        </Group>
+      )}
     </div>
   );
 }

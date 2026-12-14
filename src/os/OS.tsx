@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { profile } from "@/content/profile";
+import { launcherApps, type AppId } from "./meta";
 import { useOS, useSettings } from "./store";
 import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
@@ -13,6 +14,19 @@ const DesktopShell = dynamic(() => import("./DesktopShell").then((m) => m.Deskto
 const MobileHome = dynamic(() => import("./MobileHome").then((m) => m.MobileHome), { ssr: false });
 
 const INTRO_KEY = "gilang-intro-seen";
+
+/** "/?app=messages" goes straight to an app: the shortcuts of the installed app use it, and it can be shared. "compose" starts a message. */
+function openAsked() {
+  const app = new URLSearchParams(window.location.search).get("app");
+  if (!app) return false;
+  // Once: not again when the page is reloaded.
+  window.history.replaceState(window.history.state, "", "/");
+  const os = useOS.getState();
+  if (app === "compose") os.open("mail", "compose:");
+  else if (launcherApps.includes(app as AppId)) os.open(app as AppId);
+  else return false;
+  return true;
+}
 
 export function OS() {
   const [mounted, setMounted] = useState(false);
@@ -32,7 +46,8 @@ export function OS() {
   useEffect(() => {
     Promise.resolve(useSettings.persist.rehydrate()).then(() => {
       const s = useSettings.getState();
-      if (!s.introEveryVisit && sessionStorage.getItem(INTRO_KEY)) setBootedNonce(useOS.getState().bootNonce);
+      const opened = openAsked();
+      if (opened || (!s.introEveryVisit && sessionStorage.getItem(INTRO_KEY))) setBootedNonce(useOS.getState().bootNonce);
       setMounted(true);
     });
   }, []);

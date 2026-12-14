@@ -22,12 +22,15 @@ interface Chrome {
   bleed?: boolean;
   light?: boolean;
   bg?: string;
+  /** The colour at the top of what it draws there itself. */
+  top?: string;
 }
 
 const CHROME: Partial<Record<AppId, Chrome>> = {
-  weather: { bar: "none", bleed: true, light: true },
-  music: { bar: "none", bleed: true, light: true },
-  maps: { bar: "none", bleed: true },
+  weather: { bar: "none", bleed: true, light: true, top: "#4a7fb5" },
+  music: { bar: "none", bleed: true, light: true, top: "#2a3343" },
+  maps: { bar: "none", bleed: true, top: "#a9d8f5" },
+  compose: { bar: "none", top: "#000000" },
   calculator: { bar: "none", light: true, bg: "#000" },
   clock: { bar: "none", light: true, bg: "#000" },
   terminal: { bar: "none", light: true, bg: "#141416" },
@@ -43,6 +46,8 @@ const CHROME: Partial<Record<AppId, Chrome>> = {
 };
 
 const BAR = "2.75rem";
+
+export const topColor = (app: AppId) => CHROME[app]?.top;
 
 /** Dark whatever the theme: what lies over it has to be white. */
 export const isDark = (app: AppId) => !!CHROME[app]?.light;

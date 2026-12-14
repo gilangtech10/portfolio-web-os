@@ -204,20 +204,20 @@ export const fills = (w: Win) => w.maximized || w.fullscreen;
 export type ThemePref = "light" | "dark" | "auto";
 export type WallpaperId = "hills" | "sunrise" | "shoreline" | "dusk" | "fold" | "ribbon" | "architecture" | "sonoma" | "aurora" | "contour" | "graphite" | "daylight";
 
-/** `tone` = overall brightness of the wallpaper, so desktop widgets can keep their contrast on it. */
-export const wallpapers: { id: WallpaperId; name: string; note: string; tone: "light" | "dark" }[] = [
-  { id: "hills", name: "Hills", note: "Default · green hills by the sea", tone: "dark" },
-  { id: "sunrise", name: "Sunrise", note: "A lighthouse in the valley", tone: "dark" },
-  { id: "shoreline", name: "Shoreline", note: "Glowing waves at night", tone: "dark" },
-  { id: "dusk", name: "Dusk", note: "Dark violet curves", tone: "dark" },
-  { id: "fold", name: "Fold", note: "Blue light on black", tone: "dark" },
-  { id: "ribbon", name: "Ribbon", note: "White fabric", tone: "light" },
-  { id: "architecture", name: "Architecture", note: "Light through glass", tone: "dark" },
-  { id: "sonoma", name: "Sonoma", note: "Warm gradient hills", tone: "light" },
-  { id: "aurora", name: "Aurora", note: "Night sky glow", tone: "dark" },
-  { id: "contour", name: "Contour", note: "Topographic lines", tone: "dark" },
-  { id: "graphite", name: "Graphite", note: "Quiet and dark", tone: "dark" },
-  { id: "daylight", name: "Daylight", note: "Soft pastel morning", tone: "light" },
+/** `tone` = overall brightness of the wallpaper, so desktop widgets can keep their contrast on it. `top` = its colour at the top, for the phone's own status bar. */
+export const wallpapers: { id: WallpaperId; name: string; note: string; tone: "light" | "dark"; top: string }[] = [
+  { id: "hills", name: "Hills", note: "Default · green hills by the sea", tone: "dark", top: "#1666c3" },
+  { id: "sunrise", name: "Sunrise", note: "A lighthouse in the valley", tone: "dark", top: "#a64961" },
+  { id: "shoreline", name: "Shoreline", note: "Glowing waves at night", tone: "dark", top: "#000000" },
+  { id: "dusk", name: "Dusk", note: "Dark violet curves", tone: "dark", top: "#191928" },
+  { id: "fold", name: "Fold", note: "Blue light on black", tone: "dark", top: "#000b23" },
+  { id: "ribbon", name: "Ribbon", note: "White fabric", tone: "light", top: "#737477" },
+  { id: "architecture", name: "Architecture", note: "Light through glass", tone: "dark", top: "#34383c" },
+  { id: "sonoma", name: "Sonoma", note: "Warm gradient hills", tone: "light", top: "#75c3fb" },
+  { id: "aurora", name: "Aurora", note: "Night sky glow", tone: "dark", top: "#0e1426" },
+  { id: "contour", name: "Contour", note: "Topographic lines", tone: "dark", top: "#162320" },
+  { id: "graphite", name: "Graphite", note: "Quiet and dark", tone: "dark", top: "#3f4247" },
+  { id: "daylight", name: "Daylight", note: "Soft pastel morning", tone: "light", top: "#e4f1fe" },
 ];
 
 export const accents = [
@@ -275,6 +275,8 @@ interface SettingsState {
   reduceTransparency: boolean;
   /** Scale of what there is to read in a window. */
   textSize: number;
+  /** The floating Home button on the phone. null: only where it is needed, see Assist.tsx. */
+  assistiveTouch: boolean | null;
   clock24: boolean;
   fahrenheit: boolean;
   /** How the Projects window shows its files. */
@@ -310,6 +312,7 @@ const defaults = {
   reduceMotion: false,
   reduceTransparency: false,
   textSize: 1,
+  assistiveTouch: null as boolean | null,
   clock24: false,
   fahrenheit: false,
   finderView: "columns" as SettingsState["finderView"],
