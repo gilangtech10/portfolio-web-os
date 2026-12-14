@@ -1,40 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { create } from "zustand";
 import { profile } from "@/content/profile";
-import { useOS, useSettings } from "../store";
+import { useSettings } from "../store";
 import { formatTime, useNow } from "../hooks";
 import { ClockFace, pad, zoned } from "../Widgets";
 import { I } from "../icons";
-
-/* ───────────────────────── Stopwatch & timer keep running with the app closed ───────────────────────── */
-
-interface ClockState {
-  /** Stopwatch: when it was last started (null = stopped), time banked before that, and laps (ms each). */
-  swStart: number | null;
-  swBank: number;
-  laps: number[];
-  /** Timer: total length, when it ends (running), or what is left (paused). */
-  timerTotal: number;
-  timerEnd: number | null;
-  timerLeft: number | null;
-}
-
-const useClock = create<ClockState>(() => ({ swStart: null, swBank: 0, laps: [], timerTotal: 0, timerEnd: null, timerLeft: null }));
-
-const swElapsed = (s: ClockState, now: number) => s.swBank + (s.swStart ? now - s.swStart : 0);
-
-let alarm: ReturnType<typeof setTimeout> | null = null;
-function armTimer(end: number) {
-  if (alarm) clearTimeout(alarm);
-  alarm = setTimeout(() => {
-    alarm = null;
-    useClock.setState({ timerEnd: null, timerLeft: null });
-    if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
-    useOS.getState().notify({ app: "clock", title: "Timer", body: "Time's up ⏰", action: { app: "clock" } });
-  }, Math.max(0, end - Date.now()));
-}
+import { cancelTimer, fmtTimer, pauseTimer, resumeTimer, startTimer, swLapOrReset, swToggle, useClock } from "./clockState";
 
 /** The current time, refreshed on every animation frame while `on` (for the stopwatch's hundredths). */
 function useTicker(on: boolean) {
@@ -50,31 +22,11 @@ function useTicker(on: boolean) {
   return t;
 }
 
-function swToggle() {
-  const s = useClock.getState();
-  if (s.swStart) useClock.setState({ swStart: null, swBank: swElapsed(s, Date.now()) });
-  else useClock.setState({ swStart: Date.now() });
-}
-
-function swLapOrReset() {
-  const s = useClock.getState();
-  if (s.swStart) useClock.setState({ laps: [...s.laps, swElapsed(s, Date.now()) - s.laps.reduce((a, b) => a + b, 0)] });
-  else useClock.setState({ swBank: 0, laps: [] });
-}
-
 function fmtStopwatch(ms: number) {
   const m = Math.floor(ms / 60000);
   const s = Math.floor(ms / 1000) % 60;
   const cs = Math.floor(ms / 10) % 100;
   return `${pad(m)}:${pad(s)},${pad(cs)}`;
-}
-
-function fmtTimer(ms: number) {
-  const t = Math.ceil(ms / 1000);
-  const h = Math.floor(t / 3600);
-  const m = Math.floor(t / 60) % 60;
-  const s = t % 60;
-  return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 
 /* ───────────────────────── App ───────────────────────── */
@@ -253,28 +205,6 @@ function Timer() {
   const left = running ? (now ? Math.max(0, s.timerEnd! - now.getTime()) : s.timerTotal) : paused ? s.timerLeft! : (minutes * 60 + seconds) * 1000;
   const progress = active && s.timerTotal ? left / s.timerTotal : 1;
 
-  function start(ms: number) {
-    if (ms <= 0) return;
-    const end = Date.now() + ms;
-    useClock.setState({ timerTotal: ms, timerEnd: end, timerLeft: null });
-    armTimer(end);
-  }
-  function pause() {
-    if (alarm) clearTimeout(alarm);
-    alarm = null;
-    useClock.setState({ timerEnd: null, timerLeft: left });
-  }
-  function resume() {
-    const end = Date.now() + (s.timerLeft ?? 0);
-    useClock.setState({ timerEnd: end, timerLeft: null });
-    armTimer(end);
-  }
-  function cancel() {
-    if (alarm) clearTimeout(alarm);
-    alarm = null;
-    useClock.setState({ timerEnd: null, timerLeft: null, timerTotal: 0 });
-  }
-
   const R = 46;
   const C = 2 * Math.PI * R;
 
@@ -300,20 +230,20 @@ function Timer() {
       </div>
 
       <div className="mt-2 flex w-full justify-between">
-        <RoundButton label="Cancel" tone="grey" onClick={cancel} disabled={!active} />
+        <RoundButton label="Cancel" tone="grey" onClick={cancelTimer} disabled={!active} />
         {running ? (
-          <RoundButton label="Pause" tone="orange" onClick={pause} />
+          <RoundButton label="Pause" tone="orange" onClick={pauseTimer} />
         ) : paused ? (
-          <RoundButton label="Resume" tone="green" onClick={resume} />
+          <RoundButton label="Resume" tone="green" onClick={resumeTimer} />
         ) : (
-          <RoundButton label="Start" tone="green" onClick={() => start((minutes * 60 + seconds) * 1000)} disabled={minutes * 60 + seconds === 0} />
+          <RoundButton label="Start" tone="green" onClick={() => startTimer((minutes * 60 + seconds) * 1000)} disabled={minutes * 60 + seconds === 0} />
         )}
       </div>
 
       {!active && (
         <div className="mt-6 flex flex-wrap justify-center gap-2 pb-4">
           {PRESETS.map((m) => (
-            <button key={m} onClick={() => start(m * 60_000)} className="rounded-full bg-[#1c1c1e] px-4 py-2 text-[14px] font-medium text-white/85 active:bg-[#3a3a3c]">
+            <button key={m} onClick={() => startTimer(m * 60_000)} className="rounded-full bg-[#1c1c1e] px-4 py-2 text-[14px] font-medium text-white/85 active:bg-[#3a3a3c]">
               {m === 25 ? "25 min · Focus" : `${m} min`}
             </button>
           ))}

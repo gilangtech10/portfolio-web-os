@@ -6,7 +6,7 @@ import { useOS, useSettings, type Win } from "../store";
 import { appMeta, type AppId } from "../meta";
 import { AppIcon } from "../icons";
 import { AppContent } from "../AppContent";
-import { AppScreen, shortTitle } from "./AppScreen";
+import { AppScreen, isDark, shortTitle } from "./AppScreen";
 import { IOS_EASE, usePan } from "./gesture";
 import { navBack, navHome, setPopAnimator, visibleStack } from "./history";
 import { launchOrigin, useTasks } from "./tasks";
@@ -215,10 +215,9 @@ function AppFrame({ stack }: { stack: Win[] }) {
           {...indicator}
           role="button"
           aria-label={`Close ${top.title} and go home`}
-          // Dark on light and light on dark, whatever is under it.
-          className="absolute inset-x-0 bottom-0 z-30 flex touch-none justify-center pt-3 pb-[max(8px,env(safe-area-inset-bottom))] mix-blend-difference"
+          className="absolute inset-x-0 bottom-0 z-30 flex touch-none justify-center pt-3 pb-[max(8px,env(safe-area-inset-bottom))]"
         >
-          <span className="block h-[5px] w-[134px] rounded-full bg-white" />
+          <span className={`home-bar block h-[5px] w-[134px] rounded-full transition-colors duration-300 ${isDark(top.app) ? "bg-white" : "bg-black dark:bg-white"}`} />
         </div>
         <HomeHint />
       </motion.div>

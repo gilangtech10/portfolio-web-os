@@ -1,48 +1,139 @@
 "use client";
 
 import { motion, useTransform } from "motion/react";
-import type { ReactNode } from "react";
+import { useRef, type PointerEvent, type ReactNode } from "react";
+import { create } from "zustand";
+import { github, playlist } from "@/content/activity";
 import { profile } from "@/content/profile";
-import { github } from "@/content/activity";
-import { accents, useOS, useSettings, wallpapers } from "../store";
-import { I } from "../icons";
-import { usePan } from "./gesture";
-import { closeSheet, closeSheetThen, settlePull, sheetProgress } from "./sheets";
-import { useNotices } from "./notices";
 import { install, useCanInstall } from "@/pwa/install";
 import { openUrl } from "../apps/browser/store";
+import { newNote, openNoteWindow } from "../apps/notes/store";
+import { Artwork, skip, toggle, usePlayer } from "../apps/player";
+import { I } from "../icons";
+import type { AppId } from "../meta";
+import { useOS, useSettings, wallpapers } from "../store";
+import { usePan } from "./gesture";
+import { Glyph, NEXT, PAUSE, PLAY } from "./Island";
+import { closeSheet, closeSheetThen, settlePull, sheetProgress } from "./sheets";
+import { useNotices } from "./notices";
 
-function Toggle({ on, label, icon, onClick }: { on: boolean; label: string; icon: ReactNode; onClick: () => void }) {
+/* ───────────────────────── Brightness and Night Shift ───────────────────────── */
+
+/** Both 0 to 1. Not kept for a next visit: nobody wants to come back to a dark screen. */
+const useDisplay = create(() => ({ brightness: 1, warmth: 0 }));
+
+/** Lies over everything: darker, or warmer. */
+export function DisplayFilter() {
+  const { brightness, warmth } = useDisplay();
   return (
-    <button onClick={onClick} aria-pressed={on} className="flex flex-col items-center gap-1.5 active:scale-95">
-      <span className={`grid size-[54px] place-items-center rounded-full transition-colors ${on ? "bg-accent text-accent-ink" : "bg-white/20 text-white"}`}>{icon}</span>
-      <span className="text-[11px] font-medium text-white/85">{label}</span>
+    <>
+      {warmth > 0.01 && <div aria-hidden className="pointer-events-none absolute inset-0 z-[95] mix-blend-multiply" style={{ background: `rgba(255, 160, 60, ${warmth * 0.5})` }} />}
+      {brightness < 0.99 && <div aria-hidden className="pointer-events-none absolute inset-0 z-[96] bg-black" style={{ opacity: (1 - brightness) * 0.72 }} />}
+    </>
+  );
+}
+
+/** A tall slider: it fills up from the bottom, and follows the finger from wherever that starts. */
+function TallSlider({ label, value, onChange, icon }: { label: string; value: number; onChange: (v: number) => void; icon: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  const from = useRef(0);
+  const set = (v: number) => onChange(Math.max(0, Math.min(1, v)));
+  const pan = usePan({
+    onStart: () => {
+      from.current = value;
+    },
+    onMove: ({ dy }) => set(from.current - dy / (el.current?.clientHeight ?? 170)),
+    onEnd: () => {},
+  });
+  return (
+    <div
+      ref={el}
+      {...pan}
+      onPointerDown={(e: PointerEvent) => {
+        // Not also a swipe that closes Control Centre.
+        e.stopPropagation();
+        pan.onPointerDown(e);
+      }}
+      onKeyDown={(e) => {
+        const step = { ArrowUp: 0.1, ArrowRight: 0.1, ArrowDown: -0.1, ArrowLeft: -0.1 }[e.key];
+        if (step) set(value + step);
+      }}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-orientation="vertical"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(value * 100)}
+      className={`relative row-span-2 touch-none overflow-hidden rounded-[34px] ${GLASS}`}
+    >
+      <span className="absolute inset-0 origin-bottom bg-white" style={{ transform: `scaleY(${value})` }} />
+      <span className={`absolute inset-x-0 bottom-5 grid place-items-center transition-colors ${value > 0.22 ? "text-[#8e8e93]" : "text-white"}`}>{icon}</span>
+    </div>
+  );
+}
+
+/* ───────────────────────── Controls ───────────────────────── */
+
+const GLASS = "bg-white/18 shadow-[inset_0_0_0_.5px_rgba(255,255,255,.28)]";
+
+const HalfCircle = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.9" />
+    <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+  </svg>
+);
+
+function Toggle({ on, label, color = "bg-[#0a84ff]", onClick, children }: { on: boolean; label: string; color?: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button onClick={onClick} aria-pressed={on} aria-label={label} className={`grid aspect-square w-full max-w-[60px] place-items-center rounded-full text-white transition active:scale-90 ${on ? color : "bg-white/20"}`}>
+      {children}
     </button>
   );
 }
 
-function Shortcut({ label, icon, onClick }: { label: string; icon: ReactNode; onClick: () => void }) {
+function Circle({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button onClick={onClick} aria-label={label} className="grid aspect-square place-items-center rounded-[22px] bg-white/18 text-white active:bg-white/35">
-      {icon}
+    <button onClick={onClick} aria-label={label} className={`grid aspect-square place-items-center rounded-full text-white active:bg-white/40 ${GLASS}`}>
+      {children}
     </button>
   );
 }
 
 function CalcGlyph() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
       <rect x="4" y="2.5" width="16" height="19" rx="3" />
       <path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" strokeWidth="2.2" />
     </svg>
   );
 }
 
-function NoteGlyph() {
+function NowPlaying() {
+  const player = usePlayer();
+  const t = playlist[player.index];
+  const button = "grid size-11 place-items-center rounded-full active:bg-white/20";
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M18 3v11.5a2.8 2.4 0 1 1-1.6-2.2V7.3L10 8.8v7.7a2.8 2.4 0 1 1-1.6-2.2V5.4L18 3z" />
-    </svg>
+    <div className={`col-span-2 row-span-2 flex flex-col rounded-[34px] p-3.5 ${GLASS}`}>
+      <button onClick={() => closeSheetThen(() => useOS.getState().open("music"))} aria-label="Open Music" className="flex items-center gap-2.5 text-left active:opacity-60">
+        <Artwork t={t} className="size-11 shrink-0 rounded-[10px]" />
+        <span className="min-w-0">
+          <span className="block truncate text-[14px] font-semibold">{t.title}</span>
+          <span className="block truncate text-[12.5px] text-white/70">{player.playing ? t.artist : "Not Playing"}</span>
+        </span>
+      </button>
+      <div className="mt-auto flex items-center justify-between">
+        <button onClick={() => skip(-1)} aria-label="Previous" className={button}>
+          <Glyph d={NEXT} size={22} flip />
+        </button>
+        <button onClick={toggle} aria-label={player.playing ? "Pause" : "Play"} className={button}>
+          <Glyph d={player.playing ? PAUSE : PLAY} size={30} />
+        </button>
+        <button onClick={() => skip(1)} aria-label="Next" className={button}>
+          <Glyph d={NEXT} size={22} />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -50,6 +141,7 @@ function NoteGlyph() {
 export function ControlCenter() {
   const canInstall = useCanInstall();
   const s = useSettings();
+  const display = useDisplay();
   const dnd = useNotices((n) => n.dnd);
   const setDnd = useNotices((n) => n.setDnd);
   const dark = s.theme === "dark" || (s.theme === "auto" && typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
@@ -67,70 +159,77 @@ export function ControlCenter() {
     },
   });
 
-  const compose = (subject: string) => closeSheetThen(() => useOS.getState().open("mail", `compose:${subject}`));
+  const go = (run: () => void) => () => closeSheetThen(run);
+  const app = (id: AppId) => go(() => useOS.getState().open(id));
+  const compose = (subject: string) => go(() => useOS.getState().open("mail", `compose:${subject}`));
+  const nextWallpaper = () => s.update({ wallpaper: wallpapers[(wallpapers.findIndex((w) => w.id === s.wallpaper) + 1) % wallpapers.length].id });
 
   return (
     <motion.div {...up} className="absolute inset-0 z-[65] touch-none text-white" style={{ opacity: sheetProgress }} role="dialog" aria-label="Control Centre">
-      <div className="absolute inset-0 bg-[rgba(10,10,16,.45)] backdrop-blur-2xl" onClick={() => closeSheet()} />
-      <motion.div
-        className="relative mx-auto mt-[calc(env(safe-area-inset-top)+44px)] grid w-[min(360px,calc(100%-32px))] grid-cols-4 gap-3"
-        style={{ scale, y, transformOrigin: "100% 0%" }}
-      >
-        <div className="col-span-2 grid grid-cols-2 place-items-center gap-y-3 rounded-[24px] bg-white/18 py-4">
-          <Toggle on={dark} label="Dark" icon={<I.moon size={22} />} onClick={() => s.update({ theme: dark ? "light" : "dark" })} />
-          <Toggle on={s.theme === "auto"} label="Auto" icon={<I.monitor size={22} />} onClick={() => s.update({ theme: s.theme === "auto" ? (dark ? "dark" : "light") : "auto" })} />
-          <Toggle on={dnd} label="Focus" icon={<I.clock size={22} />} onClick={() => setDnd(!dnd)} />
-          <Toggle on={false} label="Intro" icon={<I.sparkle size={22} />} onClick={() => closeSheetThen(() => useOS.getState().replayIntro())} />
+      <div className="absolute inset-0 bg-[rgba(10,10,16,.4)] backdrop-blur-2xl" onClick={() => closeSheet()} />
+      {/* Narrower on a short screen, so that all of it fits. */}
+      <motion.div className="relative mx-auto mt-[calc(var(--status)+14px)] grid w-[min(352px,calc(100%-40px),calc((100dvh-150px)*.66))] grid-cols-4 gap-3.5" style={{ scale, y, transformOrigin: "100% 0%" }}>
+        <div className={`col-span-2 row-span-2 grid aspect-square grid-cols-2 place-items-center gap-1 rounded-[34px] p-3 ${GLASS}`}>
+          <Toggle label="Dark mode" on={dark} onClick={() => s.update({ theme: dark ? "light" : "dark" })}>
+            <HalfCircle />
+          </Toggle>
+          <Toggle label="Focus: no banners" on={dnd} color="bg-[#5e5ce6]" onClick={() => setDnd(!dnd)}>
+            <I.moon size={25} fill="currentColor" />
+          </Toggle>
+          <Toggle label="Larger text" on={s.textSize > 1} onClick={() => s.update({ textSize: s.textSize > 1 ? 1 : 1.12 })}>
+            <span className="text-[22px] font-semibold">
+              <span className="text-[15px]">A</span>A
+            </span>
+          </Toggle>
+          <Toggle label="Reduce transparency" on={s.reduceTransparency} color="bg-[#34c759]" onClick={() => s.update({ reduceTransparency: !s.reduceTransparency })}>
+            <I.sidebar size={24} />
+          </Toggle>
         </div>
 
-        <button
-          onClick={() => compose("Let's work together")}
-          className="col-span-2 flex flex-col justify-between rounded-[24px] bg-white/18 p-4 text-left active:bg-white/30"
-        >
-          <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#5fe07d]">
-            <span className="size-2 rounded-full bg-[#5fe07d]" /> {profile.availability}
+        <NowPlaying />
+
+        <button onClick={compose("Let's work together")} className={`col-span-2 flex items-center gap-2.5 rounded-full p-2 pr-3 text-left active:bg-white/40 ${GLASS}`}>
+          <span className="grid size-[clamp(44px,14vw,56px)] shrink-0 place-items-center rounded-full bg-[#34c759]">
+            <I.mail size={24} />
           </span>
-          <span className="text-[13px] leading-snug text-white/85">{profile.availabilityDetail}</span>
-          <span className="flex items-center gap-1.5 text-[13px] font-semibold">
-            <I.mail size={16} /> Say hi
-          </span>
+          <span className="text-[13px] leading-tight font-semibold">{profile.availability}</span>
         </button>
+        <TallSlider label="Brightness" value={display.brightness} onChange={(brightness) => useDisplay.setState({ brightness: Math.max(0.12, brightness) })} icon={<I.sun size={27} />} />
+        <TallSlider label="Night Shift" value={display.warmth} onChange={(warmth) => useDisplay.setState({ warmth })} icon={<I.moon size={25} />} />
+        <Circle label="Next wallpaper" onClick={nextWallpaper}>
+          <I.sparkle size={27} />
+        </Circle>
+        <Circle label="Back to the lock screen" onClick={go(() => useOS.getState().replayIntro())}>
+          <I.lock size={25} />
+        </Circle>
 
-        <div className="col-span-4 rounded-[24px] bg-white/18 p-4">
-          <div className="mb-3 text-[12px] font-semibold text-white/75">Accent colour</div>
-          <div className="flex justify-between">
-            {accents.map((a) => (
-              <button
-                key={a.value}
-                onClick={() => s.update({ accent: a.value })}
-                aria-label={a.name}
-                aria-pressed={s.accent === a.value}
-                className={`size-7 rounded-full ring-offset-2 ring-offset-transparent transition ${s.accent === a.value ? "ring-2 ring-white" : ""}`}
-                style={{ background: a.value }}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="col-span-4 rounded-[24px] bg-white/18 p-4">
-          <div className="mb-3 text-[12px] font-semibold text-white/75">Wallpaper</div>
-          <div className="grid grid-cols-6 gap-2">
-            {wallpapers.map((w) => (
-              <button
-                key={w.id}
-                onClick={() => s.update({ wallpaper: w.id })}
-                aria-label={w.name}
-                aria-pressed={s.wallpaper === w.id}
-                className={`relative aspect-[3/4] overflow-hidden rounded-lg ${s.wallpaper === w.id ? "ring-2 ring-white" : ""}`}
-              >
-                <span className={`wp wp-thumb wp-${w.id}`} />
-              </button>
-            ))}
-          </div>
-        </div>
+        <Circle label="Timer" onClick={app("clock")}>
+          <I.clock size={27} />
+        </Circle>
+        <Circle label="Calculator" onClick={app("calculator")}>
+          <CalcGlyph />
+        </Circle>
+        <Circle label="New note" onClick={go(() => openNoteWindow(newNote()))}>
+          <I.compose size={25} />
+        </Circle>
+        <Circle label="Terminal" onClick={app("terminal")}>
+          <I.terminal size={27} />
+        </Circle>
+        <Circle label="Download CV" onClick={() => window.open(profile.resumePdf, "_blank", "noopener")}>
+          <I.download size={26} />
+        </Circle>
+        <Circle label="GitHub" onClick={go(() => openUrl(github.url, "GitHub"))}>
+          <I.github size={27} />
+        </Circle>
+        <Circle label="Maps" onClick={app("maps")}>
+          <I.pin size={26} />
+        </Circle>
+        <Circle label="Settings" onClick={app("settings")}>
+          <I.gear size={28} />
+        </Circle>
 
         {canInstall && (
-          <button onClick={() => closeSheetThen(() => void install())} className="col-span-4 flex items-center gap-3 rounded-[24px] bg-white/18 p-4 text-left active:bg-white/30">
+          <button onClick={go(() => void install())} className={`col-span-4 flex items-center gap-3 rounded-full px-5 py-3 text-left active:bg-white/40 ${GLASS}`}>
             <I.download size={22} className="shrink-0" />
             <span>
               <span className="block text-[14px] font-semibold">Install {profile.osName}</span>
@@ -138,15 +237,6 @@ export function ControlCenter() {
             </span>
           </button>
         )}
-
-        <Shortcut label="Calculator" icon={<CalcGlyph />} onClick={() => closeSheetThen(() => useOS.getState().open("calculator"))} />
-        <Shortcut label="Clock" icon={<I.clock size={24} />} onClick={() => closeSheetThen(() => useOS.getState().open("clock"))} />
-        <Shortcut label="Music" icon={<NoteGlyph />} onClick={() => closeSheetThen(() => useOS.getState().open("music"))} />
-        <Shortcut label="Maps" icon={<I.pin size={24} />} onClick={() => closeSheetThen(() => useOS.getState().open("maps"))} />
-        <Shortcut label="New message" icon={<I.compose size={24} />} onClick={() => compose("")} />
-        <Shortcut label="Download CV" icon={<I.download size={24} />} onClick={() => window.open(profile.resumePdf, "_blank", "noopener")} />
-        <Shortcut label="Terminal" icon={<I.terminal size={24} />} onClick={() => closeSheetThen(() => useOS.getState().open("terminal"))} />
-        <Shortcut label="Projects on GitHub" icon={<I.github size={24} />} onClick={() => closeSheetThen(() => openUrl(github.url, "GitHub"))} />
       </motion.div>
     </motion.div>
   );

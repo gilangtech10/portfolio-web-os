@@ -111,6 +111,9 @@ body {
   .phone-status > * {
     visibility: hidden;
   }
+  .phone-island {
+    display: none;
+  }
 }
 /* Lists on the phone: light cells on grey, or grey cells on black. */
 .os-root {
@@ -214,6 +217,21 @@ body {
   }
   100% {
     transform: scaleX(1);
+  }
+}
+
+/* A photo on black, in an app that is otherwise light. */
+.os-root:has([data-dark-stage]) .home-bar {
+  background: #fff;
+}
+
+/* Dynamic Island: the music plays */
+.island-bar {
+  animation: island-bar 0.9s ease-in-out infinite alternate;
+}
+@keyframes island-bar {
+  from {
+    transform: scaleY(0.35);
   }
 }
 

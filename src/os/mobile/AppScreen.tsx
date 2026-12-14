@@ -44,6 +44,9 @@ const CHROME: Partial<Record<AppId, Chrome>> = {
 
 const BAR = "2.75rem";
 
+/** Dark whatever the theme: what lies over it has to be white. */
+export const isDark = (app: AppId) => !!CHROME[app]?.light;
+
 export const shortTitle = (w: Win) => {
   const t = w.title.split(" · ")[0];
   return t === "System Settings" ? "Settings" : t;
@@ -95,7 +98,7 @@ export function AppScreen({ win, still, backLabel, onBack }: { win: Win; still?:
         {hasBar && (
           <div className={`flex items-center justify-between px-4 ${overlay ? `absolute inset-x-0 top-full transition-opacity duration-200 ${scrolled === 2 ? "" : "pointer-events-none opacity-0"}` : "relative"}`} style={{ height: BAR, background: overlay ? bg : undefined }}>
             {onBack ? (
-              <button onClick={onBack} aria-label={`Back to ${backLabel}`} className="capsule grid size-9 place-items-center text-fg active:opacity-50">
+              <button onClick={onBack} aria-label={`Back to ${backLabel}`} className={`grid size-9 place-items-center active:opacity-50 ${light ? "glass rounded-full bg-white/20 text-white" : "capsule text-fg"}`}>
                 <I.chevronLeft size={22} className="-ml-0.5" />
               </button>
             ) : (
