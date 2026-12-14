@@ -4,11 +4,9 @@ import { motion, useMotionValueEvent, useTransform } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { buildIndex, webResult, type Result } from "../Spotlight";
-import { useOS } from "../store";
 import type { AppId } from "../meta";
 import { AppIcon, I } from "../icons";
 import { usePan } from "./gesture";
-import { visibleStack } from "./history";
 import { useHome } from "./home";
 import { NotificationCenter } from "./NotificationCenter";
 import { ControlCenter } from "./ControlCenter";
@@ -53,12 +51,9 @@ export function Panels() {
 
 /**
  * The top edge: pull down from the left for Notification Centre, from the
- * right for Control Centre. On the home screen it is the status bar; inside an
- * app it is the notch area (there is none in a browser tab, only in the
- * installed app).
+ * right for Control Centre. It is as high as the status bar.
  */
 function TopEdge() {
-  const appOpen = useOS((s) => visibleStack(s.windows).length > 0);
   const editing = useHome((s) => s.editing);
   const sheet = useSheet((s) => s.sheet);
   // The strip must stay in place while it is being pulled: it holds the finger until it lets go.
@@ -82,7 +77,7 @@ function TopEdge() {
     <div
       {...pan}
       aria-hidden
-      className={`absolute inset-x-0 top-0 z-[58] touch-none ${appOpen ? "h-[env(safe-area-inset-top)]" : "h-[calc(2.75rem+env(safe-area-inset-top))]"} ${sheet && !pulling ? "pointer-events-none" : ""}`}
+      className={`absolute inset-x-0 top-0 z-[58] h-(--status) touch-none ${sheet && !pulling ? "pointer-events-none" : ""}`}
     />
   );
 }

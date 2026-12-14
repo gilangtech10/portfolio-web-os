@@ -446,6 +446,7 @@ export const I = {
   lock: make(<><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   reload: make(<><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5" /><path d="M20 3.5v5h-5" /></>),
   mail: make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
+  share: make(<><path d="M12 15V3.5M8 7l4-4 4 4" /><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5H16" /></>),
   arrowUp: make(<path d="M12 19V5.5M6 11l6-6 6 6" />),
   pushpin: make(<><path d="M9 4h6l-.8 6 3.3 3.5h-11L9.8 10z" /><path d="M12 13.5V20" /></>),
   checklist: make(<><circle cx="6" cy="7" r="2.6" /><circle cx="6" cy="17" r="2.6" /><path d="M4.9 17l.9.9 1.5-1.8M12 7h8M12 17h8" /></>),

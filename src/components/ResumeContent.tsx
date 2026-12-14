@@ -6,9 +6,9 @@ import { Kicker } from "./Rich";
 
 export function ResumeContent({ actions }: { actions?: ReactNode }) {
   return (
-    <div className="resume-print mx-auto w-full max-w-4xl px-6 py-8">
+    <div className="resume-print page-top mx-auto w-full max-w-4xl px-6 py-8">
       <div className="flex items-center justify-between">
-        <Kicker>Résumé / Profile</Kicker>
+        <Kicker className="page-label">Résumé / Profile</Kicker>
         <Kicker className="max-sm:hidden">Updated Dec 2026</Kicker>
       </div>
 

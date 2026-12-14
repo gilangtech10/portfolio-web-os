@@ -5,7 +5,7 @@ import { ArticleBody, Kicker } from "./Rich";
 
 export function ArticleView({ article, footer, compact }: { article: Article; footer?: ReactNode; compact?: boolean }) {
   return (
-    <article className={`mx-auto w-full max-w-2xl px-6 ${compact ? "py-8" : "py-14"}`}>
+    <article className={`page-top mx-auto w-full max-w-2xl px-6 ${compact ? "py-8" : "py-14"}`}>
       <Kicker>
         Journal / {article.category}
       </Kicker>

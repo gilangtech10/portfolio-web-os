@@ -8,7 +8,7 @@ import { I } from "@/os/icons";
 export function ProjectDetail({ project, action, footer, compact = false }: { project: Project; action?: ReactNode; footer?: ReactNode; compact?: boolean }) {
   const index = projects.findIndex((p) => p.slug === project.slug) + 1;
   return (
-    <article className={`mx-auto w-full ${compact ? "max-w-3xl px-6 py-8" : "max-w-4xl px-6 py-14"}`}>
+    <article className={`page-top mx-auto w-full ${compact ? "max-w-3xl px-6 py-8" : "max-w-4xl px-6 py-14"}`}>
       <Kicker>
         Case study {String(index).padStart(2, "0")} / {project.category}
       </Kicker>

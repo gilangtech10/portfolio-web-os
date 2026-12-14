@@ -19,9 +19,9 @@ export function PhotosApp() {
   return (
     <div className="relative h-full bg-win text-fg">
       <div className="os-scroll h-full px-1 pb-6">
-        <div className="sticky top-0 z-10 flex items-end justify-between bg-win/85 px-3 pt-4 pb-2 backdrop-blur">
+        <div className="flex items-end justify-between px-3 pb-2 md:sticky md:top-0 md:z-10 md:bg-win/85 md:pt-4 md:backdrop-blur">
           <div>
-            <h2 className="text-[26px] leading-tight font-bold tracking-tight">Library</h2>
+            <h2 className="text-[26px] leading-tight font-bold tracking-tight max-md:text-[34px]">Library</h2>
             <p className="text-[12.5px] text-muted">{projects.length} photos · selected work</p>
           </div>
         </div>

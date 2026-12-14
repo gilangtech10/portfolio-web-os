@@ -2,21 +2,16 @@
 
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { useOS, type Win } from "../store";
+import { useOS, useSettings, type Win } from "../store";
 import { appMeta, type AppId } from "../meta";
-import { AppIcon, I } from "../icons";
-import { AppContent, windowToolbar } from "../AppContent";
+import { AppIcon } from "../icons";
+import { AppScreen, shortTitle } from "./AppScreen";
 import { IOS_EASE, usePan } from "./gesture";
 import { navBack, navHome, setPopAnimator, visibleStack } from "./history";
 import { launchOrigin, useTasks } from "./tasks";
 
 /** How far the screen underneath sits to the left while covered (share of the width). */
 const PARALLAX = 0.3;
-
-function shortTitle(w: Win) {
-  const t = w.title.split(" · ")[0];
-  return t === "System Settings" ? "Settings" : t;
-}
 
 /* ───────────────────────── Opening out of an icon ───────────────────────── */
 
@@ -175,7 +170,9 @@ function AppFrame({ stack }: { stack: Win[] }) {
       if (hold.current.armed && vy > -0.5) {
         useTasks.getState().setSwitcher(true);
         animate(lift, 0, { type: "spring", stiffness: 420, damping: 40 });
-      } else if (-dy > H() * 0.14 || vy < -0.5) {
+      } else if (-dy > H() * 0.14 || vy < -0.5 || Math.abs(dy) < 6) {
+        // A tap will do as well, for whoever doesn't know the swipe.
+        useSettings.getState().update({ knowsHome: true });
         navHome();
       } else {
         animate(lift, 0, { type: "spring", stiffness: 520, damping: 42 });
@@ -220,6 +217,7 @@ function AppFrame({ stack }: { stack: Win[] }) {
         >
           <span className="block h-[5px] w-[134px] rounded-full bg-white mix-blend-difference" />
         </div>
+        <HomeHint />
       </motion.div>
 
       {rootApp && (
@@ -228,6 +226,31 @@ function AppFrame({ stack }: { stack: Win[] }) {
         </motion.div>
       )}
     </motion.div>
+  );
+}
+
+/** There is no "Home" button, as on a phone: the first time, say how to get back. */
+function HomeHint() {
+  const knows = useSettings((s) => s.knowsHome);
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setOver(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <AnimatePresence>
+      {!knows && !over && (
+        <motion.div
+          className="pointer-events-none absolute inset-x-0 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] z-30 flex justify-center"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: [16, 0, 0, -8, 0] }}
+          exit={{ opacity: 0 }}
+          transition={{ delay: 0.9, duration: 1.8, times: [0, 0.2, 0.55, 0.75, 1] }}
+        >
+          <span className="rounded-full bg-[rgba(40,40,44,.92)] px-4 py-2 text-[14px] font-medium text-white shadow-lg">Swipe up to go home</span>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -296,27 +319,15 @@ function Screen({
 
   return (
     <motion.div
-      className={`absolute inset-0 flex flex-col overflow-hidden bg-win ${pushed ? "shadow-[-10px_0_30px_rgba(0,0,0,.12)]" : ""} ${!isTop && !isUnder ? "invisible" : ""}`}
+      className={`absolute inset-0 overflow-hidden bg-win ${pushed ? "shadow-[-10px_0_30px_rgba(0,0,0,.12)]" : ""} ${!isTop && !isUnder ? "invisible" : ""}`}
       style={{ x: isTop ? x : underX }}
       inert={!isTop}
       role={isTop ? "dialog" : undefined}
       aria-label={isTop ? win.title : undefined}
     >
-      <div className="shrink-0 border-b border-line bg-titlebar pt-[env(safe-area-inset-top)]">
-        <div className="flex h-12 items-center justify-between gap-2 px-2">
-          <button onClick={navBack} className="flex min-w-16 max-w-[34%] items-center text-[16px] text-accent active:opacity-50">
-            <I.chevronLeft size={24} className="shrink-0" />
-            <span className="truncate">{backLabel}</span>
-          </button>
-          <span className="min-w-0 truncate text-[15px] font-semibold">{win.title}</span>
-          <span className="flex min-w-16 justify-end">{windowToolbar(win)}</span>
-        </div>
-      </div>
-      <div className="relative min-h-0 flex-1">
-        <AppContent win={win} />
-      </div>
+      <AppScreen win={win} backLabel={backLabel} onBack={pushed ? navBack : undefined} />
 
-      {pushed && isTop && <div {...edge} aria-hidden className="absolute bottom-0 left-0 top-[calc(3rem+env(safe-area-inset-top))] z-20 w-5 touch-none" />}
+      {pushed && isTop && <div {...edge} aria-hidden className="absolute bottom-0 left-0 top-[calc(var(--status)+2.75rem)] z-20 w-5 touch-none" />}
 
       {!isTop && <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: shade }} />}
     </motion.div>

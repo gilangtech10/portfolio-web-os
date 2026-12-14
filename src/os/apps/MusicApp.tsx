@@ -123,7 +123,7 @@ export function MusicApp() {
       <div className="absolute inset-0 bg-black/35" />
 
       <div className="os-scroll relative h-full">
-        <div className="mx-auto flex max-w-[420px] flex-col px-6 pt-6 pb-8">
+        <div className="mx-auto flex max-w-[420px] flex-col px-6 pt-[calc(1.5rem+var(--phone-top))] pb-8">
           <motion.div
             animate={{ scale: p.playing ? 1 : 0.82 }}
             transition={{ type: "spring", stiffness: 260, damping: 22 }}
