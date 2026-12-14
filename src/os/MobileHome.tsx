@@ -23,6 +23,8 @@ import { QuickActions } from "./mobile/QuickActions";
 import { useLongPress } from "./mobile/gesture";
 import { dragScale, dragX, dragY, homePages, openMenu, startDrag, useHome, useLayout } from "./mobile/home";
 import { AppLibrary } from "./mobile/AppLibrary";
+import { DisplayFilter } from "./mobile/ControlCenter";
+import { Island } from "./mobile/Island";
 import { Panels, focusSearch, openSearchFromTap } from "./mobile/Panels";
 import { Banners } from "./mobile/NotificationCenter";
 import { useNoticeHistory } from "./mobile/notices";
@@ -70,7 +72,9 @@ export function MobileHome() {
       <Switcher />
       <Panels />
       <Alert />
+      <Island />
       <Banners />
+      <DisplayFilter />
     </motion.div>
   );
 }

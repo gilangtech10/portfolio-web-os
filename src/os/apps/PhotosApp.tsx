@@ -103,6 +103,7 @@ function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (i: numbe
       exit={{ opacity: 0, transition: { duration: 0.2 } }}
       transition={{ duration: 0.25, ease: IOS_EASE }}
       role="dialog"
+      data-dark-stage
       aria-label={`${p.name} photo`}
     >
       <div className="flex shrink-0 items-center justify-between px-3 py-2">
