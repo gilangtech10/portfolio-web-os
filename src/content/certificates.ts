@@ -1,3 +1,4 @@
+import { dayFirstLocale } from "@/lib/i18n";
 // Credentials checked against the scans in Gilang's certificate folder (Dec 2026).
 // Only documents without personal identifiers are published as images. Award certificates
 // and internship letters carry a birth date, photo or student number, so they are listed as text.
@@ -191,7 +192,7 @@ export const credentialKinds: CredentialKind[] = [
 ];
 
 export function formatMonth(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(dayFirstLocale(), {
     month: "short",
     year: "numeric",
     timeZone: "UTC",

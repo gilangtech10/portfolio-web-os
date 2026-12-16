@@ -1,4 +1,5 @@
 import type { Article } from "./types";
+import { dayFirstLocale } from "@/lib/i18n";
 
 // Real notes from Gilang's projects. Facts come from the project changelogs, PRDs and the
 // published thesis; keep them that way.
@@ -171,5 +172,5 @@ export function getArticle(slug: string) {
 }
 
 export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) {
-  return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
+  return new Date(iso + "T00:00:00Z").toLocaleDateString(dayFirstLocale(), { ...opts, timeZone: "UTC" });
 }

@@ -11,6 +11,7 @@ import { ContextMenu } from "./ContextMenu";
 import { TrashGlyph, emptyTrash } from "./finder/trash";
 import { LaunchpadGlyph, useLaunchpad } from "./Launchpad";
 import { MAGNIFY, useMagnify } from "./useMagnify";
+import { t } from "@/lib/i18n";
 
 /** One slot in the Dock. Its size is fixed; useMagnify moves the slot and scales the icon with transforms. */
 function DockItem({ size, label, running, badge, trash, onClick, onContextMenu, children }: { size: number; label: string; running?: boolean; badge?: boolean; trash?: boolean; onClick: () => void; onContextMenu?: (e: MouseEvent) => void; children: ReactNode }) {
@@ -31,7 +32,7 @@ function DockItem({ size, label, running, badge, trash, onClick, onContextMenu, 
     <button
       data-dock-item
       data-dock-trash={trash}
-      aria-label={`Open ${label}`}
+      aria-label={t(`Open ${label}`, `Buka ${label}`)}
       onClick={onClick}
       onContextMenu={onContextMenu}
       style={{ width: size, height: size + 7 }}
@@ -191,7 +192,7 @@ export function Dock({ hidden }: { hidden?: boolean }) {
           ))}
           <DockItem
             size={dockSize}
-            label="Trash"
+            label={t("Trash", "Sampah")}
             trash
             onClick={() => os.open("projects", "trash")}
             onContextMenu={(e) => {
@@ -209,9 +210,9 @@ export function Dock({ hidden }: { hidden?: boolean }) {
         at={menu}
         onClose={closeMenu}
         items={[
-          { label: "Open", onClick: () => os.open("projects", "trash") },
+          { label: t("Open", "Buka"), onClick: () => os.open("projects", "trash") },
           "sep",
-          { label: "Empty Trash…", onClick: emptyTrash, disabled: !trashed },
+          { label: t("Empty Trash…", "Kosongkan Sampah…"), onClick: emptyTrash, disabled: !trashed },
         ]}
       />
     </>

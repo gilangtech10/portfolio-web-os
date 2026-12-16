@@ -5,6 +5,7 @@ import { I } from "../icons";
 import { FileIcon } from "./FileIcon";
 import { Cover, Facts, Tags, factsOf } from "./Preview";
 import { filesIn, getFile } from "./files";
+import { t } from "@/lib/i18n";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -20,12 +21,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** Get Info: a small window with the facts about one file. */
 export function InfoApp({ id }: { id: string }) {
   const item = getFile(id);
-  if (!item) return <p className="p-6 text-[13px] text-muted">This item can&apos;t be found.</p>;
+  if (!item) return <p className="p-6 text-[13px] text-muted">{t("This item can't be found.", "Item ini tidak ditemukan.")}</p>;
   const p = item.project;
   const tags = p?.stack ?? item.article?.tags;
   const inside = filesIn(item.id).length;
-  const general: [string, ReactNode][] = [["Kind", item.kind]];
-  if (inside) general.push(["Contains", `${inside} items`]);
+  const general: [string, ReactNode][] = [[t("Kind", "Jenis"), item.kind]];
+  if (inside) general.push([t("Contains", "Berisi"), t(`${inside} items`, `${inside} item`)]);
   return (
     <div className="os-scroll h-full bg-win-2">
       <div className="flex items-center gap-3 p-3">
@@ -35,16 +36,16 @@ export function InfoApp({ id }: { id: string }) {
           <div className="text-[11.5px] text-muted">{item.kind}</div>
         </div>
       </div>
-      <Section title="General">
+      <Section title={t("General", "Umum")}>
         <Facts rows={[...general, ...factsOf(item)]} />
       </Section>
       {tags && (
-        <Section title="Tags">
+        <Section title={t("Tags", "Tag")}>
           <Tags items={tags} />
         </Section>
       )}
       {p && (
-        <Section title="Comments">
+        <Section title={t("Comments", "Keterangan")}>
           <p className="selectable text-[12px] leading-relaxed text-fg/85">{p.tagline}</p>
           {p.confidential && <p className="selectable mt-1.5 text-[12px] leading-relaxed text-muted">{p.confidential}</p>}
         </Section>

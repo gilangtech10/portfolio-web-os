@@ -3,6 +3,7 @@
 import { prefersLessMotion } from "../hooks";
 import { useSettings } from "../store";
 import { askFirst } from "../Alert";
+import { t } from "@/lib/i18n";
 
 /*
  * The Trash holds files taken off the desktop. Only the desktop loses them: the Projects window keeps
@@ -24,9 +25,9 @@ export function emptyTrash() {
   const n = settings().trash.length;
   if (!n) return;
   askFirst({
-    title: `Are you sure you want to erase the ${n === 1 ? "item" : `${n} items`} in the Trash?`,
-    body: "They go from your desktop. The originals stay in Projects and Documents.",
-    confirm: "Empty Trash",
+    title: t(`Are you sure you want to erase the ${n === 1 ? "item" : `${n} items`} in the Trash?`, `Yakin ingin menghapus ${n} item di Sampah?`),
+    body: t("They go from your desktop. The originals stay in Projects and Documents.", "Item akan hilang dari desktop. Aslinya tetap ada di Proyek dan Dokumen."),
+    confirm: t("Empty Trash", "Kosongkan Sampah"),
     icon: <TrashGlyph full />,
     run: () => settings().update({ erased: [...settings().erased, ...settings().trash], trash: [] }),
   });

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type 
 import { createPortal } from "react-dom";
 import { github } from "@/content/activity";
 import { profile } from "@/content/profile";
-import { STATUS_COLOR, projects } from "@/content/projects";
+import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
+import type { ProjectStatus } from "@/content/types";
 import { openUrl } from "../apps/browser/store";
 import { ContextMenu, type MenuItem } from "../ContextMenu";
 import { I } from "../icons";
@@ -14,13 +15,15 @@ import { FileIcon } from "./FileIcon";
 import { PreviewPane } from "./Preview";
 import { TrashGlyph, emptyTrash, putBack } from "./trash";
 import { filesIn, folders, getFile, getInfo, notes, openFile, openProject, resumeFile, tagOf, toggleQuickLook, useQuickLook, type FileItem } from "./files";
+import { getLang, t } from "@/lib/i18n";
 
 const statuses = [...new Set(projects.map((p) => p.status))];
-const documents = [resumeFile, ...notes];
+const documents = () => [resumeFile, ...notes];
 
 /** A place: "projects", "documents" or a tag such as "tag:Staging" in the sidebar, or "trash" from the Dock. */
-const PLACES: Record<string, string> = { projects: "Projects", documents: "Documents", trash: "Trash" };
-const placeName = (place: string) => PLACES[place] ?? place.slice(4);
+const placeLabel = (place: string): string | undefined =>
+  ({ projects: t("Projects", "Proyek"), documents: t("Documents", "Dokumen"), trash: t("Trash", "Sampah") })[place];
+const placeName = (place: string) => placeLabel(place) ?? statusLabel(place.slice(4) as ProjectStatus);
 
 const trashed = () => useSettings.getState().trash.flatMap((id) => getFile(id) ?? []);
 
@@ -28,10 +31,10 @@ function itemsAt(place: string, q: string) {
   if (q) {
     const has = (f: FileItem) =>
       [f.name, f.project?.tagline, f.project?.category, ...(f.project?.stack ?? []), f.article?.title, ...(f.article?.tags ?? [])].join(" ").toLowerCase().includes(q.toLowerCase());
-    return [...folders, ...documents].filter(has);
+    return [...folders, ...documents()].filter(has);
   }
   if (place === "projects") return folders;
-  if (place === "documents") return documents;
+  if (place === "documents") return documents();
   if (place === "trash") return trashed();
   return folders.filter((f) => `tag:${f.project!.status}` === place);
 }
@@ -44,9 +47,9 @@ interface Spot {
 }
 
 const VIEWS = [
-  { id: "icons", label: "Icons", icon: <I.grid size={15} /> },
-  { id: "list", label: "List", icon: <I.list size={15} /> },
-  { id: "columns", label: "Columns", icon: <I.columns size={15} /> },
+  { id: "icons", get label() { return t("Icons", "Ikon"); }, icon: <I.grid size={15} /> },
+  { id: "list", get label() { return t("List", "Daftar"); }, icon: <I.list size={15} /> },
+  { id: "columns", get label() { return t("Columns", "Kolom"); }, icon: <I.columns size={15} /> },
 ] as const;
 
 /** Scrolls a file into view inside its own list only: scrollIntoView could move the desktop as well. */
@@ -207,13 +210,13 @@ export function Finder({ win }: { win: Win }) {
 
   const menuItems: MenuItem[] = menu
     ? [
-        { label: "Open", onClick: () => open(menu.item) },
-        ...(menu.item.type === "folder" && view !== "columns" ? [{ label: "Open Case Study", onClick: () => openProject(menu.item.project!.slug) }] : []),
-        ...(menu.item.href ? [{ label: "Open in Browser", onClick: () => openUrl(menu.item.href!) }] : []),
+        { label: t("Open", "Buka"), onClick: () => open(menu.item) },
+        ...(menu.item.type === "folder" && view !== "columns" ? [{ label: t("Open Case Study", "Buka Studi Kasus"), onClick: () => openProject(menu.item.project!.slug) }] : []),
+        ...(menu.item.href ? [{ label: t("Open in Browser", "Buka di Browser"), onClick: () => openUrl(menu.item.href!) }] : []),
         "sep",
-        { label: "Get Info", onClick: () => getInfo(menu.item) },
+        { label: t("Get Info", "Lihat Info"), onClick: () => getInfo(menu.item) },
         { label: "Quick Look", onClick: () => look(menu.item) },
-        ...(inTrash && !inside ? (["sep", { label: "Put Back", onClick: () => putBack([menu.item.id]) }, { label: "Empty Trash…", onClick: emptyTrash }] as MenuItem[]) : []),
+        ...(inTrash && !inside ? (["sep", { label: t("Put Back", "Kembalikan"), onClick: () => putBack([menu.item.id]) }, { label: t("Empty Trash…", "Kosongkan Sampah…"), onClick: emptyTrash }] as MenuItem[]) : []),
       ]
     : [];
 
@@ -240,8 +243,8 @@ export function Finder({ win }: { win: Win }) {
     );
   };
 
-  const title = q ? "Search" : inside && view !== "columns" ? picked!.name : placeName(spot.place);
-  const path = [profile.osName, q ? "Search" : (PLACES[spot.place] ?? "Projects"), ...(picked && (inside || view === "columns") ? [picked.name] : []), ...(chosen ? [chosen.name] : [])];
+  const title = q ? t("Search", "Cari") : inside && view !== "columns" ? picked!.name : placeName(spot.place);
+  const path = [profile.osName, q ? t("Search", "Cari") : (placeLabel(spot.place) ?? t("Projects", "Proyek")), ...(picked && (inside || view === "columns") ? [picked.name] : []), ...(chosen ? [chosen.name] : [])];
   const place = (id: string) => ({ active: !q && spot.place === id, onClick: () => go({ place: id, picked: itemsAt(id, "")[0]?.id ?? null, inside: false }) });
   const listCols = "grid-cols-[minmax(0,1fr)_130px_140px_56px] @max-xl:grid-cols-[minmax(0,1fr)_120px]";
 
@@ -249,15 +252,15 @@ export function Finder({ win }: { win: Win }) {
     <div ref={root} className="@container flex h-full">
       <Sidebar className="max-w-[176px] pt-0! @max-2xl:hidden">
         <div data-titlebar className="-mx-2 -mb-4 h-11 shrink-0" />
-        <SidebarSection title="Favorites">
-          <SidebarItem {...place("projects")} icon={<I.folder size={15} />} label="Projects" />
-          <SidebarItem {...place("documents")} icon={<I.file size={15} />} label="Documents" />
+        <SidebarSection title={t("Favorites", "Favorit")}>
+          <SidebarItem {...place("projects")} icon={<I.folder size={15} />} label={t("Projects", "Proyek")} />
+          <SidebarItem {...place("documents")} icon={<I.file size={15} />} label={t("Documents", "Dokumen")} />
         </SidebarSection>
-        <SidebarSection title="Locations">
+        <SidebarSection title={t("Locations", "Lokasi")}>
           <SidebarItem icon={<I.github size={15} />} label="GitHub" onClick={() => openUrl(github.url, "GitHub")} />
-          <SidebarItem icon={<I.globe size={15} />} label="Work on the web" onClick={() => openUrl("/work")} />
+          <SidebarItem icon={<I.globe size={15} />} label={t("Work on the web", "Portofolio di web")} onClick={() => openUrl("/work")} />
         </SidebarSection>
-        <SidebarSection title="Tags">
+        <SidebarSection title={t("Tags", "Tag")}>
           {statuses.map((s) => (
             <SidebarItem
               key={s}
@@ -267,7 +270,7 @@ export function Finder({ win }: { win: Win }) {
                   <span className="size-[10px] rounded-full" style={{ background: STATUS_COLOR[s] }} />
                 </span>
               }
-              label={s}
+              label={statusLabel(s)}
             />
           ))}
         </SidebarSection>
@@ -276,15 +279,15 @@ export function Finder({ win }: { win: Win }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <div data-titlebar className="flex h-13 shrink-0 items-center gap-2 px-3 @max-2xl:pl-23 @max-2xl:pointer-coarse:pl-28">
           <div className="capsule flex shrink-0">
-            <ToolButton label="Back" className="w-7" disabled={trail.at === 0} onClick={() => step(-1)}>
+            <ToolButton label={t("Back", "Kembali")} className="w-7" disabled={trail.at === 0} onClick={() => step(-1)}>
               <I.chevronLeft size={18} />
             </ToolButton>
-            <ToolButton label="Forward" className="w-7" disabled={trail.at === trail.spots.length - 1} onClick={() => step(1)}>
+            <ToolButton label={t("Forward", "Maju")} className="w-7" disabled={trail.at === trail.spots.length - 1} onClick={() => step(1)}>
               <I.chevronRight size={18} />
             </ToolButton>
           </div>
           <div className="min-w-0 flex-1 truncate pl-1 text-[15px] font-bold text-fg">{title}</div>
-          <div className="capsule flex shrink-0" role="group" aria-label="View">
+          <div className="capsule flex shrink-0" role="group" aria-label={t("View", "Tampilan")}>
             {VIEWS.map((v) => (
               <ToolButton key={v.id} label={v.label} active={view === v.id} onClick={() => useSettings.getState().update({ finderView: v.id })}>
                 {v.icon}
@@ -292,10 +295,10 @@ export function Finder({ win }: { win: Win }) {
             ))}
           </div>
           <div className="capsule flex shrink-0 @max-xl:hidden">
-            <ToolButton label="Quick Look (Space)" disabled={!target} onClick={() => target && look(target)}>
+            <ToolButton label={t("Quick Look (Space)", "Quick Look (Spasi)")} disabled={!target} onClick={() => target && look(target)}>
               <I.eye size={16} />
             </ToolButton>
-            <ToolButton label="Get Info" disabled={!target} onClick={() => target && getInfo(target)}>
+            <ToolButton label={t("Get Info", "Lihat Info")} disabled={!target} onClick={() => target && getInfo(target)}>
               <I.info size={16} />
             </ToolButton>
           </div>
@@ -308,8 +311,8 @@ export function Finder({ win }: { win: Win }) {
                 setSub(null);
                 replace({ inside: false, picked: itemsAt(spot.place, e.target.value)[0]?.id ?? null });
               }}
-              placeholder="Search"
-              aria-label="Search files"
+              placeholder={t("Search", "Cari")}
+              aria-label={t("Search files", "Cari file")}
               className="w-full min-w-0 bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint"
             />
           </label>
@@ -317,12 +320,12 @@ export function Finder({ win }: { win: Win }) {
 
         {inTrash && items.length > 0 && (
           <div className="flex h-9 shrink-0 items-center gap-2 border-t border-line px-3">
-            <span className="min-w-0 flex-1 truncate text-[12px] text-muted">Taken off the desktop. The originals are still in Projects and Documents.</span>
+            <span className="min-w-0 flex-1 truncate text-[12px] text-muted">{t("Taken off the desktop. The originals are still in Projects and Documents.", "Sudah dihapus dari desktop. Aslinya masih ada di Proyek dan Dokumen.")}</span>
             <button disabled={!picked} onClick={() => picked && putBack([picked.id])} className="capsule shrink-0 px-3 py-0.5 text-[12px] font-medium text-fg enabled:hover:bg-hover disabled:text-faint">
-              Put Back
+              {t("Put Back", "Kembalikan")}
             </button>
             <button onClick={emptyTrash} className="capsule shrink-0 px-3 py-0.5 text-[12px] font-medium text-fg hover:bg-hover">
-              Empty
+              {t("Empty", "Kosongkan")}
             </button>
           </div>
         )}
@@ -356,7 +359,7 @@ export function Finder({ win }: { win: Win }) {
                       <span className={`line-clamp-2 max-w-full rounded-[4px] px-1.5 text-[12.5px] leading-[1.4] [overflow-wrap:anywhere] ${on ? "bg-accent text-accent-ink" : "text-fg"}`}>
                         <Dot color={tagOf(f)} on={on} /> {f.name}
                       </span>
-                      {f.type === "folder" && <span className="text-[11px] text-muted">{filesIn(f.id).length} items</span>}
+                      {f.type === "folder" && <span className="text-[11px] text-muted">{t(`${filesIn(f.id).length} items`, `${filesIn(f.id).length} item`)}</span>}
                     </div>
                   );
                 })}
@@ -366,10 +369,10 @@ export function Finder({ win }: { win: Win }) {
             {view === "list" && (
               <div data-files className="os-scroll min-w-0 flex-1 px-2.5 pb-2 text-[12.5px]">
                 <div className={`sticky top-0 z-10 grid ${listCols} border-b border-line bg-win px-2 py-1.5 text-[11.5px] font-medium text-muted`} aria-hidden>
-                  <span>Name</span>
+                  <span>{t("Name", "Nama")}</span>
                   <span>Status</span>
-                  <span className="@max-xl:hidden">Kind</span>
-                  <span className="@max-xl:hidden">Year</span>
+                  <span className="@max-xl:hidden">{t("Kind", "Jenis")}</span>
+                  <span className="@max-xl:hidden">{t("Year", "Tahun")}</span>
                 </div>
                 {shown.map((f, i) => {
                   const on = f.id === selectedId;
@@ -386,7 +389,7 @@ export function Finder({ win }: { win: Win }) {
                       </span>
                       <span className={`flex items-center gap-1.5 ${soft}`}>
                         <Dot color={f.project && STATUS_COLOR[f.project.status]} on={on} />
-                        {f.project?.status ?? "--"}
+                        {f.project ? statusLabel(f.project.status) : "--"}
                       </span>
                       <span className={`truncate @max-xl:hidden ${soft}`}>{f.kind}</span>
                       <span className={`tabular-nums @max-xl:hidden ${soft}`}>{f.project?.year ?? f.article?.date.slice(0, 4) ?? "--"}</span>
@@ -427,7 +430,7 @@ export function Finder({ win }: { win: Win }) {
             ))}
           </div>
           <span className="shrink-0 tabular-nums">
-            {shown.length} {shown.length === 1 ? "item" : "items"}
+            {getLang() === "id" ? `${shown.length} item` : `${shown.length} ${shown.length === 1 ? "item" : "items"}`}
           </span>
         </div>
       </div>

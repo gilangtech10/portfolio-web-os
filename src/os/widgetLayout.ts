@@ -1,12 +1,14 @@
+import { t } from "@/lib/i18n";
+
 /** The desktop's widgets, in the order they are placed. */
 export const widgetList = [
-  { id: "profile", name: "Profile", size: "medium", hint: "Who I am, and when I'm free" },
-  { id: "clock", name: "World Clock", size: "small", hint: "Jakarta's time next to yours" },
-  { id: "weather", name: "Weather", size: "small", hint: "Right now in Jakarta" },
-  { id: "calendar", name: "Calendar", size: "small", hint: "Today, and what comes next" },
-  { id: "music", name: "Now Playing", size: "small", hint: "What's on while I code" },
-  { id: "contributions", name: "Contributions", size: "medium", hint: "The past year on GitHub" },
-  { id: "featured", name: "Featured Work", size: "medium", hint: "One project at a time" },
+  { id: "profile", get name() { return t("Profile", "Profil"); }, size: "medium", get hint() { return t("Who I am, and when I'm free", "Profil singkat dan ketersediaan saya"); } },
+  { id: "clock", get name() { return t("World Clock", "Jam Dunia"); }, size: "small", get hint() { return t("Jakarta's time next to yours", "Waktu Jakarta di samping waktu Anda"); } },
+  { id: "weather", get name() { return t("Weather", "Cuaca"); }, size: "small", get hint() { return t("Right now in Jakarta", "Saat ini di Jakarta"); } },
+  { id: "calendar", get name() { return t("Calendar", "Kalender"); }, size: "small", get hint() { return t("Today, and what comes next", "Hari ini, dan berikutnya"); } },
+  { id: "music", get name() { return t("Now Playing", "Sedang Diputar"); }, size: "small", get hint() { return t("What's on while I code", "Lagu yang saya putar saat coding"); } },
+  { id: "contributions", get name() { return t("Contributions", "Kontribusi"); }, size: "medium", get hint() { return t("The past year on GitHub", "Setahun terakhir di GitHub"); } },
+  { id: "featured", get name() { return t("Featured Work", "Proyek Unggulan"); }, size: "medium", get hint() { return t("One project at a time", "Proyek unggulan, bergantian"); } },
 ] as const;
 
 export type WidgetId = (typeof widgetList)[number]["id"];

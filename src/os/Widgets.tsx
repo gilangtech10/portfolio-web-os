@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/projects";
+import { projects, statusLabel } from "@/content/projects";
 import { bookings, contributionLevels, github, playlist, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
@@ -15,6 +15,7 @@ import { usePlayer } from "./apps/player";
 import { openProject } from "./finder/files";
 import { openUrl } from "./apps/browser/store";
 import type { Contributions } from "@/lib/github";
+import { locale, t } from "@/lib/i18n";
 
 /* ───────────────────────── Time helpers ───────────────────────── */
 
@@ -42,7 +43,8 @@ export function zoned(d: Date, tz: string) {
 
 export const pad = (n: number) => String(n).padStart(2, "0");
 export const isoDate = (y: number, mo: number, d: number) => `${y}-${pad(mo + 1)}-${pad(d)}`;
-const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** Short weekday name, Sunday = 0. */
+const dayName = (dow: number) => new Date(Date.UTC(2026, 0, 4 + dow)).toLocaleDateString(locale(), { weekday: "short", timeZone: "UTC" });
 
 function formatOffset(hours: number) {
   const v = Math.abs(hours);
@@ -73,8 +75,8 @@ export function nextOpening(y: number, mo: number, d: number) {
 function useAvailability() {
   const now = useNow(60_000);
   if (!now) return null;
-  const t = zoned(now, profile.timezone);
-  return { today: t, next: nextOpening(t.y, t.mo, t.d) };
+  const today = zoned(now, profile.timezone);
+  return { today, next: nextOpening(today.y, today.mo, today.d) };
 }
 
 /* ───────────────────────── Shell ───────────────────────── */
@@ -128,7 +130,7 @@ function ProfileWidget() {
   const os = useOS.getState();
   const avail = useAvailability();
   const next = avail?.next;
-  const status = !next ? profile.availability : next.today ? profile.availability : `Available from ${next.date.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}`;
+  const status = !next ? profile.availability : next.today ? profile.availability : t("Available from", "Tersedia mulai") + ` ${next.date.toLocaleDateString(locale(), { month: "short", year: "numeric", timeZone: "UTC" })}`;
   return (
     <Widget size="medium" label={`${profile.name}, ${profile.role}`} delay={0.05}>
       <div className="flex h-full flex-col justify-between">
@@ -149,10 +151,10 @@ function ProfileWidget() {
             <span className="size-[7px] shrink-0 rounded-full bg-(--w-green-dot)" />
             <span className="truncate">{status}</span>
           </div>
-          <button onClick={() => os.open("resume")} aria-label="Open résumé" title="Résumé" className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
+          <button onClick={() => os.open("resume")} aria-label={t("Open résumé", "Buka CV")} title={t("Résumé", "CV")} className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
             <I.file size={15} />
           </button>
-          <button onClick={() => os.open("mail", "compose:")} aria-label="Write an email" title="Say hello" className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-blue) text-(--w-on-blue) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent">
+          <button onClick={() => os.open("mail", "compose:")} aria-label={t("Write an email", "Kirim email")} title={t("Say hello", "Sapa saya")} className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-blue) text-(--w-on-blue) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent">
             <I.mail size={15} />
           </button>
         </div>
@@ -229,7 +231,7 @@ function overlapHours(ownOffMin: number, visitorOffMin: number) {
 function ClockWidget() {
   const now = useNow(1000);
   const visitorTz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
-  if (!now) return <Widget label="World clock" delay={0.1}>{null}</Widget>;
+  if (!now) return <Widget label={t("World clock", "Jam dunia")} delay={0.1}>{null}</Widget>;
 
   const own = zoned(now, profile.timezone);
   const you = zoned(now, visitorTz);
@@ -238,27 +240,27 @@ function ClockWidget() {
   const overlap = Math.round(overlapHours(own.off, you.off));
 
   let status: string;
-  if (working) status = diff === 0 ? "Online now" : overlap > 0 ? `Online · ${overlap}h overlap` : "Online now";
+  if (working) status = diff === 0 ? t("Online now", "Online sekarang") : overlap > 0 ? t(`Online · ${overlap}h overlap`, `Online · overlap ${overlap} jam`) : t("Online now", "Online sekarang");
   else {
     let back = "";
     for (let i = 0; i < 8; i++) {
       const dow = (own.dow + i) % 7;
       if (!workingHours.days.includes(dow)) continue;
       if (i === 0 && own.h >= workingHours.start) continue;
-      back = `${i <= 1 ? "" : `${DAY[dow]} `}${formatHour(workingHours.start, 0).replace(":00 ", "")}`;
+      back = `${i <= 1 ? "" : `${dayName(dow)} `}${formatHour(workingHours.start, 0).replace(":00 ", "")}`;
       break;
     }
-    status = `Back ${back}`;
+    status = t(`Back ${back}`, `Kembali ${back}`);
   }
-  const hm = (t: { h: number; m: number }) => formatHour(t.h, t.m);
+  const hm = (z: { h: number; m: number }) => formatHour(z.h, z.m);
 
   return (
-    <Widget label={`${profile.coords.city} ${hm(own)}, your time ${hm(you)}. ${status}`} delay={0.1} onOpen={() => useOS.getState().open("clock")}>
+    <Widget label={t(`${profile.coords.city} ${hm(own)}, your time ${hm(you)}. ${status}`, `${profile.coords.city} ${hm(own)}, waktu Anda ${hm(you)}. ${status}`)} delay={0.1} onOpen={() => useOS.getState().open("clock")}>
       <div className="flex h-full flex-col justify-between">
         <div className="-mx-0.5 flex justify-between">
           {[
             { t: own, name: profile.coords.city, sub: hm(own) },
-            { t: you, name: diff === 0 ? "You" : `You ${formatOffset(diff)}`, sub: hm(you) },
+            { t: you, name: diff === 0 ? t("You", "Anda") : `${t("You", "Anda")} ${formatOffset(diff)}`, sub: hm(you) },
           ].map((c) => (
             <div key={c.name} className="flex w-[60px] flex-col items-center">
               <ClockFace h={c.t.h} m={c.t.m} s={c.t.s} size={60} />
@@ -293,7 +295,7 @@ function WeatherWidget() {
   const now = useNow(60_000);
   const h = now ? zoned(now, profile.timezone).h : 12;
   return (
-    <Widget label={`Weather in ${profile.coords.city}: ${w ? `${w.temp}°, ${weatherLabel(w.code)}` : "loading"}`} delay={0.15} onOpen={() => useOS.getState().open("weather")} surface={sky(w?.code, h < 6 || h >= 18)}>
+    <Widget label={`${t("Weather in", "Cuaca di")} ${profile.coords.city}: ${w ? `${w.temp}°, ${weatherLabel(w.code)}` : t("loading", "memuat")}`} delay={0.15} onOpen={() => useOS.getState().open("weather")} surface={sky(w?.code, h < 6 || h >= 18)}>
       <div className="flex h-full flex-col justify-between">
         <div>
           <div className="flex items-center gap-1 text-[14px] leading-[18px] font-semibold">
@@ -307,7 +309,7 @@ function WeatherWidget() {
         <div className="text-[12px] leading-[15px] font-semibold">
           <WeatherIcon code={w?.code} size={16} />
           <div className="mt-1 truncate">{weatherLabel(w?.code)}</div>
-          <div>{w ? `H:${w.high}° L:${w.low}°` : "Loading…"}</div>
+          <div>{w ? `${t("H", "T")}:${w.high}° ${t("L", "R")}:${w.low}°` : t("Loading…", "Memuat…")}</div>
         </div>
       </div>
     </Widget>
@@ -316,7 +318,7 @@ function WeatherWidget() {
 
 /* ───────────────────────── Calendar / availability · small ───────────────────────── */
 
-const STATUS_NAME: Record<DayStatus, string> = { open: "Open for work", booked: "Booked", off: "Day off", weekend: "Weekend" };
+const statusName = (s: DayStatus) => ({ open: t("Open for work", "Tersedia"), booked: t("Booked", "Sudah terjadwal"), off: t("Day off", "Libur"), weekend: t("Weekend", "Akhir pekan") })[s];
 const STATUS_BAR: Record<DayStatus, string> = { open: "bg-(--w-green-dot)", booked: "bg-(--w-orange-dot)", off: "bg-(--w-grey-dot)", weekend: "bg-(--w-grey-dot)" };
 
 /** How long the status of the given day lasts: its last day, and the day after, when something else starts. */
@@ -332,38 +334,41 @@ function statusRun(y: number, mo: number, d: number) {
   return { status, last: at(i - 1), next, nextStatus: dayStatus(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate()), nextIn: i };
 }
 
-const shortDay = (date: Date) => date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const shortDay = (date: Date) => date.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const hour = (h: number) => formatHour(h, 0).replace(":00", "");
 
 /** Apple's "Up Next" calendar widget: the day in red, the date large, and what today and the next change look like. */
 function CalendarWidget() {
   const os = useOS.getState();
   const avail = useAvailability();
-  if (!avail) return <Widget label="Calendar" delay={0.2}>{null}</Widget>;
+  if (!avail) return <Widget label={t("Calendar", "Kalender")} delay={0.2}>{null}</Widget>;
 
-  const { today: t } = avail;
-  const run = statusRun(t.y, t.mo, t.d);
-  const weekday = new Date(Date.UTC(t.y, t.mo, t.d)).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  const { today } = avail;
+  const run = statusRun(today.y, today.mo, today.d);
+  const weekday = new Date(Date.UTC(today.y, today.mo, today.d)).toLocaleDateString(locale(), { weekday: "long", timeZone: "UTC" });
   const events = [
-    { status: run.status, when: run.status === "open" ? `${hour(workingHours.start)} – ${hour(workingHours.end)} ${workingHours.label}` : `Until ${shortDay(run.last)}` },
-    { status: run.nextStatus, when: run.nextIn === 1 ? "Tomorrow" : shortDay(run.next) },
+    { status: run.status, when: run.status === "open" ? `${hour(workingHours.start)} – ${hour(workingHours.end)} ${workingHours.label}` : t(`Until ${shortDay(run.last)}`, `Sampai ${shortDay(run.last)}`) },
+    { status: run.nextStatus, when: run.nextIn === 1 ? t("Tomorrow", "Besok") : shortDay(run.next) },
   ];
 
   return (
     <Widget
-      label={`Calendar, ${weekday} ${t.d}. Today: ${STATUS_NAME[events[0].status]}, ${events[0].when}. Then ${STATUS_NAME[events[1].status]}, ${events[1].when}. Click to open Calendar.`}
+      label={t(
+        `Calendar, ${weekday} ${today.d}. Today: ${statusName(events[0].status)}, ${events[0].when}. Then ${statusName(events[1].status)}, ${events[1].when}. Click to open Calendar.`,
+        `Kalender, ${weekday} ${today.d}. Hari ini: ${statusName(events[0].status)}, ${events[0].when}. Lalu ${statusName(events[1].status)}, ${events[1].when}. Klik untuk membuka Kalender.`,
+      )}
       delay={0.2}
       onOpen={() => os.open("calendar")}
     >
       <div className="flex h-full flex-col">
         <div className="text-[11px] leading-[13px] font-semibold tracking-[0.01em] text-(--w-red) uppercase">{weekday}</div>
-        <div className="text-[34px] leading-[38px] font-light tracking-[-0.02em] tabular-nums">{t.d}</div>
+        <div className="text-[34px] leading-[38px] font-light tracking-[-0.02em] tabular-nums">{today.d}</div>
         <ul className="mt-auto space-y-1.5">
           {events.map((e, i) => (
             <li key={i} className={`flex gap-2 ${i ? "opacity-80" : ""}`}>
               <span className={`w-[3px] shrink-0 rounded-full ${STATUS_BAR[e.status]}`} />
               <span className="min-w-0">
-                <span className="block truncate text-[12px] leading-[15px] font-semibold">{STATUS_NAME[e.status]}</span>
+                <span className="block truncate text-[12px] leading-[15px] font-semibold">{statusName(e.status)}</span>
                 <span className="block truncate text-[11px] leading-[14px] text-(--w-muted)">{e.when}</span>
               </span>
             </li>
@@ -382,7 +387,7 @@ function NowPlayingWidget() {
   const { title, artist, art } = playlist[player.index];
   return (
     <Widget
-      label={`${player.playing ? "Now playing" : "Paused"}: ${title} by ${artist}`}
+      label={`${player.playing ? t("Now playing", "Sedang diputar") : t("Paused", "Dijeda")}: ${title} ${t("by", "oleh")} ${artist}`}
       delay={0.25}
       onOpen={() => useOS.getState().open("music")}
       surface={`radial-gradient(120% 90% at 0% 0%, ${art.via} 0%, transparent 70%), linear-gradient(170deg, ${art.from} 0%, ${art.hill} 100%)`}
@@ -406,7 +411,7 @@ function NowPlayingWidget() {
         <div className="mt-auto">
           <div className="flex items-center gap-1 text-[11px] leading-[14px] font-semibold text-(--w-muted)">
             {player.playing && <Bars />}
-            {player.playing ? "Now Playing" : "Recently Played"}
+            {player.playing ? t("Now Playing", "Sedang Diputar") : t("Recently Played", "Terakhir Diputar")}
           </div>
           <div className="truncate text-[14px] leading-[18px] font-semibold">{title}</div>
           <div className="truncate text-[13px] leading-[16px] text-(--w-muted)">{artist}</div>
@@ -457,20 +462,23 @@ function useContributions() {
 
 function ContributionsWidget() {
   const c = useContributions();
-  const asOf = new Date(`${c.asOf}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const asOf = new Date(`${c.asOf}T00:00:00Z`).toLocaleDateString(locale(), { month: "short", day: "numeric", timeZone: "UTC" });
   const period = c.source === "live" ? "past year" : c.asOf.slice(0, 4);
   return (
     <Widget
       size="medium"
-      label={`GitHub contributions: ${c.total.toLocaleString("en-US")} in the ${c.source === "live" ? "past year" : `year ${period}`}. Opens GitHub.`}
+      label={t(
+        `GitHub contributions: ${c.total.toLocaleString(locale())} in the ${c.source === "live" ? "past year" : `year ${period}`}. Opens GitHub.`,
+        `Kontribusi GitHub: ${c.total.toLocaleString(locale())} dalam ${c.source === "live" ? "setahun terakhir" : `tahun ${period}`}. Membuka GitHub.`,
+      )}
       delay={0.3}
       onOpen={() => openUrl(github.url, "GitHub")}
     >
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[13px] leading-[16px] font-semibold">
-          <I.github size={14} /> Contributions
+          <I.github size={14} /> {t("Contributions", "Kontribusi")}
         </span>
-        <span className="text-[11.5px] leading-[16px] font-medium text-(--w-muted)">{c.total.toLocaleString("en-US")} in {c.source === "live" ? "the past year" : period}</span>
+        <span className="text-[11.5px] leading-[16px] font-medium text-(--w-muted)">{c.total.toLocaleString(locale())} {c.source === "live" ? t("in the past year", "dalam setahun terakhir") : `${t("in", "pada")} ${period}`}</span>
       </div>
       <div className="mt-2 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
         {c.levels.flatMap((week, w) =>
@@ -480,8 +488,8 @@ function ContributionsWidget() {
         )}
       </div>
       <div className="mt-2 flex justify-between text-[10.5px] leading-[13px] font-medium text-(--w-muted)">
-        <span>{c.longestStreakDays}-day streak</span>
-        <span>As of {asOf}</span>
+        <span>{t(`${c.longestStreakDays}-day streak`, `streak ${c.longestStreakDays} hari`)}</span>
+        <span>{t("As of", "Per")} {asOf}</span>
         <span className="flex items-center gap-1">
           <span className="w-media size-[7px] rounded-full" style={{ background: github.topLanguage.color }} />
           {github.topLanguage.name} {github.topLanguage.share}%
@@ -506,7 +514,7 @@ function FeaturedWidget() {
 
   const metric = p.metrics[0];
   return (
-    <Widget size="medium" label={`Featured work: ${p.name}. ${p.tagline}`} delay={0.35} onOpen={() => openProject(p.slug)} surface={p.theme.bg}>
+    <Widget size="medium" label={`${t("Featured work", "Proyek unggulan")}: ${p.name}. ${p.tagline}`} delay={0.35} onOpen={() => openProject(p.slug)} surface={p.theme.bg}>
       <div className="absolute inset-0 overflow-hidden rounded-[inherit]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
         <div className="absolute top-4 left-4 flex gap-[5px]" aria-hidden>
           {projects.map((x, n) => (
@@ -530,7 +538,7 @@ function FeaturedWidget() {
                 <div key={wd} className="mt-[7px] h-1.5 rounded-full" style={{ width: `${wd}%`, background: p.theme.soft }} />
               ))}
               <span className="mt-2.5 inline-block rounded-md px-2 py-[3px] text-[9px] font-extrabold" style={{ background: p.theme.accent, color: p.theme.bg }}>
-                {p.status.toUpperCase()}
+                {statusLabel(p.status).toUpperCase()}
               </span>
             </div>
           </motion.div>
@@ -546,7 +554,7 @@ function FeaturedWidget() {
             className="absolute right-[150px] bottom-4 left-4"
           >
             <div className="truncate text-[11px] leading-[14px] font-semibold text-(--w-muted)">
-              Featured · {p.category}
+              {t("Featured", "Unggulan")} · {p.category}
             </div>
             <div className="mt-0.5 truncate text-[20px] leading-[25px] font-semibold">{p.name}</div>
             <div className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.35] text-(--w-muted)">{p.tagline}</div>
@@ -583,9 +591,9 @@ export function Widgets() {
 
   const items: MenuItem[] = menu
     ? [
-        { label: `Remove “${widgetList.find((w) => w.id === menu.id)!.name}”`, onClick: () => update({ hiddenWidgets: [...hidden, menu.id] }) },
+        { label: t(`Remove “${widgetList.find((w) => w.id === menu.id)!.name}”`, `Hapus “${widgetList.find((w) => w.id === menu.id)!.name}”`), onClick: () => update({ hiddenWidgets: [...hidden, menu.id] }) },
         "sep",
-        { label: "Edit Widgets…", onClick: () => useOS.getState().open("settings", "widgets") },
+        { label: t("Edit Widgets…", "Edit Widget…"), onClick: () => useOS.getState().open("settings", "widgets") },
       ]
     : [];
 

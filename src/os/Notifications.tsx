@@ -6,6 +6,7 @@ import { useOS, type Notice } from "./store";
 import { AppIcon, I } from "./icons";
 import { appMeta } from "./meta";
 import { runNotice, useNotices } from "./mobile/notices";
+import { t } from "@/lib/i18n";
 
 function Toast({ n }: { n: Notice }) {
   const dismiss = useOS((s) => s.dismiss);
@@ -43,7 +44,7 @@ function Toast({ n }: { n: Notice }) {
         <div className="min-w-0 flex-1">
           <div className="flex justify-between gap-2 text-[11px] text-muted">
             <span className="uppercase tracking-wide">{appMeta[n.app].title}</span>
-            <span>now</span>
+            <span>{t("now", "sekarang")}</span>
           </div>
           <div className="text-[13px] font-semibold">{n.title}</div>
           <div className="line-clamp-3 text-[12.5px] leading-snug text-fg/80">{n.body}</div>

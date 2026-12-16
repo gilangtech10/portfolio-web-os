@@ -4,11 +4,13 @@ import { AnimatePresence, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { profile } from "@/content/profile";
-import { launcherApps, type AppId } from "./meta";
+import { appMeta, defaultTitles, launcherApps, type AppId } from "./meta";
 import { useOS, useSettings } from "./store";
 import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
 import { catchLinks } from "./apps/browser/store";
+import { resolveLang, setLang, t } from "@/lib/i18n";
+import { useLang } from "@/lib/useLang";
 
 const DesktopShell = dynamic(() => import("./DesktopShell").then((m) => m.DesktopShell), { ssr: false });
 const MobileHome = dynamic(() => import("./MobileHome").then((m) => m.MobileHome), { ssr: false });
@@ -41,11 +43,16 @@ export function OS() {
   const reduceTransparency = useSettings((s) => s.reduceTransparency);
   const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
   const isMobile = useMediaQuery("(max-width: 767px)");
+  const language = useSettings((s) => s.language);
+  // The desktop or phone remounts when this changes, so every string is read again in the new language.
+  // The lock screen re-renders instead (it reads the language itself), so its intro does not start over.
+  const lang = useLang();
 
   // Load persisted settings once on the client (keeps the server render deterministic).
   useEffect(() => {
     Promise.resolve(useSettings.persist.rehydrate()).then(() => {
       const s = useSettings.getState();
+      setLang(resolveLang(s.language));
       const opened = openAsked();
       if (opened || (!s.introEveryVisit && sessionStorage.getItem(INTRO_KEY))) setBootedNonce(useOS.getState().bootNonce);
       setMounted(true);
@@ -58,6 +65,17 @@ export function OS() {
     root.style.setProperty("--accent", accent);
     root.style.setProperty("--accent-ink", accent === "#e5a800" ? "#1d1d1f" : "#ffffff");
   }, [theme, systemDark, accent]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    setLang(resolveLang(language));
+  }, [language, mounted]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    // Windows that kept their app's name are renamed; a project or a note keeps its own title.
+    useOS.setState((s) => ({ windows: s.windows.map((w) => (defaultTitles(w.app).includes(w.title) ? { ...w, title: appMeta[w.app].title } : w)) }));
+  }, [lang]);
 
   // See [data-less-motion] and [data-less-transparency] in globals.css.
   useEffect(() => {
@@ -110,7 +128,12 @@ export function OS() {
   }, [booting]);
 
   useEffect(() => {
-    const offline = () => useOS.getState().notify({ app: "system", title: "You're offline", body: "The desktop and its apps keep working. Weather, web pages and sending mail need a connection." });
+    const offline = () =>
+      useOS.getState().notify({
+        app: "system",
+        title: t("You're offline", "Anda sedang offline"),
+        body: t("The desktop and its apps keep working. Weather, web pages and sending mail need a connection.", "Desktop dan app-nya tetap berjalan. Cuaca, halaman web, dan pengiriman email memerlukan internet."),
+      });
     window.addEventListener("offline", offline);
     return () => window.removeEventListener("offline", offline);
   }, []);
@@ -125,11 +148,20 @@ export function OS() {
           app: "mail",
           title: `${profile.name}`,
           body: window.matchMedia("(max-width: 767px)").matches
-            ? "Thanks for stopping by 👋 Swipe up from the bottom to go home, press and hold an icon for shortcuts, pull down to search. Tap to say hi."
+            ? t(
+                "Thanks for stopping by 👋 Swipe up from the bottom to go home, press and hold an icon for shortcuts, pull down to search. Tap to say hi.",
+                "Terima kasih sudah mampir 👋 Swipe ke atas dari bawah untuk ke Home, tekan lama ikon untuk shortcut, dan tarik ke bawah untuk mencari. Ketuk untuk menyapa.",
+              )
             : window.matchMedia("(pointer: coarse)").matches
-              ? "Thanks for stopping by 👋 Tap a folder to open it, drag windows by their top edge, or tap the magnifier to search. Tap to say hi."
-              : "Thanks for stopping by 👋 Double-click a folder to open it, press Space to peek inside, or ⌘K / Ctrl K to search. Click to say hi.",
-          action: { app: "mail", payload: "compose:Hello from your portfolio" },
+              ? t(
+                  "Thanks for stopping by 👋 Tap a folder to open it, drag windows by their top edge, or tap the magnifier to search. Tap to say hi.",
+                  "Terima kasih sudah mampir 👋 Ketuk folder untuk membukanya, geser window dari bagian atasnya, atau ketuk ikon kaca pembesar untuk mencari. Ketuk untuk menyapa.",
+                )
+              : t(
+                  "Thanks for stopping by 👋 Double-click a folder to open it, press Space to peek inside, or ⌘K / Ctrl K to search. Click to say hi.",
+                  "Terima kasih sudah mampir 👋 Klik dua kali folder untuk membukanya, tekan Spasi untuk melihat isinya sekilas, atau ⌘K / Ctrl K untuk mencari. Klik untuk menyapa.",
+                ),
+          action: { app: "mail", payload: `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}` },
         });
       }, 6000);
     }
@@ -141,10 +173,10 @@ export function OS() {
       {mounted &&
         (isMobile ? (
           <MotionConfig reducedMotion={reduceMotion ? "always" : "never"}>
-            <MobileHome />
+            <MobileHome key={lang} />
           </MotionConfig>
         ) : (
-          <DesktopShell booting={booting} />
+          <DesktopShell key={lang} booting={booting} />
         ))}
       <AnimatePresence>{booting && <BootScreen key={bootNonce} active={mounted} onDone={finishBoot} />}</AnimatePresence>
     </div>

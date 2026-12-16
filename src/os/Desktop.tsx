@@ -9,6 +9,7 @@ import { FileIcon } from "./finder/FileIcon";
 import { folders, getInfo, notes, openFile, openProject, resumeFile, toggleQuickLook, type FileItem } from "./finder/files";
 import { flyToTrash, markTrash, moveToTrash, overTrash, restoreErased } from "./finder/trash";
 import { useViewport } from "./hooks";
+import { t } from "@/lib/i18n";
 
 const CELL_W = 108;
 const CELL_H = 106;
@@ -187,37 +188,37 @@ export function DesktopIcons() {
   const os = useOS.getState();
   const menuItems: MenuItem[] = menu?.target
     ? [
-        { label: "Open", onClick: () => openItem(menu.target!) },
-        ...(menu.target.type === "folder" ? [{ label: "Open Case Study", onClick: () => openProject(menu.target!.project!.slug) }] : []),
-        ...(menu.target.href ? [{ label: "Open in Browser", onClick: () => openUrl(menu.target!.href!) }] : []),
+        { label: t("Open", "Buka"), onClick: () => openItem(menu.target!) },
+        ...(menu.target.type === "folder" ? [{ label: t("Open Case Study", "Buka Studi Kasus"), onClick: () => openProject(menu.target!.project!.slug) }] : []),
+        ...(menu.target.href ? [{ label: t("Open in Browser", "Buka di Browser"), onClick: () => openUrl(menu.target!.href!) }] : []),
         "sep",
-        { label: "Get Info", onClick: () => getInfo(menu.target!) },
+        { label: t("Get Info", "Lihat Info"), onClick: () => getInfo(menu.target!) },
         { label: "Quick Look", onClick: () => toggleQuickLook(menu.target!.id, middle(posOf(menu.target!.id))) },
         "sep",
-        { label: "Move to Trash", onClick: () => throwAway([menu.target!.id]) },
+        { label: t("Move to Trash", "Pindahkan ke Sampah"), onClick: () => throwAway([menu.target!.id]) },
         "sep",
-        { label: "Clean Up Desktop", onClick: () => update({ iconPositions: {} }) },
+        { label: t("Clean Up Desktop", "Rapikan Desktop"), onClick: () => update({ iconPositions: {} }) },
       ]
     : [
-        { label: "New Message", onClick: () => os.open("mail", "compose:") },
-        { label: "New Terminal Window", onClick: () => os.open("terminal") },
+        { label: t("New Message", "Pesan Baru"), onClick: () => os.open("mail", "compose:") },
+        { label: t("New Terminal Window", "Window Terminal Baru"), onClick: () => os.open("terminal") },
         "sep",
-        { label: "Change Desktop Background…", onClick: () => os.open("settings", "wallpaper") },
+        { label: t("Change Desktop Background…", "Ganti Wallpaper…"), onClick: () => os.open("settings", "wallpaper") },
         {
-          label: "Next Wallpaper",
+          label: t("Next Wallpaper", "Wallpaper Berikutnya"),
           onClick: () => {
             const i = wallpapers.findIndex((w) => w.id === s.wallpaper);
             s.update({ wallpaper: wallpapers[(i + 1) % wallpapers.length].id });
           },
         },
-        { label: s.showWidgets ? "Hide Widgets" : "Show Widgets", onClick: () => s.update({ showWidgets: !s.showWidgets }) },
-        { label: "Edit Widgets…", onClick: () => os.open("settings", "widgets") },
+        { label: s.showWidgets ? t("Hide Widgets", "Sembunyikan Widget") : t("Show Widgets", "Tampilkan Widget"), onClick: () => s.update({ showWidgets: !s.showWidgets }) },
+        { label: t("Edit Widgets…", "Edit Widget…"), onClick: () => os.open("settings", "widgets") },
         "sep",
-        { label: "Clean Up", onClick: () => update({ iconPositions: {} }) },
-        { label: "Sort by Name", onClick: sortByName },
-        ...(erased.length ? [{ label: "Restore Erased Files", onClick: restoreErased }] : []),
+        { label: t("Clean Up", "Rapikan"), onClick: () => update({ iconPositions: {} }) },
+        { label: t("Sort by Name", "Urutkan berdasarkan Nama"), onClick: sortByName },
+        ...(erased.length ? [{ label: t("Restore Erased Files", "Kembalikan File yang Dihapus"), onClick: restoreErased }] : []),
         "sep",
-        { label: "Open All Projects", onClick: () => projects.forEach((p) => openProject(p.slug)) },
+        { label: t("Open All Projects", "Buka Semua Proyek"), onClick: () => projects.forEach((p) => openProject(p.slug)) },
       ];
 
   return (
@@ -238,7 +239,7 @@ export function DesktopIcons() {
           <button
             key={it.id}
             data-icon={it.id}
-            aria-label={`Open ${it.name}`}
+            aria-label={t(`Open ${it.name}`, `Buka ${it.name}`)}
             onPointerDown={(e) => onIconDown(e, it)}
             onDoubleClick={() => openItem(it)}
             // Reached with the Tab key: selected, so Enter, Space and ⌘I work on it.

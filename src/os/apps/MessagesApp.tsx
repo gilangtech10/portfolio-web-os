@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { create } from "zustand";
 import { answerTo, answers, greeting, noAnswer, type Card } from "@/content/messages";
 import { profile } from "@/content/profile";
-import { STATUS_COLOR, getProject } from "@/content/projects";
+import { STATUS_COLOR, getProject, statusLabel } from "@/content/projects";
 import { ProjectIcon } from "../finder/FileIcon";
 import { openProject } from "../finder/files";
 import { prefersLessMotion, useMediaQuery } from "../hooks";
@@ -108,7 +108,7 @@ function CardFor({ card }: { card: Card }) {
           text={
             <>
               <span className="mr-1 inline-block size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} />
-              {p.status} · {p.category}
+              {statusLabel(p.status)} · {p.category}
             </>
           }
           action="Read"

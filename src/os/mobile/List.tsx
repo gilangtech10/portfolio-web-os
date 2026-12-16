@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { I } from "../icons";
+import { t } from "@/lib/i18n";
 
 /* The building blocks of an iOS list: a large heading, a search field and rounded groups of rows. */
 
@@ -19,7 +20,7 @@ export function SearchField({ value, onChange, label }: { value: string; onChang
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search"
+        placeholder={t("Search", "Cari")}
         aria-label={label}
         enterKeyHint="search"
         autoComplete="off"

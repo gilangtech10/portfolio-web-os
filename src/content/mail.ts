@@ -1,8 +1,10 @@
 import type { MailMessage } from "./types";
 import { profile } from "./profile";
+import { localized, merge } from "@/lib/i18n";
+import { inboxId } from "./id/mail";
 
 // Notes shown in the Mail app. They introduce the site; they are not a real inbox.
-export const inbox: MailMessage[] = [
+const inboxEn: MailMessage[] = [
   {
     id: "welcome",
     from: profile.name,
@@ -60,3 +62,5 @@ export const inbox: MailMessage[] = [
     cta: { label: "Open résumé", action: "resume" },
   },
 ];
+
+export const inbox: MailMessage[] = localized(inboxEn, merge(inboxEn, inboxId));

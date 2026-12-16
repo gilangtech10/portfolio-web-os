@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import type { LangPref } from "@/lib/i18n";
 import { appMeta, type AppId } from "./meta";
 import { WIDGETS_MIN_W, placeWidgets, type WidgetId } from "./widgetLayout";
 
@@ -284,6 +285,8 @@ interface SettingsState {
   assistiveTouch: boolean | null;
   clock24: boolean;
   fahrenheit: boolean;
+  /** "auto" follows the browser's language. */
+  language: LangPref;
   /** How the Projects window shows its files. */
   finderView: "icons" | "list" | "columns";
   iconPositions: Record<string, { x: number; y: number }>;
@@ -320,6 +323,7 @@ const defaults = {
   assistiveTouch: null as boolean | null,
   clock24: false,
   fahrenheit: false,
+  language: "auto" as LangPref,
   finderView: "columns" as SettingsState["finderView"],
   iconPositions: {},
   trash: [] as string[],

@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { create } from "zustand";
 import { Btn } from "./ui";
+import { t } from "@/lib/i18n";
 
 interface Question {
   title: string;
@@ -48,7 +49,7 @@ export function Alert() {
         {q.body}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <Btn onClick={close}>Cancel</Btn>
+        <Btn onClick={close}>{t("Cancel", "Batal")}</Btn>
         <Btn
           variant="primary"
           onClick={() => {

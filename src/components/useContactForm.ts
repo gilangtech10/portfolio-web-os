@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ContactInput, ContactResult } from "@/lib/contact";
+import { t, getLang } from "@/lib/i18n";
 
 export type ContactValues = { name: string; email: string; subject: string; message: string };
 
@@ -27,7 +28,7 @@ export function useContactForm({ initial, onChange, onSent }: { initial?: Partia
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Lang": getLang() },
         body: JSON.stringify({ ...values, company }),
       });
       const data = (await res.json()) as ContactResult;
@@ -41,7 +42,7 @@ export function useContactForm({ initial, onChange, onSent }: { initial?: Partia
       onSent?.(values, data.id);
     } catch {
       setState("error");
-      setError("Network error. Check your connection and try again.");
+      setError(t("Network error. Check your connection and try again.", "Koneksi bermasalah. Periksa internet Anda, lalu coba lagi."));
     }
   }
 

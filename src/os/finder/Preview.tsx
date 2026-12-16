@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
-import { STATUS_COLOR, projects } from "@/content/projects";
+import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
 import { formatDate } from "@/content/journal";
 import type { Project } from "@/content/types";
 import { ArticleView } from "@/components/ArticleView";
@@ -15,6 +15,7 @@ import { FileIcon } from "./FileIcon";
 import { demoOf, filesIn, openFile, openProject, type FileItem } from "./files";
 import { useOS } from "../store";
 import { appMeta } from "../meta";
+import { t } from "@/lib/i18n";
 
 const ResumeContent = dynamic(() => import("@/components/ResumeContent").then((m) => m.ResumeContent), { ssr: false });
 
@@ -22,7 +23,7 @@ function Status({ project }: { project: Project }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[project.status] }} />
-      {project.status}
+      {statusLabel(project.status)}
     </span>
   );
 }
@@ -31,23 +32,23 @@ function Status({ project }: { project: Project }) {
 export function factsOf(f: FileItem): [string, ReactNode][] {
   if (f.article) {
     return [
-      ["Category", f.article.category],
-      ["Written", formatDate(f.article.date, { day: "numeric", month: "short", year: "numeric" })],
-      ["Length", f.article.readTime],
+      [t("Category", "Kategori"), f.article.category],
+      [t("Written", "Ditulis"), formatDate(f.article.date, { day: "numeric", month: "short", year: "numeric" })],
+      [t("Length", "Durasi baca"), f.article.readTime],
     ];
   }
-  if (f.type === "link") return [["Where", f.href!.replace(/^https?:\/\//, "").replace(/\/$/, "")]];
+  if (f.type === "link") return [[t("Where", "Alamat"), f.href!.replace(/^https?:\/\//, "").replace(/\/$/, "")]];
   if (f.project && (f.type === "folder" || f.type === "case")) {
     const p = f.project;
     return [
       ["Status", <Status key="s" project={p} />],
-      ["Role", p.role],
-      ["Client", p.client],
-      ["Team", p.team],
+      [t("Role", "Role"), p.role],
+      [t("Client", "Klien"), p.client],
+      [t("Team", "Tim"), p.team],
       ["Timeline", `${p.year} · ${p.duration}`],
     ];
   }
-  return f.project ? [["Project", f.project.name]] : [];
+  return f.project ? [[t("Project", "Proyek"), f.project.name]] : [];
 }
 
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {
@@ -66,9 +67,9 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 export function Tags({ items }: { items: string[] }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      {items.map((t) => (
-        <span key={t} className="rounded-full bg-black/[.06] px-2 py-0.5 text-[11.5px] text-fg/85 dark:bg-white/[.1]">
-          {t}
+      {items.map((item) => (
+        <span key={item} className="rounded-full bg-black/[.06] px-2 py-0.5 text-[11.5px] text-fg/85 dark:bg-white/[.1]">
+          {item}
         </span>
       ))}
     </div>
@@ -121,14 +122,14 @@ export function PreviewPane({ item }: { item: FileItem }) {
         <h2 className="mt-4 text-[17px] font-bold tracking-tight text-fg">{p.name}</h2>
         <p className="mt-0.5 text-[12.5px] leading-snug text-muted">{p.tagline}</p>
         <Btn variant="primary" className="mt-3 w-full" onClick={() => openProject(p.slug)}>
-          Open Case Study
+          {t("Open Case Study", "Buka Studi Kasus")}
         </Btn>
         {demo && (
           <Btn className="mt-2 w-full" onClick={() => useOS.getState().open(demo.app)}>
             <I.play size={12} /> Try It
           </Btn>
         )}
-        <h3 className="mt-5 mb-1 text-[12px] font-bold text-fg">Information</h3>
+        <h3 className="mt-5 mb-1 text-[12px] font-bold text-fg">{t("Information", "Informasi")}</h3>
         <Facts rows={factsOf(item)} />
         <h3 className="mt-4 mb-2 text-[12px] font-bold text-fg">Stack</h3>
         <Tags items={p.stack} />
@@ -177,7 +178,7 @@ export function FullPreview({ item }: { item: FileItem }) {
         <div>
           <h2 className="text-[22px] font-bold tracking-tight text-fg">{p.name}</h2>
           <p className="mb-3 text-[12px] text-muted">
-            {item.kind} · {filesIn(item.id).length} items
+            {item.kind} · {t(`${filesIn(item.id).length} items`, `${filesIn(item.id).length} item`)}
           </p>
           <Facts rows={factsOf(item)} />
           <div className="mt-4">

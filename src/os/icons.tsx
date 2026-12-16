@@ -1,6 +1,7 @@
 import type { ReactNode, SVGProps } from "react";
 import type { AppId } from "./meta";
 import { profile } from "@/content/profile";
+import { locale, t } from "@/lib/i18n";
 
 /* ───────────────────────── App icons (macOS-style squircles) ───────────────────────── */
 
@@ -10,7 +11,7 @@ function CalendarGlyph() {
   return (
     <>
       <text x="50" y="35" textAnchor="middle" fontSize="15" fontWeight="700" fill="#FF3B30" fontFamily="var(--font-inter)">
-        {now.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase()}
+        {now.toLocaleDateString(locale(), { weekday: "short" }).toUpperCase()}
       </text>
       <text x="50" y="79" textAnchor="middle" fontSize="44" fontWeight="300" fill="#1C1C1E" fontFamily="var(--font-inter)">
         {now.getDate()}
@@ -497,16 +498,16 @@ export function WeatherIcon({ code, size = 16 }: { code: number | null | undefin
 }
 
 export function weatherLabel(code: number | null | undefined) {
-  if (code == null) return "Unavailable";
-  if (code === 0) return "Clear sky";
-  if (code === 1) return "Mostly clear";
-  if (code === 2) return "Partly cloudy";
-  if (code === 3) return "Overcast";
-  if (code === 45 || code === 48) return "Fog";
-  if (code >= 51 && code <= 57) return "Drizzle";
-  if (code >= 61 && code <= 67) return "Rain";
-  if (code >= 71 && code <= 77) return "Snow";
-  if (code >= 80 && code <= 82) return "Showers";
-  if (code >= 95) return "Thunderstorms";
-  return "Cloudy";
+  if (code == null) return t("Unavailable", "Tidak tersedia");
+  if (code === 0) return t("Clear sky", "Cerah");
+  if (code === 1) return t("Mostly clear", "Cerah berawan");
+  if (code === 2) return t("Partly cloudy", "Berawan sebagian");
+  if (code === 3) return t("Overcast", "Mendung");
+  if (code === 45 || code === 48) return t("Fog", "Berkabut");
+  if (code >= 51 && code <= 57) return t("Drizzle", "Gerimis");
+  if (code >= 61 && code <= 67) return t("Rain", "Hujan");
+  if (code >= 71 && code <= 77) return t("Snow", "Salju");
+  if (code >= 80 && code <= 82) return t("Showers", "Hujan lokal");
+  if (code >= 95) return t("Thunderstorms", "Badai petir");
+  return t("Cloudy", "Berawan");
 }

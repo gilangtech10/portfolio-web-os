@@ -8,6 +8,7 @@ import { useMediaQuery } from "./hooks";
 import { I } from "./icons";
 import { useNotices } from "./mobile/notices";
 import { useOS, useSettings, wallpapers } from "./store";
+import { t } from "@/lib/i18n";
 
 /*
  * The desktop's Control Centre. The panel around it is the only glass here: a blur for each
@@ -52,25 +53,25 @@ function Slider({ label, value, onChange, icon }: { label: string; value: number
 
 function NowPlaying() {
   const p = usePlayer();
-  const t = playlist[p.index];
+  const track = playlist[p.index];
   const button = "grid size-8 place-items-center rounded-full hover:bg-hover active:scale-90";
   return (
     <div className={`col-span-2 row-span-2 flex flex-col p-3 ${MODULE}`}>
-      <button onClick={() => useOS.getState().open("music")} aria-label="Open Music" className="flex items-center gap-2.5 text-left">
-        <Artwork t={t} className="size-10 shrink-0 rounded-[9px] shadow-sm" />
+      <button onClick={() => useOS.getState().open("music")} aria-label={t("Open Music", "Buka Musik")} className="flex items-center gap-2.5 text-left">
+        <Artwork t={track} className="size-10 shrink-0 rounded-[9px] shadow-sm" />
         <span className="min-w-0 text-[12.5px] leading-tight">
-          <b className="block truncate font-semibold">{t.title}</b>
-          <span className="block truncate text-[11.5px] text-muted">{p.playing ? t.artist : "Not Playing"}</span>
+          <b className="block truncate font-semibold">{track.title}</b>
+          <span className="block truncate text-[11.5px] text-muted">{p.playing ? track.artist : t("Not Playing", "Tidak ada lagu")}</span>
         </span>
       </button>
       <div className="mt-auto flex items-center justify-around">
-        <button onClick={() => skip(-1)} aria-label="Previous" className={button}>
+        <button onClick={() => skip(-1)} aria-label={t("Previous", "Sebelumnya")} className={button}>
           <Glyph d={NEXT} size={17} flip />
         </button>
-        <button onClick={toggle} aria-label={p.playing ? "Pause" : "Play"} className={button}>
+        <button onClick={toggle} aria-label={p.playing ? t("Pause", "Jeda") : t("Play", "Putar")} className={button}>
           <Glyph d={p.playing ? PAUSE : PLAY} size={22} />
         </button>
-        <button onClick={() => skip(1)} aria-label="Next" className={button}>
+        <button onClick={() => skip(1)} aria-label={t("Next", "Berikutnya")} className={button}>
           <Glyph d={NEXT} size={17} />
         </button>
       </div>
@@ -96,22 +97,22 @@ export function ControlCenter({ close }: { close: () => void }) {
   const os = useOS.getState();
 
   return (
-    <div className="grid w-[308px] grid-cols-4 gap-2.5" role="group" aria-label="Control Center">
-      <Pill label="Dark Mode" state={s.theme === "auto" ? "Automatic" : dark ? "On" : "Off"} on={dark} onClick={() => s.update({ theme: dark ? "light" : "dark" })}>
+    <div className="grid w-[308px] grid-cols-4 gap-2.5" role="group" aria-label={t("Control Center", "Control Center")}>
+      <Pill label={t("Dark Mode", "Dark Mode")} state={s.theme === "auto" ? t("Automatic", "Otomatis") : dark ? t("On", "Aktif") : t("Off", "Nonaktif")} on={dark} onClick={() => s.update({ theme: dark ? "light" : "dark" })}>
         <HalfCircle />
       </Pill>
       <NowPlaying />
-      <Pill label="Focus" state={dnd ? "No banners" : "Off"} on={dnd} color="bg-[#5e5ce6] text-white" onClick={() => useNotices.getState().setDnd(!dnd)}>
+      <Pill label={t("Focus", "Focus")} state={dnd ? t("No banners", "Tanpa banner") : t("Off", "Nonaktif")} on={dnd} color="bg-[#5e5ce6] text-white" onClick={() => useNotices.getState().setDnd(!dnd)}>
         <I.moon size={17} fill="currentColor" />
       </Pill>
 
-      <Slider label="Display" value={brightness} onChange={setBrightness} icon={<I.sun size={14} />} />
+      <Slider label={t("Display", "Layar")} value={brightness} onChange={setBrightness} icon={<I.sun size={14} />} />
       <Slider label="Night Shift" value={warmth} onChange={setWarmth} icon={<I.moon size={13} />} />
 
-      <Round label={s.showWidgets ? "Hide widgets" : "Show widgets"} on={s.showWidgets} onClick={() => s.update({ showWidgets: !s.showWidgets })}>
+      <Round label={s.showWidgets ? t("Hide widgets", "Sembunyikan widget") : t("Show widgets", "Tampilkan widget")} on={s.showWidgets} onClick={() => s.update({ showWidgets: !s.showWidgets })}>
         <I.grid size={20} />
       </Round>
-      <Round label={s.reduceTransparency ? "Use glass again" : "Reduce transparency"} on={s.reduceTransparency} color="bg-[#34c759] text-white" onClick={() => s.update({ reduceTransparency: !s.reduceTransparency })}>
+      <Round label={s.reduceTransparency ? t("Use glass again", "Pakai efek kaca lagi") : t("Reduce transparency", "Kurangi transparansi")} on={s.reduceTransparency} color="bg-[#34c759] text-white" onClick={() => s.update({ reduceTransparency: !s.reduceTransparency })}>
         <I.sidebar size={20} />
       </Round>
       <Round
@@ -124,7 +125,7 @@ export function ControlCenter({ close }: { close: () => void }) {
         <I.tabs size={20} />
       </Round>
       <Round
-        label="Lock screen"
+        label={t("Lock screen", "Kunci layar")}
         onClick={() => {
           close();
           os.replayIntro();

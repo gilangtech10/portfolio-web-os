@@ -1,3 +1,5 @@
+import { localized, merge, type DeepPartial } from "@/lib/i18n";
+
 export type AppId =
   | "projects"
   | "about"
@@ -47,7 +49,7 @@ export interface AppMeta {
   hint: string;
 }
 
-export const appMeta: Record<AppId, AppMeta> = {
+const appMetaEn: Record<AppId, AppMeta> = {
   projects: { title: "Projects", w: 960, h: 680, minW: 560, minH: 400, unified: true, href: "/work", hint: "Case studies & selected work" },
   about: { title: "About Me", w: 880, h: 640, minW: 480, minH: 400, href: "/about", hint: "Who I am and how I work" },
   resume: { title: "Résumé", w: 920, h: 700, minW: 520, minH: 420, href: "/resume", hint: "Experience, skills & education" },
@@ -81,6 +83,47 @@ export const appMeta: Record<AppId, AppMeta> = {
   info: { title: "Info", w: 290, h: 540, minW: 260, minH: 240, hint: "Facts about a file" },
   system: { title: "About This Portfolio", w: 300, h: 420, minW: 300, minH: 420, resizable: false, hint: "System information" },
 };
+
+/** What Indonesian says differently: the names macOS itself uses in Indonesian, and the hints. */
+const appMetaId: Partial<Record<AppId, Pick<AppMeta, "title" | "hint">>> = {
+  projects: { title: "Proyek", hint: "Studi kasus & karya pilihan" },
+  about: { title: "Tentang Saya", hint: "Siapa saya dan cara saya bekerja" },
+  resume: { title: "CV", hint: "Pengalaman, keahlian & pendidikan" },
+  journal: { title: "Jurnal", hint: "Catatan lapangan engineering" },
+  notes: { title: "Catatan", hint: "Tulis sesuatu" },
+  store: { title: "App Store", hint: "Proyek saya, dan app di desktop ini" },
+  research: { title: "Riset", hint: "Makalah yang terbit" },
+  certificates: { title: "Sertifikat", hint: "Sertifikasi BNSP, TOEFL & kursus" },
+  mail: { title: "Mail", hint: "Kirim pesan ke saya" },
+  messages: { title: "Pesan", hint: "Tanya saya sesuatu" },
+  browser: { title: "Browser", hint: "Jelajahi web, dengan tab & pencarian" },
+  sketch: { title: "Sketsa", hint: "Papan tulis untuk diagram & catatan" },
+  terminal: { title: "Terminal", hint: "Ketik help untuk mulai" },
+  crypto: { title: "Kriptografi", hint: "Enkripsi pesan, langkah demi langkah" },
+  settings: { title: "Pengaturan Sistem", hint: "Tampilan, wallpaper & Dock" },
+  calculator: { title: "Kalkulator", hint: "Hitungan cepat" },
+  clock: { title: "Jam", hint: "Jam dunia, stopwatch & timer" },
+  weather: { title: "Cuaca", hint: "Prakiraan untuk Jakarta" },
+  calendar: { title: "Kalender", hint: "Ketersediaan & jadwal" },
+  photos: { title: "Foto", hint: "Galeri hasil proyek" },
+  music: { title: "Musik", hint: "Lagu yang saya putar saat coding" },
+  reminders: { title: "Pengingat", hint: "Daftar tugas untuk kunjungan Anda" },
+  maps: { title: "Peta", hint: "Tempat saya bekerja" },
+  project: { title: "Proyek", hint: "Studi kasus" },
+  article: { title: "Artikel", hint: "Artikel jurnal" },
+  note: { title: "Catatan", hint: "Sebuah catatan" },
+  product: { title: "App Store", hint: "Proyek di App Store" },
+  message: { title: "Pesan", hint: "Pesan di Mail" },
+  compose: { title: "Pesan Baru", hint: "Tulis pesan" },
+  setting: { title: "Pengaturan", hint: "Satu panel Pengaturan" },
+  info: { title: "Info", hint: "Keterangan tentang berkas" },
+  system: { title: "Tentang Portofolio Ini", hint: "Informasi sistem" },
+};
+
+/** An app's default window title in both languages, to tell a default title from one given on purpose. */
+export const defaultTitles = (app: AppId) => [appMetaEn[app].title, appMetaId[app]?.title];
+
+export const appMeta: Record<AppId, AppMeta> = localized(appMetaEn, merge(appMetaEn, appMetaId as DeepPartial<Record<AppId, AppMeta>>));
 
 /** Kept in the Dock: the first one, the Finder, comes before Launchpad. Everything else is in Launchpad, and joins the Dock while it runs. */
 export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "mail", "messages", "notes", "browser", "terminal", "store", "settings"];
