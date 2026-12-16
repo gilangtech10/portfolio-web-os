@@ -1,5 +1,6 @@
 import type { Project } from "@/content/types";
 import { statusLabel } from "@/content/projects";
+import { t as tr } from "@/lib/i18n";
 
 /**
  * Code-drawn cover art so the portfolio needs no stock imagery.
@@ -169,27 +170,27 @@ function CoverUI({ project }: { project: Project }) {
     case "invoice":
       return (
         <>
-          {header("Encrypt · AES-256")}
-          <text x="18" y="74" fontFamily={font} fontSize="10" fill={muted}>Plaintext</text>
+          {header(tr("Encrypt · AES-256", "Enkripsi · AES-256"))}
+          <text x="18" y="74" fontFamily={font} fontSize="10" fill={muted}>{tr("Plaintext", "Teks asli")}</text>
           {[0, 1].map((i) => (
             <rect key={i} x="18" y={84 + i * 14} width={i ? 150 : 210} height="7" rx="3.5" fill="#e5e5ea" />
           ))}
-          <text x="18" y="134" fontFamily={font} fontSize="10" fill={muted}>Key</text>
+          <text x="18" y="134" fontFamily={font} fontSize="10" fill={muted}>{tr("Key", "Kunci")}</text>
           <rect x="18" y="142" width="214" height="22" rx="7" fill={soft} />
           <text x="28" y="157" fontFamily="var(--font-jetbrains)" fontSize="10" fill={ink}>••••••••••</text>
           <line x1="18" x2="232" y1="182" y2="182" stroke="#e5e5ea" />
-          <text x="18" y="204" fontFamily={font} fontSize="10" fill={muted}>Ciphertext</text>
+          <text x="18" y="204" fontFamily={font} fontSize="10" fill={muted}>{tr("Ciphertext", "Teks rahasia")}</text>
           <text x="18" y="226" fontFamily="var(--font-jetbrains)" fontSize="11" fontWeight="600" fill={ink}>U2FsdGVkX1+q8vN…</text>
           <rect x="18" y="260" width="214" height="34" rx="10" fill={bg} />
-          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">Copy result</text>
+          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">{tr("Copy result", "Salin hasil")}</text>
         </>
       );
     case "chart":
       return (
         <>
-          {header("Price watch")}
-          <text x="18" y="76" fontFamily={font} fontSize="10" fill={muted}>Price history</text>
-          <text x="18" y="100" fontFamily={font} fontSize="18" fontWeight="800" fill={ink}>Real drop?</text>
+          {header(tr("Price watch", "Pantau harga"))}
+          <text x="18" y="76" fontFamily={font} fontSize="10" fill={muted}>{tr("Price history", "Riwayat harga")}</text>
+          <text x="18" y="100" fontFamily={font} fontSize="18" fontWeight="800" fill={ink}>{tr("Real drop?", "Benar turun?")}</text>
           <polyline
             points="18,150 46,150 72,128 98,128 124,128 150,170 176,170 202,182 232,182"
             fill="none"
@@ -199,8 +200,8 @@ function CoverUI({ project }: { project: Project }) {
             strokeLinecap="round"
           />
           <line x1="18" x2="232" y1="196" y2="196" stroke={accent} strokeWidth="2" strokeDasharray="4 5" />
-          <text x="232" y="212" textAnchor="end" fontFamily={font} fontSize="9" fill={muted}>lowest seen</text>
-          {["Drops", "Rises", "Discounts", "Restock"].map((label, i) => (
+          <text x="232" y="212" textAnchor="end" fontFamily={font} fontSize="9" fill={muted}>{tr("lowest seen", "terendah")}</text>
+          {[tr("Drops", "Turun"), tr("Rises", "Naik"), tr("Discounts", "Diskon"), "Restock"].map((label, i) => (
             <g key={label} transform={`translate(18 ${226 + (i % 2) * 34}) translate(${i > 1 ? 110 : 0} 0)`}>
               <rect width="104" height="26" rx="8" fill={i === 0 ? bg : soft} />
               <text x="52" y="17" textAnchor="middle" fontFamily={font} fontSize="10" fontWeight="700" fill={i === 0 ? "#fff" : ink}>
@@ -213,7 +214,7 @@ function CoverUI({ project }: { project: Project }) {
     case "map":
       return (
         <>
-          {header("Trip · ISO Tank")}
+          {header(tr("Trip · ISO Tank", "Trip · ISO Tank"))}
           <rect x="14" y="56" width="222" height="130" rx="10" fill={soft} />
           {[0, 1, 2].map((i) => (
             <line key={i} x1="14" x2="236" y1={84 + i * 38} y2={84 + i * 38} stroke="#fff" strokeWidth="3" />
@@ -224,7 +225,7 @@ function CoverUI({ project }: { project: Project }) {
           <path d="M36 166 C 70 156, 80 118, 120 112 S 180 86, 210 74" fill="none" stroke={bg} strokeWidth="4" strokeDasharray="2 7" strokeLinecap="round" />
           <circle cx="36" cy="166" r="7" fill={bg} />
           <circle cx="210" cy="74" r="8" fill={accent} stroke="#fff" strokeWidth="3" />
-          {["Pre-trip check", "Loading", "Proof of delivery"].map((step, i) => (
+          {[tr("Pre-trip check", "Cek P2H"), tr("Loading", "Muat barang"), tr("Proof of delivery", "Bukti kirim")].map((step, i) => (
             <g key={step} transform={`translate(18 ${204 + i * 30})`}>
               <circle cx="7" cy="7" r="7" fill={i < 2 ? bg : "#e5e5ea"} />
               {i < 2 && <path d="M3.5 7.2l2.3 2.3 4.4-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />}
@@ -254,16 +255,16 @@ function CoverUI({ project }: { project: Project }) {
             </g>
           ))}
           <rect x="18" y="248" width="102" height="44" rx="10" fill={ink} />
-          <text x="69" y="274" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="700" fill="#fff">Add to cart</text>
+          <text x="69" y="274" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="700" fill="#fff">{tr("Add to cart", "+ Keranjang")}</text>
           <rect x="128" y="248" width="104" height="44" rx="10" fill={soft} />
-          <text x="180" y="274" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="700" fill={bg}>Scan warranty</text>
+          <text x="180" y="274" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="700" fill={bg}>{tr("Scan warranty", "Scan garansi")}</text>
         </>
       );
     case "kanban":
       return (
         <>
-          {header("Orders · Table 07")}
-          {["New", "Preparing", "Ready"].map((col, c) => (
+          {header(tr("Orders · Table 07", "Pesanan · Meja 07"))}
+          {[tr("New", "Baru"), tr("Preparing", "Disiapkan"), tr("Ready", "Siap")].map((col, c) => (
             <g key={col} transform={`translate(${14 + c * 75} 58)`}>
               <rect width="70" height="236" rx="9" fill={soft} />
               <text x="8" y="18" fontFamily={font} fontSize="9" fontWeight="700" fill={muted}>{col.toUpperCase()}</text>
@@ -283,7 +284,7 @@ function CoverUI({ project }: { project: Project }) {
     default:
       return (
         <>
-          {header("Choose your dates")}
+          {header(tr("Choose your dates", "Pilih tanggal"))}
           {Array.from({ length: 28 }).map((_, i) => {
             const x = 18 + (i % 7) * 31;
             const y = 62 + Math.floor(i / 7) * 30;
@@ -299,10 +300,10 @@ function CoverUI({ project }: { project: Project }) {
           })}
           <rect x="18" y="194" width="214" height="54" rx="10" fill={soft} />
           <rect x="18" y="194" width="5" height="54" rx="2.5" fill={bg} />
-          <text x="32" y="216" fontFamily={font} fontSize="10" fill={muted}>Tour package</text>
-          <text x="32" y="236" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>Labuan Bajo · 4 days</text>
+          <text x="32" y="216" fontFamily={font} fontSize="10" fill={muted}>{tr("Tour package", "Paket tur")}</text>
+          <text x="32" y="236" fontFamily={font} fontSize="13" fontWeight="700" fill={ink}>{tr("Labuan Bajo · 4 days", "Labuan Bajo · 4 hari")}</text>
           <rect x="18" y="260" width="214" height="34" rx="10" fill={bg} />
-          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">Book now</text>
+          <text x="125" y="282" textAnchor="middle" fontFamily={font} fontSize="12" fontWeight="700" fill="#fff">{tr("Book now", "Pesan sekarang")}</text>
         </>
       );
   }

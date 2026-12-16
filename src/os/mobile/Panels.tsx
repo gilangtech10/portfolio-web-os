@@ -3,7 +3,7 @@
 import { motion, useMotionValueEvent, useTransform } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { buildIndex, webResult, type Result } from "../Spotlight";
+import { buildIndex, groupLabel, webResult, type Result } from "../Spotlight";
 import type { AppId } from "../meta";
 import { AppIcon, I } from "../icons";
 import { usePan } from "./gesture";
@@ -11,6 +11,7 @@ import { useHome } from "./home";
 import { NotificationCenter } from "./NotificationCenter";
 import { ControlCenter } from "./ControlCenter";
 import { beginPull, closeSheet, closeSheetThen, settlePull, sheetProgress, useSheet, type SheetKind } from "./sheets";
+import { t } from "@/lib/i18n";
 
 const SEARCH_ID = "mobile-search";
 
@@ -97,7 +98,7 @@ function MobileSearch() {
   });
 
   const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = terms.length ? index.filter((r) => terms.every((t) => `${r.keywords} ${r.title}`.toLowerCase().includes(t))).slice(0, 20).concat(webResult(q)) : [];
+  const results = terms.length ? index.filter((r) => terms.every((w) => `${r.keywords} ${r.title}`.toLowerCase().includes(w))).slice(0, 20).concat(webResult(q)) : [];
   const apps = index.filter((r) => r.group === "Applications").slice(0, 8);
   const suggested = index.filter((r) => r.group === "Projects" || r.group === "Actions").slice(0, 6);
 
@@ -107,7 +108,7 @@ function MobileSearch() {
   };
 
   return (
-    <motion.div className="absolute inset-0 z-[65] text-white" style={{ opacity: sheetProgress }} role="dialog" aria-label="Search">
+    <motion.div className="absolute inset-0 z-[65] text-white" style={{ opacity: sheetProgress }} role="dialog" aria-label={t("Search", "Cari")}>
       <div className="absolute inset-0 bg-[rgba(10,10,16,.5)] backdrop-blur-2xl" onClick={() => closeSheet()} />
       <motion.div className="relative flex h-full flex-col px-4 pt-[calc(env(safe-area-inset-top)+12px)]" style={{ y }}>
         <div className="flex items-center gap-3">
@@ -124,35 +125,35 @@ function MobileSearch() {
               type="search"
               enterKeyHint="go"
               autoComplete="off"
-              placeholder="Search projects, notes, apps"
-              aria-label="Search"
+              placeholder={t("Search projects, notes, apps", "Cari proyek, catatan, app")}
+              aria-label={t("Search", "Cari")}
               className="min-w-0 flex-1 bg-transparent text-[17px] text-white outline-none placeholder:text-white/55"
             />
           </label>
           <button onClick={() => closeSheet()} className="text-[16px] font-medium text-white active:opacity-50">
-            Cancel
+            {t("Cancel", "Batal")}
           </button>
         </div>
 
         <div className="os-scroll -mx-4 mt-4 min-h-0 flex-1 overscroll-contain px-4 pb-10" onClick={(e) => e.target === e.currentTarget && closeSheet()}>
           {terms.length === 0 ? (
             <>
-              <div className="mb-2 text-[13px] font-semibold text-white/70">Apps</div>
+              <div className="mb-2 text-[13px] font-semibold text-white/70">App</div>
               <div className="grid grid-cols-4 gap-y-4 rounded-[20px] bg-white/15 p-3">
                 {apps.map((r) => (
                   <button key={r.id} onClick={() => choose(r)} className="flex flex-col items-center gap-1.5 active:scale-95">
                     <AppIcon app={r.id.slice("app:".length) as AppId} size={52} />
-                    <span className="max-w-full truncate text-[11px]">{r.title === "System Settings" ? "Settings" : r.title}</span>
+                    <span className="max-w-full truncate text-[11px]">{r.id === "app:settings" ? t("Settings", "Pengaturan") : r.title}</span>
                   </button>
                 ))}
               </div>
-              <div className="mt-5 mb-2 text-[13px] font-semibold text-white/70">Suggestions</div>
+              <div className="mt-5 mb-2 text-[13px] font-semibold text-white/70">{t("Suggestions", "Saran")}</div>
               <ResultList results={suggested} onChoose={choose} />
             </>
           ) : results.length ? (
             <ResultList results={results} onChoose={choose} grouped />
           ) : (
-            <p className="pt-10 text-center text-[15px] text-white/65">No results for “{q}”.</p>
+            <p className="pt-10 text-center text-[15px] text-white/65">{t(`No results for “${q}”.`, `Tidak ada hasil untuk “${q}”.`)}</p>
           )}
         </div>
       </motion.div>
@@ -167,7 +168,7 @@ function ResultList({ results, onChoose, grouped = false }: { results: Result[];
         const header = grouped && (i === 0 || results[i - 1].group !== r.group) ? r.group : null;
         return (
           <div key={r.id}>
-            {header && <div className={`mb-2 text-[13px] font-semibold text-white/70 ${i ? "mt-5" : ""}`}>{header}</div>}
+            {header && <div className={`mb-2 text-[13px] font-semibold text-white/70 ${i ? "mt-5" : ""}`}>{groupLabel(header)}</div>}
             <button onClick={() => onChoose(r)} className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left active:bg-white/15">
               <span className="grid size-[30px] shrink-0 place-items-center">{r.icon}</span>
               <span className="min-w-0 flex-1">

@@ -34,7 +34,7 @@ function Toast({ n }: { n: Notice }) {
           e.stopPropagation();
           dismiss(n.id);
         }}
-        aria-label="Dismiss notification"
+        aria-label={t("Dismiss notification", "Tutup notifikasi")}
         className="absolute -top-2 -left-2 grid size-5 place-items-center rounded-full border border-line bg-menu text-muted opacity-0 shadow transition group-hover:opacity-100"
       >
         <I.x size={10} strokeWidth={3} />

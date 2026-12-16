@@ -15,6 +15,7 @@ import { newBrowserTab, openUrl } from "../apps/browser/store";
 import { IOS_EASE } from "./gesture";
 import { useHome } from "./home";
 import { launch, markLaunch } from "./tasks";
+import { t } from "@/lib/i18n";
 
 interface Action {
   label: string;
@@ -47,7 +48,7 @@ function actionsFor(app: AppId): Action[] {
     case "notes":
       return [
         {
-          label: "New Note",
+          label: t("New Note", "Catatan Baru"),
           icon: <I.compose size={18} />,
           run: (from) => {
             const id = newNote();
@@ -57,12 +58,12 @@ function actionsFor(app: AppId): Action[] {
       ];
     case "mail":
       return [
-        { label: "New Message", icon: <I.compose size={18} />, run: compose("") },
-        { label: "Say Hello", icon: <I.send size={18} />, run: compose("Hello from your portfolio") },
+        { label: t("New Message", "Pesan Baru"), icon: <I.compose size={18} />, run: compose("") },
+        { label: t("Say Hello", "Sapa Saya"), icon: <I.send size={18} />, run: compose(t("Hello from your portfolio", "Halo dari portofolio Anda")) },
       ];
     case "browser":
       return [
-        { label: "New Tab", icon: <I.plus size={18} />, run: (from) => (markLaunch("browser", from), newBrowserTab()) },
+        { label: t("New Tab", "Tab Baru"), icon: <I.plus size={18} />, run: (from) => (markLaunch("browser", from), newBrowserTab()) },
         ...profile.socials.map((s) => ({
           label: s.label,
           icon: s.label === "GitHub" ? <I.github size={18} /> : <I.globe size={18} />,
@@ -71,13 +72,13 @@ function actionsFor(app: AppId): Action[] {
       ];
     case "about":
       return [
-        { label: "Get in Touch", icon: <I.mail size={18} />, run: compose("") },
-        { label: "Résumé", icon: <I.file size={18} />, run: open("resume") },
+        { label: t("Get in Touch", "Hubungi Saya"), icon: <I.mail size={18} />, run: compose("") },
+        { label: t("Résumé", "CV"), icon: <I.file size={18} />, run: open("resume") },
       ];
     case "resume":
       return [
         { label: "Download CV", icon: <I.download size={18} />, run: () => window.open(profile.resumePdf, "_blank", "noopener") },
-        { label: "Let's Work Together", icon: <I.mail size={18} />, run: compose("Let's work together") },
+        { label: t("Let's Work Together", "Ajak Kerja Sama"), icon: <I.mail size={18} />, run: compose(t("Let's work together", "Ajakan kerja sama")) },
       ];
     case "settings": {
       const dark = typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
@@ -88,7 +89,7 @@ function actionsFor(app: AppId): Action[] {
           run: () => useSettings.getState().update({ theme: dark ? "light" : "dark" }),
         },
         {
-          label: "Next Wallpaper",
+          label: t("Next Wallpaper", "Wallpaper Berikutnya"),
           icon: <I.sparkle size={18} />,
           run: () => {
             const s = useSettings.getState();
@@ -116,7 +117,7 @@ function Menu({ app, el, rect }: { app: AppId; el: Element; rect: { left: number
   const close = () => useHome.getState().setMenu(null);
   const actions: Action[] = [
     ...actionsFor(app),
-    { label: "Edit Home Screen", icon: <I.grid size={18} />, run: () => useHome.getState().setEditing(true) },
+    { label: t("Edit Home Screen", "Edit Layar Home"), icon: <I.grid size={18} />, run: () => useHome.getState().setEditing(true) },
   ];
 
   useEffect(() => {
@@ -157,7 +158,7 @@ function Menu({ app, el, rect }: { app: AppId; el: Element; rect: { left: number
       </motion.div>
       <motion.ul
         role="menu"
-        aria-label="Quick actions"
+        aria-label={t("Quick actions", "Aksi cepat")}
         className="absolute overflow-hidden rounded-[14px] bg-[rgba(246,246,248,.88)] text-[#1d1d1f] shadow-[0_16px_50px_rgba(0,0,0,.3)] backdrop-blur-xl dark:bg-[rgba(44,44,48,.88)] dark:text-white"
         style={{ left, width: MENU_W, transformOrigin: origin, ...(below ? { top: rect.top + rect.height + 14 } : { bottom: H - rect.top + 14 }) }}
         initial={{ opacity: 0, scale: 0.4 }}

@@ -10,14 +10,14 @@ import { IOS_EASE, usePan } from "./gesture";
 import { visibleStack } from "./history";
 import { quit, switchTo, useTasks } from "./tasks";
 import { useHome } from "./home";
+import { t } from "@/lib/i18n";
 
 /** Cards are the screen scaled down to this share. */
 const CARD = 0.64;
 
 function appLabel(w: Win) {
   if (w.id in appMeta) {
-    const t = appMeta[w.id as AppId].title;
-    return t === "System Settings" ? "Settings" : t;
+    return w.id === "settings" ? t("Settings", "Pengaturan") : appMeta[w.id as AppId].title;
   }
   return w.title.split(" · ")[0];
 }
@@ -63,7 +63,7 @@ function SwitcherView() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25, ease: IOS_EASE }}
       role="dialog"
-      aria-label="Open apps"
+      aria-label={t("Open apps", "App yang terbuka")}
     >
       <motion.div
         className="flex h-full snap-x snap-mandatory items-center gap-5 overflow-x-auto overflow-y-hidden px-[18vw] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -76,7 +76,7 @@ function SwitcherView() {
         {items.map((it) => (
           <Card key={it.ids[0]} wins={it.wins} current={it.current} onPick={() => pick(it.ids, it.current)} onQuit={() => quit(it.ids)} />
         ))}
-        {items.length === 0 && <p className="w-full text-center text-[15px] text-white/70">No open apps</p>}
+        {items.length === 0 && <p className="w-full text-center text-[15px] text-white/70">{t("No open apps", "Tidak ada app yang terbuka")}</p>}
       </motion.div>
     </motion.div>
   );
@@ -116,7 +116,7 @@ function Card({ wins, current, onPick, onQuit }: { wins: Win[]; current: boolean
         {...pan}
         role="button"
         tabIndex={0}
-        aria-label={`${current ? "Back to" : "Open"} ${appLabel(root)}. Swipe up to close.`}
+        aria-label={current ? t(`Back to ${appLabel(root)}. Swipe up to close.`, `Kembali ke ${appLabel(root)}. Swipe ke atas untuk menutup.`) : t(`Open ${appLabel(root)}. Swipe up to close.`, `Buka ${appLabel(root)}. Swipe ke atas untuk menutup.`)}
         onKeyDown={(e) => e.key === "Enter" && onPick()}
         className="relative touch-pan-x overflow-hidden rounded-[24px] bg-win shadow-[0_18px_50px_rgba(0,0,0,.45)]"
         style={{ height: H * CARD }}
@@ -145,7 +145,7 @@ export function HomeBar() {
     },
   });
   return (
-    <div {...pan} role="button" aria-label="Show open apps" className="absolute inset-x-0 bottom-0 z-40 flex touch-none justify-center pt-2 pb-[max(6px,env(safe-area-inset-bottom))]">
+    <div {...pan} role="button" aria-label={t("Show open apps", "Tampilkan app yang terbuka")} className="absolute inset-x-0 bottom-0 z-40 flex touch-none justify-center pt-2 pb-[max(6px,env(safe-area-inset-bottom))]">
       <motion.span className="home-bar block h-[5px] w-[134px] rounded-full bg-white/85" style={{ y: lift }} />
     </div>
   );

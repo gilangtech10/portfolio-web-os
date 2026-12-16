@@ -9,13 +9,14 @@ import type { AppId } from "../meta";
 import { I } from "../icons";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
+import { t } from "@/lib/i18n";
 
 /* ───────────────────────── Data ───────────────────────── */
 
 interface Suggestion {
   id: string;
-  title: string;
-  note: string;
+  readonly title: string;
+  readonly note: string;
   color: string;
   go: () => void;
   /** Ticked by itself when the visitor opens one of these apps. */
@@ -23,13 +24,13 @@ interface Suggestion {
 }
 
 const SUGGESTED: Suggestion[] = [
-  { id: "work", title: "Browse the selected work", note: `Projects · ${projects.length} case studies`, color: "#0a84ff", go: () => useOS.getState().open("projects"), doneWhen: ["projects", "project", "photos"] },
-  { id: "note", title: "Read a field note", note: "Journal", color: "#ff9f0a", go: () => useOS.getState().open("journal"), doneWhen: ["journal", "article"] },
-  { id: "crypto", title: "Encrypt a message", note: "Cryptography", color: "#ef8354", go: () => useOS.getState().open("crypto"), doneWhen: ["crypto"] },
-  { id: "terminal", title: "Type “help” in the Terminal", note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
-  { id: "calendar", title: "Check when I'm free", note: "Calendar", color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
-  { id: "cv", title: "Download the CV", note: "PDF résumé", color: "#bf5af2", go: () => window.open(profile.resumePdf, "_blank", "noopener") },
-  { id: "hello", title: "Say hello", note: "Mail", color: "#ff375f", go: () => useOS.getState().open("mail", "compose:Hello from your portfolio") },
+  { id: "work", get title() { return t("Browse the selected work", "Lihat proyek pilihan"); }, get note() { return t(`Projects · ${projects.length} case studies`, `Proyek · ${projects.length} studi kasus`); }, color: "#0a84ff", go: () => useOS.getState().open("projects"), doneWhen: ["projects", "project", "photos"] },
+  { id: "note", get title() { return t("Read a field note", "Baca catatan lapangan"); }, get note() { return t("Journal", "Jurnal"); }, color: "#ff9f0a", go: () => useOS.getState().open("journal"), doneWhen: ["journal", "article"] },
+  { id: "crypto", get title() { return t("Encrypt a message", "Enkripsi sebuah pesan"); }, get note() { return t("Cryptography", "Kriptografi"); }, color: "#ef8354", go: () => useOS.getState().open("crypto"), doneWhen: ["crypto"] },
+  { id: "terminal", get title() { return t("Type “help” in the Terminal", "Ketik “help” di Terminal"); }, note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
+  { id: "calendar", get title() { return t("Check when I'm free", "Cek kapan saya luang"); }, get note() { return t("Calendar", "Kalender"); }, color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
+  { id: "cv", get title() { return t("Download the CV", "Download CV"); }, get note() { return t("PDF résumé", "CV PDF"); }, color: "#bf5af2", go: () => window.open(profile.resumePdf, "_blank", "noopener") },
+  { id: "hello", get title() { return t("Say hello", "Sapa saya"); }, note: "Mail", color: "#ff375f", go: () => useOS.getState().open("mail", `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}`) },
 ];
 
 interface Mine {
@@ -105,13 +106,14 @@ export function RemindersApp() {
       <div className="mx-auto max-w-[620px] px-5 pt-5 pb-10">
         <div className="flex items-end justify-between">
           <div>
-            <h2 className="text-[28px] leading-tight font-bold text-[#0a84ff]">For your visit</h2>
+            <h2 className="text-[28px] leading-tight font-bold text-[#0a84ff]">{t("For your visit", "Untuk kunjungan Anda")}</h2>
             <p className="text-[13px] text-muted">
-              {finished} of {SUGGESTED.length} done{finished === SUGGESTED.length ? ". Thank you for looking around 🙌" : ""}
+              {t(`${finished} of ${SUGGESTED.length} done`, `${finished} dari ${SUGGESTED.length} selesai`)}
+              {finished === SUGGESTED.length ? t(". Thank you for looking around 🙌", ". Terima kasih sudah melihat-lihat 🙌") : ""}
             </p>
           </div>
           <button onClick={() => useReminders.setState({ showDone: !showDone })} className="rounded-md px-2 py-1 text-[13px] font-medium text-accent hover:bg-hover">
-            {showDone ? "Hide completed" : "Show completed"}
+            {showDone ? t("Hide completed", "Sembunyikan yang selesai") : t("Show completed", "Tampilkan yang selesai")}
           </button>
         </div>
 
@@ -145,8 +147,8 @@ export function RemindersApp() {
           </AnimatePresence>
         </ul>
 
-        <h2 className="mt-8 text-[22px] font-bold text-[#ff9f0a]">My reminders</h2>
-        <p className="text-[12.5px] text-muted">Kept on this device only.</p>
+        <h2 className="mt-8 text-[22px] font-bold text-[#ff9f0a]">{t("My reminders", "Pengingat saya")}</h2>
+        <p className="text-[12.5px] text-muted">{t("Kept on this device only.", "Hanya disimpan di perangkat ini.")}</p>
         <ul className="mt-2">
           <AnimatePresence initial={false}>
             {own.map((m) => (
@@ -155,7 +157,7 @@ export function RemindersApp() {
                 <span className={`min-w-0 flex-1 text-[15.5px] break-words ${m.done ? "text-muted" : ""}`}>{m.title}</span>
                 <button
                   onClick={() => useReminders.setState({ mine: mine.filter((x) => x.id !== m.id) })}
-                  aria-label={`Delete “${m.title}”`}
+                  aria-label={t(`Delete “${m.title}”`, `Hapus “${m.title}”`)}
                   className="self-center rounded-full p-1 text-muted opacity-60 hover:bg-hover hover:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                 >
                   <I.x size={14} />
@@ -172,8 +174,8 @@ export function RemindersApp() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
               onBlur={add}
-              placeholder="New Reminder"
-              aria-label="New reminder"
+              placeholder={t("New Reminder", "Pengingat Baru")}
+              aria-label={t("New reminder", "Pengingat baru")}
               maxLength={120}
               enterKeyHint="done"
               className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-faint"

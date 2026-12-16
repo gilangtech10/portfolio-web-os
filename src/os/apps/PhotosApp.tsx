@@ -8,6 +8,7 @@ import { ProjectCover } from "@/components/ProjectCover";
 import { I } from "../icons";
 import { openProject } from "../finder/files";
 import { usePan, IOS_EASE } from "../mobile/gesture";
+import { t } from "@/lib/i18n";
 
 const byYear = [...new Set(projects.map((p) => p.year))]
   .sort((a, b) => b - a)
@@ -26,7 +27,7 @@ export function PhotosApp() {
       <div className="os-scroll h-full px-1 pb-6">
         <div className="flex items-end justify-between px-3 pb-2 md:sticky md:top-0 md:z-10 md:bg-win/85 md:pt-4 md:backdrop-blur">
           <div>
-            <h2 className="text-[26px] leading-tight font-bold tracking-tight max-md:text-[34px]">Library</h2>
+            <h2 className="text-[26px] leading-tight font-bold tracking-tight max-md:text-[34px]">{t("Library", "Galeri")}</h2>
             <p className="text-[12.5px] text-muted">{projects.length} photos · selected work</p>
           </div>
         </div>
@@ -104,7 +105,7 @@ function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (i: numbe
       transition={{ duration: 0.25, ease: IOS_EASE }}
       role="dialog"
       data-dark-stage
-      aria-label={`${p.name} photo`}
+      aria-label={t(`${p.name} photo`, `Foto ${p.name}`)}
     >
       <div className="flex shrink-0 items-center justify-between px-3 py-2">
         <button onClick={onClose} className="flex items-center gap-0.5 text-[15px] text-[#0a84ff]">
@@ -121,10 +122,10 @@ function Viewer({ index, onIndex, onClose }: { index: number; onIndex: (i: numbe
             <ProjectCover project={p} index={index + 1} className="w-full" />
           </motion.div>
         </motion.div>
-        <button onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-2 hidden rounded-full bg-white/10 p-2 hover:bg-white/20 md:block">
+        <button onClick={() => go(-1)} aria-label={t("Previous photo", "Foto sebelumnya")} className="absolute left-2 hidden rounded-full bg-white/10 p-2 hover:bg-white/20 md:block">
           <I.chevronLeft size={20} />
         </button>
-        <button onClick={() => go(1)} aria-label="Next photo" className="absolute right-2 hidden rounded-full bg-white/10 p-2 hover:bg-white/20 md:block">
+        <button onClick={() => go(1)} aria-label={t("Next photo", "Foto berikutnya")} className="absolute right-2 hidden rounded-full bg-white/10 p-2 hover:bg-white/20 md:block">
           <I.chevronRight size={20} />
         </button>
       </div>

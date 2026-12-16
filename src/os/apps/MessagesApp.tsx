@@ -8,11 +8,12 @@ import { profile } from "@/content/profile";
 import { STATUS_COLOR, getProject, statusLabel } from "@/content/projects";
 import { ProjectIcon } from "../finder/FileIcon";
 import { openProject } from "../finder/files";
-import { prefersLessMotion, useMediaQuery } from "../hooks";
+import { formatTime, prefersLessMotion, useMediaQuery } from "../hooks";
 import { AppIcon, I } from "../icons";
 import { useOS, useSettings } from "../store";
 import { Avatar, Sidebar } from "../ui";
 import { openUrl } from "./browser/store";
+import { t } from "@/lib/i18n";
 
 /* ───────────────────────── The conversation ───────────────────────── */
 
@@ -57,9 +58,9 @@ function reply(contents: Content[]) {
 function send(text: string) {
   push(message(true, { text }));
   const found = answerTo(text);
-  if (!found) return reply([...noAnswer.map((t) => ({ text: t })), { forward: text }]);
+  if (!found) return reply([...noAnswer.map((line) => ({ text: line })), { forward: text }]);
   useChat.setState((s) => ({ asked: [...s.asked, found.id] }));
-  reply([...found.say.map((t) => ({ text: t })), ...(found.card ? [{ card: found.card }] : [])]);
+  reply([...found.say.map((line) => ({ text: line })), ...(found.card ? [{ card: found.card }] : [])]);
 }
 
 /** Starts an email with what was written here, after anything that was already in the draft. */
@@ -67,7 +68,7 @@ function sendByMail(text: string) {
   const { draft, update } = useSettings.getState();
   const before = draft?.message.trim();
   update({ draft: { name: "", email: "", subject: "", ...draft, message: !before ? text : before.includes(text) ? before : `${before}\n\n${text}`, updatedAt: new Date().toISOString() } });
-  useOS.getState().open("mail", "compose:A question from your portfolio");
+  useOS.getState().open("mail", `compose:${t("A question from your portfolio", "Pertanyaan dari portofolio Anda")}`);
 }
 
 /* ───────────────────────── Bubbles ───────────────────────── */
@@ -111,19 +112,19 @@ function CardFor({ card }: { card: Card }) {
               {statusLabel(p.status)} · {p.category}
             </>
           }
-          action="Read"
+          action={t("Read", "Baca")}
           onClick={() => openProject(p.slug)}
         />
       );
     }
     case "app":
-      return <CardView icon={<AppIcon app={card.app} size={42} />} title={card.title} text={card.text} action="Open" onClick={() => os.open(card.app)} />;
+      return <CardView icon={<AppIcon app={card.app} size={42} />} title={card.title} text={card.text} action={t("Open", "Buka")} onClick={() => os.open(card.app)} />;
     case "link":
-      return <CardView icon={<AppIcon app="browser" size={42} />} title={card.title} text={card.text} action="Open" onClick={() => openUrl(card.url, card.title)} />;
+      return <CardView icon={<AppIcon app="browser" size={42} />} title={card.title} text={card.text} action={t("Open", "Buka")} onClick={() => openUrl(card.url, card.title)} />;
     case "cv":
-      return <CardView icon={<AppIcon app="resume" size={42} />} title="Résumé.pdf" text="PDF document" action="Open" onClick={() => window.open(profile.resumePdf, "_blank", "noopener")} />;
+      return <CardView icon={<AppIcon app="resume" size={42} />} title={t("Résumé.pdf", "CV.pdf")} text={t("PDF document", "Dokumen PDF")} action={t("Open", "Buka")} onClick={() => window.open(profile.resumePdf, "_blank", "noopener")} />;
     case "mail":
-      return <CardView icon={<AppIcon app="mail" size={42} />} title={`Write to ${profile.firstName}`} text={card.subject} action="Write" onClick={() => os.open("mail", `compose:${card.subject}`)} />;
+      return <CardView icon={<AppIcon app="mail" size={42} />} title={t(`Write to ${profile.firstName}`, `Tulis ke ${profile.firstName}`)} text={card.subject} action={t("Write", "Tulis")} onClick={() => os.open("mail", `compose:${card.subject}`)} />;
   }
 }
 
@@ -138,14 +139,14 @@ function Bubble({ m, last }: { m: Message; last: boolean }) {
     >
       {"text" in m ? (
         <div className={`selectable relative max-w-[76%] rounded-[18px] px-3.5 py-[7px] text-[14px] leading-[1.38] break-words whitespace-pre-wrap pointer-coarse:text-[16px] ${m.mine ? MINE : THEIRS}`}>
-          <span className="sr-only">{m.mine ? "You: " : `${profile.firstName}: `}</span>
+          <span className="sr-only">{m.mine ? t("You: ", "Anda: ") : `${profile.firstName}: `}</span>
           {m.text}
           {last && <Tail mine={m.mine} />}
         </div>
       ) : "card" in m ? (
         <CardFor card={m.card} />
       ) : (
-        <CardView icon={<AppIcon app="mail" size={42} />} title="Send it by Mail" text={`“${m.forward}”`} action="Send" onClick={() => sendByMail(m.forward)} />
+        <CardView icon={<AppIcon app="mail" size={42} />} title={t("Send it by Mail", "Kirim lewat Mail")} text={`“${m.forward}”`} action={t("Send", "Kirim")} onClick={() => sendByMail(m.forward)} />
       )}
     </motion.li>
   );
@@ -164,7 +165,7 @@ const Dots = () => (
 
 /* ───────────────────────── The window ───────────────────────── */
 
-const time = (ms: number) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const time = (ms: number) => formatTime(new Date(ms));
 
 export function MessagesApp() {
   const { messages, typing, asked } = useChat();
@@ -177,6 +178,11 @@ export function MessagesApp() {
 
   // Opened: the badge on the icon goes.
   useEffect(() => {
+    // Nothing asked yet, and the greeting is in the other language: start again in this one.
+    const chat = useChat.getState();
+    if (chat.messages.length === greeting.length && chat.messages.some((m, i) => "text" in m && m.text !== greeting[i])) {
+      useChat.setState({ messages: greeting.map((text) => message(false, { text })), asked: [] });
+    }
     if (!useSettings.getState().messagesRead) useSettings.getState().update({ messagesRead: true });
     if (window.matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
   }, []);
@@ -206,10 +212,10 @@ export function MessagesApp() {
               <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{profile.name}</span>
               <span className="text-[11px] opacity-80">{time(latest.at)}</span>
             </div>
-            <div className="line-clamp-2 text-[12px] leading-snug opacity-85">{"text" in latest ? latest.text : "card" in latest ? "Something to open" : "Send it by Mail"}</div>
+            <div className="line-clamp-2 text-[12px] leading-snug opacity-85">{"text" in latest ? latest.text : "card" in latest ? t("Something to open", "Ada yang bisa dibuka") : t("Send it by Mail", "Kirim lewat Mail")}</div>
           </div>
         </div>
-        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">The answers here are prepared. Nothing you type is sent or saved.</p>
+        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">{t("The answers here are prepared. Nothing you type is sent or saved.", "Jawaban di sini sudah disiapkan. Apa pun yang Anda ketik tidak dikirim atau disimpan.")}</p>
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -217,18 +223,18 @@ export function MessagesApp() {
           <Avatar size={30} className="rounded-full!" />
           <div className="min-w-0 leading-tight">
             <div className="truncate text-[13.5px] font-bold text-fg">{profile.name}</div>
-            <div className="text-[11.5px] text-muted">Automatic replies</div>
+            <div className="text-[11.5px] text-muted">{t("Automatic replies", "Balasan otomatis")}</div>
           </div>
-          <button onClick={() => useOS.getState().open("mail", "compose:Hello from your portfolio")} className="capsule ml-auto shrink-0 px-3 py-1 text-[12.5px] font-medium text-fg hover:bg-hover">
-            Write an Email
+          <button onClick={() => useOS.getState().open("mail", `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}`)} className="capsule ml-auto shrink-0 px-3 py-1 text-[12.5px] font-medium text-fg hover:bg-hover">
+            {t("Write an Email", "Kirim Email")}
           </button>
         </div>
 
         <div ref={scroller} className="os-scroll min-h-0 flex-1 px-4 pt-3">
           <p className="mb-3 text-center text-[11px] text-faint">
-            <b className="font-semibold">Today</b> {time(messages[0].at)}
+            <b className="font-semibold">{t("Today", "Hari ini")}</b> {time(messages[0].at)}
           </p>
-          <ul role="log" aria-label={`Conversation with ${profile.name}`}>
+          <ul role="log" aria-label={t(`Conversation with ${profile.name}`, `Percakapan dengan ${profile.name}`)}>
             <AnimatePresence initial={false}>
               {messages.map((m, i) => (
                 <Bubble key={m.id} m={m} last={messages[i + 1]?.mine !== m.mine} />
@@ -239,7 +245,7 @@ export function MessagesApp() {
         </div>
 
         {questions.length > 0 && (
-          <div className="flex shrink-0 gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]" role="group" aria-label="Questions to ask">
+          <div className="flex shrink-0 gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]" role="group" aria-label={t("Questions to ask", "Pertanyaan yang bisa diajukan")}>
             {questions.map((a) => (
               <button key={a.id} onClick={() => submit(a.question!)} className="shrink-0 rounded-full border border-[#0a7cff]/45 px-3 py-1 text-[12.5px] font-medium text-[#0a6ee0] hover:bg-[#0a7cff]/10 active:opacity-60 pointer-coarse:py-1.5 pointer-coarse:text-[14px] dark:text-[#5fb0ff]">
                 {a.question}
@@ -260,14 +266,14 @@ export function MessagesApp() {
               ref={input}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Message"
-              aria-label="Message"
+              placeholder={t("Message", "Pesan")}
+              aria-label={t("Message", "Pesan")}
               maxLength={400}
               autoComplete="off"
               enterKeyHint="send"
               className="h-[26px] min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-faint pointer-coarse:h-8 pointer-coarse:text-[16px]"
             />
-            <button type="submit" aria-label="Send" className={`grid size-[26px] shrink-0 place-items-center rounded-full bg-[#0a7cff] text-white transition pointer-coarse:size-8 ${draft.trim() ? "" : "pointer-events-none scale-75 opacity-0"}`}>
+            <button type="submit" aria-label={t("Send", "Kirim")} className={`grid size-[26px] shrink-0 place-items-center rounded-full bg-[#0a7cff] text-white transition pointer-coarse:size-8 ${draft.trim() ? "" : "pointer-events-none scale-75 opacity-0"}`}>
               <I.arrowUp size={16} strokeWidth={2.6} />
             </button>
           </div>

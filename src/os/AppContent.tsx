@@ -13,6 +13,7 @@ import { Btn } from "./ui";
 import dynamic from "next/dynamic";
 import { Component, type ReactNode } from "react";
 import { SketchTitleActions } from "./apps/sketch/TitleActions";
+import { t } from "@/lib/i18n";
 
 /*
  * Apps are separate chunks, so the desktop itself starts quickly. Once it is up and idle,
@@ -46,7 +47,7 @@ const CertificatesContent = dynamic(() => import("@/components/CertificatesConte
 // Sketch pulls in rough.js and a handwriting font, so it loads only when opened.
 const SketchApp = dynamic(() => import("./apps/sketch/SketchApp").then((m) => m.SketchApp), {
   ssr: false,
-  loading: () => <div className="grid h-full place-items-center text-[13px] text-muted">Opening Sketch…</div>,
+  loading: () => <div className="grid h-full place-items-center text-[13px] text-muted">{t("Opening Sketch…", "Membuka Sketsa…")}</div>,
 });
 
 export function preloadApps() {
@@ -81,13 +82,13 @@ function SystemAbout() {
     <div className="flex h-full flex-col items-center px-6 pt-6 pb-5 text-center">
       <AppIcon app="system" size={96} />
       <h2 className="mt-4 text-2xl font-bold tracking-tight text-fg">{profile.osName}</h2>
-      <p className="text-[12px] text-muted">Version 26.1 (Jakarta)</p>
+      <p className="text-[12px] text-muted">{t("Version", "Versi")} 26.1 (Jakarta)</p>
       <dl className="mt-5 w-full space-y-1.5 text-[12px]">
         {[
           ["Chip", "Full-Stack · TypeScript"],
-          ["Memory", "6+ years in IT"],
+          ["Memory", t("6+ years in IT", "6+ tahun di bidang IT")],
           ["Startup disk", "Next.js 16"],
-          ["Location", profile.location],
+          [t("Location", "Lokasi"), profile.location],
           ["Serial", `${profile.initials}-2026-JKT`],
         ].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-3">
@@ -97,7 +98,7 @@ function SystemAbout() {
         ))}
       </dl>
       <div className="mt-auto flex gap-2">
-        <Btn onClick={() => useOS.getState().open("resume")}>More Info…</Btn>
+        <Btn onClick={() => useOS.getState().open("resume")}>{t("More Info…", "Info Lengkap…")}</Btn>
       </div>
       <p className="mt-3 text-[10px] text-faint">™ and © 2026 {profile.name}. All rights reserved.</p>
     </div>
@@ -128,9 +129,9 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
     return (
       <div className="grid h-full place-items-center bg-win p-6 text-center">
         <div>
-          <h2 className="text-[17px] font-bold text-fg">This app couldn&apos;t open</h2>
-          <p className="mt-1 mb-4 text-[13px] text-muted">Check your connection, then reload the page.</p>
-          <Btn onClick={() => window.location.reload()}>Reload</Btn>
+          <h2 className="text-[17px] font-bold text-fg">{t("This app couldn't open", "App ini gagal dibuka")}</h2>
+          <p className="mt-1 mb-4 text-[13px] text-muted">{t("Check your connection, then reload the page.", "Periksa koneksi Anda, lalu muat ulang halaman.")}</p>
+          <Btn onClick={() => window.location.reload()}>{t("Reload", "Muat Ulang")}</Btn>
         </div>
       </div>
     );
@@ -227,10 +228,10 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
             actions={
               <>
                 <Btn variant="primary" onClick={() => compose()}>
-                  <I.mail size={15} /> Get in touch
+                  <I.mail size={15} /> {t("Get in touch", "Hubungi saya")}
                 </Btn>
-                <Btn onClick={() => useOS.getState().open("projects")}>See my work</Btn>
-                <Btn onClick={() => useOS.getState().open("resume")}>Résumé</Btn>
+                <Btn onClick={() => useOS.getState().open("projects")}>{t("See my work", "Lihat proyek saya")}</Btn>
+                <Btn onClick={() => useOS.getState().open("resume")}>{t("Résumé", "CV")}</Btn>
               </>
             }
           />
@@ -242,8 +243,8 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
           <ResumeContent
             actions={
               <>
-                <Btn variant="primary" onClick={() => compose("Let's work together")}>
-                  <I.mail size={15} /> Get in touch
+                <Btn variant="primary" onClick={() => compose(t("Let's work together", "Ajakan kerja sama"))}>
+                  <I.mail size={15} /> {t("Get in touch", "Hubungi saya")}
                 </Btn>
                 <a href={profile.resumePdf} download className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-win px-3 py-1.5 text-[13px] font-medium text-fg hover:bg-hover">
                   <I.download size={15} /> Download CV

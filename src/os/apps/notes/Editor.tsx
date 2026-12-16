@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type Rea
 import { I } from "../../icons";
 import { Drop } from "../../ui";
 import { clean, isOwners, saveNote, type Note } from "./store";
+import { t } from "@/lib/i18n";
 
 /** Still the only way to format what is being typed and keep the browser's own undo. */
 const exec = (command: string, value?: string) => document.execCommand(command, false, value);
@@ -34,19 +35,19 @@ function toggleChecklist() {
   made?.dispatchEvent(new InputEvent("input", { bubbles: true }));
 }
 
-const STYLES: { label: string; className: string; run: () => void }[] = [
-  { label: "Title", className: "text-[19px] font-bold", run: () => setBlock("h1") },
-  { label: "Heading", className: "text-[15px] font-bold", run: () => setBlock("h2") },
-  { label: "Body", className: "text-[13px]", run: () => setBlock("p") },
-  { label: "• Bulleted List", className: "text-[13px]", run: () => exec("insertUnorderedList") },
-  { label: "1. Numbered List", className: "text-[13px]", run: () => exec("insertOrderedList") },
+const STYLES: { readonly label: string; className: string; run: () => void }[] = [
+  { get label() { return t("Title", "Judul"); }, className: "text-[19px] font-bold", run: () => setBlock("h1") },
+  { get label() { return t("Heading", "Subjudul"); }, className: "text-[15px] font-bold", run: () => setBlock("h2") },
+  { get label() { return t("Body", "Isi"); }, className: "text-[13px]", run: () => setBlock("p") },
+  { get label() { return t("• Bulleted List", "• Daftar Berpoin"); }, className: "text-[13px]", run: () => exec("insertUnorderedList") },
+  { get label() { return t("1. Numbered List", "1. Daftar Bernomor"); }, className: "text-[13px]", run: () => exec("insertOrderedList") },
 ];
 
 const MARKS = [
-  { label: "Bold", command: "bold", glyph: <b>B</b> },
-  { label: "Italic", command: "italic", glyph: <i className="font-serif">I</i> },
-  { label: "Underline", command: "underline", glyph: <u>U</u> },
-  { label: "Strikethrough", command: "strikeThrough", glyph: <s>S</s> },
+  { get label() { return t("Bold", "Tebal"); }, command: "bold", glyph: <b>B</b> },
+  { get label() { return t("Italic", "Miring"); }, command: "italic", glyph: <i className="font-serif">I</i> },
+  { get label() { return t("Underline", "Garis Bawah"); }, command: "underline", glyph: <u>U</u> },
+  { get label() { return t("Strikethrough", "Coret"); }, command: "strikeThrough", glyph: <s>S</s> },
 ];
 
 export function NoteButton({ label, onClick, disabled, active, children }: { label: string; onClick: () => void; disabled?: boolean; active?: boolean; children: ReactNode }) {
@@ -194,7 +195,7 @@ export function NoteEditor({ note, focus }: { note: Note; focus?: boolean }) {
       role="textbox"
       aria-multiline
       aria-readonly={fixed}
-      aria-label={note.title || "New Note"}
+      aria-label={note.title || t("New Note", "Catatan Baru")}
       spellCheck={false}
       className="note-text selectable min-h-[60%] outline-none"
       onMouseDown={tick}

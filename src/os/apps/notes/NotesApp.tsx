@@ -11,22 +11,22 @@ import { SearchField } from "../../mobile/List";
 import { Sidebar, SidebarItem, SidebarSection } from "../../ui";
 import { FormatButtons, NoteButton, NoteEditor } from "./Editor";
 import { KEEP_DAYS, deleteNote, eraseNote, findNote, isOwners, newNote, notesIn, openNote, openNoteWindow, recoverNote, showFolder, togglePin, useNotes, type Folder, type Note } from "./store";
-import { locale, dayFirstLocale } from "@/lib/i18n";
+import { dayFirstLocale, locale, t } from "@/lib/i18n";
 
-const FOLDERS: Record<Folder, { name: string; icon: ReactNode }> = {
-  all: { name: "All Notes", icon: <I.folder size={15} /> },
-  owner: { name: `From ${profile.firstName}`, icon: <I.person size={15} /> },
-  mine: { name: "My Notes", icon: <I.compose size={14} /> },
-  deleted: { name: "Recently Deleted", icon: <I.trash size={15} /> },
+const FOLDERS: Record<Folder, { readonly name: string; icon: ReactNode }> = {
+  all: { get name() { return t("All Notes", "Semua Catatan"); }, icon: <I.folder size={15} /> },
+  owner: { get name() { return t(`From ${profile.firstName}`, `Dari ${profile.firstName}`); }, icon: <I.person size={15} /> },
+  mine: { get name() { return t("My Notes", "Catatan Saya"); }, icon: <I.compose size={14} /> },
+  deleted: { get name() { return t("Recently Deleted", "Baru Dihapus"); }, icon: <I.trash size={15} /> },
 };
 
 const DAY = 86_400_000;
 const midnight = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
 
 function groupOf(n: Note, now: number) {
-  if (n.pinned) return "Pinned";
+  if (n.pinned) return t("Pinned", "Disematkan");
   const days = Math.round((midnight(now) - midnight(n.at)) / DAY);
-  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days <= 7 ? "Previous 7 Days" : days <= 30 ? "Previous 30 Days" : "Earlier";
+  return days <= 0 ? t("Today", "Hari Ini") : days === 1 ? t("Yesterday", "Kemarin") : days <= 7 ? t("Previous 7 Days", "7 Hari Terakhir") : days <= 30 ? t("Previous 30 Days", "30 Hari Terakhir") : t("Earlier", "Sebelumnya");
 }
 
 function when(n: Note, now: number) {
@@ -37,9 +37,9 @@ function when(n: Note, now: number) {
 
 const eraseFirst = (n: Note) =>
   askFirst({
-    title: `Are you sure you want to delete “${n.title || "New Note"}”?`,
-    body: "This note will be deleted for good. You can't undo this.",
-    confirm: "Delete",
+    title: t(`Are you sure you want to delete “${n.title || "New Note"}”?`, `Yakin ingin menghapus “${n.title || "Catatan Baru"}”?`),
+    body: t("This note will be deleted for good. You can't undo this.", "Catatan ini akan dihapus permanen dan tidak bisa dikembalikan."),
+    confirm: t("Delete", "Hapus"),
     icon: <AppIcon app="notes" size={56} />,
     run: () => eraseNote(n.id),
   });
@@ -66,10 +66,10 @@ function NoteList({ notes, selected, onPick, onMenu, now }: { notes: Note[]; sel
               }}
               className={`block w-full px-3 py-2 text-left max-md:border-b max-md:border-line max-md:py-2.5 max-md:last:border-0 max-md:active:bg-hover md:rounded-lg ${n.id === selected ? "bg-[#f5b700]/35" : "md:hover:bg-hover"}`}
             >
-              <div className="truncate text-[13px] font-semibold text-fg max-md:text-[16px]">{n.title || "New Note"}</div>
+              <div className="truncate text-[13px] font-semibold text-fg max-md:text-[16px]">{n.title || t("New Note", "Catatan Baru")}</div>
               <div className="mt-0.5 flex gap-1.5 text-[12px] max-md:text-[14px]">
                 <span className="shrink-0 text-fg/80">{when(n, now)}</span>
-                <span className="truncate text-muted">{n.snippet || "No additional text"}</span>
+                <span className="truncate text-muted">{n.snippet || t("No additional text", "Tidak ada teks tambahan")}</span>
               </div>
             </button>
           ))}
@@ -96,11 +96,11 @@ function NoteView({ note, focus, children }: { note: Note; focus?: boolean; chil
         {!owners && (
           <div className="capsule flex shrink-0">
             {!note.deleted && (
-              <NoteButton label={note.pinned ? "Unpin Note" : "Pin Note"} active={!!note.pinned} onClick={() => togglePin(note)}>
+              <NoteButton label={note.pinned ? t("Unpin Note", "Lepas Sematan") : t("Pin Note", "Sematkan Catatan")} active={!!note.pinned} onClick={() => togglePin(note)}>
                 <I.pushpin size={16} />
               </NoteButton>
             )}
-            <NoteButton label={note.deleted ? "Delete for Good" : "Delete Note"} onClick={() => (note.deleted ? eraseFirst(note) : deleteNote(note.id))}>
+            <NoteButton label={note.deleted ? t("Delete for Good", "Hapus Permanen") : t("Delete Note", "Hapus Catatan")} onClick={() => (note.deleted ? eraseFirst(note) : deleteNote(note.id))}>
               <I.trash size={16} />
             </NoteButton>
           </div>
@@ -108,7 +108,7 @@ function NoteView({ note, focus, children }: { note: Note; focus?: boolean; chil
       </div>
       <div className="os-scroll min-h-0 flex-1 px-7 pb-10 max-md:px-5">
         <p className="pt-1 pb-3 text-center text-[11.5px] text-faint">
-          {owners ? `A note from ${profile.name} · View only` : new Date(note.at).toLocaleString(locale(), { dateStyle: "long", timeStyle: "short" })}
+          {owners ? t(`A note from ${profile.name} · View only`, `Catatan dari ${profile.name} · Hanya baca`) : new Date(note.at).toLocaleString(locale(), { dateStyle: "long", timeStyle: "short" })}
         </p>
         <NoteEditor key={note.id} note={note} focus={focus} />
       </div>
@@ -130,24 +130,24 @@ function PhoneNotes() {
   return (
     <div className="h-full">
       <div className="os-scroll h-full px-4 pb-28">
-        <h2 className="px-1 text-[34px] leading-tight font-bold tracking-tight text-fg">{bin ? "Recently Deleted" : "Notes"}</h2>
+        <h2 className="px-1 text-[34px] leading-tight font-bold tracking-tight text-fg">{bin ? t("Recently Deleted", "Baru Dihapus") : t("Notes", "Catatan")}</h2>
         <div className="pt-2">
-          <SearchField value={q} onChange={setQ} label="Search notes" />
+          <SearchField value={q} onChange={setQ} label={t("Search notes", "Cari catatan")} />
         </div>
         {bin && <DeletedHint />}
         <NoteList notes={list} now={now} onPick={(n) => openNoteWindow(n.id)} />
-        {!list.length && <p className="p-8 text-center text-sm text-muted">No notes</p>}
+        {!list.length && <p className="p-8 text-center text-sm text-muted">{t("No notes", "Tidak ada catatan")}</p>}
         {(gone > 0 || bin) && (
           <button onClick={() => showFolder(bin ? "all" : "deleted")} className="flex w-full items-center gap-2.5 rounded-[22px] bg-(--cell) px-4 py-3 text-[16px] text-fg active:bg-hover">
             <span className="text-[#d99a00]">{bin ? <I.folder size={19} /> : <I.trash size={19} />}</span>
-            <span className="flex-1 text-left">{bin ? "All Notes" : "Recently Deleted"}</span>
+            <span className="flex-1 text-left">{bin ? t("All Notes", "Semua Catatan") : t("Recently Deleted", "Baru Dihapus")}</span>
             {!bin && <span className="text-muted">{gone}</span>}
             <I.chevronRight size={16} className="text-faint" />
           </button>
         )}
       </div>
       <button
-        aria-label="New Note"
+        aria-label={t("New Note", "Catatan Baru")}
         onClick={() => openNoteWindow(newNote())}
         className="capsule absolute right-5 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] grid size-13 place-items-center text-[#d99a00] active:opacity-60"
       >
@@ -172,19 +172,19 @@ function DesktopNotes() {
   const count = (f: Folder) => notesIn(s, f).length;
   const folder = (f: Folder) => <SidebarItem key={f} active={s.folder === f} onClick={() => showFolder(f)} icon={FOLDERS[f].icon} label={FOLDERS[f].name} count={count(f)} />;
 
-  const menuItems: MenuItem[] = menu ? [{ label: "Open in New Window", onClick: () => openNoteWindow(menu.note.id) }] : [];
-  if (menu?.note.deleted) menuItems.push("sep", { label: "Recover", onClick: () => recoverNote(menu.note.id) }, { label: "Delete…", onClick: () => eraseFirst(menu.note) });
-  else if (menu && !isOwners(menu.note.id)) menuItems.push("sep", { label: menu.note.pinned ? "Unpin Note" : "Pin Note", onClick: () => togglePin(menu.note) }, { label: "Delete", onClick: () => deleteNote(menu.note.id) });
+  const menuItems: MenuItem[] = menu ? [{ label: t("Open in New Window", "Buka di Window Baru"), onClick: () => openNoteWindow(menu.note.id) }] : [];
+  if (menu?.note.deleted) menuItems.push("sep", { label: t("Recover", "Pulihkan"), onClick: () => recoverNote(menu.note.id) }, { label: t("Delete…", "Hapus…"), onClick: () => eraseFirst(menu.note) });
+  else if (menu && !isOwners(menu.note.id)) menuItems.push("sep", { label: menu.note.pinned ? t("Unpin Note", "Lepas Sematan") : t("Pin Note", "Sematkan Catatan"), onClick: () => togglePin(menu.note) }, { label: t("Delete", "Hapus"), onClick: () => deleteNote(menu.note.id) });
 
   return (
     <div className="@container flex h-full">
       <Sidebar className="max-w-[176px] pt-0! @max-3xl:hidden">
         <div data-titlebar className="-mx-2 -mb-4 h-11 shrink-0" />
-        <SidebarSection title="On This Device">
+        <SidebarSection title={t("On This Device", "Di Perangkat Ini")}>
           {(["all", "owner", "mine"] as const).map(folder)}
           {(count("deleted") > 0 || s.folder === "deleted") && folder("deleted")}
         </SidebarSection>
-        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">Your notes stay in this browser. Nobody else can read them.</p>
+        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">{t("Your notes stay in this browser. Nobody else can read them.", "Catatan Anda tetap di browser ini. Tidak ada orang lain yang bisa membacanya.")}</p>
       </Sidebar>
 
       <div className="flex w-64 shrink-0 flex-col border-r border-line @max-2xl:w-52">
@@ -199,7 +199,7 @@ function DesktopNotes() {
         <div className="os-scroll min-h-0 flex-1 px-2 pb-3">
           {s.folder === "deleted" && <DeletedHint />}
           <NoteList notes={list} now={now} selected={note?.id} onPick={(n) => openNote(n.id)} onMenu={(at, n) => setMenu({ ...at, note: n })} />
-          {!list.length && <p className="p-6 text-center text-[12.5px] text-muted">{q ? `Nothing matches “${q}”.` : "No notes"}</p>}
+          {!list.length && <p className="p-6 text-center text-[12.5px] text-muted">{q ? t(`Nothing matches “${q}”.`, `Tidak ada yang cocok dengan “${q}”.`) : t("No notes", "Tidak ada catatan")}</p>}
         </div>
       </div>
 
@@ -207,23 +207,23 @@ function DesktopNotes() {
         // A new note is ready to be typed in.
         <NoteView note={note} focus={!note.title && !note.snippet}>
           <div className="capsule flex shrink-0">
-            <NoteButton label="New Note" onClick={write}>
+            <NoteButton label={t("New Note", "Catatan Baru")} onClick={write}>
               <I.compose size={15} />
             </NoteButton>
           </div>
           <label className="capsule order-last flex h-7 w-36 min-w-16 shrink items-center gap-1.5 px-2.5 text-muted focus-within:outline-2 focus-within:outline-accent">
             <I.search size={13} className="shrink-0" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search notes" className="w-full min-w-0 bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search", "Cari")} aria-label={t("Search notes", "Cari catatan")} className="w-full min-w-0 bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint" />
           </label>
         </NoteView>
       ) : (
         <div className="flex min-w-0 flex-1 flex-col">
           <div data-titlebar className="h-13 shrink-0" />
           <div className="grid flex-1 place-content-center justify-items-center gap-3 text-[13px] text-muted">
-            {q ? "No note selected" : s.folder === "deleted" ? "Nothing was deleted" : "You have no notes yet"}
+            {q ? t("No note selected", "Tidak ada catatan dipilih") : s.folder === "deleted" ? t("Nothing was deleted", "Tidak ada yang dihapus") : t("You have no notes yet", "Anda belum punya catatan")}
             {(q || s.folder !== "deleted") && (
               <button onClick={q ? () => setQ("") : write} className="capsule px-3 py-1 text-[12.5px] font-medium text-fg hover:bg-hover">
-                {q ? "Clear Search" : "New Note"}
+                {q ? t("Clear Search", "Hapus Pencarian") : t("New Note", "Catatan Baru")}
               </button>
             )}
           </div>
@@ -243,6 +243,6 @@ export function NotesApp() {
 /** One note in its own window. */
 export function NoteWindow({ id }: { id: string }) {
   const note = useNotes((s) => findNote(s, id));
-  if (!note) return <p className="p-8 text-[13px] text-muted">This note was deleted.</p>;
+  if (!note) return <p className="p-8 text-[13px] text-muted">{t("This note was deleted.", "Catatan ini sudah dihapus.")}</p>;
   return <NoteView note={note} focus={!note.title && !note.snippet} />;
 }

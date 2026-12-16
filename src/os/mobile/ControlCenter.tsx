@@ -15,6 +15,7 @@ import { useOS, useSettings, wallpapers } from "../store";
 import { usePan } from "./gesture";
 import { closeSheet, closeSheetThen, settlePull, sheetProgress } from "./sheets";
 import { useNotices } from "./notices";
+import { t } from "@/lib/i18n";
 
 /** A tall slider: it fills up from the bottom, and follows the finger from wherever that starts. */
 function TallSlider({ label, value, onChange, icon }: { label: string; value: number; onChange: (v: number) => void; icon: ReactNode }) {
@@ -94,25 +95,25 @@ function CalcGlyph() {
 
 function NowPlaying() {
   const player = usePlayer();
-  const t = playlist[player.index];
+  const track = playlist[player.index];
   const button = "grid size-11 place-items-center rounded-full active:bg-white/20";
   return (
     <div className={`col-span-2 row-span-2 flex flex-col rounded-[34px] p-3.5 ${GLASS}`}>
-      <button onClick={() => closeSheetThen(() => useOS.getState().open("music"))} aria-label="Open Music" className="flex items-center gap-2.5 text-left active:opacity-60">
-        <Artwork t={t} className="size-11 shrink-0 rounded-[10px]" />
+      <button onClick={() => closeSheetThen(() => useOS.getState().open("music"))} aria-label={t("Open Music", "Buka Musik")} className="flex items-center gap-2.5 text-left active:opacity-60">
+        <Artwork t={track} className="size-11 shrink-0 rounded-[10px]" />
         <span className="min-w-0">
-          <span className="block truncate text-[14px] font-semibold">{t.title}</span>
-          <span className="block truncate text-[12.5px] text-white/70">{player.playing ? t.artist : "Not Playing"}</span>
+          <span className="block truncate text-[14px] font-semibold">{track.title}</span>
+          <span className="block truncate text-[12.5px] text-white/70">{player.playing ? track.artist : t("Not Playing", "Tidak ada lagu")}</span>
         </span>
       </button>
       <div className="mt-auto flex items-center justify-between">
-        <button onClick={() => skip(-1)} aria-label="Previous" className={button}>
+        <button onClick={() => skip(-1)} aria-label={t("Previous", "Sebelumnya")} className={button}>
           <Glyph d={NEXT} size={22} flip />
         </button>
-        <button onClick={toggle} aria-label={player.playing ? "Pause" : "Play"} className={button}>
+        <button onClick={toggle} aria-label={player.playing ? t("Pause", "Jeda") : t("Play", "Putar")} className={button}>
           <Glyph d={player.playing ? PAUSE : PLAY} size={30} />
         </button>
-        <button onClick={() => skip(1)} aria-label="Next" className={button}>
+        <button onClick={() => skip(1)} aria-label={t("Next", "Berikutnya")} className={button}>
           <Glyph d={NEXT} size={22} />
         </button>
       </div>
@@ -148,51 +149,51 @@ export function ControlCenter() {
   const nextWallpaper = () => s.update({ wallpaper: wallpapers[(wallpapers.findIndex((w) => w.id === s.wallpaper) + 1) % wallpapers.length].id });
 
   return (
-    <motion.div {...up} className="absolute inset-0 z-[65] touch-none text-white" style={{ opacity: sheetProgress }} role="dialog" aria-label="Control Centre">
+    <motion.div {...up} className="absolute inset-0 z-[65] touch-none text-white" style={{ opacity: sheetProgress }} role="dialog" aria-label="Control Center">
       <div className="absolute inset-0 bg-[rgba(10,10,16,.4)] backdrop-blur-2xl" onClick={() => closeSheet()} />
       {/* Narrower on a short screen, so that all of it fits. */}
       <motion.div className="relative mx-auto mt-[calc(var(--status)+14px)] grid w-[min(352px,calc(100%-40px),calc((100dvh-150px)*.66))] grid-cols-4 gap-3.5" style={{ scale, y, transformOrigin: "100% 0%" }}>
         <div className={`col-span-2 row-span-2 grid aspect-square grid-cols-2 place-items-center gap-1 rounded-[34px] p-3 ${GLASS}`}>
-          <Toggle label="Dark mode" on={dark} onClick={() => s.update({ theme: dark ? "light" : "dark" })}>
+          <Toggle label="Dark Mode" on={dark} onClick={() => s.update({ theme: dark ? "light" : "dark" })}>
             <HalfCircle />
           </Toggle>
-          <Toggle label="Focus: no banners" on={dnd} color="bg-[#5e5ce6]" onClick={() => setDnd(!dnd)}>
+          <Toggle label={t("Focus: no banners", "Focus: tanpa banner")} on={dnd} color="bg-[#5e5ce6]" onClick={() => setDnd(!dnd)}>
             <I.moon size={25} fill="currentColor" />
           </Toggle>
-          <Toggle label="Larger text" on={s.textSize > 1} onClick={() => s.update({ textSize: s.textSize > 1 ? 1 : 1.12 })}>
+          <Toggle label={t("Larger text", "Teks lebih besar")} on={s.textSize > 1} onClick={() => s.update({ textSize: s.textSize > 1 ? 1 : 1.12 })}>
             <span className="text-[22px] font-semibold">
               <span className="text-[15px]">A</span>A
             </span>
           </Toggle>
-          <Toggle label="Reduce transparency" on={s.reduceTransparency} color="bg-[#34c759]" onClick={() => s.update({ reduceTransparency: !s.reduceTransparency })}>
+          <Toggle label={t("Reduce transparency", "Kurangi transparansi")} on={s.reduceTransparency} color="bg-[#34c759]" onClick={() => s.update({ reduceTransparency: !s.reduceTransparency })}>
             <I.sidebar size={24} />
           </Toggle>
         </div>
 
         <NowPlaying />
 
-        <button onClick={compose("Let's work together")} className={`col-span-2 flex items-center gap-2.5 rounded-full p-2 pr-3 text-left active:bg-white/40 ${GLASS}`}>
+        <button onClick={compose(t("Let's work together", "Ajakan kerja sama"))} className={`col-span-2 flex items-center gap-2.5 rounded-full p-2 pr-3 text-left active:bg-white/40 ${GLASS}`}>
           <span className="grid size-[clamp(44px,14vw,56px)] shrink-0 place-items-center rounded-full bg-[#34c759]">
             <I.mail size={24} />
           </span>
           <span className="text-[13px] leading-tight font-semibold">{profile.availability}</span>
         </button>
-        <TallSlider label="Brightness" value={display.brightness} onChange={setBrightness} icon={<I.sun size={27} />} />
+        <TallSlider label={t("Brightness", "Kecerahan")} value={display.brightness} onChange={setBrightness} icon={<I.sun size={27} />} />
         <TallSlider label="Night Shift" value={display.warmth} onChange={setWarmth} icon={<I.moon size={25} />} />
-        <Circle label="Next wallpaper" onClick={nextWallpaper}>
+        <Circle label={t("Next wallpaper", "Wallpaper berikutnya")} onClick={nextWallpaper}>
           <I.sparkle size={27} />
         </Circle>
-        <Circle label="Back to the lock screen" onClick={go(() => useOS.getState().replayIntro())}>
+        <Circle label={t("Back to the lock screen", "Kembali ke layar kunci")} onClick={go(() => useOS.getState().replayIntro())}>
           <I.lock size={25} />
         </Circle>
 
         <Circle label="Timer" onClick={app("clock")}>
           <I.clock size={27} />
         </Circle>
-        <Circle label="Calculator" onClick={app("calculator")}>
+        <Circle label={t("Calculator", "Kalkulator")} onClick={app("calculator")}>
           <CalcGlyph />
         </Circle>
-        <Circle label="New note" onClick={go(() => openNoteWindow(newNote()))}>
+        <Circle label={t("New note", "Catatan baru")} onClick={go(() => openNoteWindow(newNote()))}>
           <I.compose size={25} />
         </Circle>
         <Circle label="Terminal" onClick={app("terminal")}>
@@ -204,10 +205,10 @@ export function ControlCenter() {
         <Circle label="GitHub" onClick={go(() => openUrl(github.url, "GitHub"))}>
           <I.github size={27} />
         </Circle>
-        <Circle label="Maps" onClick={app("maps")}>
+        <Circle label={t("Maps", "Peta")} onClick={app("maps")}>
           <I.pin size={26} />
         </Circle>
-        <Circle label="Settings" onClick={app("settings")}>
+        <Circle label={t("Settings", "Pengaturan")} onClick={app("settings")}>
           <I.gear size={28} />
         </Circle>
 
@@ -216,7 +217,7 @@ export function ControlCenter() {
             <I.download size={22} className="shrink-0" />
             <span>
               <span className="block text-[14px] font-semibold">Install {profile.osName}</span>
-              <span className="block text-[12px] text-white/75">Full screen, from your home screen</span>
+              <span className="block text-[12px] text-white/75">{t("Full screen, from your home screen", "Layar penuh, langsung dari layar Home")}</span>
             </span>
           </button>
         )}

@@ -27,7 +27,7 @@ export function SearchField({ value, onChange, label }: { value: string; onChang
         className="min-w-0 flex-1 bg-transparent text-[17px] text-fg outline-none placeholder:text-muted"
       />
       {value && (
-        <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="grid size-[18px] place-items-center rounded-full bg-faint text-win">
+        <button type="button" onClick={() => onChange("")} aria-label={t("Clear search", "Hapus pencarian")} className="grid size-[18px] place-items-center rounded-full bg-faint text-win">
           <I.x size={10} strokeWidth={3.4} />
         </button>
       )}

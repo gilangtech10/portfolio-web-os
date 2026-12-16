@@ -8,6 +8,7 @@ import { IOS_EASE, usePan } from "./gesture";
 import { navHome, visibleStack } from "./history";
 import { closeSheet, useSheet } from "./sheets";
 import { useTasks } from "./tasks";
+import { t } from "@/lib/i18n";
 
 /**
  * Installed on an iPhone, the bar at the bottom of the screen is the phone's own: swiping up there leaves
@@ -83,7 +84,7 @@ function Button() {
       {...pan}
       // A click without a pointer comes from a keyboard or a screen reader.
       onClick={(e) => e.detail === 0 && press()}
-      aria-label="Home. Hold for open apps"
+      aria-label={t("Home. Hold for open apps", "Home. Tahan untuk app yang terbuka")}
       className={`no-callout absolute top-0 left-0 z-[62] grid touch-none place-items-center rounded-[19px] bg-black/60 transition-opacity duration-300 ${touched ? "opacity-100" : "opacity-55"}`}
       style={{ x, y, width: SIZE, height: SIZE }}
     >

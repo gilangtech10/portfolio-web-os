@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n";
 /*
  * The three ciphers of the Cryptography app, with what they did along the way so it can be shown.
  * Nothing here touches the network: AES and the key derivation are the browser's own Web Crypto.
@@ -129,7 +130,7 @@ function fromBase64(s: string): Bytes {
   try {
     return Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0));
   } catch {
-    throw new CipherError("This isn't Base64 text. Paste the whole result of an encryption here.");
+    throw new CipherError(tr("This isn't Base64 text. Paste the whole result of an encryption here.", "Ini bukan teks Base64. Tempel seluruh hasil enkripsi di sini."));
   }
 }
 
@@ -149,7 +150,7 @@ export async function aesEncrypt(text: string, password: string): Promise<AesRes
 
 export async function aesDecrypt(text: string, password: string): Promise<AesResult> {
   const all = fromBase64(text);
-  if (all.length < BLOCK * 3 || all.length % BLOCK) throw new CipherError("This text is incomplete, or it wasn't encrypted with this app.");
+  if (all.length < BLOCK * 3 || all.length % BLOCK) throw new CipherError(tr("This text is incomplete, or it wasn't encrypted with this app.", "Teks ini tidak lengkap, atau tidak dienkripsi dengan app ini."));
   const salt = all.slice(0, BLOCK);
   const iv = all.slice(BLOCK, BLOCK * 2);
   const cipher = all.slice(BLOCK * 2);
@@ -158,6 +159,6 @@ export async function aesDecrypt(text: string, password: string): Promise<AesRes
     const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CBC", iv }, await aesKey(key, "decrypt"), cipher));
     return { output: new TextDecoder("utf-8", { fatal: true }).decode(plain), salt, iv, key, blocks: trace(plain, iv, cipher) };
   } catch {
-    throw new CipherError("Wrong password, or the text was changed on the way.");
+    throw new CipherError(tr("Wrong password, or the text was changed on the way.", "Password salah, atau teksnya berubah di tengah jalan."));
   }
 }

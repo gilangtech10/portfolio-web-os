@@ -42,7 +42,7 @@ export function NotificationCenter() {
         className="absolute inset-0 z-[65] text-white shadow-[0_24px_60px_rgba(0,0,0,.35)] will-change-transform"
         style={{ y }}
         role="dialog"
-        aria-label="Notification Centre"
+        aria-label="Notification Center"
       >
         <div className="absolute inset-0 bg-[rgba(18,18,24,.55)] backdrop-blur-2xl" />
         <motion.div className="relative flex h-full flex-col" style={{ y: contentY }}>
@@ -55,7 +55,7 @@ export function NotificationCenter() {
 
           <motion.div className="flex min-h-0 flex-1 flex-col" style={{ y: listY, opacity: listOpacity }}>
             <div className="flex shrink-0 items-center justify-between px-5 pb-2">
-              <span className="text-[19px] font-bold">Notification Centre</span>
+              <span className="text-[19px] font-bold">Notification Center</span>
               {items.length > 0 && (
                 <button onClick={clear} className="rounded-full bg-white/20 px-3 py-1 text-[13px] font-semibold active:bg-white/35">
                   Clear
@@ -69,12 +69,12 @@ export function NotificationCenter() {
                   <NoticeCard key={n.id} n={n} />
                 ))}
               </AnimatePresence>
-              {items.length === 0 && <p className="pt-10 text-center text-[15px] text-white/60">No Older Notifications</p>}
+              {items.length === 0 && <p className="pt-10 text-center text-[15px] text-white/60">{t("No Older Notifications", "Tidak Ada Notifikasi Lama")}</p>}
             </div>
           </motion.div>
         </motion.div>
 
-        <div {...up} role="button" aria-label="Close Notification Centre" className="absolute inset-x-0 bottom-0 flex touch-none justify-center pt-3 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <div {...up} role="button" aria-label={t("Close Notification Center", "Tutup Notification Center")} className="absolute inset-x-0 bottom-0 flex touch-none justify-center pt-3 pb-[max(10px,env(safe-area-inset-bottom))]">
           <span className="home-bar block h-[5px] w-[134px] rounded-full bg-white/85" />
         </div>
       </motion.div>

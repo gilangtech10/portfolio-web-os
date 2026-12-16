@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useOS, type Win } from "../store";
+import { t } from "@/lib/i18n";
 
 type Op = "+" | "−" | "×" | "÷";
 
@@ -151,7 +152,7 @@ export function CalculatorApp({ win }: { win: Win }) {
         <button
           onClick={() => key("⌫")}
           aria-live="polite"
-          aria-label={`Display ${shown}. Tap to delete the last digit.`}
+          aria-label={t(`Display ${shown}. Tap to delete the last digit.`, `Layar ${shown}. Ketuk untuk menghapus digit terakhir.`)}
           className="flex min-h-0 flex-1 items-end justify-end overflow-hidden px-[2cqw] pb-[1cqw] text-right leading-none font-light tracking-tight tabular-nums"
           style={{ fontSize: `min(${24 * scale}cqw, ${96 * scale}px)` }}
         >
@@ -162,7 +163,7 @@ export function CalculatorApp({ win }: { win: Win }) {
             <button
               key={b.k}
               onClick={() => key(b.k)}
-              aria-label={b.k === "⌫" ? "Delete" : b.label ?? b.k}
+              aria-label={b.k === "⌫" ? t("Delete", "Hapus") : b.label ?? b.k}
               className={`${b.cls} ${b.wide ? "col-span-2 justify-start pl-[8.5cqw]" : "aspect-square justify-center"} flex items-center rounded-full text-[min(9cqw,36px)] font-medium transition-colors duration-150`}
             >
               {b.label ?? b.k}

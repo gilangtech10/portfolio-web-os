@@ -9,13 +9,11 @@ import {
 } from "@/content/certificates";
 import { I } from "@/os/icons";
 import { Kicker } from "./Rich";
+import { t } from "@/lib/i18n";
+import type { CredentialKind } from "@/content/certificates";
 
-const GROUP_LABEL = {
-  Certification: "Certification",
-  Test: "Tests",
-  Course: "Courses",
-  Seminar: "Seminars",
-} as const;
+const groupLabel = (kind: CredentialKind) =>
+  ({ Certification: t("Certification", "Sertifikasi"), Test: t("Tests", "Tes"), Course: t("Courses", "Kursus"), Seminar: "Seminar" })[kind];
 
 /** Certificates as a gallery with a viewer. `contained` keeps the viewer inside a desktop window. */
 export function CertificatesContent({
@@ -49,14 +47,15 @@ export function CertificatesContent({
     <div className={contained ? "relative h-full" : "relative"}>
       <div className={contained ? "os-scroll h-full" : undefined}>
         <div className="mx-auto w-full max-w-4xl px-6 py-10 page-top">
-          <Kicker className="page-label">Certificates</Kicker>
+          <Kicker className="page-label">{t("Certificates", "Sertifikat")}</Kicker>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-fg md:text-5xl">
-            Certificates & courses.
+            {t("Certificates & courses.", "Sertifikat & kursus.")}
           </h1>
           <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted">
-            One professional certification, a language test and the courses
-            behind them. Dicoding certificates link to the issuer&apos;s
-            verification page.
+            {t(
+              "One professional certification, a language test and the courses behind them. Dicoding certificates link to the issuer's verification page.",
+              "Satu sertifikasi profesi, satu tes bahasa, dan kursus-kursus di baliknya. Sertifikat Dicoding terhubung ke halaman verifikasi penerbitnya.",
+            )}
           </p>
 
           {credentialKinds.map((kind) => {
@@ -64,7 +63,7 @@ export function CertificatesContent({
             if (!items.length) return null;
             return (
               <section key={kind} className="mt-10">
-                <Kicker>{GROUP_LABEL[kind]}</Kicker>
+                <Kicker>{groupLabel(kind)}</Kicker>
                 <div
                   className={`mt-4 grid gap-4 ${kind === "Certification" ? "sm:grid-cols-[minmax(0,260px)_1fr]" : "grid-cols-2 md:grid-cols-3"}`}
                 >
@@ -90,7 +89,7 @@ export function CertificatesContent({
                         </span>
                         <span className="block text-[12px] text-muted">
                           {x.issuer} · {formatMonth(x.date)}
-                          {x.validUntil && ` · valid until ${formatMonth(x.validUntil)}`}
+                          {x.validUntil && ` · ${t("valid until", "berlaku sampai")} ${formatMonth(x.validUntil)}`}
                         </span>
                       </button>
                     );
@@ -106,7 +105,7 @@ export function CertificatesContent({
           })}
 
           <section className="mt-12 rounded-2xl border border-line p-5">
-            <Kicker>Recognition & activities</Kicker>
+            <Kicker>{t("Recognition & activities", "Penghargaan & kegiatan")}</Kicker>
             <ul className="mt-3 space-y-3 text-sm">
               {recognition.map((r) => (
                 <li key={r.title}>
@@ -125,7 +124,7 @@ export function CertificatesContent({
         <div
           className={`${contained ? "absolute" : "fixed"} inset-0 z-50 flex flex-col bg-black/90 text-white backdrop-blur-sm`}
           role="dialog"
-          aria-label={`${c.title} certificate`}
+          aria-label={t(`${c.title} certificate`, `Sertifikat ${c.title}`)}
           onClick={() => setOpen(null)}
         >
           <div
@@ -139,7 +138,7 @@ export function CertificatesContent({
               <I.chevronLeft size={18} /> Certificates
             </button>
             <span className="text-[12.5px] text-white/60 tabular-nums">
-              {open! + 1} of {credentials.length}
+              {open! + 1} {t("of", "dari")} {credentials.length}
             </span>
           </div>
           <div
@@ -156,14 +155,14 @@ export function CertificatesContent({
               onClick={() =>
                 setOpen((open! - 1 + credentials.length) % credentials.length)
               }
-              aria-label="Previous certificate"
+              aria-label={t("Previous certificate", "Sertifikat sebelumnya")}
               className="absolute left-2 rounded-full bg-white/10 p-2 hover:bg-white/20"
             >
               <I.chevronLeft size={20} />
             </button>
             <button
               onClick={() => setOpen((open! + 1) % credentials.length)}
-              aria-label="Next certificate"
+              aria-label={t("Next certificate", "Sertifikat berikutnya")}
               className="absolute right-2 rounded-full bg-white/10 p-2 hover:bg-white/20"
             >
               <I.chevronRight size={20} />
@@ -195,7 +194,7 @@ export function CertificatesContent({
                 rel="noreferrer"
                 className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1.5 text-[13px] font-medium hover:bg-white/20"
               >
-                Verify on {new URL(c.verifyUrl).hostname.replace("www.", "")}{" "}
+                {t("Verify on", "Verifikasi di")} {new URL(c.verifyUrl).hostname.replace("www.", "")}{" "}
                 <I.arrowUpRight size={14} />
               </a>
             )}

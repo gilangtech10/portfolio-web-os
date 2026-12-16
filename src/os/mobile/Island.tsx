@@ -13,6 +13,7 @@ import { visibleStack } from "./history";
 import { useHome } from "./home";
 import { useSheet } from "./sheets";
 import { launch, useTasks } from "./tasks";
+import { t } from "@/lib/i18n";
 
 /** Bars that move with the music. */
 const Bars = ({ color }: { color: string }) => (
@@ -60,15 +61,15 @@ function useActivity(): Activity | null {
     return {
       id: "timer",
       app: "clock",
-      label: `Timer, ${left} left`,
+      label: t(`Timer, ${left} left`, `Timer, sisa ${left}`),
       left: <TimerIcon size={19} />,
       right: <span className="text-[14px] font-semibold text-[#ff9f0a] tabular-nums">{left}</span>,
       full: (
         <div className="flex h-full items-center gap-3 px-5">
-          <Round label={paused ? "Resume timer" : "Pause timer"} onClick={paused ? resumeTimer : pauseTimer} className="bg-[#ff9f0a]/25 text-[#ff9f0a]">
+          <Round label={paused ? t("Resume timer", "Lanjutkan timer") : t("Pause timer", "Jeda timer")} onClick={paused ? resumeTimer : pauseTimer} className="bg-[#ff9f0a]/25 text-[#ff9f0a]">
             <Glyph d={paused ? PLAY : PAUSE} />
           </Round>
-          <Round label="Cancel timer" onClick={cancelTimer}>
+          <Round label={t("Cancel timer", "Batalkan timer")} onClick={cancelTimer}>
             <Glyph d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
           </Round>
           <span className="ml-auto text-right">
@@ -89,7 +90,7 @@ function useActivity(): Activity | null {
       right: <span className="text-[14px] font-semibold text-[#ff9f0a] tabular-nums">{time}</span>,
       full: (
         <div className="flex h-full items-center px-5">
-          <Round label="Stop stopwatch" onClick={swToggle} className="bg-[#ff453a]/25 text-[#ff453a]">
+          <Round label={t("Stop stopwatch", "Hentikan stopwatch")} onClick={swToggle} className="bg-[#ff453a]/25 text-[#ff453a]">
             <Glyph d={PAUSE} />
           </Round>
           <span className="ml-auto text-right">
@@ -101,39 +102,39 @@ function useActivity(): Activity | null {
     };
   }
   if (player.playing) {
-    const t = playlist[player.index];
+    const track = playlist[player.index];
     const at = position(player, Math.max(now, player.since));
     return {
       id: "music",
       app: "music",
-      label: `Playing ${t.title}`,
-      left: <Artwork t={t} className="size-[22px] rounded-[6px]" />,
-      right: <Bars color={t.art.sun} />,
+      label: t(`Playing ${track.title}`, `Memutar ${track.title}`),
+      left: <Artwork t={track} className="size-[22px] rounded-[6px]" />,
+      right: <Bars color={track.art.sun} />,
       full: (
         <div className="flex h-full flex-col px-5 pt-4 pb-3">
           <div className="flex items-center gap-3.5">
-            <Artwork t={t} className="size-14 rounded-[13px]" />
+            <Artwork t={track} className="size-14 rounded-[13px]" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[16px] font-semibold">{t.title}</span>
-              <span className="block truncate text-[15px] text-white/60">{t.artist}</span>
+              <span className="block truncate text-[16px] font-semibold">{track.title}</span>
+              <span className="block truncate text-[15px] text-white/60">{track.artist}</span>
             </span>
-            <Bars color={t.art.sun} />
+            <Bars color={track.art.sun} />
           </div>
           <div className="mt-3 flex items-center gap-2.5 text-[12px] text-white/60 tabular-nums">
             {mmss(at)}
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25">
-              <span className="block h-full origin-left rounded-full bg-white" style={{ transform: `scaleX(${at / t.durationSec})` }} />
+              <span className="block h-full origin-left rounded-full bg-white" style={{ transform: `scaleX(${at / track.durationSec})` }} />
             </span>
-            −{mmss(t.durationSec - at)}
+            −{mmss(track.durationSec - at)}
           </div>
           <div className="mt-auto flex items-center justify-center gap-8">
-            <Round label="Previous" onClick={() => skip(-1)} className="">
+            <Round label={t("Previous", "Sebelumnya")} onClick={() => skip(-1)} className="">
               <Glyph d={NEXT} size={28} flip />
             </Round>
-            <Round label="Pause" onClick={toggle} className="">
+            <Round label={t("Pause", "Jeda")} onClick={toggle} className="">
               <Glyph d={PAUSE} size={34} />
             </Round>
-            <Round label="Next" onClick={() => skip(1)} className="">
+            <Round label={t("Next", "Berikutnya")} onClick={() => skip(1)} className="">
               <Glyph d={NEXT} size={28} />
             </Round>
           </div>
@@ -170,8 +171,8 @@ export function Island() {
   // It folds up again by itself.
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => setHeld(null), 7000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setHeld(null), 7000);
+    return () => clearTimeout(timer);
   }, [open]);
 
   const size = open && shown ? { width: Math.min(window.innerWidth - 20, 380), ...OPEN[shown.app as "music" | "clock"] } : CLOSED;
@@ -204,7 +205,7 @@ export function Island() {
                     useOS.getState().minimizeAll();
                     launch(shown.app, el, () => useOS.getState().open(shown.app));
                   }}
-                  aria-label={`${shown.label}. Open ${shown.app === "clock" ? "Clock" : "Music"}`}
+                  aria-label={`${shown.label}. ${t("Open", "Buka")} ${shown.app === "clock" ? t("Clock", "Jam") : t("Music", "Musik")}`}
                   className="no-callout absolute inset-0 flex items-center justify-between px-2.5"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}

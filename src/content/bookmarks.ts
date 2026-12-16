@@ -1,9 +1,10 @@
 import { github } from "./activity";
 import { profile } from "./profile";
 import { research } from "./research";
+import { t } from "@/lib/i18n";
 
 export interface Bookmark {
-  label: string;
+  readonly label: string;
   url: string;
   /** Letters on the tile, and its colour. */
   mark: string;
@@ -16,10 +17,10 @@ const social = (label: string) => profile.socials.find((s) => s.label === label)
 export const favorites: Bookmark[] = [
   { label: "GitHub", url: github.url, mark: "GH", color: "#24292f" },
   { label: "LinkedIn", url: social("LinkedIn"), mark: "in", color: "#0a66c2" },
-  { label: "Projects", url: "/work", mark: "PR", color: "#1f6feb" },
-  { label: "Journal", url: "/journal", mark: "JR", color: "#b88700" },
-  { label: "Résumé", url: "/resume", mark: "CV", color: "#d63f28" },
-  ...research.slice(0, 1).map((r) => ({ label: "Thesis paper", url: r.url, mark: "PA", color: "#4b3fd6" })),
+  { get label() { return t("Projects", "Proyek"); }, url: "/work", mark: "PR", color: "#1f6feb" },
+  { get label() { return t("Journal", "Jurnal"); }, url: "/journal", mark: "JR", color: "#b88700" },
+  { get label() { return t("Résumé", "CV"); }, url: "/resume", mark: "CV", color: "#d63f28" },
+  ...research.slice(0, 1).map((r) => ({ get label() { return t("Thesis paper", "Paper skripsi"); }, url: r.url, mark: "PA", color: "#4b3fd6" })),
 ];
 
 /** Sites that work well inside the window (they allow framing). */

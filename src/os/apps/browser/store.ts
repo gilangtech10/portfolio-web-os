@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { useOS } from "../../store";
+import { t as tr } from "@/lib/i18n";
 
 /** The address of the start page. */
 export const START = "";
@@ -149,7 +150,7 @@ export function hostOf(url: string) {
 
 export function tabTitle(tab: Tab) {
   const { url, title } = current(tab);
-  if (url === START) return "Start Page";
+  if (url === START) return tr("Start Page", "Halaman Awal");
   if (tab.drifted) return hostOf(url);
   const q = searchTerms(url);
   return title ?? (q ? `${q} · Search` : hostOf(url));

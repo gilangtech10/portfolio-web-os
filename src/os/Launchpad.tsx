@@ -6,13 +6,14 @@ import { create } from "zustand";
 import { appMeta, launcherApps, type AppId } from "./meta";
 import { useOS } from "./store";
 import { AppIcon, I } from "./icons";
+import { t } from "@/lib/i18n";
 
 export const useLaunchpad = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({
   open: false,
   setOpen: (open) => set({ open }),
 }));
 
-const label = (app: AppId) => (appMeta[app].title === "System Settings" ? "Settings" : appMeta[app].title);
+const label = (app: AppId) => (app === "settings" ? t("Settings", "Pengaturan") : appMeta[app].title);
 
 /** The Launchpad icon for the Dock: a grid of little app tiles. */
 export function LaunchpadGlyph() {
@@ -75,8 +76,8 @@ function LaunchpadView() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && apps[0] && launch(apps[0])}
-          placeholder="Search"
-          aria-label="Search apps"
+          placeholder={t("Search", "Cari")}
+          aria-label={t("Search apps", "Cari app")}
           className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-white/55"
         />
       </label>

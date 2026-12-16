@@ -9,6 +9,7 @@ import { prefersLessMotion } from "./hooks";
 import type { Spot } from "./spread";
 import { I } from "./icons";
 import { TileMenu, previewTile, tileAt, tileWindow } from "./tiling";
+import { t } from "@/lib/i18n";
 
 type Rect = { x: number; y: number; w: number; h: number };
 type Dir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
@@ -31,17 +32,17 @@ export function TrafficLights({ win, focused, full, onClose, onMinimize, onFull,
   const glyph = "opacity-0 group-hover/tl:opacity-100 pointer-coarse:scale-125 pointer-coarse:opacity-100";
   const idle = "bg-[#d4d4d6] dark:bg-[#4a4a4d]";
   return (
-    <div className="group/tl flex items-center gap-2" role="group" aria-label="Window controls">
-      <button aria-label="Close window" onClick={onClose} className={`${base} ${focused ? "bg-[#ff5f57]" : idle} group-hover/tl:bg-[#ff5f57]`}>
+    <div className="group/tl flex items-center gap-2" role="group" aria-label={t("Window controls", "Kontrol window")}>
+      <button aria-label={t("Close window", "Tutup window")} onClick={onClose} className={`${base} ${focused ? "bg-[#ff5f57]" : idle} group-hover/tl:bg-[#ff5f57]`}>
         <I.x size={8} strokeWidth={3} className={glyph} />
       </button>
-      <button aria-label="Minimize window" onClick={onMinimize} className={`${base} ${focused ? "bg-[#febc2e]" : idle} group-hover/tl:bg-[#febc2e]`}>
+      <button aria-label={t("Minimize window", "Minimize window")} onClick={onMinimize} className={`${base} ${focused ? "bg-[#febc2e]" : idle} group-hover/tl:bg-[#febc2e]`}>
         <I.minus size={8} strokeWidth={3} className={glyph} />
       </button>
       <TileMenu win={win}>
         <button
-          aria-label={full ? "Exit full screen" : "Enter full screen"}
-          title={disableMax || !full ? undefined : "Exit full screen"}
+          aria-label={full ? t("Exit full screen", "Keluar dari full screen") : t("Enter full screen", "Full screen")}
+          title={disableMax || !full ? undefined : t("Exit full screen", "Keluar dari full screen")}
           onClick={onFull}
           disabled={disableMax}
           className={`${base} ${focused && !disableMax ? "bg-[#28c840]" : idle} ${disableMax ? "" : "group-hover/tl:bg-[#28c840]"}`}
@@ -224,7 +225,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z };
 
   const lights = <TrafficLights win={win} focused={focused} onClose={() => close(win.id)} onMinimize={() => minimize(win.id)} full={win.fullscreen} onFull={(e) => (e.altKey && !win.fullscreen ? toggleMaximize : toggleFullscreen)(win.id)} disableMax={!resizable} />;
-  const titleKeys = { tabIndex: 0, onKeyDown: onTitleKey, "aria-label": `${win.title} title bar. Arrow keys move the window; hold Shift for larger steps.` };
+  const titleKeys = { tabIndex: 0, onKeyDown: onTitleKey, "aria-label": t(`${win.title} title bar. Arrow keys move the window; hold Shift for larger steps.`, `Title bar ${win.title}. Tombol panah menggeser window; tahan Shift untuk langkah lebih besar.`) };
   const onTitleDouble = (e: MouseEvent) => {
     if (!(e.target as HTMLElement).closest("button,a,input") && resizable && !win.fullscreen) toggleMaximize(win.id);
   };
@@ -235,7 +236,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
       ref={root}
       data-window={win.id}
       role="dialog"
-      aria-label={`${win.title} window`}
+      aria-label={t(`${win.title} window`, `Window ${win.title}`)}
       onPointerDownCapture={() => focus(win.id)}
       className={`absolute flex flex-col overflow-hidden rounded-[18px] bg-win ${live ? "" : dragging ? "will-change-transform" : "transition-[left,top,width,height] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"} ${fills(win) ? "rounded-none!" : ""}`}
       style={{ ...style, x, y, boxShadow: "var(--shadow-win)", pointerEvents: win.minimized ? "none" : "auto" }}
@@ -282,7 +283,7 @@ export function Window({ win, children, toolbar, spot, pickable }: { win: Win; c
   );
 }
 
-export function StandaloneLink({ href, label = "Open web page in Browser" }: { href: string; label?: string }) {
+export function StandaloneLink({ href, label = t("Open web page in Browser", "Buka halaman web di Browser") }: { href: string; label?: string }) {
   return (
     <a
       href={href}

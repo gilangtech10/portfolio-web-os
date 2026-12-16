@@ -8,6 +8,7 @@ import { I } from "../icons";
 import type { AppId } from "../meta";
 import type { Win } from "../store";
 import { StatusRow } from "./StatusBar";
+import { t } from "@/lib/i18n";
 
 /**
  * How an app sits on the phone.
@@ -53,8 +54,7 @@ export const topColor = (app: AppId) => CHROME[app]?.top;
 export const isDark = (app: AppId) => !!CHROME[app]?.light;
 
 export const shortTitle = (w: Win) => {
-  const t = w.title.split(" · ")[0];
-  return t === "System Settings" ? "Settings" : t;
+  return w.app === "settings" ? t("Settings", "Pengaturan") : w.title.split(" · ")[0];
 };
 
 /** The phone's own share sheet, or the page itself where there is none. */
@@ -69,7 +69,7 @@ function Share({ win, href }: { win: Win; href: string }) {
     }
   };
   return (
-    <button onClick={() => void share()} aria-label={`Share ${shortTitle(win)}`} className="capsule grid size-9 place-items-center text-fg active:opacity-50">
+    <button onClick={() => void share()} aria-label={t(`Share ${shortTitle(win)}`, `Bagikan ${shortTitle(win)}`)} className="capsule grid size-9 place-items-center text-fg active:opacity-50">
       <I.share size={18} />
     </button>
   );
@@ -103,7 +103,7 @@ export function AppScreen({ win, still, backLabel, onBack }: { win: Win; still?:
         {hasBar && (
           <div className={`flex items-center justify-between px-4 ${overlay ? `absolute inset-x-0 top-full transition-opacity duration-200 ${scrolled === 2 ? "" : "pointer-events-none opacity-0"}` : "relative"}`} style={{ height: BAR, background: overlay ? bg : undefined }}>
             {onBack ? (
-              <button onClick={onBack} aria-label={`Back to ${backLabel}`} className={`grid size-9 place-items-center active:opacity-50 ${light ? "glass rounded-full bg-white/20 text-white" : "capsule text-fg"}`}>
+              <button onClick={onBack} aria-label={t(`Back to ${backLabel}`, `Kembali ke ${backLabel}`)} className={`grid size-9 place-items-center active:opacity-50 ${light ? "glass rounded-full bg-white/20 text-white" : "capsule text-fg"}`}>
                 <I.chevronLeft size={22} className="-ml-0.5" />
               </button>
             ) : (

@@ -7,6 +7,7 @@ import { useOS, type Win } from "../store";
 import { useMediaQuery } from "../hooks";
 import { I } from "../icons";
 import { LargeTitle, SearchField } from "../mobile/List";
+import { t } from "@/lib/i18n";
 
 export function openArticle(slug: string) {
   const a = getArticle(slug);
@@ -30,8 +31,8 @@ function PhoneJournal({ win }: { win: Win }) {
   const list = articles.filter((a) => `${a.title} ${a.excerpt} ${a.tags.join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div className="os-scroll h-full px-4 pb-14">
-      <LargeTitle sub="Notes from the work">Journal</LargeTitle>
-      <SearchField value={q} onChange={setQ} label="Search articles" />
+      <LargeTitle sub={t("Notes from the work", "Catatan dari pekerjaan")}>{t("Journal", "Jurnal")}</LargeTitle>
+      <SearchField value={q} onChange={setQ} label={t("Search articles", "Cari artikel")} />
       <div className="space-y-3.5">
         {list.map((a) => (
           <button key={a.slug} onClick={() => openArticle(a.slug)} className="block w-full rounded-[22px] bg-(--cell) p-4 text-left active:opacity-60">
@@ -70,7 +71,7 @@ function DesktopJournal({ win }: { win: Win }) {
         <div className="border-b border-line p-3">
           <label className="flex items-center gap-1.5 rounded-md bg-black/[.06] px-2 py-1.5 text-muted dark:bg-white/[.08]">
             <I.search size={13} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles" className="w-full bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search articles", "Cari artikel")} className="w-full bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint" />
           </label>
           <div className="mt-2 flex flex-wrap gap-1">
             {categories.map((c) => (
@@ -79,7 +80,7 @@ function DesktopJournal({ win }: { win: Win }) {
                 onClick={() => setCat(c)}
                 className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${cat === c ? "bg-accent text-accent-ink" : "text-muted hover:bg-hover"}`}
               >
-                {c}
+                {c === "All" ? t("All", "Semua") : c}
               </button>
             ))}
           </div>
@@ -98,7 +99,7 @@ function DesktopJournal({ win }: { win: Win }) {
               </div>
             </button>
           ))}
-          {list.length === 0 && <p className="p-4 text-center text-xs text-muted">No articles found.</p>}
+          {list.length === 0 && <p className="p-4 text-center text-xs text-muted">{t("No articles found.", "Tidak ada artikel.")}</p>}
         </div>
         <div className="border-t border-line px-4 py-2 text-[11px] text-faint">{articles.length} articles</div>
       </div>
@@ -133,7 +134,7 @@ function DesktopJournal({ win }: { win: Win }) {
 
 export function ArticleViewer({ slug }: { slug: string }) {
   const article = getArticle(slug);
-  if (!article) return <p className="p-8 text-muted">Article not found.</p>;
+  if (!article) return <p className="p-8 text-muted">{t("Article not found.", "Artikel tidak ditemukan.")}</p>;
   const i = articles.indexOf(article);
   const next = articles[(i + 1) % articles.length];
   return (
@@ -143,7 +144,7 @@ export function ArticleViewer({ slug }: { slug: string }) {
         compact
         footer={
           <button onClick={() => openArticle(next.slug)} className="group text-left">
-            <div className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Read next</div>
+            <div className="font-mono text-[10.5px] uppercase tracking-widest text-muted">{t("Read next", "Baca berikutnya")}</div>
             <div className="flex items-center gap-1.5 font-semibold text-fg">
               {next.title} <I.arrowRight size={15} className="transition group-hover:translate-x-1" />
             </div>

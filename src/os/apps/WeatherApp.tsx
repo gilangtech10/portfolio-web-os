@@ -6,7 +6,7 @@ import { formatHour, formatTime, useNow, useWeather } from "../hooks";
 import { useSettings } from "../store";
 import { WeatherIcon, weatherLabel } from "../icons";
 import { sky, zoned } from "../Widgets";
-import { locale } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
 
 function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
@@ -30,7 +30,7 @@ export function WeatherApp() {
       <div className="grid h-full place-items-center text-center text-white" style={{ background: sky(undefined, night) }}>
         <div>
           <div className="text-[22px] font-semibold">{profile.coords.city}</div>
-          <div className="mt-1 text-[14px] text-white/70">Loading the forecast…</div>
+          <div className="mt-1 text-[14px] text-white/70">{t("Loading the forecast…", "Memuat prakiraan…")}</div>
         </div>
       </div>
     );
@@ -48,30 +48,30 @@ export function WeatherApp() {
           <div className="text-[96px] leading-none font-thin tracking-[-0.04em]">{w.temp}°</div>
           <div className="text-[18px] font-medium text-white/85">{weatherLabel(w.code)}</div>
           <div className="text-[17px] font-medium">
-            H:{w.high}° L:{w.low}°
+            {t("H", "T")}:{w.high}° {t("L", "R")}:{w.low}°
           </div>
         </header>
 
-        <Card title="Next 24 hours">
+        <Card title={t("Next 24 hours", "24 jam ke depan")}>
           <div className="os-scroll -mx-1 flex gap-1 overflow-x-auto pb-1">
             {w.hourly.map((h, i) => (
               <div key={h.time} className="flex w-[54px] shrink-0 flex-col items-center gap-2 py-1 text-[14px] font-medium">
-                <span className="text-[13px]">{i === 0 ? "Now" : clock24 ? formatTime(new Date(h.time)) : formatTime(new Date(h.time), { minute: undefined }).replace(" ", "")}</span>
+                <span className="text-[13px]">{i === 0 ? t("Now", "Kini") : clock24 ? formatTime(new Date(h.time)) : formatTime(new Date(h.time), { minute: undefined }).replace(" ", "")}</span>
                 <WeatherIcon code={h.code} size={22} />
                 <span>{h.temp}°</span>
               </div>
             ))}
-            {w.hourly.length === 0 && <p className="px-1 text-[13px] text-white/70">Hourly forecast unavailable.</p>}
+            {w.hourly.length === 0 && <p className="px-1 text-[13px] text-white/70">{t("Hourly forecast unavailable.", "Prakiraan per jam tidak tersedia.")}</p>}
           </div>
         </Card>
 
-        <Card title="5-day forecast" className="mt-3">
+        <Card title={t("5-day forecast", "Prakiraan 5 hari")} className="mt-3">
           {w.daily.map((d, i) => {
             const left = ((d.min - lo) / span) * 100;
             const width = ((d.max - d.min) / span) * 100;
             return (
               <div key={d.date} className="flex items-center gap-3 border-b border-white/10 py-2 text-[16px] font-medium last:border-0">
-                <span className="w-12">{i === 0 ? "Today" : new Date(`${d.date}T12:00:00`).toLocaleDateString(locale(), { weekday: "short" })}</span>
+                <span className="w-12">{i === 0 ? t("Today", "Hari ini") : new Date(`${d.date}T12:00:00`).toLocaleDateString(locale(), { weekday: "short" })}</span>
                 <span className="grid w-7 place-items-center">
                   <WeatherIcon code={d.code} size={20} />
                 </span>
@@ -86,19 +86,19 @@ export function WeatherApp() {
         </Card>
 
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <Card title="Wind">
+          <Card title={t("Wind", "Angin")}>
             <div className="text-[30px] font-light">
               {w.wind} <span className="text-[15px] font-medium">km/h</span>
             </div>
           </Card>
-          <Card title="Humidity">
+          <Card title={t("Humidity", "Kelembapan")}>
             <div className="text-[30px] font-light">{w.humidity}%</div>
           </Card>
-          <Card title="Local time">
+          <Card title={t("Local time", "Waktu setempat")}>
             <div className="text-[30px] font-light tabular-nums">{local ? formatHour(local.h, local.m) : "--"}</div>
             <div className="text-[12.5px] text-white/70">{profile.timezone.replace("_", " ")}</div>
           </Card>
-          <Card title="Updated">
+          <Card title={t("Updated", "Diperbarui")}>
             <div className="text-[30px] font-light tabular-nums">{formatTime(new Date(w.updatedAt))}</div>
             <div className="text-[12.5px] text-white/70">Open-Meteo</div>
           </Card>
