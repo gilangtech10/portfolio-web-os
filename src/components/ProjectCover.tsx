@@ -1,4 +1,5 @@
 import type { Project } from "@/content/types";
+import { statusLabel } from "@/content/projects";
 
 /**
  * Code-drawn cover art so the portfolio needs no stock imagery.
@@ -116,7 +117,7 @@ export function ProjectCover({
           {title}
         </text>
         <text x="600" y="282" textAnchor="end" fill={theme.ink} opacity=".82" fontFamily="var(--font-inter)" fontSize="15">
-          {project.year} · {project.status}
+          {project.year} · {statusLabel(project.status)}
         </text>
         <rect x="536" y="304" width="64" height="4" rx="2" fill={theme.accent} />
         <text x="600" y="360" textAnchor="end" fill={theme.ink} opacity=".6" fontFamily="var(--font-jetbrains)" fontSize="11" letterSpacing="1.6">
@@ -137,7 +138,7 @@ export function ProjectCover({
         {title}
       </text>
       <text x="40" y="160" fill={theme.ink} opacity=".82" fontFamily="var(--font-inter)" fontSize="15">
-        {project.year} · {project.status}
+        {project.year} · {statusLabel(project.status)}
       </text>
       <rect x="40" y="186" width="64" height="4" rx="2" fill={theme.accent} />
       <text x="40" y="356" fill={theme.ink} opacity=".6" fontFamily="var(--font-jetbrains)" fontSize="11" letterSpacing="1.6">

@@ -1,9 +1,11 @@
 import type { Project, ProjectStatus } from "./types";
+import { localized, merge, t } from "@/lib/i18n";
+import { projectsId } from "./id/projects";
 
 // Real projects. Facts come from the private resume master and the project repositories.
 // Rules: honest status, scope facts instead of invented impact numbers, and no source code
-// from company or client projects.
-export const projects: Project[] = [
+// from company or client projects. Indonesian: id/projects.ts.
+const projectsEn: Project[] = [
   {
     slug: "itech-commerce",
     name: "iTECH Commerce",
@@ -401,6 +403,22 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+export const projects: Project[] = localized(
+  projectsEn,
+  projectsEn.map((p) => merge(p, projectsId[p.slug])),
+);
+
+/** A status as shown to a reader. The data keeps the English name, which the colours below are keyed by. */
+export function statusLabel(status: ProjectStatus) {
+  return {
+    Staging: "Staging",
+    "In development": t("In development", "Dalam pengembangan"),
+    Demo: "Demo",
+    Published: t("Published", "Terbit"),
+    "Personal tool": t("Personal tool", "Alat pribadi"),
+  }[status];
+}
 
 /** The dot next to a project's status. */
 export const STATUS_COLOR: Record<ProjectStatus, string> = {

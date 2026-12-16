@@ -6,6 +6,7 @@ import { formatHour, formatTime, useNow, useWeather } from "../hooks";
 import { useSettings } from "../store";
 import { WeatherIcon, weatherLabel } from "../icons";
 import { sky, zoned } from "../Widgets";
+import { locale } from "@/lib/i18n";
 
 function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
@@ -70,7 +71,7 @@ export function WeatherApp() {
             const width = ((d.max - d.min) / span) * 100;
             return (
               <div key={d.date} className="flex items-center gap-3 border-b border-white/10 py-2 text-[16px] font-medium last:border-0">
-                <span className="w-12">{i === 0 ? "Today" : new Date(`${d.date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" })}</span>
+                <span className="w-12">{i === 0 ? "Today" : new Date(`${d.date}T12:00:00`).toLocaleDateString(locale(), { weekday: "short" })}</span>
                 <span className="grid w-7 place-items-center">
                   <WeatherIcon code={d.code} size={20} />
                 </span>

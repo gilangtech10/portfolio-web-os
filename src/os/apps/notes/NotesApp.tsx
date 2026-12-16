@@ -11,6 +11,7 @@ import { SearchField } from "../../mobile/List";
 import { Sidebar, SidebarItem, SidebarSection } from "../../ui";
 import { FormatButtons, NoteButton, NoteEditor } from "./Editor";
 import { KEEP_DAYS, deleteNote, eraseNote, findNote, isOwners, newNote, notesIn, openNote, openNoteWindow, recoverNote, showFolder, togglePin, useNotes, type Folder, type Note } from "./store";
+import { locale, dayFirstLocale } from "@/lib/i18n";
 
 const FOLDERS: Record<Folder, { name: string; icon: ReactNode }> = {
   all: { name: "All Notes", icon: <I.folder size={15} /> },
@@ -31,7 +32,7 @@ function groupOf(n: Note, now: number) {
 function when(n: Note, now: number) {
   if (!n.at) return profile.firstName;
   const at = new Date(n.at);
-  return midnight(n.at) === midnight(now) ? at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : at.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  return midnight(n.at) === midnight(now) ? at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : at.toLocaleDateString(dayFirstLocale(), { day: "2-digit", month: "2-digit", year: "2-digit" });
 }
 
 const eraseFirst = (n: Note) =>
@@ -107,7 +108,7 @@ function NoteView({ note, focus, children }: { note: Note; focus?: boolean; chil
       </div>
       <div className="os-scroll min-h-0 flex-1 px-7 pb-10 max-md:px-5">
         <p className="pt-1 pb-3 text-center text-[11.5px] text-faint">
-          {owners ? `A note from ${profile.name} · View only` : new Date(note.at).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}
+          {owners ? `A note from ${profile.name} · View only` : new Date(note.at).toLocaleString(locale(), { dateStyle: "long", timeStyle: "short" })}
         </p>
         <NoteEditor key={note.id} note={note} focus={focus} />
       </div>

@@ -9,7 +9,7 @@ import { Alert } from "./Alert";
 import { AppIcon, Badge, I } from "./icons";
 import { useNow } from "./hooks";
 import { Avatar } from "./ui";
-import { STATUS_COLOR, projects } from "@/content/projects";
+import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
 import { ProjectIcon } from "./finder/FileIcon";
 import { TodayWidgets } from "./Widgets";
 import { unlockProgress } from "./BootScreen";
@@ -31,10 +31,11 @@ import { Panels, focusSearch, openSearchFromTap } from "./mobile/Panels";
 import { Banners } from "./mobile/NotificationCenter";
 import { useNoticeHistory } from "./mobile/notices";
 import { beginPull, settlePull, sheetProgress, useSheet } from "./mobile/sheets";
+import { locale, t } from "@/lib/i18n";
 
+/** On the phone, System Settings is just Settings, as on an iPhone. */
 function label(app: AppId) {
-  const t = appMeta[app].title;
-  return t === "System Settings" ? "Settings" : t;
+  return app === "settings" ? t("Settings", "Pengaturan") : appMeta[app].title;
 }
 
 /** While icons jiggle, a tap on anything but an icon ends editing instead of opening it. */
@@ -209,16 +210,16 @@ function Pager() {
       }}
       className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      <section aria-label="Today" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-12">
+      <section aria-label={t("Today", "Hari Ini")} className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-12">
         <TodayPage />
       </section>
       {pages.map((pg, i) => (
         // Home pages hold what fits on the screen and never scroll, like a phone's.
-        <section key={i} aria-label={`Home page ${i + 1}`} className="h-full w-full shrink-0 snap-start snap-always overflow-hidden px-5 pt-3" onClick={editingTap}>
+        <section key={i} aria-label={t(`Home page ${i + 1}`, `Halaman utama ${i + 1}`)} className="h-full w-full shrink-0 snap-start snap-always overflow-hidden px-5 pt-3" onClick={editingTap}>
           <HomePage first={i === 0} start={pg.start} cap={pg.cap} apps={pg.apps} />
         </section>
       ))}
-      <section aria-label="App Library" className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-12" onClick={editingTap}>
+      <section aria-label={t("App Library", "App Library")} className="os-scroll h-full w-full shrink-0 snap-start snap-always overscroll-y-contain px-5 pt-3 pb-12" onClick={editingTap}>
         <AppLibrary onEditingTap={editingTap} />
       </section>
     </div>
@@ -263,15 +264,15 @@ function SearchPill({ page, count }: { page: number; count: number }) {
     <div className="mb-2.5 flex justify-center">
       <div className="glass relative flex h-[30px] items-center justify-center rounded-full bg-white/20 text-[13px] font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,.25)]">
         <button onClick={openSearchFromTap} inert={dots} className={`flex h-full items-center gap-1.5 px-3.5 transition-opacity duration-200 active:opacity-60 ${dots ? "opacity-0" : ""}`}>
-          <I.search size={13} strokeWidth={2.6} /> Search
+          <I.search size={13} strokeWidth={2.6} /> {t("Search", "Cari")}
         </button>
-        <div inert={!dots} className={`absolute inset-0 flex items-center justify-center gap-[7px] transition-opacity duration-200 ${dots ? "" : "opacity-0"}`} role="tablist" aria-label="Home pages">
+        <div inert={!dots} className={`absolute inset-0 flex items-center justify-center gap-[7px] transition-opacity duration-200 ${dots ? "" : "opacity-0"}`} role="tablist" aria-label={t("Home pages", "Halaman utama")}>
           {Array.from({ length: count }, (_, i) => (
             <button
               key={i}
               role="tab"
               aria-selected={page === i}
-              aria-label={i === 0 ? "Today" : i === count - 1 ? "App Library" : `Home page ${i}`}
+              aria-label={i === 0 ? t("Today", "Hari Ini") : i === count - 1 ? t("App Library", "App Library") : t(`Home page ${i}`, `Halaman utama ${i}`)}
               onClick={() => go(i)}
               className={`block size-[7px] rounded-full transition-colors ${page === i ? "bg-white" : "bg-white/40"}`}
             />
@@ -287,8 +288,8 @@ function TodayPage() {
   return (
     <>
       <div className="mb-4 px-1 [text-shadow:0_1px_3px_rgba(0,0,0,.35)]">
-        <div className="text-[13px] font-semibold tracking-wide text-white/80 uppercase">{now ? now.toLocaleDateString("en-US", { weekday: "long" }) : "Today"}</div>
-        <div className="text-[30px] leading-tight font-bold">{now ? now.toLocaleDateString("en-US", { month: "long", day: "numeric" }) : ""}</div>
+        <div className="text-[13px] font-semibold tracking-wide text-white/80 uppercase">{now ? now.toLocaleDateString(locale(), { weekday: "long" }) : t("Today", "Hari Ini")}</div>
+        <div className="text-[30px] leading-tight font-bold">{now ? now.toLocaleDateString(locale(), { month: "long", day: "numeric" }) : ""}</div>
       </div>
       <TodayWidgets />
     </>
@@ -310,7 +311,7 @@ function HomeWidgets() {
   const work = projects[0];
   return (
     <div className="mb-4 grid grid-cols-2 gap-x-3">
-      <HomeWidget label="About Me" className="bg-win text-fg" onOpen={(el) => launch("about", el, () => useOS.getState().open("about"))}>
+      <HomeWidget label={appMeta.about.title} className="bg-win text-fg" onOpen={(el) => launch("about", el, () => useOS.getState().open("about"))}>
         <span className="flex h-full flex-col p-3.5">
           <Avatar size={44} className="rounded-full! bg-gradient-to-b from-[#dbe7f5] to-[#b4c9e2]" />
           <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{profile.name}</span>
@@ -318,13 +319,13 @@ function HomeWidgets() {
           <span className="mt-0.5 text-[10.8px] leading-tight font-semibold whitespace-nowrap text-[#1f8f37] dark:text-[#30d158]">{profile.availability}</span>
         </span>
       </HomeWidget>
-      <HomeWidget label="Projects" onOpen={(el) => launch(`project:${work.slug}`, el, () => openProject(work.slug))}>
+      <HomeWidget label={appMeta.projects.title} onOpen={(el) => launch(`project:${work.slug}`, el, () => openProject(work.slug))}>
         <span className="flex h-full flex-col p-3.5" style={{ background: work.theme.bg, color: work.theme.ink }}>
           <ProjectIcon project={work} size={44} />
           <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{work.name}</span>
           <span className="mt-1 text-[11.5px] leading-tight opacity-75">{work.category}</span>
           <span className="mt-0.5 flex items-center gap-1 text-[10.8px] leading-tight font-semibold" style={{ color: work.theme.accent }}>
-            <span className="size-[6px] rounded-full" style={{ background: STATUS_COLOR[work.status] }} /> {work.status}
+            <span className="size-[6px] rounded-full" style={{ background: STATUS_COLOR[work.status] }} /> {statusLabel(work.status)}
           </span>
         </span>
       </HomeWidget>
@@ -394,7 +395,7 @@ function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDoc
           if (useHome.getState().editing) return;
           launch(app, e.currentTarget.querySelector("[data-launch]"), () => useOS.getState().open(app));
         }}
-        aria-label={inDock ? `Open ${appMeta[app].title}` : undefined}
+        aria-label={inDock ? t(`Open ${appMeta[app].title}`, `Buka ${appMeta[app].title}`) : undefined}
         className={`no-callout flex w-full flex-col items-center gap-1.5 ${editing ? "touch-none" : "active:scale-95"}`}
       >
         <span

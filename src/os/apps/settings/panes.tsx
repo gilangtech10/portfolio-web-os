@@ -8,41 +8,50 @@ import { I, AppIcon } from "../../icons";
 import { useAssist } from "../../mobile/Assist";
 import { profile } from "@/content/profile";
 import { Segmented } from "../../ui";
+import { browserLang, t } from "@/lib/i18n";
 
-export type Pane = "appearance" | "accessibility" | "wallpaper" | "desktop" | "widgets" | "time" | "about";
+export type Pane = "appearance" | "accessibility" | "wallpaper" | "desktop" | "widgets" | "language" | "time" | "about";
 
-export const panes: { id: Pane; label: string; color: string; icon: ReactNode }[] = [
-  { id: "appearance", label: "Appearance", color: "#1d1d1f", icon: <I.monitor size={13} /> },
-  { id: "accessibility", label: "Accessibility", color: "#0a84ff", icon: <I.person size={13} /> },
-  { id: "wallpaper", label: "Wallpaper", color: "#32ade6", icon: <I.sparkle size={13} /> },
-  { id: "desktop", label: "Desktop & Dock", color: "#0a84ff", icon: <I.grid size={13} /> },
-  { id: "widgets", label: "Widgets", color: "#ff9f0a", icon: <I.star size={13} /> },
-  { id: "time", label: "Date, Time & Units", color: "#5e5ce6", icon: <I.clock size={13} /> },
-  { id: "about", label: "About", color: "#8e8e93", icon: <I.sidebar size={13} /> },
+// Labels are getters, so they are read in the language of the moment.
+export const panes: { id: Pane; readonly label: string; color: string; icon: ReactNode }[] = [
+  { id: "appearance", get label() { return t("Appearance", "Tampilan"); }, color: "#1d1d1f", icon: <I.monitor size={13} /> },
+  { id: "accessibility", get label() { return t("Accessibility", "Aksesibilitas"); }, color: "#0a84ff", icon: <I.person size={13} /> },
+  { id: "wallpaper", get label() { return "Wallpaper"; }, color: "#32ade6", icon: <I.sparkle size={13} /> },
+  { id: "desktop", get label() { return t("Desktop & Dock", "Desktop & Dock"); }, color: "#0a84ff", icon: <I.grid size={13} /> },
+  { id: "widgets", get label() { return t("Widgets", "Widget"); }, color: "#ff9f0a", icon: <I.star size={13} /> },
+  { id: "language", get label() { return t("Language & Region", "Bahasa & Wilayah"); }, color: "#0a84ff", icon: <I.globe size={13} /> },
+  { id: "time", get label() { return t("Date, Time & Units", "Tanggal, Waktu & Satuan"); }, color: "#5e5ce6", icon: <I.clock size={13} /> },
+  { id: "about", get label() { return t("About", "Tentang"); }, color: "#8e8e93", icon: <I.sidebar size={13} /> },
 ];
 
-/** What the search finds. `row` is the label of the row to point out; without one it just opens the pane. */
-export const searchable: { pane: Pane; title: string; row?: string; words?: string }[] = [
-  { pane: "appearance", title: "Appearance", row: "Appearance", words: "dark light auto theme mode night" },
-  { pane: "appearance", title: "Accent colour", row: "Accent colour", words: "color highlight" },
-  { pane: "accessibility", title: "Reduce motion", row: "Reduce motion", words: "animation accessibility" },
-  { pane: "accessibility", title: "Reduce transparency", row: "Reduce transparency", words: "blur glass solid accessibility performance slow" },
-  { pane: "accessibility", title: "Text size", row: "Text size", words: "font zoom bigger larger reading accessibility" },
-  { pane: "accessibility", title: "AssistiveTouch", row: "AssistiveTouch", words: "home button floating accessibility phone" },
-  { pane: "wallpaper", title: "Wallpaper", words: `background desktop picture ${wallpapers.map((w) => w.name).join(" ")}` },
-  { pane: "desktop", title: "Dock size", row: "Size", words: "icons" },
-  { pane: "desktop", title: "Dock magnification", row: "Magnification", words: "zoom grow hover" },
-  { pane: "desktop", title: "Hide the Dock", row: "Automatically hide the Dock", words: "automatically autohide show" },
-  { pane: "desktop", title: "Minimize windows using", row: "Minimize windows using", words: "genie scale effect animation minimise" },
-  { pane: "desktop", title: "Play intro on every visit", row: "Play intro on every visit", words: "boot lock screen" },
-  { pane: "desktop", title: "Clean up desktop icons", row: "Desktop icons", words: "arrange sort" },
-  { pane: "desktop", title: "Replay intro", row: "Replay intro", words: "boot screen" },
-  { pane: "desktop", title: "Reset all settings", row: "Reset all settings", words: "default clear erase" },
-  { pane: "widgets", title: "Widgets", words: `show hide remove style ${widgetList.map((w) => w.name).join(" ")}` },
-  { pane: "time", title: "24-hour time", row: "24-hour time", words: "clock am pm hours" },
-  { pane: "time", title: "Temperature", row: "Temperature", words: "celsius fahrenheit weather degrees units" },
-  { pane: "about", title: "About", words: "version built with stack" },
-];
+/**
+ * What the search finds. `row` is the label of the row to point out; without one it just opens the pane.
+ * `key` names the entry whatever the language. `words` keep the English ones too, so either finds it.
+ */
+export function searchable(): { key: string; pane: Pane; title: string; row?: string; words?: string }[] {
+  return [
+    { key: "theme", pane: "appearance", title: t("Appearance", "Tampilan"), row: t("Appearance", "Tampilan"), words: "dark light auto theme mode night gelap terang tema malam" },
+    { key: "accent", pane: "appearance", title: t("Accent colour", "Warna aksen"), row: t("Accent colour", "Warna aksen"), words: "color highlight warna sorotan" },
+    { key: "motion", pane: "accessibility", title: t("Reduce motion", "Kurangi animasi"), row: t("Reduce motion", "Kurangi animasi"), words: "animation accessibility animasi aksesibilitas" },
+    { key: "transparency", pane: "accessibility", title: t("Reduce transparency", "Kurangi transparansi"), row: t("Reduce transparency", "Kurangi transparansi"), words: "blur glass solid accessibility performance slow kaca lambat" },
+    { key: "text", pane: "accessibility", title: t("Text size", "Ukuran teks"), row: t("Text size", "Ukuran teks"), words: "font zoom bigger larger reading accessibility huruf besar baca" },
+    { key: "assist", pane: "accessibility", title: "AssistiveTouch", row: "AssistiveTouch", words: "home button floating accessibility phone tombol ponsel" },
+    { key: "wallpaper", pane: "wallpaper", title: "Wallpaper", words: `background desktop picture latar gambar ${wallpapers.map((w) => w.name).join(" ")}` },
+    { key: "dock-size", pane: "desktop", title: t("Dock size", "Ukuran Dock"), row: t("Size", "Ukuran"), words: "icons ikon" },
+    { key: "magnify", pane: "desktop", title: t("Dock magnification", "Perbesar ikon Dock"), row: t("Magnification", "Perbesar ikon"), words: "zoom grow hover perbesar" },
+    { key: "autohide", pane: "desktop", title: t("Hide the Dock", "Sembunyikan Dock"), row: t("Automatically hide the Dock", "Sembunyikan Dock otomatis"), words: "automatically autohide show otomatis" },
+    { key: "minimize", pane: "desktop", title: t("Minimize windows using", "Efek minimize window"), row: t("Minimize windows using", "Efek minimize window"), words: "genie scale effect animation minimise efek" },
+    { key: "intro", pane: "desktop", title: t("Play intro on every visit", "Putar intro tiap kunjungan"), row: t("Play intro on every visit", "Putar intro tiap kunjungan"), words: "boot lock screen layar kunci" },
+    { key: "cleanup", pane: "desktop", title: t("Clean up desktop icons", "Rapikan ikon desktop"), row: t("Desktop icons", "Ikon desktop"), words: "arrange sort atur" },
+    { key: "replay", pane: "desktop", title: t("Replay intro", "Putar lagi intro"), row: t("Replay intro", "Putar lagi intro"), words: "boot screen" },
+    { key: "reset", pane: "desktop", title: t("Reset all settings", "Reset semua pengaturan"), row: t("Reset all settings", "Reset semua pengaturan"), words: "default clear erase hapus bawaan reset" },
+    { key: "widgets", pane: "widgets", title: t("Widgets", "Widget"), words: `show hide remove style tampilkan sembunyikan ${widgetList.map((w) => w.name).join(" ")}` },
+    { key: "language", pane: "language", title: t("Language", "Bahasa"), row: t("Language", "Bahasa"), words: "english indonesian bahasa inggris indonesia language region wilayah" },
+    { key: "clock24", pane: "time", title: t("24-hour time", "Format 24 jam"), row: t("24-hour time", "Format 24 jam"), words: "clock am pm hours jam" },
+    { key: "temperature", pane: "time", title: t("Temperature", "Suhu"), row: t("Temperature", "Suhu"), words: "celsius fahrenheit weather degrees units cuaca derajat satuan" },
+    { key: "about", pane: "about", title: t("About", "Tentang"), words: "version built with stack versi" },
+  ];
+}
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -87,16 +96,16 @@ function WidgetsPane() {
     <div className="space-y-5">
       {desktop && (
         <Group>
-          <Row label="Show widgets" hint={tooNarrow ? "Make the browser wider to see them" : "On the left side of the desktop"}>
-            <Toggle label="Show widgets" on={s.showWidgets} onChange={(v) => s.update({ showWidgets: v })} />
+          <Row label={t("Show widgets", "Tampilkan widget")} hint={tooNarrow ? t("Make the browser wider to see them", "Lebarkan browser untuk melihatnya") : t("On the left side of the desktop", "Di sisi kiri desktop")}>
+            <Toggle label={t("Show widgets", "Tampilkan widget")} on={s.showWidgets} onChange={(v) => s.update({ showWidgets: v })} />
           </Row>
-          <Row label="Widget style" hint="Automatic fades their colours while a window is active">
+          <Row label={t("Widget style", "Gaya widget")} hint={t("Automatic fades their colours while a window is active", "Otomatis: warnanya memudar saat ada window aktif")}>
             <Segmented
               size="sm"
               value={s.dimWidgets ? "auto" : "colour"}
               options={[
-                { value: "auto", label: "Automatic" },
-                { value: "colour", label: "Full Colour" },
+                { value: "auto", label: t("Automatic", "Otomatis") },
+                { value: "colour", label: t("Full Colour", "Warna Penuh") },
               ]}
               onChange={(v) => s.update({ dimWidgets: v === "auto" })}
             />
@@ -108,12 +117,12 @@ function WidgetsPane() {
         {widgetList
           .filter((w) => desktop || w.id !== "profile")
           .map((w) => (
-            <Row key={w.id} label={w.name} hint={desktop && s.showWidgets && !tooNarrow && noRoom.includes(w.id) ? "No room on this screen. Turn another one off to see it" : w.hint}>
+            <Row key={w.id} label={w.name} hint={desktop && s.showWidgets && !tooNarrow && noRoom.includes(w.id) ? t("No room on this screen. Turn another one off to see it", "Tidak muat di layar ini. Matikan widget lain untuk melihatnya") : w.hint}>
               <Toggle label={w.name} on={!s.hiddenWidgets.includes(w.id)} onChange={(v) => set(w.id, v)} />
             </Row>
           ))}
       </Group>
-      <p className="text-[12px] text-muted">{desktop ? "You can also right-click a widget to remove it." : "Shown on the Today page, left of the home screen."}</p>
+      <p className="text-[12px] text-muted">{desktop ? t("You can also right-click a widget to remove it.", "Anda juga bisa klik kanan widget untuk menghapusnya.") : t("Shown on the Today page, left of the home screen.", "Tampil di halaman Hari Ini, di sebelah kiri layar Home.")}</p>
     </div>
   );
 }
@@ -126,22 +135,31 @@ function AccessibilityPane() {
   return (
     <div className="space-y-5">
       <Group>
-        <Row label="Reduce motion" hint={systemMotion ? "Your device already asks for this, so it is on" : desktop ? "Windows, menus and the Dock change without moving" : "Less movement in the system"}>
-          <Toggle label="Reduce motion" on={s.reduceMotion || systemMotion} disabled={systemMotion} onChange={(v) => s.update({ reduceMotion: v })} />
+        <Row
+          label={t("Reduce motion", "Kurangi animasi")}
+          hint={
+            systemMotion
+              ? t("Your device already asks for this, so it is on", "Perangkat Anda sudah memintanya, jadi otomatis aktif")
+              : desktop
+                ? t("Windows, menus and the Dock change without moving", "Window, menu, dan Dock berganti tanpa animasi")
+                : t("Less movement in the system", "Animasi sistem lebih sedikit")
+          }
+        >
+          <Toggle label={t("Reduce motion", "Kurangi animasi")} on={s.reduceMotion || systemMotion} disabled={systemMotion} onChange={(v) => s.update({ reduceMotion: v })} />
         </Row>
-        <Row label="Reduce transparency" hint="Solid surfaces instead of frosted glass. Also easier on a slow device">
-          <Toggle label="Reduce transparency" on={s.reduceTransparency} onChange={(v) => s.update({ reduceTransparency: v })} />
+        <Row label={t("Reduce transparency", "Kurangi transparansi")} hint={t("Solid surfaces instead of frosted glass. Also easier on a slow device", "Tampilan solid tanpa efek kaca buram. Juga lebih ringan di perangkat yang lambat")}>
+          <Toggle label={t("Reduce transparency", "Kurangi transparansi")} on={s.reduceTransparency} onChange={(v) => s.update({ reduceTransparency: v })} />
         </Row>
       </Group>
       <Group>
-        <Row label="Text size" hint="For apps you read in, such as Projects, Résumé and Mail">
+        <Row label={t("Text size", "Ukuran teks")} hint={t("For apps you read in, such as Projects, Résumé and Mail", "Untuk app yang dibaca, seperti Proyek, CV, dan Mail")}>
           <Segmented
             size="sm"
             value={String(s.textSize)}
             options={[
-              { value: "1", label: "Default" },
-              { value: "1.12", label: "Large" },
-              { value: "1.25", label: "Larger" },
+              { value: "1", label: t("Default", "Bawaan") },
+              { value: "1.12", label: t("Large", "Besar") },
+              { value: "1.25", label: t("Larger", "Lebih besar") },
             ]}
             onChange={(v) => s.update({ textSize: Number(v) })}
           />
@@ -149,7 +167,7 @@ function AccessibilityPane() {
       </Group>
       {!desktop && (
         <Group>
-          <Row label="AssistiveTouch" hint="A floating button. Tap it to go home, hold it for the open apps">
+          <Row label="AssistiveTouch" hint={t("A floating button. Tap it to go home, hold it for the open apps", "Tombol melayang. Ketuk untuk ke Home, tahan untuk melihat app yang terbuka")}>
             <Toggle label="AssistiveTouch" on={assist} onChange={(v) => s.update({ assistiveTouch: v })} />
           </Row>
         </Group>
@@ -164,10 +182,10 @@ function TimePane() {
   return (
     <div className="space-y-5">
       <Group>
-        <Row label="24-hour time" hint={now ? `It is ${formatTime(now)} where you are` : undefined}>
-          <Toggle label="24-hour time" on={s.clock24} onChange={(v) => s.update({ clock24: v })} />
+        <Row label={t("24-hour time", "Format 24 jam")} hint={now ? t(`It is ${formatTime(now)} where you are`, `Sekarang pukul ${formatTime(now)} di tempat Anda`) : undefined}>
+          <Toggle label={t("24-hour time", "Format 24 jam")} on={s.clock24} onChange={(v) => s.update({ clock24: v })} />
         </Row>
-        <Row label="Temperature" hint="In the Weather app, the widget and the menu bar">
+        <Row label={t("Temperature", "Suhu")} hint={t("In the Weather app, the widget and the menu bar", "Di app Cuaca, widget, dan menu bar")}>
           <Segmented
             size="sm"
             value={s.fahrenheit ? "f" : "c"}
@@ -183,6 +201,35 @@ function TimePane() {
   );
 }
 
+function LanguagePane() {
+  const s = useSettings();
+  const detected = browserLang() === "id" ? "Bahasa Indonesia" : "English";
+  return (
+    <div className="space-y-5">
+      <Group>
+        <Row label={t("Language", "Bahasa")} hint={t(`Automatic follows your browser, now ${detected}`, `Otomatis mengikuti bahasa browser Anda, sekarang ${detected}`)}>
+          <Segmented
+            size="sm"
+            value={s.language}
+            options={[
+              { value: "auto", label: t("Automatic", "Otomatis") },
+              { value: "en", label: "English" },
+              { value: "id", label: "Indonesia" },
+            ]}
+            onChange={(v) => s.update({ language: v })}
+          />
+        </Row>
+      </Group>
+      <p className="text-[12px] leading-relaxed text-muted max-md:px-4 max-md:text-[13px]">
+        {t(
+          "The whole system changes language at once. Journal articles and code stay in English.",
+          "Seluruh sistem langsung berganti bahasa. Artikel Jurnal dan kode tetap dalam bahasa Inggris.",
+        )}
+      </p>
+    </div>
+  );
+}
+
 /** What is in one pane, in the window's right side or on a screen of its own on the phone. */
 export function PaneContent({ pane }: { pane: Pane }) {
   const s = useSettings();
@@ -192,19 +239,19 @@ export function PaneContent({ pane }: { pane: Pane }) {
           {pane === "appearance" && (
             <div className="space-y-6">
               <Group>
-                <div data-setting="Appearance" className="px-4 py-4">
-                  <div className="mb-3 text-[13px] text-fg max-md:text-[17px]">Appearance</div>
+                <div data-setting={t("Appearance", "Tampilan")} className="px-4 py-4">
+                  <div className="mb-3 text-[13px] text-fg max-md:text-[17px]">{t("Appearance", "Tampilan")}</div>
                   <div className="flex gap-4 max-md:justify-around">
-                    {(["light", "dark", "auto"] as ThemePref[]).map((t) => (
-                      <button key={t} onClick={() => s.update({ theme: t })} className="group flex flex-col items-center gap-1.5">
+                    {(["light", "dark", "auto"] as ThemePref[]).map((th) => (
+                      <button key={th} onClick={() => s.update({ theme: th })} className="group flex flex-col items-center gap-1.5">
                         <span
-                          className={`relative block h-[60px] w-[88px] overflow-hidden rounded-lg border-[3px] transition max-md:h-[132px] max-md:w-[70px] max-md:rounded-[16px] ${s.theme === t ? "border-accent" : "border-transparent group-hover:border-line-strong"}`}
+                          className={`relative block h-[60px] w-[88px] overflow-hidden rounded-lg border-[3px] transition max-md:h-[132px] max-md:w-[70px] max-md:rounded-[16px] ${s.theme === th ? "border-accent" : "border-transparent group-hover:border-line-strong"}`}
                           style={{
                             background:
-                              t === "light" ? "linear-gradient(135deg,#dbeafe,#f5f5f7)" : t === "dark" ? "linear-gradient(135deg,#1e293b,#0b0b0d)" : "linear-gradient(90deg,#dbeafe 0 50%,#0f172a 50% 100%)",
+                              th === "light" ? "linear-gradient(135deg,#dbeafe,#f5f5f7)" : th === "dark" ? "linear-gradient(135deg,#1e293b,#0b0b0d)" : "linear-gradient(90deg,#dbeafe 0 50%,#0f172a 50% 100%)",
                           }}
                         >
-                          <span className={`absolute top-2 left-2 h-[34px] w-[54px] rounded-[5px] shadow max-md:top-auto max-md:bottom-2 max-md:left-1.5 max-md:h-[92px] max-md:w-[52px] max-md:rounded-[10px] ${t === "dark" ? "bg-[#2c2c2e]" : "bg-white"}`}>
+                          <span className={`absolute top-2 left-2 h-[34px] w-[54px] rounded-[5px] shadow max-md:top-auto max-md:bottom-2 max-md:left-1.5 max-md:h-[92px] max-md:w-[52px] max-md:rounded-[10px] ${th === "dark" ? "bg-[#2c2c2e]" : "bg-white"}`}>
                             <span className="absolute top-1.5 left-1.5 flex gap-0.5 max-md:hidden">
                               <i className="size-1.5 rounded-full bg-[#ff5f57]" />
                               <i className="size-1.5 rounded-full bg-[#febc2e]" />
@@ -213,19 +260,19 @@ export function PaneContent({ pane }: { pane: Pane }) {
                             <span className="absolute bottom-1.5 left-1.5 h-1.5 w-6 rounded-full" style={{ background: s.accent }} />
                           </span>
                         </span>
-                        <span className={`text-[12px] capitalize max-md:text-[15px] ${s.theme === t ? "font-semibold text-fg" : "text-muted"}`}>{t}</span>
+                        <span className={`text-[12px] capitalize max-md:text-[15px] ${s.theme === th ? "font-semibold text-fg" : "text-muted"}`}>{th === "light" ? t("Light", "Terang") : th === "dark" ? t("Dark", "Gelap") : t("Auto", "Otomatis")}</span>
                       </button>
                     ))}
                   </div>
                 </div>
-                <div data-setting="Accent colour" className="px-4 py-4">
-                  <div className="mb-3 text-[13px] text-fg max-md:text-[17px]">Accent colour</div>
+                <div data-setting={t("Accent colour", "Warna aksen")} className="px-4 py-4">
+                  <div className="mb-3 text-[13px] text-fg max-md:text-[17px]">{t("Accent colour", "Warna aksen")}</div>
                   <div className="flex flex-wrap gap-2.5">
                     {accents.map((a) => (
                       <button
                         key={a.value}
                         title={a.name}
-                        aria-label={`Accent ${a.name}`}
+                        aria-label={`${t("Accent", "Aksen")} ${a.name}`}
                         onClick={() => s.update({ accent: a.value })}
                         className="grid size-6 place-items-center rounded-full max-md:size-[30px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.15)]"
                         style={{ background: a.value }}
@@ -237,7 +284,10 @@ export function PaneContent({ pane }: { pane: Pane }) {
                 </div>
               </Group>
               <p className="text-[12px] leading-relaxed text-muted max-md:hidden">
-                Design rule: the shell stays restrained: app icons, case-study colours and primary actions keep their contrast. Every choice is saved on this device.
+                {t(
+                  "Design rule: the shell stays restrained: app icons, case-study colours and primary actions keep their contrast. Every choice is saved on this device.",
+                  "Aturan desain: tampilan sistem dibuat kalem, sementara ikon app, warna studi kasus, dan tombol utama tetap kontras. Semua pilihan disimpan di perangkat ini.",
+                )}
               </p>
             </div>
           )}
@@ -262,22 +312,22 @@ export function PaneContent({ pane }: { pane: Pane }) {
             <div className="space-y-5">
               {desktop && (
               <Group>
-                <Row label="Size" hint="Dock icon size">
+                <Row label={t("Size", "Ukuran")} hint={t("Dock icon size", "Ukuran ikon Dock")}>
                   <input type="range" min={40} max={68} value={s.dockSize} onChange={(e) => s.update({ dockSize: Number(e.target.value) })} className="w-40 accent-[var(--accent)]" />
                 </Row>
-                <Row label="Magnification" hint="Icons grow as the pointer passes over them">
-                  <Toggle label="Magnification" on={s.magnify} onChange={(v) => s.update({ magnify: v })} />
+                <Row label={t("Magnification", "Perbesar ikon")} hint={t("Icons grow as the pointer passes over them", "Ikon membesar saat kursor lewat di atasnya")}>
+                  <Toggle label={t("Magnification", "Perbesar ikon")} on={s.magnify} onChange={(v) => s.update({ magnify: v })} />
                 </Row>
-                <Row label="Automatically hide the Dock" hint="Move the pointer to the bottom of the screen to see it">
-                  <Toggle label="Automatically hide the Dock" on={s.dockAutoHide} onChange={(v) => s.update({ dockAutoHide: v })} />
+                <Row label={t("Automatically hide the Dock", "Sembunyikan Dock otomatis")} hint={t("Move the pointer to the bottom of the screen to see it", "Arahkan kursor ke bawah layar untuk memunculkannya")}>
+                  <Toggle label={t("Automatically hide the Dock", "Sembunyikan Dock otomatis")} on={s.dockAutoHide} onChange={(v) => s.update({ dockAutoHide: v })} />
                 </Row>
-                <Row label="Minimize windows using" hint="Hold Shift while minimizing for slow motion">
+                <Row label={t("Minimize windows using", "Efek minimize window")} hint={t("Hold Shift while minimizing for slow motion", "Tahan Shift saat minimize untuk slow motion")}>
                   <Segmented
                     size="sm"
                     value={s.minimizeEffect}
                     options={[
-                      { value: "genie", label: "Genie Effect" },
-                      { value: "scale", label: "Scale Effect" },
+                      { value: "genie", label: t("Genie Effect", "Genie Effect") },
+                      { value: "scale", label: t("Scale Effect", "Scale Effect") },
                     ]}
                     onChange={(v) => s.update({ minimizeEffect: v })}
                   />
@@ -285,26 +335,26 @@ export function PaneContent({ pane }: { pane: Pane }) {
               </Group>
               )}
               <Group>
-                <Row label="Play intro on every visit" hint="Boot screen, then the lock screen">
-                  <Toggle label="Play intro" on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
+                <Row label={t("Play intro on every visit", "Putar intro tiap kunjungan")} hint={t("Boot screen, then the lock screen", "Layar boot, lalu layar kunci")}>
+                  <Toggle label={t("Play intro", "Putar intro")} on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
                 </Row>
                 {desktop && (
-                <Row label="Desktop icons" hint="Put the icons back in their columns">
+                <Row label={t("Desktop icons", "Ikon desktop")} hint={t("Put the icons back in their columns", "Kembalikan ikon ke kolomnya")}>
                   <button onClick={() => s.update({ iconPositions: {} })} className="rounded-md border border-line-strong px-2.5 py-1 text-[12px] text-fg hover:bg-hover max-md:border-0 max-md:text-[17px] max-md:text-accent">
-                    Clean Up
+                    {t("Clean Up", "Rapikan")}
                   </button>
                 </Row>
                 )}
               </Group>
               <Group>
-                <Row label="Replay intro" hint="Watch the boot sequence again">
+                <Row label={t("Replay intro", "Putar lagi intro")} hint={t("Watch the boot sequence again", "Tampilkan lagi animasi boot")}>
                   <button onClick={() => useOS.getState().replayIntro()} className="rounded-md border border-line-strong px-2.5 py-1 text-[12px] text-fg hover:bg-hover max-md:border-0 max-md:text-[17px] max-md:text-accent">
-                    Replay
+                    {t("Replay", "Putar Lagi")}
                   </button>
                 </Row>
-                <Row label="Reset all settings" hint="Theme, wallpaper, dock, drafts and sent items">
+                <Row label={t("Reset all settings", "Reset semua pengaturan")} hint={t("Theme, wallpaper, dock, drafts and sent items", "Tema, wallpaper, Dock, draft, dan pesan terkirim")}>
                   <button onClick={() => s.reset()} className="rounded-md border border-[#ff453a]/40 px-2.5 py-1 text-[12px] text-[#ff453a] hover:bg-[#ff453a]/10 max-md:border-0 max-md:text-[17px]">
-                    Reset
+                    {t("Reset", "Reset")}
                   </button>
                 </Row>
               </Group>
@@ -314,21 +364,22 @@ export function PaneContent({ pane }: { pane: Pane }) {
           {pane === "widgets" && <WidgetsPane />}
           {pane === "accessibility" && <AccessibilityPane />}
           {pane === "time" && <TimePane />}
+          {pane === "language" && <LanguagePane />}
 
           {pane === "about" && (
             <div className="space-y-5">
               <div className="flex flex-col items-center gap-2 rounded-xl border border-line bg-win-2/60 py-8 text-center max-md:rounded-[22px] max-md:border-0 max-md:bg-(--cell)">
                 <AppIcon app="system" size={72} />
                 <div className="mt-2 text-lg font-bold text-fg">{profile.osName}</div>
-                <div className="text-[12px] text-muted">Version 26.1 (Jakarta)</div>
+                <div className="text-[12px] text-muted">{t("Version", "Versi")} 26.1 (Jakarta)</div>
               </div>
               <Group>
                 {[
-                  ["Built with", "Next.js 16 · React 19 · TypeScript"],
-                  ["Styling", "Tailwind CSS 4 · Motion"],
-                  ["State", "Zustand (persisted to localStorage)"],
-                  ["Backend", "Route Handlers · Zod validation"],
-                  ["Weather", "Open-Meteo API"],
+                  [t("Built with", "Dibuat dengan"), "Next.js 16 · React 19 · TypeScript"],
+                  [t("Styling", "Styling"), "Tailwind CSS 4 · Motion"],
+                  [t("State", "State"), t("Zustand (persisted to localStorage)", "Zustand (disimpan di localStorage)")],
+                  ["Backend", t("Route Handlers · Zod validation", "Route Handlers · validasi Zod")],
+                  [t("Weather", "Cuaca"), "Open-Meteo API"],
                 ].map(([k, v]) => (
                   <Row key={k} label={k}>
                     <span className="text-right text-[12.5px] text-muted">{v}</span>

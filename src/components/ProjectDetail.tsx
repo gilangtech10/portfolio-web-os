@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import type { Project } from "@/content/types";
-import { STATUS_COLOR, projects } from "@/content/projects";
+import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
 import { ProjectCover } from "./ProjectCover";
 import { CodeBlock, Kicker } from "./Rich";
 import { I } from "@/os/icons";
+import { t } from "@/lib/i18n";
 
 export function ProjectDetail({ project, action, footer, compact = false }: { project: Project; action?: ReactNode; footer?: ReactNode; compact?: boolean }) {
   const index = projects.findIndex((p) => p.slug === project.slug) + 1;
@@ -19,22 +20,22 @@ export function ProjectDetail({ project, action, footer, compact = false }: { pr
         {action}
         {project.links.live && (
           <a href={project.links.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">
-            <I.globe size={15} /> {project.links.liveLabel ?? "Live site"}
+            <I.globe size={15} /> {project.links.liveLabel ?? t("Live site", "Live site")}
           </a>
         )}
         {project.links.repo && (
           <a href={project.links.repo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-fg hover:bg-hover">
-            <I.github size={15} /> Source code
+            <I.github size={15} /> {t("Source code", "Source code")}
           </a>
         )}
         {project.links.paper && (
           <a href={project.links.paper} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-fg hover:bg-hover">
-            <I.file size={15} /> Read the paper
+            <I.file size={15} /> {t("Read the paper", "Baca paper")}
           </a>
         )}
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-2 text-xs font-medium text-muted">
           <span className="size-1.5 rounded-full" style={{ background: STATUS_COLOR[project.status] }} />
-          {project.status}
+          {statusLabel(project.status)}
         </span>
       </div>
       {project.confidential && <p className="mt-3 text-[13px] text-muted">{project.confidential}</p>}
@@ -45,10 +46,10 @@ export function ProjectDetail({ project, action, footer, compact = false }: { pr
 
       <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-6 md:grid-cols-4">
         {[
-          ["Client", project.client],
-          ["Role", project.role],
-          ["Timeline", `${project.year} · ${project.duration}`],
-          ["Team", project.team],
+          [t("Client", "Klien"), project.client],
+          [t("Role", "Peran"), project.role],
+          [t("Timeline", "Timeline"), `${project.year} · ${project.duration}`],
+          [t("Team", "Tim"), project.team],
         ].map(([k, v]) => (
           <div key={k}>
             <dt className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">{k}</dt>
@@ -90,8 +91,8 @@ export function ProjectDetail({ project, action, footer, compact = false }: { pr
       </section>
 
       <section className="mt-14">
-        <Kicker>Architecture</Kicker>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg">How it fits together</h2>
+        <Kicker>{t("Architecture", "Arsitektur")}</Kicker>
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg">{t("How it fits together", "Cara semuanya terhubung")}</h2>
         <div className="mt-6 grid gap-3 md:grid-cols-4">
           {project.architecture.map((layer, i) => (
             <div key={layer.layer} className="relative rounded-2xl border border-line bg-win-2 p-4">
@@ -117,8 +118,8 @@ export function ProjectDetail({ project, action, footer, compact = false }: { pr
       </section>
 
       <section className="mt-14">
-        <Kicker>Hard parts</Kicker>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg">Challenges & trade-offs</h2>
+        <Kicker>{t("Hard parts", "Bagian tersulit")}</Kicker>
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg">{t("Challenges & trade-offs", "Tantangan & trade-off")}</h2>
         <div className="mt-6 grid gap-3 md:grid-cols-3">
           {project.challenges.map((c) => (
             <div key={c.title} className="rounded-2xl border border-line p-5">
@@ -131,9 +132,9 @@ export function ProjectDetail({ project, action, footer, compact = false }: { pr
 
       {project.snippet && (
         <section className="mt-14">
-          <Kicker>From the codebase</Kicker>
+          <Kicker>{t("From the codebase", "Dari codebase")}</Kicker>
           <CodeBlock code={project.snippet.code} lang={project.snippet.lang} file={project.snippet.file} />
-          <p className="text-xs text-muted">Shortened excerpt from the project&apos;s source.</p>
+          <p className="text-xs text-muted">{t("Shortened excerpt from the project's source.", "Potongan singkat dari source code proyek.")}</p>
         </section>
       )}
 

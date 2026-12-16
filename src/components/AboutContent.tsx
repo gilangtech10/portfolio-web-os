@@ -3,11 +3,12 @@ import { profile } from "@/content/profile";
 import { skillGroups } from "@/content/resume";
 import { Avatar } from "@/os/ui";
 import { Kicker } from "./Rich";
+import { t } from "@/lib/i18n";
 
 export function AboutContent({ actions }: { actions?: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-10 page-top">
-      <Kicker className="page-label">About me</Kicker>
+      <Kicker className="page-label">{t("About me", "Tentang saya")}</Kicker>
       <div className="mt-4 flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center">
         <h1 className="flex-1 text-4xl font-bold leading-[1.05] tracking-tight text-fg md:text-5xl">{profile.headline}</h1>
         <Avatar size={112} className="rotate-3 shadow-xl" />
@@ -31,7 +32,7 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
       </section>
 
       <section className="mt-12">
-        <Kicker>Working principles</Kicker>
+        <Kicker>{t("Working principles", "Prinsip kerja")}</Kicker>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {profile.principles.map((p, i) => (
             <div key={p.title} className="rounded-2xl border border-line p-5">
@@ -45,7 +46,7 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
 
       <section className="mt-12 grid gap-6 md:grid-cols-2">
         <div>
-          <Kicker>Right now</Kicker>
+          <Kicker>{t("Right now", "Saat ini")}</Kicker>
           <dl className="mt-4 divide-y divide-line rounded-2xl border border-line">
             {profile.now.map((n) => (
               <div key={n.label} className="flex gap-4 px-4 py-3">
@@ -56,7 +57,7 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
           </dl>
         </div>
         <div>
-          <Kicker>By the numbers</Kicker>
+          <Kicker>{t("By the numbers", "Dalam angka")}</Kicker>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {profile.funFacts.map((f) => (
               <div key={f.label} className="rounded-2xl bg-win-2 p-4">
@@ -69,7 +70,7 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
       </section>
 
       <section className="mt-12">
-        <Kicker>Daily toolbox</Kicker>
+        <Kicker>{t("Daily toolbox", "Tools sehari-hari")}</Kicker>
         <p className="mt-3 text-[15px] leading-relaxed text-fg/80">
           {skillGroups
             .slice(0, 4)
@@ -80,10 +81,12 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
       </section>
 
       <section className="mt-12 rounded-2xl border border-line p-5">
-        <h2 className="text-lg font-semibold text-fg">How I work</h2>
+        <h2 className="text-lg font-semibold text-fg">{t("How I work", "Cara saya bekerja")}</h2>
         <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
-          I start with the people who will use the system: what they do today, where it breaks and what has to stay the same. That becomes a short written spec and a
-          decision log, then a staging environment they can click through early. Features ship in small steps, each one checked against the real workflow before the next.
+          {t(
+            "I start with the people who will use the system: what they do today, where it breaks and what has to stay the same. That becomes a short written spec and a decision log, then a staging environment they can click through early. Features ship in small steps, each one checked against the real workflow before the next.",
+            "Saya mulai dari orang-orang yang akan memakai sistemnya: apa yang mereka kerjakan sekarang, bagian mana yang sering terhambat, dan apa yang harus tetap sama. Dari situ saya menulis spec singkat dan decision log, lalu menyiapkan staging yang bisa mereka coba sejak awal. Fitur dirilis bertahap, dan setiap langkah dicek terhadap alur kerja yang sebenarnya sebelum lanjut.",
+          )}
         </p>
       </section>
     </div>

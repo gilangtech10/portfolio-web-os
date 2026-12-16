@@ -9,6 +9,7 @@ import { bigTime, useNow } from "../hooks";
 import { IOS_EASE, usePan } from "./gesture";
 import { closeSheetThen, settlePull, sheetProgress } from "./sheets";
 import { runNotice, timeAgo, useNotices, type Delivered } from "./notices";
+import { locale, t } from "@/lib/i18n";
 
 /** Notification Centre: pulled down from the top left, like a lock screen with everything that arrived. */
 export function NotificationCenter() {
@@ -46,7 +47,7 @@ export function NotificationCenter() {
         <div className="absolute inset-0 bg-[rgba(18,18,24,.55)] backdrop-blur-2xl" />
         <motion.div className="relative flex h-full flex-col" style={{ y: contentY }}>
           <motion.div {...up} style={{ opacity: headOpacity }} className="shrink-0 touch-none px-6 pt-[calc(env(safe-area-inset-top)+30px)] pb-5 text-center">
-            <div className="text-[17px] font-semibold text-white/85">{now ? now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : ""}</div>
+            <div className="text-[17px] font-semibold text-white/85">{now ? now.toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" }) : ""}</div>
             <div className="text-[84px] leading-none font-bold tracking-tight tabular-nums">
               {now ? bigTime(now) : "9:41"}
             </div>
@@ -178,7 +179,7 @@ function Banner({ n }: { n: Notice }) {
         role="status"
         className="glass touch-none rounded-[22px] bg-[rgba(246,246,248,.82)] p-3 text-[#1d1d1f] shadow-[0_12px_40px_rgba(0,0,0,.3)] dark:bg-[rgba(44,44,48,.82)] dark:text-white"
       >
-        <NoticeBody n={n} when="now" />
+        <NoticeBody n={n} when={t("now", "sekarang")} />
       </motion.div>
     </motion.div>
   );

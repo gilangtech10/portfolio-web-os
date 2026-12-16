@@ -9,6 +9,8 @@ import { StatusIcons } from "./mobile/StatusBar";
 import { Avatar } from "./ui";
 import { bigTime, useMediaQuery, useNow, useWeather } from "./hooks";
 import { IOS_EASE, usePan } from "./mobile/gesture";
+import { getLang, locale, t } from "@/lib/i18n";
+import { useLang } from "@/lib/useLang";
 
 /**
  * How far the visitor is through unlocking: 0 while the lock screen is up,
@@ -29,6 +31,8 @@ const BOOT_MS = 2400;
 export function BootScreen({ onDone, active }: { onDone: () => void; active: boolean }) {
   const [phase, setPhase] = useState<Phase>("boot");
   const phone = useMediaQuery("(max-width: 767px)");
+  // Re-render, not remount, when the language changes on the lock screen.
+  useLang();
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -78,7 +82,7 @@ export function BootScreen({ onDone, active }: { onDone: () => void; active: boo
             className="absolute inset-0 flex flex-col items-center justify-center bg-black"
             exit={{ opacity: 0, transition: { duration: 0.7, ease: "easeInOut" } }}
             role="status"
-            aria-label="Starting up"
+            aria-label={t("Starting up", "Memulai")}
           >
             <div className="boot-hello font-script text-[clamp(84px,21vw,190px)] leading-none" aria-hidden>
               hello.
@@ -101,7 +105,7 @@ function clock(now: Date | null) {
 }
 
 function longDate(now: Date | null) {
-  return now ? now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "";
+  return now ? now.toLocaleDateString(locale(), { weekday: "long", month: "long", day: "numeric" }) : "";
 }
 
 /** A padlock whose shackle springs open on unlock. */
@@ -175,7 +179,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.8, ease: IOS_EASE }}
       role="dialog"
-      aria-label="Lock screen"
+      aria-label={t("Lock screen", "Layar kunci")}
     >
       <div className={`wp wp-${wallpaper} noise`} />
       <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
@@ -214,32 +218,33 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
             <span className="min-w-0 flex-1">
               <span className="flex justify-between text-[12px] text-white/70">
                 <span className="font-semibold tracking-wide uppercase">Mail</span>
-                <span>now</span>
+                <span>{t("now", "sekarang")}</span>
               </span>
               <span className="block text-[14.5px] font-semibold">{profile.name}</span>
-              <span className="block text-[13.5px] leading-snug text-white/85">Thanks for stopping by 👋 Swipe up to look around.</span>
+              <span className="block text-[13.5px] leading-snug text-white/85">{t("Thanks for stopping by 👋 Swipe up to look around.", "Terima kasih sudah mampir 👋 Swipe ke atas untuk mulai melihat-lihat.")}</span>
             </span>
           </motion.button>
         </div>
 
-        <div className="flex items-end justify-between px-11 pt-6 pb-4">
+        <div className="flex items-center justify-between px-11 pt-6 pb-4">
           <button
             onClick={(e) => {
               e.stopPropagation();
               update({ theme: dark ? "light" : "dark" });
             }}
-            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={dark ? t("Switch to light mode", "Ganti ke mode terang") : t("Switch to dark mode", "Ganti ke mode gelap")}
             aria-pressed={dark}
             className={`glass grid size-[50px] place-items-center rounded-full transition-colors ${dark ? "bg-white text-black" : "bg-black/30"}`}
           >
             {dark ? <I.moon size={22} /> : <I.sun size={22} />}
           </button>
+          <LangSwitch />
           <button
             onClick={(e) => {
               e.stopPropagation();
               update({ wallpaper: nextWallpaper(wallpaper) });
             }}
-            aria-label="Next wallpaper"
+            aria-label={t("Next wallpaper", "Wallpaper berikutnya")}
             className="glass grid size-[50px] place-items-center rounded-full bg-black/30"
           >
             <I.sparkle size={22} />
@@ -252,12 +257,31 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
             animate={{ opacity: [0.45, 1, 0.45] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
           >
-            Swipe up to open
+            {t("Swipe up to open", "Swipe ke atas untuk membuka")}
           </motion.span>
           <span className="home-bar block h-[5px] w-[134px] rounded-full bg-white" />
         </button>
       </motion.div>
     </motion.div>
+  );
+}
+
+/** Switches between the two languages. On the lock screen, so a visitor can pick one before anything else. */
+function LangSwitch({ className = "" }: { className?: string }) {
+  const id = getLang() === "id";
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        useSettings.getState().update({ language: id ? "en" : "id" });
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      aria-label={id ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
+      className={`glass flex h-8 items-center gap-1 rounded-full bg-black/25 p-1 text-[12px] font-semibold [text-shadow:none] ${className}`}
+    >
+      <span className={`rounded-full px-2.5 py-1 ${id ? "text-white/70" : "bg-white text-black"}`}>EN</span>
+      <span className={`rounded-full px-2.5 py-1 ${id ? "bg-white text-black" : "text-white/70"}`}>ID</span>
+    </button>
   );
 }
 
@@ -279,10 +303,11 @@ function DesktopLock({ onUnlock }: { onUnlock: () => void }) {
       transition={{ duration: 0.9, ease: IOS_EASE }}
       onClick={onUnlock}
       role="dialog"
-      aria-label="Login screen"
+      aria-label={t("Login screen", "Layar login")}
     >
       <div className={`wp wp-${wallpaper} noise scale-110 blur-xl`} />
       <div className="absolute inset-0 bg-black/20" />
+      <LangSwitch className="absolute top-4 right-5 z-10" />
 
       <div className="relative flex h-full flex-col items-center [text-shadow:0_2px_16px_rgba(0,0,0,.25)]">
         <div className="mt-[9vh] text-[22px] font-semibold text-white/90">{longDate(now)}</div>
@@ -302,7 +327,7 @@ function DesktopLock({ onUnlock }: { onUnlock: () => void }) {
               autoFocus
               className="glass mt-4 flex h-9 w-[230px] items-center justify-between rounded-full bg-white/22 pr-1 pl-4 text-[13px] text-white/75 [text-shadow:none] outline-none hover:bg-white/30 focus-visible:ring-2 focus-visible:ring-white/70"
             >
-              Press Enter to unlock
+              {t("Press Enter to unlock", "Tekan Enter untuk membuka")}
               <span className="grid size-7 place-items-center rounded-full bg-white/30 text-white">
                 <I.arrowRight size={15} />
               </span>

@@ -6,6 +6,7 @@ import { articles } from "@/content/journal";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
 import { useOS, type Notice } from "../store";
+import { locale, t } from "@/lib/i18n";
 
 /** A notification kept in Notification Centre after its banner has gone. */
 export interface Delivered extends Omit<Notice, "id"> {
@@ -62,9 +63,9 @@ export function runNotice(n: { action?: Notice["action"] }) {
 
 export function timeAgo(at: number) {
   const m = Math.round((Date.now() - at) / 60000);
-  if (m < 1) return "now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return t("now", "sekarang");
+  if (m < 60) return t(`${m}m ago`, `${m} menit lalu`);
   const h = Math.round(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return new Date(at).toLocaleDateString("en-US", { weekday: "short" });
+  if (h < 24) return t(`${h}h ago`, `${h} jam lalu`);
+  return new Date(at).toLocaleDateString(locale(), { weekday: "short" });
 }

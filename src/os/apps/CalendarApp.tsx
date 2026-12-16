@@ -7,17 +7,18 @@ import { useOS } from "../store";
 import { useNow } from "../hooks";
 import { I } from "../icons";
 import { dayStatus, isoDate, nextOpening, zoned, type DayStatus } from "../Widgets";
+import { locale, t } from "@/lib/i18n";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const STATUS: Record<DayStatus, { label: string; cell: string; dot: string }> = {
-  open: { label: "Open for work", cell: "", dot: "bg-[#30d158]" },
-  booked: { label: "Booked", cell: "bg-[#ff9f0a]/14 text-[#c46a00] dark:text-[#ffb340]", dot: "bg-[#ff9f0a]" },
-  off: { label: "Out of office", cell: "text-faint line-through decoration-1", dot: "bg-[#8e8e93]" },
-  weekend: { label: "Weekend", cell: "text-faint", dot: "bg-transparent" },
+// Labels are getters, read in the language of the moment.
+const STATUS: Record<DayStatus, { readonly label: string; cell: string; dot: string }> = {
+  open: { get label() { return t("Open for work", "Tersedia"); }, cell: "", dot: "bg-[#30d158]" },
+  booked: { get label() { return t("Booked", "Sudah terjadwal"); }, cell: "bg-[#ff9f0a]/14 text-[#c46a00] dark:text-[#ffb340]", dot: "bg-[#ff9f0a]" },
+  off: { get label() { return t("Out of office", "Cuti"); }, cell: "text-faint line-through decoration-1", dot: "bg-[#8e8e93]" },
+  weekend: { get label() { return t("Weekend", "Akhir pekan"); }, cell: "text-faint", dot: "bg-transparent" },
 };
 
-const fmt = (y: number, mo: number, d: number, opts: Intl.DateTimeFormatOptions) => new Date(Date.UTC(y, mo, d)).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
+const fmt = (y: number, mo: number, d: number, opts: Intl.DateTimeFormatOptions) => new Date(Date.UTC(y, mo, d)).toLocaleDateString(locale(), { ...opts, timeZone: "UTC" });
 
 /** Availability as a calendar: which days are booked, out of office or open, and a way to ask for one. */
 export function CalendarApp() {
@@ -44,7 +45,7 @@ export function CalendarApp() {
   const iso = isoDate(y, mo, sel);
   const booking = bookings.find((b) => iso >= b.from && iso <= b.to);
   const past = y * 10000 + mo * 100 + sel < today.y * 10000 + today.mo * 100 + today.d;
-  const request = () => useOS.getState().open("mail", `compose:Booking request: ${fmt(y, mo, sel, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}`);
+  const request = () => useOS.getState().open("mail", `compose:${t("Booking request", "Minta jadwal")}: ${fmt(y, mo, sel, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}`);
 
   return (
     <div className="flex h-full flex-col bg-win text-fg md:flex-row">
@@ -53,7 +54,7 @@ export function CalendarApp() {
           <h2 className="flex-1 text-[24px] font-bold tracking-tight whitespace-nowrap max-md:text-[26px]">
             {fmt(y, mo, 1, { month: "long" })} <span className="font-normal text-muted">{y}</span>
           </h2>
-          <button onClick={() => go(-1)} aria-label="Previous month" className="rounded-md p-1.5 text-muted hover:bg-hover active:bg-hover">
+          <button onClick={() => go(-1)} aria-label={t("Previous month", "Bulan sebelumnya")} className="rounded-md p-1.5 text-muted hover:bg-hover active:bg-hover">
             <I.chevronLeft size={18} />
           </button>
           <button
@@ -63,16 +64,16 @@ export function CalendarApp() {
             }}
             className="rounded-md border border-line-strong px-2.5 py-1 text-[12.5px] font-medium hover:bg-hover max-md:border-0 max-md:text-[17px] max-md:text-[#ff3b30]"
           >
-            Today
+            {t("Today", "Hari Ini")}
           </button>
-          <button onClick={() => go(1)} aria-label="Next month" className="rounded-md p-1.5 text-muted hover:bg-hover active:bg-hover">
+          <button onClick={() => go(1)} aria-label={t("Next month", "Bulan berikutnya")} className="rounded-md p-1.5 text-muted hover:bg-hover active:bg-hover">
             <I.chevronRight size={18} />
           </button>
         </div>
 
         <div className="grid grid-cols-7 border-b border-line pb-1.5 text-center text-[11px] font-semibold text-muted uppercase">
-          {WEEKDAYS.map((d) => (
-            <span key={d}>{d}</span>
+          {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+            <span key={d}>{fmt(2026, 0, 4 + d, { weekday: "short" })}</span>
           ))}
         </div>
         <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-7 gap-1 pt-1.5">
@@ -123,14 +124,14 @@ export function CalendarApp() {
 
         {status === "open" && !past && (
           <button onClick={request} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-[13.5px] font-semibold text-accent-ink active:opacity-80">
-            <I.mail size={15} /> Request this day
+            <I.mail size={15} /> {t("Request this day", "Minta tanggal ini")}
           </button>
         )}
 
         <div className="mt-5 rounded-xl border border-line bg-win p-3 text-[13px]">
-          <div className="text-[11px] font-semibold text-muted uppercase">Next opening</div>
+          <div className="text-[11px] font-semibold text-muted uppercase">{t("Next opening", "Bisa mulai")}</div>
           <div className="mt-0.5 font-semibold">
-            {next ? (next.today ? "Today" : next.date.toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", timeZone: "UTC" })) : "Ask me"}
+            {next ? (next.today ? t("Today", "Hari ini") : next.date.toLocaleDateString(locale(), { weekday: "short", month: "long", day: "numeric", timeZone: "UTC" })) : t("Ask me", "Tanya saya")}
           </div>
           <p className="mt-1 text-muted">{profile.availabilityDetail}.</p>
         </div>

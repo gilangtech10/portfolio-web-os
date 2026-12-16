@@ -12,14 +12,15 @@ import { navBack } from "../mobile/history";
 import { LargeTitle } from "../mobile/List";
 import { useOS, useSettings } from "../store";
 import { Avatar } from "../ui";
+import { dayFirstLocale, t } from "@/lib/i18n";
 
 /* Mail on the phone: the list, a screen per message, and a sheet to write one. */
 
 type Box = "inbox" | "drafts" | "sent";
-const BOXES: { id: Box; label: string; icon: ReactNode }[] = [
-  { id: "inbox", label: "Inbox", icon: <I.inbox size={17} /> },
-  { id: "drafts", label: "Drafts", icon: <I.file size={17} /> },
-  { id: "sent", label: "Sent", icon: <I.send size={17} /> },
+const BOXES: { id: Box; readonly label: string; icon: ReactNode }[] = [
+  { id: "inbox", get label() { return t("Inbox", "Inbox"); }, icon: <I.inbox size={17} /> },
+  { id: "drafts", get label() { return t("Drafts", "Draft"); }, icon: <I.file size={17} /> },
+  { id: "sent", get label() { return t("Sent", "Terkirim"); }, icon: <I.send size={17} /> },
 ];
 
 const compose = (subject = "") => useOS.getState().open("mail", `compose:${subject}`);
@@ -33,7 +34,7 @@ const read = new Set<string>();
 function Row({ from, when, subject, preview, unread, onClick }: { from: string; when: string; subject: string; preview: string; unread?: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} className="relative block w-full pl-9 text-left active:bg-hover">
-      {unread && <span aria-label="Unread" className="absolute top-[19px] left-3.5 size-2.5 rounded-full bg-accent" />}
+      {unread && <span aria-label={t("Unread", "Belum dibaca")} className="absolute top-[19px] left-3.5 size-2.5 rounded-full bg-accent" />}
       <span className="block border-b border-line py-3 pr-4">
         <span className="flex items-baseline gap-2">
           <span className="min-w-0 flex-1 truncate text-[17px] font-semibold text-fg">{from}</span>
@@ -54,7 +55,11 @@ export function PhoneMail() {
   const draft = useSettings((s) => s.draft);
   const sent = useSettings((s) => s.sent);
   const unread = inbox.filter((m) => !seen.has(m.id)).length;
-  const info = { inbox: unread ? `${unread} unread` : `${inbox.length} messages`, drafts: draft ? "1 draft" : "No drafts", sent: `${sent.length} sent` }[box];
+  const info = {
+    inbox: unread ? t(`${unread} unread`, `${unread} belum dibaca`) : t(`${inbox.length} messages`, `${inbox.length} pesan`),
+    drafts: draft ? t("1 draft", "1 draft") : t("No drafts", "Belum ada draft"),
+    sent: t(`${sent.length} sent`, `${sent.length} terkirim`),
+  }[box];
 
   return (
     <div className="relative h-full">
@@ -62,7 +67,7 @@ export function PhoneMail() {
         <div className="px-4">
           <LargeTitle sub={info}>{BOXES.find((b) => b.id === box)!.label}</LargeTitle>
         </div>
-        <div className="mb-2 flex gap-2 px-4" role="tablist" aria-label="Mailboxes">
+        <div className="mb-2 flex gap-2 px-4" role="tablist" aria-label={t("Mailboxes", "Mailbox")}>
           {BOXES.map((b) => {
             const on = b.id === box;
             return (
@@ -96,11 +101,11 @@ export function PhoneMail() {
               }}
             />
           ))}
-        {box === "drafts" && (draft ? <Row from="Draft" when="" subject={draft.subject || "(No subject)"} preview={draft.message || "Empty message"} onClick={() => compose(draft.subject)} /> : <Empty>Anything you start writing is kept here.</Empty>)}
-        {box === "sent" && (sent.length ? sent.map((m) => <Row key={m.id} from={`To: ${profile.firstName}`} when={new Date(m.sentAt).toLocaleDateString("en-GB")} subject={m.subject || "(No subject)"} preview={m.message} onClick={() => openMessage(`sent:${m.id}`, m.subject || "(No subject)")} />) : <Empty>Nothing sent yet.</Empty>)}
+        {box === "drafts" && (draft ? <Row from={t("Draft", "Draft")} when="" subject={draft.subject || t("(No subject)", "(Tanpa subjek)")} preview={draft.message || t("Empty message", "Pesan kosong")} onClick={() => compose(draft.subject)} /> : <Empty>{t("Anything you start writing is kept here.", "Apa pun yang Anda tulis tersimpan di sini.")}</Empty>)}
+        {box === "sent" && (sent.length ? sent.map((m) => <Row key={m.id} from={`${t("To", "Kepada")}: ${profile.firstName}`} when={new Date(m.sentAt).toLocaleDateString(dayFirstLocale())} subject={m.subject || t("(No subject)", "(Tanpa subjek)")} preview={m.message} onClick={() => openMessage(`sent:${m.id}`, m.subject || t("(No subject)", "(Tanpa subjek)"))} />) : <Empty>{t("Nothing sent yet.", "Belum ada yang terkirim.")}</Empty>)}
       </div>
 
-      <button aria-label="New message" onClick={() => compose()} className="capsule absolute right-5 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] grid size-13 place-items-center text-accent active:opacity-60">
+      <button aria-label={t("New message", "Pesan baru")} onClick={() => compose()} className="capsule absolute right-5 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] grid size-13 place-items-center text-accent active:opacity-60">
         <I.compose size={22} />
       </button>
     </div>
@@ -112,7 +117,7 @@ const Empty = ({ children }: { children: ReactNode }) => <p className="px-8 pt-2
 export function MessageScreen({ id }: { id: string }) {
   const sent = useSettings((s) => s.sent.find((m) => `sent:${m.id}` === id));
   const mail = inbox.find((m) => m.id === id);
-  if (!mail && !sent) return <Empty>This message is gone.</Empty>;
+  if (!mail && !sent) return <Empty>{t("This message is gone.", "Pesan ini sudah tidak ada.")}</Empty>;
   const subject = mail ? subjectOf(mail) : sent!.subject || "(No subject)";
   const run = () => {
     const action = mail!.cta!.action;
@@ -126,9 +131,9 @@ export function MessageScreen({ id }: { id: string }) {
           {mail ? <Avatar size={44} className="rounded-full!" /> : <span className="grid size-11 place-items-center rounded-full bg-gradient-to-b from-[#a6acb8] to-[#858b97] text-[18px] font-semibold text-white">{sent!.name[0]?.toUpperCase()}</span>}
           <div className="min-w-0 flex-1">
             <div className="truncate text-[16px] font-semibold text-fg">{mail?.from ?? sent!.name}</div>
-            <div className="truncate text-[13.5px] text-muted">To: {mail ? "You" : profile.name}</div>
+            <div className="truncate text-[13.5px] text-muted">{t("To", "Kepada")}: {mail ? t("You", "Anda") : profile.name}</div>
           </div>
-          <span className="self-start pt-1 text-[13.5px] text-muted">{mail?.date ?? new Date(sent!.sentAt).toLocaleDateString("en-GB")}</span>
+          <span className="self-start pt-1 text-[13.5px] text-muted">{mail?.date ?? new Date(sent!.sentAt).toLocaleDateString(dayFirstLocale())}</span>
         </header>
         <h2 className="pt-4 text-[22px] leading-tight font-bold text-fg">{subject}</h2>
         <div className="selectable mt-3 space-y-4 text-[17px] leading-relaxed whitespace-pre-wrap text-fg/90">{mail ? (mail.onPhone?.body ?? mail.body).map((p) => <p key={p}>{p}</p>) : sent!.message}</div>
@@ -139,7 +144,7 @@ export function MessageScreen({ id }: { id: string }) {
         )}
       </div>
       {mail && (
-        <button aria-label="Reply" onClick={() => compose(`Re: ${subject}`)} className="capsule absolute right-5 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] grid size-13 place-items-center text-accent active:opacity-60">
+        <button aria-label={t("Reply", "Balas")} onClick={() => compose(`Re: ${subject}`)} className="capsule absolute right-5 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] grid size-13 place-items-center text-accent active:opacity-60">
           <I.reply size={22} />
         </button>
       )}
@@ -177,7 +182,7 @@ function Compose({ subject }: { subject: string }) {
       pending.current = null;
       update({ draft: null, sent: [{ id, ...v, sentAt: new Date().toISOString() }, ...useSettings.getState().sent] });
       navBack();
-      useOS.getState().notify({ app: "mail", title: "Message sent", body: `Thanks, ${v.name.split(" ")[0]}! I usually reply within two working days.` });
+      useOS.getState().notify({ app: "mail", title: t("Message sent", "Pesan terkirim"), body: t(`Thanks, ${v.name.split(" ")[0]}! I usually reply within two working days.`, `Terima kasih, ${v.name.split(" ")[0]}! Biasanya saya membalas dalam dua hari kerja.`) });
     },
   });
   // Pulled down in the middle of a word: the draft has it all.
@@ -216,16 +221,16 @@ function Compose({ subject }: { subject: string }) {
       className="relative flex h-full flex-col"
     >
       <div data-sheet-handle className="flex shrink-0 touch-none items-center justify-between px-4 pt-4 pb-2">
-        <button type="button" onClick={() => (written ? setAsking(true) : leave(false))} aria-label="Cancel" className="capsule grid size-11 place-items-center text-fg active:opacity-50">
+        <button type="button" onClick={() => (written ? setAsking(true) : leave(false))} aria-label={t("Cancel", "Batal")} className="capsule grid size-11 place-items-center text-fg active:opacity-50">
           <I.x size={17} strokeWidth={2.4} />
         </button>
-        <button type="submit" disabled={state === "sending" || !values.message.trim()} aria-label="Send" className="grid size-11 place-items-center rounded-full bg-accent text-accent-ink transition active:opacity-60 disabled:bg-black/[.08] disabled:text-faint dark:disabled:bg-white/[.12]">
-          {state === "sending" ? <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-label="Sending" /> : <I.arrowUp size={21} strokeWidth={2.4} />}
+        <button type="submit" disabled={state === "sending" || !values.message.trim()} aria-label={t("Send", "Kirim")} className="grid size-11 place-items-center rounded-full bg-accent text-accent-ink transition active:opacity-60 disabled:bg-black/[.08] disabled:text-faint dark:disabled:bg-white/[.12]">
+          {state === "sending" ? <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-label={t("Sending", "Mengirim")} /> : <I.arrowUp size={21} strokeWidth={2.4} />}
         </button>
       </div>
 
       <div className="os-scroll min-h-0 flex-1 px-5 pb-10">
-        <h2 className="pb-1 text-[30px] font-bold tracking-tight text-fg">New Message</h2>
+        <h2 className="pb-1 text-[30px] font-bold tracking-tight text-fg">{t("New Message", "Pesan Baru")}</h2>
         {error && (
           <p role="alert" className="my-2 rounded-2xl bg-[#ff3b30]/10 px-4 py-3 text-[14.5px] leading-snug text-[#d70015] dark:text-[#ff6961]">
             {error}
@@ -235,11 +240,11 @@ function Compose({ subject }: { subject: string }) {
           <span className="text-[16px] text-muted">To:</span>
           <span className="rounded-full bg-accent/12 px-2.5 py-0.5 text-[16px] text-accent">{profile.name}</span>
         </div>
-        {row("name", "Your name:", { autoComplete: "name", autoCapitalize: "words", enterKeyHint: "next" })}
-        {row("email", "Your email:", { type: "email", inputMode: "email", autoComplete: "email", enterKeyHint: "next" })}
-        {row("subject", "Subject:", { enterKeyHint: "next" })}
+        {row("name", t("Your name:", "Nama Anda:"), { autoComplete: "name", autoCapitalize: "words", enterKeyHint: "next" })}
+        {row("email", t("Your email:", "Email Anda:"), { type: "email", inputMode: "email", autoComplete: "email", enterKeyHint: "next" })}
+        {row("subject", t("Subject:", "Subjek:"), { enterKeyHint: "next" })}
         {fields.message && <p className="pt-3 text-[13px] text-[#ff3b30]">{fields.message}</p>}
-        <textarea value={values.message} onChange={(e) => set("message", e.target.value)} aria-label="Message" placeholder="The project, your question, the timing…" className="mt-3 min-h-64 w-full resize-none bg-transparent text-[17px] leading-relaxed text-fg outline-none placeholder:text-faint" />
+        <textarea value={values.message} onChange={(e) => set("message", e.target.value)} aria-label={t("Message", "Pesan")} placeholder={t("The project, your question, the timing…", "Proyek, pertanyaan, dan timeline Anda…")} className="mt-3 min-h-64 w-full resize-none bg-transparent text-[17px] leading-relaxed text-fg outline-none placeholder:text-faint" />
         <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} name="company" className="hidden" aria-hidden />
       </div>
 
@@ -247,8 +252,8 @@ function Compose({ subject }: { subject: string }) {
         open={asking}
         onClose={() => setAsking(false)}
         actions={[
-          { label: "Delete Draft", danger: true, run: () => leave(false) },
-          { label: "Save Draft", run: () => leave(true) },
+          { label: t("Delete Draft", "Hapus Draft"), danger: true, run: () => leave(false) },
+          { label: t("Save Draft", "Simpan Draft"), run: () => leave(true) },
         ]}
       />
     </form>
@@ -262,7 +267,7 @@ function ActionSheet({ open, onClose, actions }: { open: boolean; onClose: () =>
       {open && (
         <motion.div className="absolute inset-0 z-40 flex flex-col justify-end bg-black/25 p-3 pb-[max(28px,calc(env(safe-area-inset-bottom)+14px))]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose}>
           <motion.div role="menu" initial={{ y: 240 }} animate={{ y: 0 }} exit={{ y: 240 }} transition={{ duration: 0.34, ease: IOS_EASE }} className="space-y-2 rounded-[30px] bg-(--cell) p-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            {[...actions, { label: "Cancel", danger: false, run: onClose }].map((a) => (
+            {[...actions, { label: t("Cancel", "Batal"), danger: false, run: onClose }].map((a) => (
               <button type="button" role="menuitem" key={a.label} onClick={a.run} className={`h-12 w-full rounded-full bg-black/[.06] text-[17px] font-medium active:opacity-60 dark:bg-white/[.12] ${a.danger ? "text-[#ff3b30]" : "text-fg"}`}>
                 {a.label}
               </button>

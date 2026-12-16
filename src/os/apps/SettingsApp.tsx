@@ -7,13 +7,14 @@ import { I } from "../icons";
 import { profile } from "@/content/profile";
 import { PaneContent, panes, searchable, type Pane } from "./settings/panes";
 import { PhoneSettings } from "./settings/Phone";
+import { t } from "@/lib/i18n";
 
 /** The search field, with what it finds in place of `children`. */
 function Search({ onPick, children }: { onPick: (pane: Pane, row?: string) => void; children: ReactNode }) {
   const [q, setQ] = useState("");
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = searchable.filter((s) => s.title !== "AssistiveTouch" && terms.every((t) => `${s.title} ${s.words ?? ""}`.toLowerCase().includes(t)));
-  const pick = (s: (typeof searchable)[number] | undefined) => s && onPick(s.pane, s.row);
+  const found = searchable().filter((s) => s.key !== "assist" && terms.every((w) => `${s.title} ${s.words ?? ""}`.toLowerCase().includes(w)));
+  const pick = (s: ReturnType<typeof searchable>[number] | undefined) => s && onPick(s.pane, s.row);
   return (
     <>
       <label className="mb-2 flex capsule h-7 items-center gap-1.5 px-2.5 text-muted focus-within:ring-2 focus-within:ring-accent">
@@ -25,12 +26,12 @@ function Search({ onPick, children }: { onPick: (pane: Pane, row?: string) => vo
             if (e.key === "Enter") pick(found[0]);
             else if (e.key === "Escape") setQ("");
           }}
-          placeholder="Search"
-          aria-label="Search settings"
+          placeholder={t("Search", "Cari")}
+          aria-label={t("Search settings", "Cari pengaturan")}
           className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-faint"
         />
         {q && (
-          <button onClick={() => setQ("")} aria-label="Clear search" className="hover:text-fg">
+          <button onClick={() => setQ("")} aria-label={t("Clear search", "Hapus pencarian")} className="hover:text-fg">
             <I.x size={12} />
           </button>
         )}
@@ -38,12 +39,12 @@ function Search({ onPick, children }: { onPick: (pane: Pane, row?: string) => vo
       {!terms.length && children}
       {terms.length > 0 &&
         found.map((s) => (
-          <button key={s.title} onClick={() => pick(s)} className="mb-px block w-full rounded-md px-2 py-1 text-left hover:bg-hover">
+          <button key={s.key} onClick={() => pick(s)} className="mb-px block w-full rounded-md px-2 py-1 text-left hover:bg-hover">
             <span className="block text-[13px] text-fg">{s.title}</span>
             <span className="block text-[11px] text-muted">{panes.find((p) => p.id === s.pane)!.label}</span>
           </button>
         ))}
-      {terms.length > 0 && !found.length && <p className="px-2 py-3 text-[12.5px] text-muted">No settings match “{q}”.</p>}
+      {terms.length > 0 && !found.length && <p className="px-2 py-3 text-[12.5px] text-muted">{t(`No settings match “${q}”.`, `Tidak ada pengaturan yang cocok dengan “${q}”.`)}</p>}
     </>
   );
 }
@@ -87,7 +88,7 @@ function DesktopSettings({ win }: { win: Win }) {
           <div className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-[#5b5bd6] to-[#2b1d5c] text-[13px] font-bold text-white">{profile.initials}</div>
           <div className="min-w-0">
             <div className="truncate text-[13px] font-semibold text-fg">{profile.name}</div>
-            <div className="text-[11px] text-muted">Visitor session</div>
+            <div className="text-[11px] text-muted">{t("Visitor session", "Sesi pengunjung")}</div>
           </div>
         </div>
         <Search onPick={goTo}>

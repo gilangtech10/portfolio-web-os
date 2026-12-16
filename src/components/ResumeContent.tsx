@@ -3,13 +3,14 @@ import { profile } from "@/content/profile";
 import { experience, skillGroups, education, certifications, languages, publications, awards } from "@/content/resume";
 import { Avatar } from "@/os/ui";
 import { Kicker } from "./Rich";
+import { t, getLang } from "@/lib/i18n";
 
 export function ResumeContent({ actions }: { actions?: ReactNode }) {
   return (
     <div className="resume-print page-top mx-auto w-full max-w-4xl px-6 py-8">
       <div className="flex items-center justify-between">
-        <Kicker className="page-label">Résumé / Profile</Kicker>
-        <Kicker className="max-sm:hidden">Updated Dec 2026</Kicker>
+        <Kicker className="page-label">{t("Résumé / Profile", "CV / Profil")}</Kicker>
+        <Kicker className="max-sm:hidden">{t("Updated Dec 2026", "Diperbarui Des 2026")}</Kicker>
       </div>
 
       <section className="mt-4 flex flex-col gap-6 rounded-3xl border border-line bg-win-2 p-5 sm:flex-row">
@@ -45,7 +46,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
       <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1.35fr] print:flex print:flex-col">
         <div className="space-y-6">
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>Core capabilities</Kicker>
+            <Kicker>{t("Core capabilities", "Skill utama")}</Kicker>
             <div className="mt-4 space-y-4">
               {skillGroups.map((g) => (
                 <div key={g.name}>
@@ -63,7 +64,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
 
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>Education</Kicker>
+            <Kicker>{t("Education", "Pendidikan")}</Kicker>
             {education.map((e) => (
               <div key={e.degree} className="mt-3">
                 <div className="font-semibold text-fg">{e.degree}</div>
@@ -74,7 +75,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
 
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>Certifications & courses</Kicker>
+            <Kicker>{t("Certifications & courses", "Sertifikasi & kursus")}</Kicker>
             <ul className="mt-3 space-y-2 text-sm">
               {certifications.map((c) => (
                 <li key={c.name} className="flex justify-between gap-3">
@@ -86,17 +87,17 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
 
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>Publications</Kicker>
+            <Kicker>{t("Publications", "Publikasi")}</Kicker>
             <ul className="mt-3 space-y-3 text-sm">
               {publications.map((p) => (
                 <li key={p.url}>
                   <a href={p.url} target="_blank" rel="noreferrer" className="font-medium text-fg hover:text-accent hover:underline">
-                    {p.english}
+                    {getLang() === "id" ? p.title : p.english}
                   </a>
                   <div className="mt-0.5 text-xs text-muted">
                     {p.venue} · {p.year} · {p.authors}
                   </div>
-                  <div className="mt-0.5 text-[11px] leading-snug text-faint italic print:hidden">{p.title}</div>
+                  {getLang() === "en" && <div className="mt-0.5 text-[11px] leading-snug text-faint italic print:hidden">{p.title}</div>}
                 </li>
               ))}
             </ul>
@@ -104,7 +105,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
 
           <section className="grid gap-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
             <div>
-              <Kicker>Languages</Kicker>
+              <Kicker>{t("Languages", "Bahasa")}</Kicker>
               <ul className="mt-3 space-y-2 text-sm">
                 {languages.map((l) => (
                   <li key={l.name}>
@@ -115,7 +116,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
               </ul>
             </div>
             <div>
-              <Kicker>Recognition</Kicker>
+              <Kicker>{t("Recognition", "Penghargaan")}</Kicker>
               <ul className="mt-3 space-y-2 text-sm">
                 {awards.map((a) => (
                   <li key={a.name}>
@@ -129,7 +130,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
         </div>
 
         <section className="rounded-2xl border border-line p-5 print:order-first">
-          <Kicker>Experience / Timeline</Kicker>
+          <Kicker>{t("Experience / Timeline", "Pengalaman / Timeline")}</Kicker>
           <ol className="relative mt-5 space-y-7 border-l border-line pl-6">
             {experience.map((x, i) => (
               <li key={x.company + x.start} className="relative">

@@ -7,6 +7,7 @@ import { openArticle } from "../apps/JournalApp";
 import { openUrl } from "../apps/browser/store";
 import type { AppId } from "../meta";
 import { useOS } from "../store";
+import { getLang, inLang, perLang, t } from "@/lib/i18n";
 
 /*
  * The work as files. A project is a folder holding its case study, notes and links; the desktop,
@@ -26,8 +27,8 @@ export interface FileItem {
 }
 
 /** Projects that can be tried right here, as an app. */
-const DEMOS: Record<string, { app: AppId; name: string }> = {
-  "cryptography-app": { app: "crypto", name: "Cryptography" },
+const DEMOS: Record<string, { app: AppId; readonly name: string }> = {
+  "cryptography-app": { app: "crypto", get name() { return t("Cryptography", "Kriptografi"); } },
 };
 export const demoOf = (p: Project | undefined) => (p ? DEMOS[p.slug] : undefined);
 
@@ -37,43 +38,58 @@ const NOTE_NAMES: Record<string, string> = {
   "headless-commerce-thesis": "thesis-notes",
 };
 
-export const folders: FileItem[] = projects.map((p) => ({ id: `project:${p.slug}`, name: p.name, type: "folder", kind: "Folder", project: p, href: `/work/${p.slug}` }));
-
-export const notes: FileItem[] = articles.map((a) => ({
-  id: `note:${a.slug}`,
-  name: `${NOTE_NAMES[a.slug] ?? a.slug}.md`,
-  type: "note",
-  kind: "Markdown document",
-  article: a,
-  href: `/journal/${a.slug}`,
-}));
-
-export const resumeFile: FileItem = { id: "pdf:resume", name: "Résumé.pdf", type: "pdf", kind: "PDF document", href: profile.resumePdf };
-
-const contents = new Map<string, FileItem[]>(
-  projects.map((p) => {
-    const file = (type: FileItem["type"], name: string, kind: string, href?: string): FileItem => ({ id: `${type}:${p.slug}:${name}`, name, type, kind, project: p, href });
-    const { live, liveLabel, repo, paper } = p.links;
-    const demo = demoOf(p);
-    return [
-      `project:${p.slug}`,
-      [
-        file("case", "Case Study", "Case study", `/work/${p.slug}`),
-        ...(demo ? [{ ...file("app", demo.name, "Application"), app: demo.app }] : []),
-        file("architecture", "Architecture.md", "Markdown document"),
-        file("challenges", "Hard Parts.md", "Markdown document"),
-        ...(p.snippet ? [file("code", p.snippet.file.split(" ")[0].split("/").pop()!, "Source code")] : []),
-        ...(live ? [file("link", liveLabel ?? "Live site", "Web location", live)] : []),
-        ...(repo ? [file("link", "Source Code", "Web location", repo)] : []),
-        ...(paper ? [file("link", "Published Paper", "Web location", paper)] : []),
-      ],
-    ];
-  }),
+// Built once per language (names and kinds are words), so switching language needs no rebuild.
+export const folders: FileItem[] = perLang(() =>
+  projects.map((p) => ({ id: `project:${p.slug}`, name: p.name, type: "folder" as const, kind: t("Folder", "Folder"), project: p, href: `/work/${p.slug}` })),
 );
 
-export const filesIn = (id: string | null) => (id && contents.get(id)) || [];
+export const notes: FileItem[] = perLang(() =>
+  articles.map((a) => ({
+    id: `note:${a.slug}`,
+    name: `${NOTE_NAMES[a.slug] ?? a.slug}.md`,
+    type: "note" as const,
+    kind: t("Markdown document", "Dokumen Markdown"),
+    article: a,
+    href: `/journal/${a.slug}`,
+  })),
+);
 
-const byId = new Map([...folders, ...notes, resumeFile, ...[...contents.values()].flat()].map((f) => [f.id, f]));
+export const resumeFile: FileItem = perLang(() => ({ id: "pdf:resume", name: t("Résumé.pdf", "CV.pdf"), type: "pdf" as const, kind: t("PDF document", "Dokumen PDF"), href: profile.resumePdf }));
+
+function buildContents() {
+  return new Map<string, FileItem[]>(
+    projects.map((p) => {
+      const file = (type: FileItem["type"], name: string, kind: string, href?: string): FileItem => ({ id: `${type}:${p.slug}:${name}`, name, type, kind, project: p, href });
+      const { live, liveLabel, repo, paper } = p.links;
+      const demo = demoOf(p);
+      const markdown = t("Markdown document", "Dokumen Markdown");
+      const web = t("Web location", "Link web");
+      return [
+        `project:${p.slug}`,
+        [
+          file("case", t("Case Study", "Studi Kasus"), t("Case study", "Studi kasus"), `/work/${p.slug}`),
+          ...(demo ? [{ ...file("app", demo.name, t("Application", "App")), app: demo.app }] : []),
+          file("architecture", t("Architecture.md", "Arsitektur.md"), markdown),
+          file("challenges", t("Hard Parts.md", "Tantangan.md"), markdown),
+          ...(p.snippet ? [file("code", p.snippet.file.split(" ")[0].split("/").pop()!, t("Source code", "Source code"))] : []),
+          ...(live ? [file("link", liveLabel ?? t("Live site", "Live site"), web, live)] : []),
+          ...(repo ? [file("link", t("Source Code", "Source Code"), web, repo)] : []),
+          ...(paper ? [file("link", t("Published Paper", "Paper Terbit"), web, paper)] : []),
+        ],
+      ];
+    }),
+  );
+}
+const contents = { en: inLang("en", buildContents), id: inLang("id", buildContents) };
+
+export const filesIn = (id: string | null) => (id && contents[getLang()].get(id)) || [];
+
+// Ids differ by language (they carry the file name), so both are kept: an id from either still finds its file.
+const byId = new Map(
+  (["en", "id"] as const).flatMap((lang) =>
+    inLang(lang, () => [...folders, ...notes, resumeFile, ...[...contents[lang].values()].flat()].map((f) => [f.id, f] as const)),
+  ),
+);
 export const getFile = (id: string | null | undefined) => (id ? byId.get(id) : undefined);
 
 /** The coloured dot a file carries: where its project stands. */
@@ -110,7 +126,7 @@ export function toggleQuickLook(id: string, from?: Point) {
 
 export function openProject(slug: string) {
   const p = getProject(slug);
-  if (p) useOS.getState().open("project", slug, `${p.name} · Case Study`);
+  if (p) useOS.getState().open("project", slug, `${p.name} · ${t("Case Study", "Studi Kasus")}`);
 }
 
 export function openFile(f: FileItem) {
@@ -125,4 +141,4 @@ export function openFile(f: FileItem) {
   else useQuickLook.getState().show(f.id);
 }
 
-export const getInfo = (f: FileItem) => useOS.getState().open("info", f.id, `${f.name} Info`);
+export const getInfo = (f: FileItem) => useOS.getState().open("info", f.id, t(`${f.name} Info`, `Info ${f.name}`));

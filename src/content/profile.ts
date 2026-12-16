@@ -1,7 +1,11 @@
 // Real profile data. Every claim here comes from the private resume master
 // (docs/, not committed): keep numbers documented and statuses honest.
+// Indonesian: id/profile.ts.
 
-export const profile = {
+import { localized, merge } from "@/lib/i18n";
+import { profileId } from "./id/profile";
+
+const profileEn = {
   name: "Gilang Ramadhan",
   firstName: "Gilang",
   initials: "GR",
@@ -67,4 +71,6 @@ export const profile = {
   ],
 };
 
-export type Profile = typeof profile;
+export type Profile = typeof profileEn;
+
+export const profile: Profile = localized(profileEn, merge(profileEn, profileId));

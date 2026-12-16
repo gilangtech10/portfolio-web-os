@@ -1,9 +1,11 @@
 import type { Experience } from "./types";
+import { localized, merge } from "@/lib/i18n";
+import { awardsId, certificationsId, educationId, experienceId, languagesId, publicationsId, skillGroupsId } from "./id/resume";
 
 // Career record taken from the private resume master (docs/, not committed).
 // Keep dates approximate where the master says so, and never add unverified items.
 // The 2018 internship and the 2018 LKIR award were confirmed from the original documents.
-export const experience: Experience[] = [
+const experienceEn: Experience[] = [
   {
     start: "2026",
     end: "Present",
@@ -107,7 +109,7 @@ export const experience: Experience[] = [
   },
 ];
 
-export const skillGroups = [
+const skillGroupsEn = [
   { name: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "shadcn/ui", "PWA", "Zustand"] },
   { name: "Backend", items: ["Node.js", "MedusaJS", "REST APIs", "WebSockets", "Better Auth", "Python"] },
   { name: "Data", items: ["PostgreSQL", "Redis", "Prisma", "Drizzle ORM", "MySQL", "Meilisearch"] },
@@ -116,7 +118,7 @@ export const skillGroups = [
   { name: "Practice", items: ["Requirements analysis", "UML & ERD", "Black-box testing & UAT", "SOPs & documentation", "Team leadership"] },
 ];
 
-export const education = [
+const educationEn = [
   {
     degree: "Bachelor of Information Technology (S.Kom.)",
     school: "Universitas Bina Sarana Informatika",
@@ -132,7 +134,7 @@ export const education = [
 ];
 
 /** One professional certification (BNSP), then tests and course completions. */
-export const certifications = [
+const certificationsEn = [
   { name: "BNSP Certificate of Competence: Intermediate Network Administrator · LSP UBSI", year: "2025" },
   { name: "TOEFL Prediction Test, 640 · UBSI Language Institute", year: "2026" },
   { name: "Code Generation and Optimization Using IBM Granite · IBM SkillsBuild", year: "2025" },
@@ -142,14 +144,14 @@ export const certifications = [
   { name: "Programming Essentials in Python (course) · Cisco Networking Academy", year: "2023" },
 ];
 
-export const awards = [{ name: "2nd place, Appropriate Technology (individual), Youth Scientific Paper Competition DKI Jakarta", year: "2018" }];
+const awardsEn = [{ name: "2nd place, Appropriate Technology (individual), Youth Scientific Paper Competition DKI Jakarta", year: "2018" }];
 
-export const languages = [
+const languagesEn = [
   { name: "Bahasa Indonesia", level: "Native" },
   { name: "English", level: "TOEFL Prediction 640 (Mar 2026); daily technical reading and writing" },
 ];
 
-export const publications = [
+const publicationsEn = [
   {
     title: "Implementasi Arsitektur Headless E-Commerce Menggunakan MedusaJS untuk Mendukung Transaksi B2B2C pada PT Inovasi Teknologi Cemerlang, Jakarta Utara",
     english: "Headless e-commerce architecture with MedusaJS for B2B2C transactions",
@@ -167,3 +169,11 @@ export const publications = [
     url: "https://cibangsa.com/index.php/kohesi/article/view/4400",
   },
 ];
+
+export const experience = localized(experienceEn, merge(experienceEn, experienceId));
+export const skillGroups = localized(skillGroupsEn, merge(skillGroupsEn, skillGroupsId));
+export const education = localized(educationEn, merge(educationEn, educationId));
+export const certifications = localized(certificationsEn, merge(certificationsEn, certificationsId));
+export const awards = localized(awardsEn, merge(awardsEn, awardsId));
+export const languages = localized(languagesEn, merge(languagesEn, languagesId));
+export const publications = localized(publicationsEn, merge(publicationsEn, publicationsId));

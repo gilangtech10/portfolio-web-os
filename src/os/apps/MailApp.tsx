@@ -9,6 +9,7 @@ import { useMediaQuery } from "../hooks";
 import { I } from "../icons";
 import { PhoneMail } from "./MailPhone";
 import { Sidebar, SidebarItem, SidebarSection } from "../ui";
+import { dayFirstLocale, t } from "@/lib/i18n";
 
 type Box = "inbox" | "drafts" | "sent";
 
@@ -49,13 +50,13 @@ function DesktopMail({ win }: { win: Win }) {
     <div className="@container flex h-full">
       {/* In half a screen the message needs the room more. */}
       <Sidebar className="w-48 @max-3xl:hidden">
-        <SidebarSection title="Favorites">
-          <SidebarItem active={box === "inbox"} onClick={() => { setBox("inbox"); setSelected(inbox[0].id); setComposing(null); }} icon={<I.inbox size={15} />} label="Inbox" count={inbox.length} />
-          <SidebarItem active={box === "drafts"} onClick={() => { setBox("drafts"); setComposing(draft ? { subject: draft.subject, key: Date.now() } : null); }} icon={<I.file size={15} />} label="Drafts" count={draft ? 1 : 0} />
-          <SidebarItem active={box === "sent"} onClick={() => { setBox("sent"); setSelected(sent[0]?.id ?? ""); setComposing(null); }} icon={<I.send size={15} />} label="Sent" count={sent.length} />
+        <SidebarSection title={t("Favorites", "Favorit")}>
+          <SidebarItem active={box === "inbox"} onClick={() => { setBox("inbox"); setSelected(inbox[0].id); setComposing(null); }} icon={<I.inbox size={15} />} label={t("Inbox", "Inbox")} count={inbox.length} />
+          <SidebarItem active={box === "drafts"} onClick={() => { setBox("drafts"); setComposing(draft ? { subject: draft.subject, key: Date.now() } : null); }} icon={<I.file size={15} />} label={t("Drafts", "Draft")} count={draft ? 1 : 0} />
+          <SidebarItem active={box === "sent"} onClick={() => { setBox("sent"); setSelected(sent[0]?.id ?? ""); setComposing(null); }} icon={<I.send size={15} />} label={t("Sent", "Terkirim")} count={sent.length} />
         </SidebarSection>
-        <SidebarSection title="Smart Mailboxes">
-          <SidebarItem icon={<I.star size={15} />} label="Pinned" count={inbox.filter((m) => m.label === "Pinned").length} onClick={() => setBox("inbox")} />
+        <SidebarSection title={t("Smart Mailboxes", "Smart Mailbox")}>
+          <SidebarItem icon={<I.star size={15} />} label={t("Pinned", "Disematkan")} count={inbox.filter((m) => m.label === "Pinned").length} onClick={() => setBox("inbox")} />
         </SidebarSection>
         <div className="mt-auto px-2 text-[11px] leading-relaxed text-faint">
           Messages you send go through this site&apos;s API. Sent items are kept only on this device.
@@ -65,12 +66,12 @@ function DesktopMail({ win }: { win: Win }) {
       <div className="flex w-72 shrink-0 flex-col border-r border-line">
         <div className="flex h-12 items-center justify-between border-b border-line px-4">
           <div>
-            <div className="text-[14px] font-bold text-fg">{box === "inbox" ? "Inbox" : box === "drafts" ? "Drafts" : "Sent"}</div>
+            <div className="text-[14px] font-bold text-fg">{box === "inbox" ? t("Inbox", "Inbox") : box === "drafts" ? t("Drafts", "Draft") : t("Sent", "Terkirim")}</div>
             <div className="text-[11px] text-muted">
-              {box === "inbox" ? `${inbox.length} messages` : box === "drafts" ? (draft ? "1 draft" : "No drafts") : `${sent.length} sent`}
+              {box === "inbox" ? t(`${inbox.length} messages`, `${inbox.length} pesan`) : box === "drafts" ? (draft ? t("1 draft", "1 draft") : t("No drafts", "Belum ada draft")) : t(`${sent.length} sent`, `${sent.length} terkirim`)}
             </div>
           </div>
-          <button onClick={() => setComposing({ subject: "", key: Date.now() })} className="rounded-md p-1.5 text-muted hover:bg-hover hover:text-accent" title="New message">
+          <button onClick={() => setComposing({ subject: "", key: Date.now() })} className="rounded-md p-1.5 text-muted hover:bg-hover hover:text-accent" title={t("New message", "Pesan baru")}>
             <I.compose size={17} />
           </button>
         </div>
@@ -93,29 +94,29 @@ function DesktopMail({ win }: { win: Win }) {
           {box === "drafts" &&
             (draft ? (
               <button onClick={() => setComposing({ subject: draft.subject, key: Date.now() })} className="block w-full border-b border-line px-4 py-3 text-left hover:bg-hover">
-                <div className="text-[13px] font-semibold text-[#ff453a]">Draft</div>
+                <div className="text-[13px] font-semibold text-[#ff453a]">{t("Draft", "Draft")}</div>
                 <div className="truncate text-[12.5px] text-fg">{draft.subject || "(No subject)"}</div>
-                <div className="line-clamp-2 text-[12px] text-muted">{draft.message || "Empty message"}</div>
+                <div className="line-clamp-2 text-[12px] text-muted">{draft.message || t("Empty message", "Pesan kosong")}</div>
               </button>
             ) : (
-              <p className="p-6 text-center text-xs text-muted">No drafts. Anything you start writing is saved here automatically.</p>
+              <p className="p-6 text-center text-xs text-muted">{t("No drafts. Anything you start writing is saved here automatically.", "Belum ada draft. Apa pun yang Anda tulis otomatis tersimpan di sini.")}</p>
             ))}
           {box === "sent" &&
             (sent.length ? (
               sent.map((m) => (
                 <button key={m.id} onClick={() => { setSelected(m.id); setComposing(null); }} className={`block w-full border-b border-line px-4 py-3 text-left ${selected === m.id ? "bg-accent text-accent-ink" : "hover:bg-hover"}`}>
                   <div className="flex justify-between gap-2 text-[13px] font-semibold">
-                    <span>To: {profile.firstName}</span>
-                    <span className="text-[11px] font-normal opacity-70">{new Date(m.sentAt).toLocaleDateString("en-GB")}</span>
+                    <span>{t("To", "Kepada")}: {profile.firstName}</span>
+                    <span className="text-[11px] font-normal opacity-70">{new Date(m.sentAt).toLocaleDateString(dayFirstLocale())}</span>
                   </div>
-                  <div className="truncate text-[12.5px]">{m.subject || "(No subject)"}</div>
+                  <div className="truncate text-[12.5px]">{m.subject || t("(No subject)", "(Tanpa subjek)")}</div>
                 </button>
               ))
             ) : (
-              <p className="p-6 text-center text-xs text-muted">Nothing sent yet.</p>
+              <p className="p-6 text-center text-xs text-muted">{t("Nothing sent yet.", "Belum ada yang terkirim.")}</p>
             ))}
         </div>
-        <div className="border-t border-line px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-faint">Demo mailbox · live sending</div>
+        <div className="border-t border-line px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-faint">{t("Demo mailbox · live sending", "Mailbox demo · email benar-benar terkirim")}</div>
       </div>
 
       <div className="os-scroll min-w-0 flex-1 bg-win">
@@ -128,9 +129,9 @@ function DesktopMail({ win }: { win: Win }) {
               setComposing(null);
             }}
             className="min-w-0 flex-1 rounded-md bg-win-2 px-2 py-1.5 text-[13px] text-fg"
-            aria-label="Choose a message"
+            aria-label={t("Choose a message", "Pilih pesan")}
           >
-            {composing && <option value="">New message</option>}
+            {composing && <option value="">{t("New message", "Pesan baru")}</option>}
             {inbox.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.from} · {m.subject}
@@ -138,19 +139,19 @@ function DesktopMail({ win }: { win: Win }) {
             ))}
           </select>
           <button onClick={() => setComposing({ subject: "", key: Date.now() })} className="flex items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 text-[13px] font-semibold text-accent-ink">
-            <I.compose size={14} /> New
+            <I.compose size={14} /> {t("New", "Baru")}
           </button>
         </div>
         {composing ? (
           <div className="mx-auto max-w-2xl px-6 py-6">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-fg">New Message</h2>
+              <h2 className="text-xl font-bold text-fg">{t("New Message", "Pesan Baru")}</h2>
               <button onClick={() => { setComposing(null); update({ draft: null }); }} className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-muted hover:bg-hover hover:text-[#ff453a]">
-                <I.trash size={14} /> Discard
+                <I.trash size={14} /> {t("Discard", "Buang")}
               </button>
             </div>
             <div className="mb-4 divide-y divide-line rounded-lg border border-line text-[13px]">
-              <div className="flex gap-3 px-3 py-2"><span className="w-14 text-muted">To:</span><span className="rounded-full bg-accent/12 px-2 text-accent">{profile.name} &lt;{profile.email}&gt;</span></div>
+              <div className="flex gap-3 px-3 py-2"><span className="w-14 text-muted">{t("To", "Kepada")}:</span><span className="rounded-full bg-accent/12 px-2 text-accent">{profile.name} &lt;{profile.email}&gt;</span></div>
             </div>
             <ContactForm
               key={composing.key}
@@ -166,16 +167,16 @@ function DesktopMail({ win }: { win: Win }) {
               }}
             />
             <p className="mt-6 text-xs text-muted">
-              Prefer your own email app?{" "}
-              <a className="text-accent hover:underline" href={`mailto:${profile.email}?subject=${encodeURIComponent(composing.subject || "Project inquiry")}`}>
-                Open a new email ↗
+              {t("Prefer your own email app?", "Lebih suka app email sendiri?")}{" "}
+              <a className="text-accent hover:underline" href={`mailto:${profile.email}?subject=${encodeURIComponent(composing.subject || t("Project inquiry", "Pertanyaan tentang proyek"))}`}>
+                {t("Open a new email ↗", "Buka email baru ↗")}
               </a>
             </p>
           </div>
         ) : box === "sent" && sentItem ? (
           <div className="px-8 py-6">
-            <h2 className="text-2xl font-bold text-fg">{sentItem.subject || "(No subject)"}</h2>
-            <div className="mt-2 text-[13px] text-muted">From {sentItem.name} &lt;{sentItem.email}&gt; · {new Date(sentItem.sentAt).toLocaleString("en-GB")}</div>
+            <h2 className="text-2xl font-bold text-fg">{sentItem.subject || t("(No subject)", "(Tanpa subjek)")}</h2>
+            <div className="mt-2 text-[13px] text-muted">{t("From", "Dari")} {sentItem.name} &lt;{sentItem.email}&gt; · {new Date(sentItem.sentAt).toLocaleString(dayFirstLocale())}</div>
             <p className="selectable mt-6 whitespace-pre-wrap text-[14.5px] leading-relaxed text-fg/85">{sentItem.message}</p>
           </div>
         ) : message && box === "inbox" ? (
@@ -183,7 +184,7 @@ function DesktopMail({ win }: { win: Win }) {
             <div className="flex items-start justify-between gap-4">
               <h2 className="text-2xl font-bold tracking-tight text-fg">{message.subject}</h2>
               <button onClick={() => setComposing({ subject: `Re: ${message.subject}`, key: Date.now() })} className="flex shrink-0 items-center gap-1 capsule px-3 py-1 text-[12px] text-fg">
-                <I.reply size={14} /> Reply
+                <I.reply size={14} /> {t("Reply", "Balas")}
               </button>
             </div>
             <div className="mt-3 flex items-center gap-3 border-b border-line pb-4">
@@ -193,7 +194,7 @@ function DesktopMail({ win }: { win: Win }) {
               <div className="text-[13px]">
                 <div className="font-semibold text-fg">{message.from}</div>
                 <div className="text-muted">
-                  {message.fromEmail} → you · {message.date}
+                  {message.fromEmail} → {t("you", "Anda")} · {message.date}
                 </div>
               </div>
             </div>
@@ -209,7 +210,7 @@ function DesktopMail({ win }: { win: Win }) {
             )}
           </div>
         ) : (
-          <div className="grid h-full place-items-center text-sm text-muted">No message selected</div>
+          <div className="grid h-full place-items-center text-sm text-muted">{t("No message selected", "Tidak ada pesan dipilih")}</div>
         )}
       </div>
     </div>

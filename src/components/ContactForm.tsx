@@ -4,13 +4,14 @@ import type { ContactInput } from "@/lib/contact";
 import { useContactForm, type ContactValues } from "./useContactForm";
 import { I } from "@/os/icons";
 import { profile } from "@/content/profile";
+import { t } from "@/lib/i18n";
 
 export function ContactForm({
   initial,
   onChange,
   onSent,
   dense = false,
-  submitLabel = "Send message",
+  submitLabel,
 }: {
   initial?: Partial<ContactValues>;
   onChange?: (v: ContactValues) => void;
@@ -26,14 +27,16 @@ export function ContactForm({
         <div className="grid size-14 place-items-center rounded-full bg-[#28c840] text-white">
           <I.check size={28} strokeWidth={2.6} />
         </div>
-        <h3 className="text-xl font-bold text-fg">Message sent</h3>
-        <p className="max-w-sm text-sm text-muted">Thanks, {values.name.split(" ")[0]}! I usually reply within two working days.</p>
+        <h3 className="text-xl font-bold text-fg">{t("Message sent", "Pesan terkirim")}</h3>
+        <p className="max-w-sm text-sm text-muted">
+          {t(`Thanks, ${values.name.split(" ")[0]}! I usually reply within two working days.`, `Terima kasih, ${values.name.split(" ")[0]}! Biasanya saya membalas dalam dua hari kerja.`)}
+        </p>
         <button
           type="button"
           onClick={again}
           className="mt-2 rounded-lg border border-line-strong px-3 py-1.5 text-sm text-fg hover:bg-hover"
         >
-          Write another
+          {t("Write another", "Tulis lagi")}
         </button>
       </div>
     );
@@ -54,27 +57,27 @@ export function ContactForm({
       className={dense ? "space-y-3" : "space-y-4"} noValidate>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className={label}>Your name</span>
-          <input className={`${input} ${fields.name ? "border-[#ff453a]" : "border-line-strong"}`} value={values.name} onChange={(e) => set("name", e.target.value)} placeholder="Jane Doe" autoComplete="name" required />
+          <span className={label}>{t("Your name", "Nama Anda")}</span>
+          <input className={`${input} ${fields.name ? "border-[#ff453a]" : "border-line-strong"}`} value={values.name} onChange={(e) => set("name", e.target.value)} placeholder={t("Jane Doe", "Budi Santoso")} autoComplete="name" required />
           {err("name")}
         </label>
         <label className="block">
-          <span className={label}>Email address</span>
-          <input type="email" className={`${input} ${fields.email ? "border-[#ff453a]" : "border-line-strong"}`} value={values.email} onChange={(e) => set("email", e.target.value)} placeholder="jane@company.com" autoComplete="email" required />
+          <span className={label}>{t("Email address", "Alamat email")}</span>
+          <input type="email" className={`${input} ${fields.email ? "border-[#ff453a]" : "border-line-strong"}`} value={values.email} onChange={(e) => set("email", e.target.value)} placeholder={t("jane@company.com", "budi@perusahaan.com")} autoComplete="email" required />
           {err("email")}
         </label>
       </div>
       <label className="block">
-        <span className={label}>Subject</span>
-        <input className={`${input} border-line-strong`} value={values.subject} onChange={(e) => set("subject", e.target.value)} placeholder="Project inquiry" />
+        <span className={label}>{t("Subject", "Subjek")}</span>
+        <input className={`${input} border-line-strong`} value={values.subject} onChange={(e) => set("subject", e.target.value)} placeholder={t("Project inquiry", "Pertanyaan tentang proyek")} />
       </label>
       <label className="block">
-        <span className={label}>The project, question and timing</span>
+        <span className={label}>{t("The project, question and timing", "Proyek, pertanyaan, dan timeline")}</span>
         <textarea
           className={`${input} min-h-36 resize-y leading-relaxed ${fields.message ? "border-[#ff453a]" : "border-line-strong"}`}
           value={values.message}
           onChange={(e) => set("message", e.target.value)}
-          placeholder={`Hi ${profile.firstName},\n\nI'm reaching out about…`}
+          placeholder={t(`Hi ${profile.firstName},\n\nI'm reaching out about…`, `Halo ${profile.firstName},\n\nSaya ingin berdiskusi tentang…`)}
           required
         />
         {err("message")}
@@ -83,14 +86,14 @@ export function ContactForm({
       <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} name="company" className="hidden" aria-hidden />
       {error && <p className="rounded-lg bg-[#ff453a]/10 px-3 py-2 text-sm text-[#ff453a]">{error}</p>}
       <div className="flex items-center justify-between gap-3 pt-1">
-        <p className="text-xs text-muted">Sent securely through this site&apos;s API.</p>
+        <p className="text-xs text-muted">{t("Sent securely through this site's API.", "Dikirim dengan aman lewat API situs ini.")}</p>
         <button
           type="submit"
           disabled={state === "sending"}
           className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink shadow-sm transition hover:opacity-90 disabled:opacity-60"
         >
           <I.send size={15} />
-          {state === "sending" ? "Sending…" : submitLabel}
+          {state === "sending" ? t("Sending…", "Mengirim…") : (submitLabel ?? t("Send message", "Kirim pesan"))}
         </button>
       </div>
     </form>

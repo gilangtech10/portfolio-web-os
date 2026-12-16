@@ -8,6 +8,7 @@ import { AppIcon, I } from "./icons";
 import { appMeta } from "./meta";
 import { runNotice, timeAgo, useNotices, type Delivered } from "./mobile/notices";
 import { useOS } from "./store";
+import { t } from "@/lib/i18n";
 
 /** Solid instead of glass: this many blurred cards would be slow to move in. */
 const SOLID = "panel bg-win! text-fg dark:bg-[#2c2c2f]!";
@@ -36,7 +37,7 @@ function NoticeCard({ n, onOpen }: { n: Delivered; onOpen: () => void }) {
       </button>
       <button
         onClick={() => useNotices.getState().remove(n.id)}
-        aria-label={`Clear “${n.title}”`}
+        aria-label={t(`Clear “${n.title}”`, `Hapus “${n.title}”`)}
         className="absolute -top-1.5 -left-1.5 grid size-5 place-items-center rounded-full border border-line bg-win text-muted opacity-0 shadow transition group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
       >
         <I.x size={10} strokeWidth={3} />
@@ -56,7 +57,7 @@ export function NotificationCenter({ open, close, now, calendar }: { open: boole
       {open && (
         <motion.aside
           role="dialog"
-          aria-label="Notification Center"
+          aria-label={t("Notification Center", "Notification Center")}
           // The room on the left is for the cards' shadows, which a scrolling box would cut off.
           className="absolute top-[34px] right-0 max-h-[calc(100dvh-34px)] w-[386px] overflow-y-auto pt-1.5 pr-2.5 pb-12 pl-10 text-left [scrollbar-width:none]"
           initial={{ x: 380 }}
@@ -67,9 +68,9 @@ export function NotificationCenter({ open, close, now, calendar }: { open: boole
           {items.length > 0 ? (
             <>
               <div className="mb-2.5 flex items-center justify-between">
-                <h2 className={`${SOLID} rounded-full! px-3 py-1 text-[12.5px] font-bold`}>Notifications</h2>
+                <h2 className={`${SOLID} rounded-full! px-3 py-1 text-[12.5px] font-bold`}>{t("Notifications", "Notifikasi")}</h2>
                 <button onClick={useNotices.getState().clear} className={`${SOLID} rounded-full! px-3 py-1 text-[12px] font-medium`}>
-                  Clear All
+                  {t("Clear All", "Hapus Semua")}
                 </button>
               </div>
               <ul className="space-y-2.5">
@@ -81,14 +82,14 @@ export function NotificationCenter({ open, close, now, calendar }: { open: boole
               </ul>
             </>
           ) : (
-            <p className={`py-4 text-center text-[13px] font-medium ${CARD}`}>No New Notifications</p>
+            <p className={`py-4 text-center text-[13px] font-medium ${CARD}`}>{t("No New Notifications", "Tidak Ada Notifikasi Baru")}</p>
           )}
 
           <div className={`mt-3 p-4 ${CARD}`}>
             {calendar}
             <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px] font-normal">
               <div className="flex justify-between">
-                <span className="text-muted">Your time</span>
+                <span className="text-muted">{t("Your time", "Waktu Anda")}</span>
                 <span className="tabular-nums">{now && formatTime(now)}</span>
               </div>
               <div className="flex justify-between">
@@ -107,7 +108,7 @@ export function NotificationCenter({ open, close, now, calendar }: { open: boole
               }}
               className={`${SOLID} rounded-full! px-3.5 py-1 text-[12px] font-medium`}
             >
-              Edit Widgets
+              {t("Edit Widgets", "Edit Widget")}
             </button>
           </div>
         </motion.aside>

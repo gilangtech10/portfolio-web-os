@@ -14,6 +14,7 @@ import { NotificationCenter } from "./NotificationCenter";
 import { arrange, canTile, tileWindow, untileWindow } from "./tiling";
 import { Drop, confirmPick } from "./ui";
 import { formatTime, refreshWeather, useNow, useWeather } from "./hooks";
+import { getLang, locale, t } from "@/lib/i18n";
 
 type Item = { label: string; shortcut?: string; onClick?: () => void; disabled?: boolean; checked?: boolean } | "sep" | { heading: string };
 
@@ -59,10 +60,10 @@ function MiniCalendar({ now }: { now: Date }) {
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between">
-        <span className="text-[13px] font-semibold">{now.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
+        <span className="text-[13px] font-semibold">{now.toLocaleDateString(locale(), { month: "long", year: "numeric" })}</span>
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center text-[11px]">
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+        {(getLang() === "id" ? ["M", "S", "S", "R", "K", "J", "S"] : ["S", "M", "T", "W", "T", "F", "S"]).map((d, i) => (
           <span key={i} className="text-faint">
             {d}
           </span>
@@ -89,7 +90,7 @@ export function MenuBar() {
   const canInstall = useCanInstall();
   const focused = windows.find((w) => w.id === focusedId);
   const activeApp: AppId | null = focused?.app ?? null;
-  const activeTitle = activeApp ? (activeApp === "project" ? "Preview" : activeApp === "article" ? "Journal" : activeApp === "note" ? "Notes" : activeApp === "info" ? "Finder" : appMeta[activeApp].title) : "Finder";
+  const activeTitle = activeApp ? (activeApp === "project" ? t("Preview", "Preview") : activeApp === "article" ? appMeta.journal.title : activeApp === "note" ? appMeta.notes.title : activeApp === "info" ? "Finder" : appMeta[activeApp].title) : "Finder";
 
   useEffect(() => {
     if (!open) return;
@@ -139,18 +140,18 @@ export function MenuBar() {
       id: "logo",
       label: <span className="grid h-[17px] place-items-center rounded-[4px] bg-[var(--menubar-fg)] px-1 text-[8.5px] font-black tracking-tight text-[var(--menubar-chip)] [text-shadow:none]">{profile.initials}</span>,
       items: [
-        { heading: `${profile.osName} / System` },
-        { label: "About This Portfolio", onClick: () => os.open("system") },
+        { heading: `${profile.osName} / ${t("System", "Sistem")}` },
+        { label: t("About This Portfolio", "Tentang Portofolio Ini"), onClick: () => os.open("system") },
         "sep",
-        { label: "System Settings…", onClick: () => os.open("settings") },
-        ...(canInstall ? [{ label: `Install ${profile.osName}…`, onClick: () => void install() }] : []),
-        { label: "Spotlight Search", shortcut: "⌘K", onClick: () => os.setSpotlight(true) },
+        { label: t("System Settings…", "Pengaturan Sistem…"), onClick: () => os.open("settings") },
+        ...(canInstall ? [{ label: t(`Install ${profile.osName}…`, `Install ${profile.osName}…`), onClick: () => void install() }] : []),
+        { label: t("Spotlight Search", "Spotlight Search"), shortcut: "⌘K", onClick: () => os.setSpotlight(true) },
         "sep",
-        { label: "Clean Up Desktop", onClick: () => settings.update({ iconPositions: {} }) },
-        { label: "Replay Intro", onClick: () => os.replayIntro() },
+        { label: t("Clean Up Desktop", "Rapikan Desktop"), onClick: () => settings.update({ iconPositions: {} }) },
+        { label: t("Replay Intro", "Putar Lagi Intro"), onClick: () => os.replayIntro() },
         "sep",
-        { label: "Minimize All", onClick: () => os.minimizeAll(), disabled: !windows.length },
-        { label: "Close All Windows", onClick: () => os.closeAll(), disabled: !windows.length },
+        { label: t("Minimize All", "Minimize Semua"), onClick: () => os.minimizeAll(), disabled: !windows.length },
+        { label: t("Close All Windows", "Tutup Semua Window"), onClick: () => os.closeAll(), disabled: !windows.length },
       ],
     },
     {
@@ -159,58 +160,58 @@ export function MenuBar() {
       label: activeTitle,
       items: activeApp
         ? [
-            { label: `About ${activeTitle}`, onClick: () => os.open("system") },
+            { label: t(`About ${activeTitle}`, `Tentang ${activeTitle}`), onClick: () => os.open("system") },
             "sep",
-            ...(appMeta[activeApp].href ? [{ label: "Open in Browser", onClick: () => openUrl(appMeta[activeApp].href!) }] : []),
-            { label: `Hide ${activeTitle}`, onClick: () => focused && os.minimize(focused.id) },
-            { label: `Quit ${activeTitle}`, onClick: () => focused && os.close(focused.id) },
+            ...(appMeta[activeApp].href ? [{ label: t("Open in Browser", "Buka di Browser"), onClick: () => openUrl(appMeta[activeApp].href!) }] : []),
+            { label: t(`Hide ${activeTitle}`, `Sembunyikan ${activeTitle}`), onClick: () => focused && os.minimize(focused.id) },
+            { label: t(`Quit ${activeTitle}`, `Tutup ${activeTitle}`), onClick: () => focused && os.close(focused.id) },
           ]
         : [
-            { label: `About ${profile.name}`, onClick: () => os.open("about") },
-            { label: "Selected Projects", onClick: () => os.open("projects") },
-            { label: "View Résumé", onClick: () => os.open("resume") },
-            { label: "Journal", onClick: () => os.open("journal") },
+            { label: t(`About ${profile.name}`, `Tentang ${profile.name}`), onClick: () => os.open("about") },
+            { label: t("Selected Projects", "Proyek Pilihan"), onClick: () => os.open("projects") },
+            { label: t("View Résumé", "Lihat CV"), onClick: () => os.open("resume") },
+            { label: appMeta.journal.title, onClick: () => os.open("journal") },
             "sep",
-            { label: "Open Trash", onClick: () => os.open("projects", "trash") },
-            { label: "Empty Trash…", disabled: !settings.trash.length, onClick: emptyTrash },
+            { label: t("Open Trash", "Buka Sampah"), onClick: () => os.open("projects", "trash") },
+            { label: t("Empty Trash…", "Kosongkan Sampah…"), disabled: !settings.trash.length, onClick: emptyTrash },
             "sep",
-            { label: "New Message", onClick: () => os.open("mail", "compose:") },
+            { label: t("New Message", "Pesan Baru"), onClick: () => os.open("mail", "compose:") },
           ],
     },
     {
       id: "file",
-      label: "File",
+      label: t("File", "File"),
       items: [
-        { label: "New Message", shortcut: "⌥N", onClick: () => os.open("mail", "compose:") },
+        { label: t("New Message", "Pesan Baru"), shortcut: "⌥N", onClick: () => os.open("mail", "compose:") },
         {
-          label: "New Note",
+          label: t("New Note", "Catatan Baru"),
           onClick: () => {
             newNote();
             os.open("notes");
           },
         },
-        { label: "New Browser Tab", onClick: () => newBrowserTab() },
-        { label: "New Terminal", onClick: () => os.open("terminal") },
+        { label: t("New Browser Tab", "Tab Browser Baru"), onClick: () => newBrowserTab() },
+        { label: t("New Terminal", "Terminal Baru"), onClick: () => os.open("terminal") },
         "sep",
-        { label: "Open Projects", onClick: () => os.open("projects") },
-        { label: "Open Résumé", onClick: () => os.open("resume") },
-        { label: "Download CV (PDF)", onClick: () => window.open(profile.resumePdf, "_blank") },
+        { label: t("Open Projects", "Buka Proyek"), onClick: () => os.open("projects") },
+        { label: t("Open Résumé", "Buka CV"), onClick: () => os.open("resume") },
+        { label: t("Download CV (PDF)", "Download CV (PDF)"), onClick: () => window.open(profile.resumePdf, "_blank") },
         "sep",
-        { label: "Close Window", disabled: !focused, onClick: () => focused && os.close(focused.id) },
+        { label: t("Close Window", "Tutup Window"), disabled: !focused, onClick: () => focused && os.close(focused.id) },
       ],
     },
     {
       id: "view",
-      label: "View",
+      label: t("View", "Tampilan"),
       items: [
-        { label: "Light Appearance", checked: settings.theme === "light", onClick: () => settings.update({ theme: "light" }) },
-        { label: "Dark Appearance", checked: settings.theme === "dark", onClick: () => settings.update({ theme: "dark" }) },
-        { label: "Match System", checked: settings.theme === "auto", onClick: () => settings.update({ theme: "auto" }) },
+        { label: t("Light Appearance", "Light Mode"), checked: settings.theme === "light", onClick: () => settings.update({ theme: "light" }) },
+        { label: t("Dark Appearance", "Dark Mode"), checked: settings.theme === "dark", onClick: () => settings.update({ theme: "dark" }) },
+        { label: t("Match System", "Ikuti Sistem"), checked: settings.theme === "auto", onClick: () => settings.update({ theme: "auto" }) },
         "sep",
-        { label: focused?.fullscreen ? "Exit Full Screen" : "Enter Full Screen", disabled: !focused || appMeta[focused.app].resizable === false, onClick: () => focused && os.toggleFullscreen(focused.id) },
+        { label: focused?.fullscreen ? t("Exit Full Screen", "Keluar dari Full Screen") : t("Enter Full Screen", "Full Screen"), disabled: !focused || appMeta[focused.app].resizable === false, onClick: () => focused && os.toggleFullscreen(focused.id) },
         "sep",
-        { label: settings.showWidgets ? "Hide Widgets" : "Show Widgets", onClick: () => settings.update({ showWidgets: !settings.showWidgets }) },
-        { label: "Next Wallpaper", onClick: () => {
+        { label: settings.showWidgets ? t("Hide Widgets", "Sembunyikan Widget") : t("Show Widgets", "Tampilkan Widget"), onClick: () => settings.update({ showWidgets: !settings.showWidgets }) },
+        { label: t("Next Wallpaper", "Wallpaper Berikutnya"), onClick: () => {
           const i = wallpapers.findIndex((w) => w.id === settings.wallpaper);
           settings.update({ wallpaper: wallpapers[(i + 1) % wallpapers.length].id });
         } },
@@ -220,35 +221,46 @@ export function MenuBar() {
     },
     {
       id: "window",
-      label: "Window",
+      label: t("Window", "Window"),
       items: [
-        { label: "Minimize", shortcut: "⌘M", disabled: !focused, onClick: () => focused && os.minimize(focused.id) },
-        { label: "Left Half", shortcut: "⌃⌥←", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "left") },
-        { label: "Right Half", shortcut: "⌃⌥→", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "right") },
-        { label: "Fill", shortcut: "⌃⌥↑", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "fill") },
-        { label: "Arrange Side by Side", disabled: !canTile(focused), onClick: () => focused && arrange(focused.id, ["left", "right"]) },
-        ...(focused?.untiled ? [{ label: "Return to Previous Size", shortcut: "⌃⌥↓", onClick: () => untileWindow(focused.id) }] : []),
+        { label: t("Minimize", "Minimize"), shortcut: "⌘M", disabled: !focused, onClick: () => focused && os.minimize(focused.id) },
+        { label: t("Left Half", "Setengah Kiri"), shortcut: "⌃⌥←", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "left") },
+        { label: t("Right Half", "Setengah Kanan"), shortcut: "⌃⌥→", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "right") },
+        { label: t("Fill", "Penuh"), shortcut: "⌃⌥↑", disabled: !canTile(focused), onClick: () => focused && tileWindow(focused.id, "fill") },
+        { label: t("Arrange Side by Side", "Susun Berdampingan"), disabled: !canTile(focused), onClick: () => focused && arrange(focused.id, ["left", "right"]) },
+        ...(focused?.untiled ? [{ label: t("Return to Previous Size", "Kembali ke Ukuran Sebelumnya"), shortcut: "⌃⌥↓", onClick: () => untileWindow(focused.id) }] : []),
         "sep",
-        { label: "Zoom", disabled: !focused || focused.fullscreen || appMeta[focused.app].resizable === false, onClick: () => focused && os.toggleMaximize(focused.id) },
+        { label: t("Zoom", "Zoom"), disabled: !focused || focused.fullscreen || appMeta[focused.app].resizable === false, onClick: () => focused && os.toggleMaximize(focused.id) },
         "sep",
         { label: "Mission Control", shortcut: "⌃↑", disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("mission") },
-        { label: "Show Desktop", disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("desktop") },
+        { label: t("Show Desktop", "Tampilkan Desktop"), disabled: windows.every((w) => w.minimized), onClick: () => os.setSpread("desktop") },
         "sep",
-        { label: "Bring All to Front", disabled: !windows.length, onClick: () => windows.forEach((w) => os.focus(w.id)) },
+        { label: t("Bring All to Front", "Bawa Semua ke Depan"), disabled: !windows.length, onClick: () => windows.forEach((w) => os.focus(w.id)) },
         "sep",
         ...(windows.length
           ? windows.map((w) => ({ label: w.title, checked: w.id === focusedId, onClick: () => os.focus(w.id) }))
-          : [{ label: "No open windows", disabled: true }]),
+          : [{ label: t("No open windows", "Tidak ada window yang terbuka"), disabled: true }]),
       ],
     },
     {
       id: "help",
-      label: "Help",
+      label: t("Help", "Bantuan"),
       items: [
-        { label: "Keyboard Shortcuts", onClick: () => os.notify({ app: "system", title: "Keyboard shortcuts", body: "⌘K / Ctrl K: Spotlight · ⌃↑: Mission Control · Double-click: open a file · Space: Quick Look · ⌘I / Ctrl I: Get Info · Arrow keys on a title bar: move window · Esc: close menus" }) },
-        { label: "Try the Terminal", onClick: () => os.open("terminal") },
+        {
+          label: t("Keyboard Shortcuts", "Shortcut Keyboard"),
+          onClick: () =>
+            os.notify({
+              app: "system",
+              title: t("Keyboard shortcuts", "Shortcut keyboard"),
+              body: t(
+                "⌘K / Ctrl K: Spotlight · ⌃↑: Mission Control · Double-click: open a file · Space: Quick Look · ⌘I / Ctrl I: Get Info · Arrow keys on a title bar: move window · Esc: close menus",
+                "⌘K / Ctrl K: Spotlight · ⌃↑: Mission Control · Klik dua kali: buka file · Spasi: Quick Look · ⌘I / Ctrl I: Lihat Info · Tombol panah di title bar: geser window · Esc: tutup menu",
+              ),
+            }),
+        },
+        { label: t("Try the Terminal", "Coba Terminal"), onClick: () => os.open("terminal") },
         "sep",
-        { label: `Contact ${profile.firstName}`, onClick: () => os.open("mail", "compose:") },
+        { label: t(`Contact ${profile.firstName}`, `Hubungi ${profile.firstName}`), onClick: () => os.open("mail", "compose:") },
       ],
     },
   ];
@@ -269,9 +281,9 @@ export function MenuBar() {
         {...reveal}
         className={`menubar fixed inset-x-0 top-0 z-[900] flex h-7 items-center justify-between px-2 text-[13px] font-medium transition-[translate,visibility] duration-200 ${shown ? "" : "invisible -translate-y-full"}`}
         data-tone={wallpapers.find((w) => w.id === settings.wallpaper)?.tone}
-        aria-label="Menu bar"
+        aria-label={t("Menu bar", "Menu bar")}
       >
-        <nav className="flex items-center" aria-label="App menus">
+        <nav className="flex items-center" aria-label={t("App menus", "Menu app")}>
           {menus.map((m, i) => (
             <div key={m.id} className={`relative ${i > 2 ? "max-lg:hidden" : ""}`}>
               <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-full px-2.5 ${m.bold ? "font-bold" : ""} ${open === m.id ? "bg-(--menubar-open)" : ""}`}>
@@ -298,8 +310,28 @@ export function MenuBar() {
                 close={close}
                 items={[
                   { heading: profile.availabilityDetail },
-                  { label: "Get in touch", onClick: () => os.open("mail", "compose:Hello from your portfolio") },
-                  { label: "Download CV", onClick: () => window.open(profile.resumePdf, "_blank") },
+                  { label: t("Get in touch", "Hubungi saya"), onClick: () => os.open("mail", `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}`) },
+                  { label: t("Download CV", "Download CV"), onClick: () => window.open(profile.resumePdf, "_blank") },
+                ]}
+              />
+            </Drop>
+          </div>
+
+          {/* The input menu: which language the system speaks. */}
+          <div className="relative">
+            <button {...trigger("lang")} aria-label={t("Language", "Bahasa")} className={`flex h-[22px] items-center rounded-full px-2 ${open === "lang" ? "bg-(--menubar-open)" : ""}`}>
+              <span className="rounded-[4px] border border-current px-[3px] text-[9.5px] leading-[12px] font-bold">{getLang() === "id" ? "ID" : "EN"}</span>
+            </button>
+            <Drop show={open === "lang"} swap={!!open} className="absolute top-[28px] right-0">
+              <MenuList
+                close={close}
+                items={[
+                  { heading: t("Language", "Bahasa") },
+                  { label: "English", checked: settings.language === "en", onClick: () => settings.update({ language: "en" }) },
+                  { label: "Bahasa Indonesia", checked: settings.language === "id", onClick: () => settings.update({ language: "id" }) },
+                  { label: t("Automatic (browser)", "Otomatis (browser)"), checked: settings.language === "auto", onClick: () => settings.update({ language: "auto" }) },
+                  "sep",
+                  { label: t("Language & Region Settings…", "Pengaturan Bahasa & Wilayah…"), onClick: () => os.open("settings", "language") },
                 ]}
               />
             </Drop>
@@ -313,7 +345,7 @@ export function MenuBar() {
           </span>
 
           <div className="relative">
-            <button {...trigger("cc")} aria-label="Control Center" className={`flex h-[22px] items-center rounded-full px-2 ${open === "cc" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("cc")} aria-label={t("Control Center", "Control Center")} className={`flex h-[22px] items-center rounded-full px-2 ${open === "cc" ? "bg-(--menubar-open)" : ""}`}>
               <I.toggles size={15} />
             </button>
             <Drop show={open === "cc"} swap={!!open} className="glass panel absolute top-[28px] right-0 rounded-[30px]! p-2.5 text-fg">
@@ -321,7 +353,7 @@ export function MenuBar() {
             </Drop>
           </div>
 
-          <button onClick={() => os.setSpotlight(true)} aria-label="Open Spotlight Search" className="flex h-[22px] items-center rounded-full px-2">
+          <button onClick={() => os.setSpotlight(true)} aria-label={t("Open Spotlight Search", "Buka Spotlight")} className="flex h-[22px] items-center rounded-full px-2">
             <I.search size={14} />
           </button>
 
@@ -333,8 +365,8 @@ export function MenuBar() {
             </button>
             <Drop show={open === "weather"} swap={!!open} className="glass panel absolute top-[28px] right-0 w-72 rounded-[22px]! p-4 text-fg">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Weather / {profile.coords.city}</span>
-                <button onClick={close} aria-label="Close weather" className="text-muted hover:text-fg">
+                <span className="font-mono text-[10.5px] uppercase tracking-widest text-muted">{t("Weather", "Cuaca")} / {profile.coords.city}</span>
+                <button onClick={close} aria-label={t("Close weather", "Tutup cuaca")} className="text-muted hover:text-fg">
                   <I.x size={14} />
                 </button>
               </div>
@@ -353,14 +385,14 @@ export function MenuBar() {
               {weather && (
                 <>
                   <div className="mt-3 flex justify-between text-[12px] text-muted">
-                    <span>Humidity {weather.humidity}%</span>
-                    <span>Wind {weather.wind} km/h</span>
+                    <span>{t("Humidity", "Kelembapan")} {weather.humidity}%</span>
+                    <span>{t("Wind", "Angin")} {weather.wind} km/h</span>
                   </div>
                   <div className="mt-3 grid grid-cols-5 gap-1 border-t border-line pt-3 text-center text-[11px]">
                     {weather.daily.map((d) => {
                       return (
                         <div key={d.date} className="flex flex-col items-center gap-1">
-                          <span className="text-muted">{new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" })}</span>
+                          <span className="text-muted">{new Date(d.date + "T00:00:00").toLocaleDateString(locale(), { weekday: "short" })}</span>
                           <WeatherIcon code={d.code} size={16} />
                           <span>
                             {d.max}°<span className="text-faint"> {d.min}°</span>
@@ -376,17 +408,17 @@ export function MenuBar() {
                   Data: Open-Meteo ↗
                 </a>
                 <button onClick={() => refreshWeather()} className="font-semibold tracking-wider uppercase hover:text-fg">
-                  Refresh
+                  {t("Refresh", "Refresh")}
                 </button>
               </div>
             </Drop>
           </div>
 
           <div className="relative">
-            <button {...trigger("clock")} title="Notification Center" className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("clock")} title={t("Notification Center", "Notification Center")} className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
               {now ? (
                 <>
-                  <span className="max-sm:hidden">{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}&nbsp;&nbsp;</span>
+                  <span className="max-sm:hidden">{now.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" })}&nbsp;&nbsp;</span>
                   {formatTime(now)}
                 </>
               ) : (
