@@ -11,7 +11,7 @@ import { formatHour, useNow, useViewport, useWeather } from "./hooks";
 import { placeWidgets, tidy, widgetList, type WidgetId } from "./widgetLayout";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { Avatar } from "./ui";
-import { mmss, position, usePlayer } from "./apps/player";
+import { usePlayer } from "./apps/player";
 import { openProject } from "./finder/files";
 import { openUrl } from "./apps/browser/store";
 import type { Contributions } from "@/lib/github";
@@ -117,7 +117,7 @@ function Widget({
       className={`widget h-[164px] outline-none focus-visible:ring-2 focus-visible:ring-accent ${size === "medium" ? "col-span-2" : ""} ${surface ? "w-has-surface" : ""} ${onOpen ? "cursor-pointer" : ""}`}
     >
       {surface && <div className="w-surface" style={{ background: surface }} />}
-      <div className="relative h-full p-3.5">{children}</div>
+      <div className="relative h-full p-4">{children}</div>
     </motion.div>
   );
 }
@@ -133,26 +133,26 @@ function ProfileWidget() {
     <Widget size="medium" label={`${profile.name}, ${profile.role}`} delay={0.05}>
       <div className="flex h-full flex-col justify-between">
         <button onClick={() => os.open("about")} className="-m-1 flex items-center gap-3.5 rounded-2xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
-          <span className="block shrink-0 overflow-hidden rounded-full shadow-[0_0_0_2px_rgba(255,255,255,.55)]">
-            <Avatar size={68} />
+          <span className="w-media block shrink-0 overflow-hidden rounded-full">
+            <Avatar size={64} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[19px] leading-tight font-bold tracking-tight">{profile.name}</span>
-            <span className="mt-0.5 block text-[13px] text-(--w-muted)">{profile.role}</span>
-            <span className="mt-0.5 flex items-center gap-1 text-[12px] text-(--w-muted)">
+            <span className="block truncate text-[17px] leading-[22px] font-semibold">{profile.name}</span>
+            <span className="block truncate text-[13px] leading-[17px] text-(--w-muted)">{profile.role}</span>
+            <span className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px] text-(--w-muted)">
               <I.pin size={11} /> {profile.location}
             </span>
           </span>
         </button>
         <div className="flex items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-(--w-green-bg) px-2.5 py-[7px] text-[12px] font-semibold text-(--w-green)">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] leading-[16px] font-semibold text-(--w-green)">
             <span className="size-[7px] shrink-0 rounded-full bg-(--w-green-dot)" />
             <span className="truncate">{status}</span>
           </div>
-          <button onClick={() => os.open("resume")} aria-label="Open résumé" title="Résumé" className="grid size-8 shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
+          <button onClick={() => os.open("resume")} aria-label="Open résumé" title="Résumé" className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
             <I.file size={15} />
           </button>
-          <button onClick={() => os.open("mail", "compose:")} aria-label="Write an email" title="Say hello" className="grid size-8 shrink-0 place-items-center rounded-full bg-(--w-blue) text-(--w-on-blue) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent">
+          <button onClick={() => os.open("mail", "compose:")} aria-label="Write an email" title="Say hello" className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-blue) text-(--w-on-blue) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent">
             <I.mail size={15} />
           </button>
         </div>
@@ -163,34 +163,57 @@ function ProfileWidget() {
 
 /* ───────────────────────── World clock · small ───────────────────────── */
 
+/** An analog face like the ones on Apple's clock widgets: white by day, black by night, numbered, with an orange seconds hand. */
 export function ClockFace({ h, m, s, size = 62 }: { h: number; m: number; s: number; size?: number }) {
   const night = h < 6 || h >= 18;
-  const fg = night ? "#f5f5f7" : "#1d1d1f";
+  const fg = night ? "#fff" : "#000";
+  // Below this size the numbers turn to mush; ticks only.
+  const numbered = size >= 56;
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className="w-media" aria-hidden>
-      <circle cx="50" cy="50" r="50" fill={night ? "#1c1c1e" : "#fff"} />
-      {Array.from({ length: 12 }).map((_, i) => {
-        const a = (i * Math.PI) / 6;
-        const major = i % 3 === 0;
-        const r1 = major ? 38 : 42;
+      <circle cx="50" cy="50" r="50" fill={night ? "#000" : "#fff"} />
+      {!night && <circle cx="50" cy="50" r="49.5" fill="none" stroke="rgba(0,0,0,.12)" />}
+      {Array.from({ length: 60 }).map((_, i) => {
+        const a = (i * Math.PI) / 30;
+        const hour = i % 5 === 0;
+        if (numbered && !hour) return null;
+        const r1 = numbered ? 44 : hour ? 39 : 43;
         return (
           <line
             key={i}
             x1={50 + r1 * Math.sin(a)}
             y1={50 - r1 * Math.cos(a)}
-            x2={50 + 46 * Math.sin(a)}
-            y2={50 - 46 * Math.cos(a)}
+            x2={50 + 47 * Math.sin(a)}
+            y2={50 - 47 * Math.cos(a)}
             stroke={fg}
-            strokeWidth={major ? 3.5 : 2}
+            strokeWidth={hour ? 2.2 : 1}
             strokeLinecap="round"
-            opacity={major ? 0.9 : 0.45}
+            opacity={hour ? 0.55 : 0.3}
           />
         );
       })}
-      <line x1="50" y1="50" x2="50" y2="26" stroke={fg} strokeWidth="5" strokeLinecap="round" transform={`rotate(${(h % 12) * 30 + m * 0.5} 50 50)`} />
-      <line x1="50" y1="50" x2="50" y2="12" stroke={fg} strokeWidth="3.4" strokeLinecap="round" transform={`rotate(${m * 6} 50 50)`} />
-      <line x1="50" y1="58" x2="50" y2="10" stroke="#ff9f0a" strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${s * 6} 50 50)`} />
-      <circle cx="50" cy="50" r="3.2" fill="#ff9f0a" />
+      {numbered &&
+        Array.from({ length: 12 }).map((_, i) => {
+          const n = i + 1;
+          const a = (n * Math.PI) / 6;
+          return (
+            <text key={n} x={50 + 34 * Math.sin(a)} y={50 - 34 * Math.cos(a)} fill={fg} fontSize="13" fontWeight="500" textAnchor="middle" dominantBaseline="central" fontFamily="-apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif">
+              {n}
+            </text>
+          );
+        })}
+      <g transform={`rotate(${(h % 12) * 30 + m * 0.5} 50 50)`}>
+        <line x1="50" y1="50" x2="50" y2="40" stroke={fg} strokeWidth="2.4" />
+        <line x1="50" y1="40" x2="50" y2="25" stroke={fg} strokeWidth="5.5" strokeLinecap="round" />
+      </g>
+      <g transform={`rotate(${m * 6} 50 50)`}>
+        <line x1="50" y1="50" x2="50" y2="40" stroke={fg} strokeWidth="2.4" />
+        <line x1="50" y1="40" x2="50" y2="9" stroke={fg} strokeWidth="5" strokeLinecap="round" />
+      </g>
+      <circle cx="50" cy="50" r="3.6" fill={fg} />
+      <line x1="50" y1="60" x2="50" y2="8" stroke="#ff9500" strokeWidth="1.4" strokeLinecap="round" transform={`rotate(${s * 6} 50 50)`} />
+      <circle cx="50" cy="50" r="2" fill="#ff9500" />
+      <circle cx="50" cy="50" r="0.8" fill={night ? "#000" : "#fff"} />
     </svg>
   );
 }
@@ -232,20 +255,20 @@ function ClockWidget() {
   return (
     <Widget label={`${profile.coords.city} ${hm(own)}, your time ${hm(you)}. ${status}`} delay={0.1} onOpen={() => useOS.getState().open("clock")}>
       <div className="flex h-full flex-col justify-between">
-        <div className="flex justify-between">
+        <div className="-mx-0.5 flex justify-between">
           {[
             { t: own, name: profile.coords.city, sub: hm(own) },
             { t: you, name: diff === 0 ? "You" : `You ${formatOffset(diff)}`, sub: hm(you) },
           ].map((c) => (
-            <div key={c.name} className="flex flex-col items-center">
-              <ClockFace h={c.t.h} m={c.t.m} s={c.t.s} />
-              <div className="mt-1.5 text-[11.5px] font-semibold">{c.name}</div>
-              <div className="text-[11px] text-(--w-muted) tabular-nums">{c.sub}</div>
+            <div key={c.name} className="flex w-[60px] flex-col items-center">
+              <ClockFace h={c.t.h} m={c.t.m} s={c.t.s} size={60} />
+              <div className="mt-1.5 max-w-full truncate text-[12px] leading-[15px] font-semibold">{c.name}</div>
+              <div className="text-[11px] leading-[14px] text-(--w-muted) tabular-nums">{c.sub}</div>
             </div>
           ))}
         </div>
-        <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${working ? "text-(--w-green)" : "text-(--w-muted)"}`}>
-          <span className={`size-[7px] shrink-0 rounded-full ${working ? "bg-(--w-green-dot)" : "bg-(--w-muted)"}`} />
+        <div className={`flex items-center gap-1.5 text-[11px] leading-[14px] font-semibold ${working ? "text-(--w-green)" : "text-(--w-muted)"}`}>
+          <span className={`size-[6px] shrink-0 rounded-full ${working ? "bg-(--w-green-dot)" : "bg-(--w-grey-dot)"}`} />
           <span className="truncate">{status}</span>
         </div>
       </div>
@@ -255,11 +278,14 @@ function ClockWidget() {
 
 /* ───────────────────────── Weather · small ───────────────────────── */
 
+/** The sky behind Apple's weather widgets: deep blue by day, navy at night, slate when it clouds over, darker in the rain. */
 export function sky(code: number | undefined, night: boolean) {
-  if (night) return "linear-gradient(180deg,#22325a 0%,#0c1631 100%)";
-  if (code == null || code <= 2) return "linear-gradient(180deg,#4a9beb 0%,#2062be 100%)";
-  if (code === 3 || code === 45 || code === 48) return "linear-gradient(180deg,#7b98b8 0%,#4b6688 100%)";
-  return "linear-gradient(180deg,#5d6e84 0%,#2f3c4f 100%)";
+  const clear = code == null || code <= 2;
+  const cloudy = code === 3 || code === 45 || code === 48;
+  if (night) return clear ? "linear-gradient(180deg,#0b1a3b 0%,#2a3d66 100%)" : "linear-gradient(180deg,#1c2533 0%,#3a4657 100%)";
+  if (clear) return "linear-gradient(180deg,#1d6fd8 0%,#57a2ec 100%)";
+  if (cloudy) return "linear-gradient(180deg,#5c7590 0%,#8ea3ba 100%)";
+  return "linear-gradient(180deg,#3d4b5c 0%,#66778b 100%)";
 }
 
 function WeatherWidget() {
@@ -270,18 +296,18 @@ function WeatherWidget() {
     <Widget label={`Weather in ${profile.coords.city}: ${w ? `${w.temp}°, ${weatherLabel(w.code)}` : "loading"}`} delay={0.15} onOpen={() => useOS.getState().open("weather")} surface={sky(w?.code, h < 6 || h >= 18)}>
       <div className="flex h-full flex-col justify-between">
         <div>
-          <div className="flex items-center gap-1 text-[13px] font-semibold">
-            {profile.coords.city}
-            <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden>
+          <div className="flex items-center gap-1 text-[14px] leading-[18px] font-semibold">
+            <span className="truncate">{profile.coords.city}</span>
+            <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" className="shrink-0" aria-hidden>
               <path d="M9.5.5.8 4.3l3.9 1 1 3.9z" />
             </svg>
           </div>
-          <div className="text-[42px] leading-none font-light tracking-[-0.03em]">{w ? `${w.temp}°` : "--°"}</div>
+          <div className="text-[44px] leading-[46px] font-light tracking-[-0.02em]">{w ? `${w.temp}°` : "--°"}</div>
         </div>
-        <div className="text-[11.5px] leading-[1.3]">
-          <WeatherIcon code={w?.code} size={18} />
-          <div className="mt-0.5 font-semibold">{weatherLabel(w?.code)}</div>
-          <div className="text-(--w-muted)">{w ? `H:${w.high}° L:${w.low}°` : "Loading…"}</div>
+        <div className="text-[12px] leading-[15px] font-semibold">
+          <WeatherIcon code={w?.code} size={16} />
+          <div className="mt-1 truncate">{weatherLabel(w?.code)}</div>
+          <div>{w ? `H:${w.high}° L:${w.low}°` : "Loading…"}</div>
         </div>
       </div>
     </Widget>
@@ -290,61 +316,59 @@ function WeatherWidget() {
 
 /* ───────────────────────── Calendar / availability · small ───────────────────────── */
 
+const STATUS_NAME: Record<DayStatus, string> = { open: "Open for work", booked: "Booked", off: "Day off", weekend: "Weekend" };
+const STATUS_BAR: Record<DayStatus, string> = { open: "bg-(--w-green-dot)", booked: "bg-(--w-orange-dot)", off: "bg-(--w-grey-dot)", weekend: "bg-(--w-grey-dot)" };
+
+/** How long the status of the given day lasts: its last day, and the day after, when something else starts. */
+function statusRun(y: number, mo: number, d: number) {
+  const status = dayStatus(y, mo, d);
+  let i = 1;
+  for (; i < 120; i++) {
+    const day = new Date(Date.UTC(y, mo, d + i));
+    if (dayStatus(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()) !== status) break;
+  }
+  const at = (n: number) => new Date(Date.UTC(y, mo, d + n));
+  const next = at(i);
+  return { status, last: at(i - 1), next, nextStatus: dayStatus(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate()), nextIn: i };
+}
+
+const shortDay = (date: Date) => date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const hour = (h: number) => formatHour(h, 0).replace(":00", "");
+
+/** Apple's "Up Next" calendar widget: the day in red, the date large, and what today and the next change look like. */
 function CalendarWidget() {
   const os = useOS.getState();
   const avail = useAvailability();
   if (!avail) return <Widget label="Calendar" delay={0.2}>{null}</Widget>;
 
-  const { today: t, next } = avail;
-  const first = new Date(Date.UTC(t.y, t.mo, 1)).getUTCDay();
-  const days = new Date(Date.UTC(t.y, t.mo + 1, 0)).getUTCDate();
-  const weeks = Math.ceil((first + days) / 7);
-  const rowH = weeks > 5 ? 12 : 14;
-  const month = new Date(Date.UTC(t.y, t.mo, 1)).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
-  const nextLabel = next?.date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const { today: t } = avail;
+  const run = statusRun(t.y, t.mo, t.d);
+  const weekday = new Date(Date.UTC(t.y, t.mo, t.d)).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  const events = [
+    { status: run.status, when: run.status === "open" ? `${hour(workingHours.start)} – ${hour(workingHours.end)} ${workingHours.label}` : `Until ${shortDay(run.last)}` },
+    { status: run.nextStatus, when: run.nextIn === 1 ? "Tomorrow" : shortDay(run.next) },
+  ];
 
   return (
     <Widget
-      label={`Availability calendar. ${next?.today ? "Open for work today" : `Next opening ${nextLabel}`}. Click to open Calendar.`}
+      label={`Calendar, ${weekday} ${t.d}. Today: ${STATUS_NAME[events[0].status]}, ${events[0].when}. Then ${STATUS_NAME[events[1].status]}, ${events[1].when}. Click to open Calendar.`}
       delay={0.2}
       onOpen={() => os.open("calendar")}
     >
-      <div className="flex items-baseline justify-between">
-        <span className="text-[10.5px] font-bold tracking-[0.02em] text-(--w-red) uppercase">{month}</span>
-        <span className="text-[10.5px] font-semibold text-(--w-muted)">{t.y}</span>
-      </div>
-      <div className="mt-1 grid grid-cols-7 gap-y-px text-center text-[9.5px] font-semibold tabular-nums">
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <span key={i} className="text-[8.5px] leading-[13px] font-bold text-(--w-muted)">
-            {d}
-          </span>
-        ))}
-        {Array.from({ length: first }).map((_, i) => (
-          <span key={`e${i}`} />
-        ))}
-        {Array.from({ length: days }).map((_, i) => {
-          const d = i + 1;
-          const st = dayStatus(t.y, t.mo, d);
-          const isToday = d === t.d;
-          const cls = isToday ? "bg-(--w-red) text-white" : st === "booked" ? "bg-(--w-orange-bg) text-(--w-orange)" : st === "open" ? "" : "text-(--w-muted) opacity-80";
-          return (
-            <span key={d} className={`rounded-full ${cls}`} style={{ height: rowH, lineHeight: `${rowH}px` }}>
-              {d}
-            </span>
-          );
-        })}
-      </div>
-      <div className="absolute inset-x-3.5 bottom-3 flex items-center gap-1.5 text-[10.5px] font-semibold">
-        {next?.today ? (
-          <span className="flex items-center gap-1.5 text-(--w-green)">
-            <span className="size-[7px] rounded-full bg-(--w-green-dot)" /> Open for work
-          </span>
-        ) : (
-          <>
-            <span className="size-[9px] rounded-[3px] bg-(--w-orange-bg)" />
-            Booked ·<span className="text-(--w-green)">open {nextLabel}</span>
-          </>
-        )}
+      <div className="flex h-full flex-col">
+        <div className="text-[11px] leading-[13px] font-semibold tracking-[0.01em] text-(--w-red) uppercase">{weekday}</div>
+        <div className="text-[34px] leading-[38px] font-light tracking-[-0.02em] tabular-nums">{t.d}</div>
+        <ul className="mt-auto space-y-1.5">
+          {events.map((e, i) => (
+            <li key={i} className={`flex gap-2 ${i ? "opacity-80" : ""}`}>
+              <span className={`w-[3px] shrink-0 rounded-full ${STATUS_BAR[e.status]}`} />
+              <span className="min-w-0">
+                <span className="block truncate text-[12px] leading-[15px] font-semibold">{STATUS_NAME[e.status]}</span>
+                <span className="block truncate text-[11px] leading-[14px] text-(--w-muted)">{e.when}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </Widget>
   );
@@ -352,38 +376,54 @@ function CalendarWidget() {
 
 /* ───────────────────────── Now playing · small ───────────────────────── */
 
+/** Apple Music's widget: the cover on a background drawn from its colours, the app's mark in the corner, title and artist below. */
 function NowPlayingWidget() {
   const player = usePlayer();
-  const now = useNow(player.playing ? 1000 : 60_000);
-  const { title, artist, durationSec: dur, art } = playlist[player.index];
-  const elapsed = Math.floor(now ? position(player, Math.max(now.getTime(), player.since)) : player.base);
+  const { title, artist, art } = playlist[player.index];
   return (
-    <Widget label={`${player.playing ? "Now playing" : "Paused"}: ${title} by ${artist}`} delay={0.25} onOpen={() => useOS.getState().open("music")}>
-      <div className="flex items-start justify-between">
-        <div
-          className="w-media relative size-[66px] overflow-hidden rounded-[11px] shadow-[0_6px_16px_rgba(0,0,0,.25)]"
-          style={{ background: `radial-gradient(circle at 70% 30%, ${art.sun} 0 14%, transparent 15%), linear-gradient(160deg, ${art.from} 0%, ${art.via} 55%, ${art.to} 100%)` }}
-        >
-          <span className="absolute -inset-x-[10%] -bottom-[18%] h-[55%] rounded-t-[50%]" style={{ background: art.hill }} />
+    <Widget
+      label={`${player.playing ? "Now playing" : "Paused"}: ${title} by ${artist}`}
+      delay={0.25}
+      onOpen={() => useOS.getState().open("music")}
+      surface={`radial-gradient(120% 90% at 0% 0%, ${art.via} 0%, transparent 70%), linear-gradient(170deg, ${art.from} 0%, ${art.hill} 100%)`}
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-start justify-between">
+          <div
+            className="w-media relative size-[64px] overflow-hidden rounded-[10px] shadow-[0_4px_14px_rgba(0,0,0,.3)]"
+            style={{ background: `radial-gradient(circle at 70% 30%, ${art.sun} 0 14%, transparent 15%), linear-gradient(160deg, ${art.from} 0%, ${art.via} 55%, ${art.to} 100%)` }}
+          >
+            <span className="absolute -inset-x-[10%] -bottom-[18%] h-[55%] rounded-t-[50%]" style={{ background: art.hill }} />
+          </div>
+          <span className="grid size-[22px] place-items-center rounded-[6px] bg-(--w-pink) text-white">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden>
+              <path d="M6.3 11.6V4.8l5-1v6.3" stroke="currentColor" strokeWidth="1.4" fill="none" />
+              <circle cx="5.2" cy="11.6" r="1.5" fill="currentColor" />
+              <circle cx="10.2" cy="10.1" r="1.5" fill="currentColor" />
+            </svg>
+          </span>
         </div>
-        <span className="grid size-4 place-items-center rounded-[4px] bg-(--w-pink) text-white">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-            <path d="M6.3 11.6V4.8l5-1v6.3" stroke="currentColor" strokeWidth="1.3" fill="none" />
-            <circle cx="5.2" cy="11.6" r="1.4" fill="currentColor" />
-            <circle cx="10.2" cy="10.1" r="1.4" fill="currentColor" />
-          </svg>
-        </span>
-      </div>
-      <div className="mt-2.5 truncate text-[13.5px] font-bold">{title}</div>
-      <div className="truncate text-[12px] text-(--w-muted)">{artist}</div>
-      <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-(--w-fill)">
-        <div className="h-full rounded-full bg-(--w-fg)" style={{ width: `${(elapsed / dur) * 100}%` }} />
-      </div>
-      <div className="mt-[3px] flex justify-between text-[9px] text-(--w-muted) tabular-nums">
-        <span>{mmss(elapsed)}</span>
-        <span>−{mmss(dur - elapsed)}</span>
+        <div className="mt-auto">
+          <div className="flex items-center gap-1 text-[11px] leading-[14px] font-semibold text-(--w-muted)">
+            {player.playing && <Bars />}
+            {player.playing ? "Now Playing" : "Recently Played"}
+          </div>
+          <div className="truncate text-[14px] leading-[18px] font-semibold">{title}</div>
+          <div className="truncate text-[13px] leading-[16px] text-(--w-muted)">{artist}</div>
+        </div>
       </div>
     </Widget>
+  );
+}
+
+/** Three bars that bob while a song plays. */
+function Bars() {
+  return (
+    <span className="flex h-[9px] items-end gap-px" aria-hidden>
+      {[0, 0.2, 0.4].map((d) => (
+        <motion.i key={d} className="block w-[2px] rounded-full bg-current" animate={{ height: [3, 9, 4, 8, 3] }} transition={{ duration: 1.1, repeat: Infinity, delay: d, ease: "easeInOut" }} />
+      ))}
+    </span>
   );
 }
 
@@ -427,10 +467,10 @@ function ContributionsWidget() {
       onOpen={() => openUrl(github.url, "GitHub")}
     >
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[13px] font-bold">
+        <span className="flex items-center gap-1.5 text-[13px] leading-[16px] font-semibold">
           <I.github size={14} /> Contributions
         </span>
-        <span className="text-[11.5px] font-semibold text-(--w-muted)">{c.total.toLocaleString("en-US")} in {c.source === "live" ? "the past year" : period}</span>
+        <span className="text-[11.5px] leading-[16px] font-medium text-(--w-muted)">{c.total.toLocaleString("en-US")} in {c.source === "live" ? "the past year" : period}</span>
       </div>
       <div className="mt-2 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
         {c.levels.flatMap((week, w) =>
@@ -439,7 +479,7 @@ function ContributionsWidget() {
           )),
         )}
       </div>
-      <div className="mt-2 flex justify-between text-[10.5px] leading-[13px] font-semibold text-(--w-muted)">
+      <div className="mt-2 flex justify-between text-[10.5px] leading-[13px] font-medium text-(--w-muted)">
         <span>{c.longestStreakDays}-day streak</span>
         <span>As of {asOf}</span>
         <span className="flex items-center gap-1">
@@ -467,8 +507,8 @@ function FeaturedWidget() {
   const metric = p.metrics[0];
   return (
     <Widget size="medium" label={`Featured work: ${p.name}. ${p.tagline}`} delay={0.35} onOpen={() => openProject(p.slug)} surface={p.theme.bg}>
-      <div className="absolute inset-0 overflow-hidden rounded-[21px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <div className="absolute top-3.5 left-4 flex gap-[5px]" aria-hidden>
+      <div className="absolute inset-0 overflow-hidden rounded-[inherit]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="absolute top-4 left-4 flex gap-[5px]" aria-hidden>
           {projects.map((x, n) => (
             <span key={x.slug} className={`h-1.5 rounded-full transition-all duration-300 ${n === i ? "w-4 bg-(--w-fg)" : "w-1.5 bg-(--w-fill)"}`} />
           ))}
@@ -503,12 +543,12 @@ function FeaturedWidget() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.25 }}
-            className="absolute right-[150px] bottom-3.5 left-4"
+            className="absolute right-[150px] bottom-4 left-4"
           >
-            <div className="truncate text-[10.5px] font-bold tracking-[0.02em] text-(--w-muted) uppercase">
+            <div className="truncate text-[11px] leading-[14px] font-semibold text-(--w-muted)">
               Featured · {p.category}
             </div>
-            <div className="mt-0.5 truncate text-[21px] font-bold tracking-tight">{p.name}</div>
+            <div className="mt-0.5 truncate text-[20px] leading-[25px] font-semibold">{p.name}</div>
             <div className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.35] text-(--w-muted)">{p.tagline}</div>
           </motion.div>
         </AnimatePresence>
@@ -589,11 +629,14 @@ export function TodayWidgets() {
   const hidden = useSettings((s) => s.hiddenWidgets);
   const tone = wallpapers.find((w) => w.id === wallpaper)?.tone ?? "dark";
   return (
-    <div className="widgets grid grid-flow-dense grid-cols-2 gap-3" data-tone={tone}>
-      {tidy(TODAY.filter((id) => !hidden.includes(id))).map((id) => {
-        const Content = widgets[id];
-        return <Content key={id} />;
-      })}
+    // The wrapper is the size the rows are measured against, so small widgets come out square.
+    <div className="@container">
+      <div className="widgets widgets-ios grid grid-flow-dense grid-cols-2" data-tone={tone}>
+        {tidy(TODAY.filter((id) => !hidden.includes(id))).map((id) => {
+          const Content = widgets[id];
+          return <Content key={id} />;
+        })}
+      </div>
     </div>
   );
 }

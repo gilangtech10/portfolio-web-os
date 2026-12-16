@@ -424,29 +424,33 @@ body {
   text-shadow: none;
 }
 
-/* ───────────── Desktop widgets ─────────────
+/* ───────────── Widgets ─────────────
    Every colour inside a widget reads a --w-* variable, so one rule set can re-tint it for
    light/dark theme, bright/dark wallpaper (data-tone) and the dimmed state (data-dim) that
-   macOS uses while an app window has focus. */
+   macOS uses while an app window has focus.
+   In full colour they look like Apple's: an almost solid white (or graphite) card, so the
+   wallpaper does not tint it, with a thin glass rim and a soft shadow. */
 .widget {
-  --w-bg: rgba(255, 255, 255, 0.68);
-  --w-border: rgba(255, 255, 255, 0.42);
-  --w-hi: rgba(255, 255, 255, 0.8);
-  --w-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  --w-bg: rgba(255, 255, 255, 0.9);
+  --w-border: rgba(255, 255, 255, 0.75);
+  --w-hi: rgba(255, 255, 255, 0.95);
+  --w-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.16);
   --w-fg: #1d1d1f;
-  --w-muted: #6e6e73;
-  --w-fill: rgba(0, 0, 0, 0.06);
-  --w-fill-hover: rgba(0, 0, 0, 0.1);
-  --w-green: #1f8f3a;
-  --w-green-dot: #28c840;
-  --w-green-bg: rgba(40, 200, 64, 0.14);
+  --w-muted: rgba(60, 60, 67, 0.62);
+  --w-fill: rgba(120, 120, 128, 0.14);
+  --w-fill-hover: rgba(120, 120, 128, 0.22);
+  --w-green: #248a3d;
+  --w-green-dot: #34c759;
+  --w-green-bg: rgba(52, 199, 89, 0.14);
   --w-red: #ff3b30;
-  --w-orange: #a35a00;
-  --w-orange-bg: rgba(255, 149, 0, 0.2);
-  --w-blue: #0a84ff;
+  --w-orange: #c25e00;
+  --w-orange-dot: #ff9500;
+  --w-orange-bg: rgba(255, 149, 0, 0.18);
+  --w-grey-dot: #aeaeb2;
+  --w-blue: #007aff;
   --w-on-blue: #fff;
   --w-pink: #fa2d48;
-  --w-heat-0: rgba(0, 0, 0, 0.07);
+  --w-heat-0: rgba(120, 120, 128, 0.12);
   --w-heat-1: #9be9a8;
   --w-heat-2: #40c463;
   --w-heat-3: #30a14e;
@@ -454,60 +458,74 @@ body {
 
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 22px;
   color: var(--w-fg);
   background: var(--w-bg);
-  border: 1px solid var(--w-border);
-  box-shadow: inset 0 1px 0 var(--w-hi), var(--w-shadow);
-  backdrop-filter: blur(34px) saturate(190%);
+  box-shadow:
+    inset 0 0 0 0.5px var(--w-border),
+    inset 0 1px 1px var(--w-hi),
+    var(--w-shadow);
+  backdrop-filter: blur(30px) saturate(160%);
+  font-feature-settings: "tnum" 0;
+  letter-spacing: -0.01em;
   transition:
     background-color 0.4s ease,
-    border-color 0.4s ease,
     box-shadow 0.4s ease,
-    color 0.4s ease;
+    color 0.4s ease,
+    transform 0.2s ease;
+}
+.widget[role="button"]:active {
+  transform: scale(0.97);
+}
+/* Apple's own typeface where the system has it (Mac, iPhone); Inter elsewhere. */
+@supports (font: -apple-system-body) {
+  .widget {
+    font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif;
+  }
 }
 
-/* Light theme on a bright wallpaper: white glass needs an edge and a softer, wider shadow. */
-.widgets[data-tone="light"] .widget {
-  --w-bg: rgba(255, 255, 255, 0.5);
-  --w-border: rgba(0, 0, 0, 0.07);
-  --w-hi: rgba(255, 255, 255, 0.9);
-  --w-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(40, 40, 80, 0.14);
-}
-
-/* Dark theme */
+/* Dark theme: graphite, like the system's dark widgets. */
 [data-theme="dark"] .widgets .widget {
-  --w-bg: rgba(30, 30, 34, 0.52);
+  --w-bg: rgba(30, 30, 32, 0.88);
   --w-border: rgba(255, 255, 255, 0.1);
-  --w-hi: rgba(255, 255, 255, 0.14);
-  --w-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --w-hi: rgba(255, 255, 255, 0.12);
+  --w-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.36);
   --w-fg: #f5f5f7;
-  --w-muted: #a1a1a6;
-  --w-fill: rgba(255, 255, 255, 0.1);
-  --w-fill-hover: rgba(255, 255, 255, 0.16);
-  --w-green: #5fe07d;
+  --w-muted: rgba(235, 235, 245, 0.6);
+  --w-fill: rgba(120, 120, 128, 0.28);
+  --w-fill-hover: rgba(120, 120, 128, 0.38);
+  --w-green: #30d158;
+  --w-green-dot: #30d158;
   --w-green-bg: rgba(48, 209, 88, 0.16);
   --w-red: #ff453a;
-  --w-orange: #ffb340;
+  --w-orange: #ff9f0a;
+  --w-orange-dot: #ff9f0a;
   --w-orange-bg: rgba(255, 159, 10, 0.2);
+  --w-grey-dot: #636366;
+  --w-blue: #0a84ff;
   --w-heat-0: rgba(255, 255, 255, 0.08);
   --w-heat-1: #0e4429;
   --w-heat-2: #006d32;
   --w-heat-3: #26a641;
   --w-heat-4: #39d353;
 }
-[data-theme="dark"] .widgets[data-tone="light"] .widget {
-  --w-bg: rgba(30, 30, 34, 0.6);
-  --w-shadow: 0 10px 28px rgba(20, 20, 50, 0.22);
+
+/* The phone's Today page: small widgets are square, as on an iPhone. The rows follow the column width. */
+.widgets-ios {
+  grid-auto-rows: calc((100cqw - 16px) / 2);
+  gap: 16px;
+}
+.widgets-ios .widget {
+  height: 100%;
 }
 
 /* Widgets painted on their own surface (Weather, Featured work) keep white ink in both themes. */
 .widgets .widget.w-has-surface {
   --w-fg: #fff;
-  --w-muted: rgba(255, 255, 255, 0.78);
-  --w-fill: rgba(255, 255, 255, 0.18);
-  --w-border: rgba(255, 255, 255, 0.2);
-  --w-hi: rgba(255, 255, 255, 0.3);
+  --w-muted: rgba(255, 255, 255, 0.75);
+  --w-fill: rgba(255, 255, 255, 0.2);
+  --w-border: rgba(255, 255, 255, 0.14);
+  --w-hi: rgba(255, 255, 255, 0.22);
 }
 .w-surface {
   position: absolute;
@@ -536,6 +554,8 @@ body {
   --w-red: rgba(255, 255, 255, 0.32);
   --w-orange: var(--w-fg);
   --w-orange-bg: var(--w-fill);
+  --w-orange-dot: var(--w-fg);
+  --w-grey-dot: var(--w-muted);
   --w-blue: rgba(255, 255, 255, 0.2);
   --w-on-blue: var(--w-fg);
   --w-pink: rgba(255, 255, 255, 0.3);

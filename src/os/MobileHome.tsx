@@ -299,7 +299,7 @@ function TodayPage() {
 function HomeWidget({ label: name, onOpen, className = "", children }: { label: string; onOpen: (el: Element) => void; className?: string; children: ReactNode }) {
   return (
     <button onClick={(e) => editingTap(e) || onOpen(e.currentTarget.firstElementChild!)} className="block min-w-0 px-[9px] text-center active:scale-[.97]">
-      <span className={`relative block aspect-square w-full overflow-hidden rounded-[24px] text-left shadow-[0_2px_10px_rgba(0,0,0,.14)] ${className}`}>{children}</span>
+      <span className={`relative block aspect-square w-full overflow-hidden rounded-[22px] text-left shadow-[0_2px_10px_rgba(0,0,0,.14)] ${className}`}>{children}</span>
       <span className="mt-1.5 block text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{name}</span>
     </button>
   );

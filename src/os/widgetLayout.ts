@@ -3,7 +3,7 @@ export const widgetList = [
   { id: "profile", name: "Profile", size: "medium", hint: "Who I am, and when I'm free" },
   { id: "clock", name: "World Clock", size: "small", hint: "Jakarta's time next to yours" },
   { id: "weather", name: "Weather", size: "small", hint: "Right now in Jakarta" },
-  { id: "calendar", name: "Calendar", size: "small", hint: "Booked and open days" },
+  { id: "calendar", name: "Calendar", size: "small", hint: "Today, and what comes next" },
   { id: "music", name: "Now Playing", size: "small", hint: "What's on while I code" },
   { id: "contributions", name: "Contributions", size: "medium", hint: "The past year on GitHub" },
   { id: "featured", name: "Featured Work", size: "medium", hint: "One project at a time" },
