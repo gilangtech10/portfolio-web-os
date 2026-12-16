@@ -312,7 +312,7 @@ const defaults = {
   minimizeEffect: "genie" as SettingsState["minimizeEffect"],
   showWidgets: true,
   hiddenWidgets: [] as WidgetId[],
-  dimWidgets: true,
+  dimWidgets: false,
   introEveryVisit: true,
   reduceMotion: false,
   reduceTransparency: false,
@@ -340,13 +340,15 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "gilang-os-settings",
-      version: 3,
+      version: 4,
       migrate: (old, version) => {
         const s = old as SettingsState;
         // 2: the desktop icons moved to the right and are files now, so places saved for the old ones mean nothing.
         if (version < 2) s.iconPositions = {};
         // 3: Hills took over from Architecture as the default, which is saved along with any other setting.
         if (version < 3 && s.wallpaper === "architecture") s.wallpaper = "hills";
+        // 4: widgets stay in full colour by default. "Automatic" was the old default, saved for everyone, so it is not a choice anyone made.
+        if (version < 4) s.dimWidgets = false;
         return s;
       },
       storage: createJSONStorage(() => localStorage),
