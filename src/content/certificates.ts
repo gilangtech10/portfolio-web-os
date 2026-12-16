@@ -1,4 +1,4 @@
-import { dayFirstLocale } from "@/lib/i18n";
+import { dayFirstLocale, localized, merge } from "@/lib/i18n";
 // Credentials checked against the scans in Gilang's certificate folder (Dec 2026).
 // Only documents without personal identifiers are published as images. Award certificates
 // and internship letters carry a birth date, photo or student number, so they are listed as text.
@@ -21,7 +21,7 @@ export interface Credential {
   note?: string;
 }
 
-export const credentials: Credential[] = [
+const credentialsEn: Credential[] = [
   {
     id: "bnsp-network-administrator",
     title: "Intermediate Network Administrator (Network Administrator Madya)",
@@ -170,8 +170,7 @@ export const credentials: Credential[] = [
   },
 ];
 
-/** Listed as text: the original documents carry personal details. */
-export const recognition = [
+const recognitionEn = [
   {
     title: "2nd place, Appropriate Technology (individual)",
     org: "Youth Scientific Paper Competition (LKIR) DKI Jakarta, Dinas Pemuda dan Olahraga DKI Jakarta",
@@ -183,6 +182,31 @@ export const recognition = [
     year: "2020",
   },
 ];
+
+/** Indonesian, by id: only what is said differently. */
+const credentialsId: Record<string, Partial<Credential>> = {
+  "bnsp-network-administrator": {
+    note: "Sertifikat kompetensi di bidang jaringan komputer, mencakup sembilan unit: pengalamatan jaringan, desain keamanan dan pemulihan, wireless, switching, routing di dalam dan antar autonomous system, serta pemantauan keamanan.",
+  },
+  "toefl-prediction": { note: "Listening 68, Structure and Written Expression 58, Reading 66. Tes prediksi dari institusi, bukan skor resmi ETS." },
+  "ibm-granite-code": { note: "3 jam 30 menit pembelajaran." },
+  "ibm-web-development-basics": { note: "1 jam 40 menit pembelajaran." },
+  "cisco-pcap-python": { title: "PCAP: Programming Essentials in Python (kursus)", note: "Penyelesaian kursus. Ini bukan ujian sertifikasi PCAP." },
+  "ubsi-seminar-digital-transformation": { note: "Hadir sebagai peserta." },
+};
+
+export const credentials: Credential[] = localized(
+  credentialsEn,
+  credentialsEn.map((c) => ({ ...c, ...credentialsId[c.id] })),
+);
+
+const recognitionId = [
+  { title: "Juara 2, Teknologi Tepat Guna (perorangan)", org: "Lomba Karya Ilmiah Remaja (LKIR) DKI Jakarta, Dinas Pemuda dan Olahraga DKI Jakarta" },
+  { title: "Pengurus, Kelompok Ilmiah Remaja (KIR)", org: "Gelanggang Remaja Jakarta Pusat, periode 2019/2020" },
+];
+
+/** Listed as text: the original documents carry personal details. */
+export const recognition = localized(recognitionEn, merge(recognitionEn, recognitionId));
 
 export const credentialKinds: CredentialKind[] = [
   "Certification",

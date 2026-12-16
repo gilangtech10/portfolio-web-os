@@ -8,6 +8,7 @@ import { useNow, useWeather } from "../hooks";
 import { I, WeatherIcon } from "../icons";
 import { pad, zoned } from "../Widgets";
 import { usePan } from "../mobile/gesture";
+import { t } from "@/lib/i18n";
 
 const W = 1200;
 const H = 900;
@@ -127,7 +128,7 @@ export function MapsApp() {
           <button
             onClick={() => setCard((c) => !c)}
             onPointerDown={(e) => e.stopPropagation()}
-            aria-label={`${profile.coords.city}: show details`}
+            aria-label={t(`${profile.coords.city}: show details`, `${profile.coords.city}: tampilkan detail`)}
             className="absolute -translate-x-1/2 -translate-y-full"
             style={{ left: PIN.x, top: PIN.y }}
           >
@@ -141,15 +142,15 @@ export function MapsApp() {
       </div>
 
       <div className="absolute top-[calc(.75rem+var(--phone-top))] right-3 flex flex-col overflow-hidden rounded-xl border border-line bg-win/90 shadow-lg backdrop-blur">
-        <button onClick={() => zoom(1.4)} aria-label="Zoom in" className="p-2.5 hover:bg-hover active:bg-hover">
+        <button onClick={() => zoom(1.4)} aria-label={t("Zoom in", "Perbesar")} className="p-2.5 hover:bg-hover active:bg-hover">
           <I.plus size={18} />
         </button>
         <span className="h-px bg-line" />
-        <button onClick={() => zoom(1 / 1.4)} aria-label="Zoom out" className="p-2.5 hover:bg-hover active:bg-hover">
+        <button onClick={() => zoom(1 / 1.4)} aria-label={t("Zoom out", "Perkecil")} className="p-2.5 hover:bg-hover active:bg-hover">
           <I.minus size={18} />
         </button>
         <span className="h-px bg-line" />
-        <button onClick={recenter} aria-label="Back to Jakarta" className="p-2.5 text-accent hover:bg-hover active:bg-hover">
+        <button onClick={recenter} aria-label={t("Back to Jakarta", "Kembali ke Jakarta")} className="p-2.5 text-accent hover:bg-hover active:bg-hover">
           <I.pin size={18} />
         </button>
       </div>
@@ -165,22 +166,22 @@ export function MapsApp() {
               <div className="text-[20px] leading-tight font-bold">{profile.coords.city}</div>
               <div className="text-[13px] text-muted">{profile.location}</div>
             </div>
-            <button onClick={() => setCard(false)} aria-label="Hide details" className="rounded-full bg-hover p-1.5 text-muted">
+            <button onClick={() => setCard(false)} aria-label={t("Hide details", "Sembunyikan detail")} className="rounded-full bg-hover p-1.5 text-muted">
               <I.x size={12} strokeWidth={2.6} />
             </button>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
             <div className="rounded-xl bg-win-2 p-2.5">
-              <div className="text-[11px] font-semibold text-muted uppercase">Local time</div>
+              <div className="text-[11px] font-semibold text-muted uppercase">{t("Local time", "Waktu setempat")}</div>
               <div className="text-[17px] font-semibold tabular-nums">{local ? `${local.h % 12 || 12}:${pad(local.m)} ${local.h < 12 ? "AM" : "PM"}` : "--"}</div>
               <div className="text-[11.5px] text-muted">GMT{offset >= 0 ? "+" : ""}{offset}</div>
             </div>
             <div className="rounded-xl bg-win-2 p-2.5">
-              <div className="text-[11px] font-semibold text-muted uppercase">Weather</div>
+              <div className="text-[11px] font-semibold text-muted uppercase">{t("Weather", "Cuaca")}</div>
               <div className="flex items-center gap-1.5 text-[17px] font-semibold">
                 <WeatherIcon code={weather?.code} size={17} /> {weather ? `${weather.temp}°` : "--"}
               </div>
-              <div className="text-[11.5px] text-muted">{weather ? `H ${weather.high}° · L ${weather.low}°` : "Loading"}</div>
+              <div className="text-[11.5px] text-muted">{weather ? `${t("H", "T")} ${weather.high}° · ${t("L", "R")} ${weather.low}°` : t("Loading", "Memuat")}</div>
             </div>
           </div>
           <p className="mt-3 text-[13px] text-muted">Based in {profile.coords.city}. Happy to meet in person around the city.</p>
@@ -195,7 +196,7 @@ export function MapsApp() {
         </motion.div>
       )}
 
-      <div className="pointer-events-none absolute top-[calc(.5rem+var(--phone-top))] left-4 text-[10px] text-muted/70 md:top-auto md:bottom-2 md:left-2">Illustration, not to scale</div>
+      <div className="pointer-events-none absolute top-[calc(.5rem+var(--phone-top))] left-4 text-[10px] text-muted/70 md:top-auto md:bottom-2 md:left-2">{t("Illustration, not to scale", "Ilustrasi, bukan skala sebenarnya")}</div>
     </div>
   );
 }

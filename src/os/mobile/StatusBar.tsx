@@ -3,6 +3,7 @@
 import { bigTime, useNow } from "../hooks";
 import { I } from "../icons";
 import { useNotices } from "./notices";
+import { t } from "@/lib/i18n";
 
 const Signal = () => (
   <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden>
@@ -46,7 +47,7 @@ export function StatusRow({ className = "" }: { className?: string }) {
     <div className={`phone-status flex h-(--status) shrink-0 items-center justify-between px-7 pt-1 text-[16px] font-semibold ${className}`}>
       <span className="flex items-center gap-1.5 tabular-nums">
         {now ? bigTime(now) : "9:41"}
-        {dnd && <I.moon size={13} fill="currentColor" aria-label="Focus on" />}
+        {dnd && <I.moon size={13} fill="currentColor" aria-label={t("Focus on", "Focus aktif")} />}
       </span>
       <StatusIcons />
     </div>

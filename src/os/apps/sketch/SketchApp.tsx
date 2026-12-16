@@ -69,6 +69,7 @@ import {
   type Handle,
   type Pt,
 } from "./engine";
+import { t as tr } from "@/lib/i18n";
 
 const FAMILY = caveat.style.fontFamily;
 const MIN_Z = 0.25;
@@ -178,16 +179,16 @@ const ic = (children: ReactNode) => (
 );
 
 const TOOLS: { id: Tool; key: string; label: string; icon: ReactNode }[] = [
-  { id: "select", key: "V", label: "Select", icon: ic(<path d="M5 3l14 8-6 2-3 6z" />) },
-  { id: "hand", key: "H", label: "Pan", icon: ic(<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4.5 14a1.5 1.5 0 0 1 2.5-1.7L8 14" />) },
-  { id: "pen", key: "P", label: "Pen", icon: ic(<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />) },
-  { id: "rect", key: "R", label: "Rectangle", icon: ic(<rect x="4" y="5" width="16" height="14" rx="2" />) },
-  { id: "ellipse", key: "O", label: "Ellipse", icon: ic(<ellipse cx="12" cy="12" rx="8.5" ry="7" />) },
-  { id: "arrow", key: "A", label: "Arrow", icon: ic(<path d="M5 19 19 5M10 5h9v9" />) },
-  { id: "line", key: "L", label: "Line", icon: ic(<path d="M5 19 19 5" />) },
-  { id: "text", key: "T", label: "Text", icon: ic(<path d="M5 6V4h14v2M12 4v16M9 20h6" />) },
-  { id: "note", key: "N", label: "Sticky note", icon: ic(<><path d="M4 4h16v10l-6 6H4z" /><path d="M14 20v-6h6" /></>) },
-  { id: "eraser", key: "E", label: "Eraser", icon: ic(<><path d="m7 21-4-4 11-11 7 7-7 8z" /><path d="M8 21h13" /></>) },
+  { id: "select", key: "V", get label() { return tr("Select", "Pilih"); }, icon: ic(<path d="M5 3l14 8-6 2-3 6z" />) },
+  { id: "hand", key: "H", get label() { return tr("Pan", "Geser"); }, icon: ic(<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4.5 14a1.5 1.5 0 0 1 2.5-1.7L8 14" />) },
+  { id: "pen", key: "P", get label() { return tr("Pen", "Pena"); }, icon: ic(<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />) },
+  { id: "rect", key: "R", get label() { return tr("Rectangle", "Persegi"); }, icon: ic(<rect x="4" y="5" width="16" height="14" rx="2" />) },
+  { id: "ellipse", key: "O", get label() { return tr("Ellipse", "Elips"); }, icon: ic(<ellipse cx="12" cy="12" rx="8.5" ry="7" />) },
+  { id: "arrow", key: "A", get label() { return tr("Arrow", "Panah"); }, icon: ic(<path d="M5 19 19 5M10 5h9v9" />) },
+  { id: "line", key: "L", get label() { return tr("Line", "Garis"); }, icon: ic(<path d="M5 19 19 5" />) },
+  { id: "text", key: "T", get label() { return tr("Text", "Teks"); }, icon: ic(<path d="M5 6V4h14v2M12 4v16M9 20h6" />) },
+  { id: "note", key: "N", get label() { return tr("Sticky note", "Sticky note"); }, icon: ic(<><path d="M4 4h16v10l-6 6H4z" /><path d="M14 20v-6h6" /></>) },
+  { id: "eraser", key: "E", get label() { return tr("Eraser", "Penghapus"); }, icon: ic(<><path d="m7 21-4-4 11-11 7 7-7 8z" /><path d="M8 21h13" /></>) },
 ];
 const KEY_TO_TOOL = Object.fromEntries(TOOLS.map((t) => [t.key.toLowerCase(), t.id])) as Record<string, Tool>;
 
@@ -295,7 +296,7 @@ export function SketchApp({ win }: { win: Win }) {
   useEffect(() => {
     if (save({ elements: doc.elements, sketchy }) || warnedStorage.current) return;
     warnedStorage.current = true;
-    useOS.getState().notify({ app: "sketch", title: "Sketch couldn't save", body: "This browser blocked local storage, so the board will reset when you leave." });
+    useOS.getState().notify({ app: "sketch", title: tr("Sketch couldn't save", "Sketsa gagal menyimpan"), body: tr("This browser blocked local storage, so the board will reset when you leave.", "Browser ini memblokir local storage, jadi papan akan kosong lagi saat Anda keluar.") });
   }, [doc.elements, sketchy]);
 
   /* coordinates */
@@ -553,11 +554,11 @@ export function SketchApp({ win }: { win: Win }) {
     if (!elements.length) return;
     commit(() => []);
     setSelectedId(null);
-    useOS.getState().notify({ app: "sketch", title: "Board cleared", body: "Press ⌘Z (Ctrl Z) in Sketch to bring it back." });
+    useOS.getState().notify({ app: "sketch", title: tr("Board cleared", "Papan dikosongkan"), body: tr("Press ⌘Z (Ctrl Z) in Sketch to bring it back.", "Tekan ⌘Z (Ctrl Z) di Sketsa untuk mengembalikannya.") });
   });
   const bridgeExport = useEffectEvent(() => {
     if (!elements.length) {
-      useOS.getState().notify({ app: "sketch", title: "Nothing to export", body: "Draw something first, then export it as a PNG." });
+      useOS.getState().notify({ app: "sketch", title: tr("Nothing to export", "Belum ada yang bisa diekspor"), body: tr("Draw something first, then export it as a PNG.", "Gambar sesuatu dulu, lalu ekspor sebagai PNG.") });
       return;
     }
     void exportPng(elements, { dark, sketchy, family: FAMILY, filename: `sketch-${new Date().toISOString().slice(0, 10)}.png` });
@@ -712,7 +713,7 @@ export function SketchApp({ win }: { win: Win }) {
       editor = (
         <textarea
           autoFocus
-          aria-label="Text"
+          aria-label={tr("Text", "Teks")}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={finishEdit}
@@ -726,9 +727,9 @@ export function SketchApp({ win }: { win: Win }) {
       editor = (
         <textarea
           autoFocus
-          aria-label="Sticky note text"
+          aria-label={tr("Sticky note text", "Teks sticky note")}
           value={draft}
-          placeholder="Write a note…"
+          placeholder={tr("Write a note…", "Tulis catatan…")}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={finishEdit}
           onKeyDown={keys}
@@ -743,7 +744,7 @@ export function SketchApp({ win }: { win: Win }) {
       editor = (
         <textarea
           autoFocus
-          aria-label="Shape label"
+          aria-label={tr("Shape label", "Label bentuk")}
           value={draft}
           placeholder="Label"
           onChange={(e) => setDraft(e.target.value)}
@@ -777,7 +778,7 @@ export function SketchApp({ win }: { win: Win }) {
       <svg
         ref={svgRef}
         role="img"
-        aria-label="Sketch canvas"
+        aria-label={tr("Sketch canvas", "Kanvas sketsa")}
         className="absolute inset-0 h-full w-full touch-none"
         style={{ cursor }}
         onPointerDown={onPointerDown}
@@ -802,7 +803,7 @@ export function SketchApp({ win }: { win: Win }) {
 
       {/* tools */}
       <div className="absolute top-3 left-1/2 z-20 max-w-[calc(100%-16px)] -translate-x-1/2">
-        <div role="toolbar" aria-label="Sketch tools" className="glass flex items-center gap-0.5 overflow-x-auto rounded-[14px] [scrollbar-width:none] bg-menu p-[5px] shadow-[0_0_0_1px_var(--line),0_8px_24px_rgba(0,0,0,.12)]">
+        <div role="toolbar" aria-label={tr("Sketch tools", "Alat sketsa")} className="glass flex items-center gap-0.5 overflow-x-auto rounded-[14px] [scrollbar-width:none] bg-menu p-[5px] shadow-[0_0_0_1px_var(--line),0_8px_24px_rgba(0,0,0,.12)]">
           {TOOLS.map((t, i) => (
             <span key={t.id} className="contents">
               {i === 2 && <span className="mx-1 h-5 w-px shrink-0 bg-line-strong" />}
@@ -822,11 +823,11 @@ export function SketchApp({ win }: { win: Win }) {
             </span>
           ))}
           <span className="mx-1 h-5 w-px shrink-0 bg-line-strong" />
-          <button role="switch" aria-checked={sketchy} onClick={() => setSketchy((v) => !v)} title="Hand-drawn strokes" className="flex shrink-0 items-center gap-2 rounded-[9px] px-2 py-1.5 text-[11.5px] font-semibold whitespace-nowrap hover:bg-hover">
+          <button role="switch" aria-checked={sketchy} onClick={() => setSketchy((v) => !v)} title={tr("Hand-drawn strokes", "Goresan tangan")} className="flex shrink-0 items-center gap-2 rounded-[9px] px-2 py-1.5 text-[11.5px] font-semibold whitespace-nowrap hover:bg-hover">
             <span className={`relative h-[18px] w-[30px] rounded-full transition ${sketchy ? "bg-[#34c759]" : "bg-line-strong"}`}>
               <span className={`absolute top-[2px] size-[14px] rounded-full bg-white shadow transition-all ${sketchy ? "left-[14px]" : "left-[2px]"}`} />
             </span>
-            {!narrow && "Hand-drawn"}
+            {!narrow && tr("Hand-drawn", "Gaya tangan")}
           </button>
         </div>
       </div>
@@ -835,15 +836,15 @@ export function SketchApp({ win }: { win: Win }) {
       {panelKind && !editing && (!narrow || selected) && (
         <div className={`glass absolute z-20 w-[196px] rounded-[14px] bg-menu p-3.5 shadow-[0_0_0_1px_var(--line),0_8px_24px_rgba(0,0,0,.12)] ${narrow ? "bottom-14 left-2" : "top-[68px] left-3"}`}>
           {panelKind === "note" ? (
-            <Section title="Paper">
+            <Section title={tr("Paper", "Kertas")}>
               <div className="flex gap-1.5">
                 {(Object.keys(NOTE_COLORS) as NoteColor[]).map((k) => (
-                  <button key={k} title={k} aria-label={`${k} note`} aria-pressed={ps.note === k} onClick={() => changeStyle({ note: k })} className="size-[22px] rounded-[7px]" style={{ background: NOTE_COLORS[k], boxShadow: ps.note === k ? "0 0 0 2px var(--win), 0 0 0 4px var(--accent)" : "inset 0 0 0 1px rgba(0,0,0,.12)" }} />
+                  <button key={k} title={k} aria-label={tr(`${k} note`, `Catatan ${k}`)} aria-pressed={ps.note === k} onClick={() => changeStyle({ note: k })} className="size-[22px] rounded-[7px]" style={{ background: NOTE_COLORS[k], boxShadow: ps.note === k ? "0 0 0 2px var(--win), 0 0 0 4px var(--accent)" : "inset 0 0 0 1px rgba(0,0,0,.12)" }} />
                 ))}
               </div>
             </Section>
           ) : (
-            <Section title={panelKind === "text" ? "Colour" : "Stroke"}>
+            <Section title={panelKind === "text" ? tr("Colour", "Warna") : tr("Stroke", "Garis")}>
               <div className="flex gap-1.5">
                 {strokeOptions.map((o) => (
                   <button key={o.k} title={o.label} aria-label={o.label} aria-pressed={ps.stroke === o.k} onClick={() => changeStyle({ stroke: o.k })} className="size-[22px] rounded-[7px]" style={{ background: o.c, boxShadow: ps.stroke === o.k ? "0 0 0 2px var(--win), 0 0 0 4px var(--accent)" : `inset 0 0 0 1px ${dark ? "rgba(255,255,255,.25)" : "rgba(0,0,0,.12)"}` }} />
@@ -852,26 +853,26 @@ export function SketchApp({ win }: { win: Win }) {
             </Section>
           )}
           {isShape && (
-            <Section title="Fill">
+            <Section title={tr("Fill", "Isian")}>
               <Seg<FillKind>
                 value={ps.fill}
                 onChange={(fill) => changeStyle({ fill })}
                 options={[
-                  { v: "none", title: "No fill", label: ic(<rect x="4" y="4" width="16" height="16" rx="3" />) },
-                  { v: "hachure", title: "Hatched", label: ic(<><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4 12 12 4M4 19 19 4M9 20 20 9" /></>) },
-                  { v: "solid", title: "Solid", label: <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" opacity=".75" /></svg> },
+                  { v: "none", title: tr("No fill", "Tanpa isian"), label: ic(<rect x="4" y="4" width="16" height="16" rx="3" />) },
+                  { v: "hachure", title: tr("Hatched", "Arsir"), label: ic(<><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4 12 12 4M4 19 19 4M9 20 20 9" /></>) },
+                  { v: "solid", title: tr("Solid", "Penuh"), label: <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" opacity=".75" /></svg> },
                 ]}
               />
             </Section>
           )}
           {hasWidth && (
-            <Section title="Width">
+            <Section title={tr("Width", "Ketebalan")}>
               <Seg<Width>
                 value={ps.width}
                 onChange={(width) => changeStyle({ width })}
                 options={([1, 2, 4] as Width[]).map((w) => ({
                   v: w,
-                  title: w === 1 ? "Thin" : w === 2 ? "Medium" : "Bold",
+                  title: w === 1 ? tr("Thin", "Tipis") : w === 2 ? tr("Medium", "Sedang") : tr("Bold", "Tebal"),
                   label: (
                     <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden>
                       <path d="M3 6h16" stroke="currentColor" strokeWidth={w === 4 ? 5 : w + 0.5} strokeLinecap="round" />
@@ -882,35 +883,35 @@ export function SketchApp({ win }: { win: Win }) {
             </Section>
           )}
           {hasDash && (
-            <Section title="Line">
+            <Section title={tr("Line", "Garis")}>
               <Seg<"solid" | "dashed">
                 value={ps.dashed ? "dashed" : "solid"}
                 onChange={(v) => changeStyle({ dashed: v === "dashed" })}
                 options={[
-                  { v: "solid", title: "Solid", label: <svg width="26" height="10" aria-hidden><path d="M2 5h22" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg> },
-                  { v: "dashed", title: "Dashed", label: <svg width="26" height="10" aria-hidden><path d="M2 5h22" stroke="currentColor" strokeWidth="2.2" strokeDasharray="5 4" /></svg> },
+                  { v: "solid", title: tr("Solid", "Utuh"), label: <svg width="26" height="10" aria-hidden><path d="M2 5h22" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg> },
+                  { v: "dashed", title: tr("Dashed", "Putus-putus"), label: <svg width="26" height="10" aria-hidden><path d="M2 5h22" stroke="currentColor" strokeWidth="2.2" strokeDasharray="5 4" /></svg> },
                 ]}
               />
             </Section>
           )}
           {hasSize && (
-            <Section title="Text size">
-              <Seg<number> value={ps.fontSize} onChange={(fontSize) => changeStyle({ fontSize })} options={FONT_SIZES.map((f) => ({ v: f.value, title: `Size ${f.label}`, label: f.label }))} />
+            <Section title={tr("Text size", "Ukuran teks")}>
+              <Seg<number> value={ps.fontSize} onChange={(fontSize) => changeStyle({ fontSize })} options={FONT_SIZES.map((f) => ({ v: f.value, title: tr(`Size ${f.label}`, `Ukuran ${f.label}`), label: f.label }))} />
             </Section>
           )}
-          <Section title="Opacity">
+          <Section title={tr("Opacity", "Opasitas")}>
             <Seg<number> value={ps.opacity} onChange={(opacity) => changeStyle({ opacity })} options={[0.25, 0.5, 0.75, 1].map((o) => ({ v: o, title: `${o * 100}%`, label: `${o * 100}` }))} />
           </Section>
           {selected && (
-            <Section title="Arrange">
+            <Section title={tr("Arrange", "Susun")}>
               <div className="grid grid-cols-2 gap-1 text-[11.5px] font-semibold">
                 {[
-                  { l: "Front", f: () => arrange("front") },
-                  { l: "Back", f: () => arrange("back") },
-                  { l: "Duplicate", f: duplicateSelected },
-                  { l: "Delete", f: deleteSelected },
+                  { l: tr("Front", "Depan"), f: () => arrange("front") },
+                  { l: tr("Back", "Belakang"), f: () => arrange("back") },
+                  { l: tr("Duplicate", "Duplikat"), f: duplicateSelected },
+                  { l: tr("Delete", "Hapus"), f: deleteSelected, danger: true },
                 ].map((b) => (
-                  <button key={b.l} onClick={b.f} className={`h-7 rounded-lg bg-hover hover:bg-line ${b.l === "Delete" ? "text-[#ff453a]" : ""}`}>
+                  <button key={b.l} onClick={b.f} className={`h-7 rounded-lg bg-hover hover:bg-line ${"danger" in b ? "text-[#ff453a]" : ""}`}>
                     {b.l}
                   </button>
                 ))}
@@ -925,11 +926,11 @@ export function SketchApp({ win }: { win: Win }) {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
           <div className="pointer-events-auto text-center">
             <p className="text-[28px] text-muted" style={{ fontFamily: FAMILY }}>
-              Empty board. Pick a tool and start sketching
+              {tr("Empty board. Pick a tool and start sketching", "Papan kosong. Pilih alat dan mulai menggambar")}
             </p>
-            <p className="mt-1 text-[12.5px] text-faint">Press P to draw, R for a box, N for a sticky note.</p>
+            <p className="mt-1 text-[12.5px] text-faint">{tr("Press P to draw, R for a box, N for a sticky note.", "Tekan P untuk menggambar, R untuk kotak, N untuk sticky note.")}</p>
             <button onClick={loadExample} className="mt-3 rounded-lg bg-hover px-3 py-1.5 text-[12.5px] font-semibold text-fg hover:bg-line">
-              Load the example board
+              {tr("Load the example board", "Muat papan contoh")}
             </button>
           </div>
         </div>
@@ -937,27 +938,27 @@ export function SketchApp({ win }: { win: Win }) {
 
       {/* bottom bar */}
       <div className="glass absolute bottom-3 left-3 z-20 flex items-center rounded-[10px] bg-menu text-[12px] font-semibold shadow-[0_0_0_1px_var(--line),0_4px_12px_rgba(0,0,0,.08)]">
-        <button aria-label="Zoom out" onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.2)} className="px-2.5 py-1.5 hover:text-accent">
+        <button aria-label={tr("Zoom out", "Perkecil")} onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.2)} className="px-2.5 py-1.5 hover:text-accent">
           −
         </button>
-        <button title="Reset to 100%" onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / view.z)} className="min-w-12 py-1.5 tabular-nums hover:text-accent">
+        <button title={tr("Reset to 100%", "Kembali ke 100%")} onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / view.z)} className="min-w-12 py-1.5 tabular-nums hover:text-accent">
           {Math.round(view.z * 100)}%
         </button>
-        <button aria-label="Zoom in" onClick={() => zoomAt(size.w / 2, size.h / 2, 1.2)} className="px-2.5 py-1.5 hover:text-accent">
+        <button aria-label={tr("Zoom in", "Perbesar")} onClick={() => zoomAt(size.w / 2, size.h / 2, 1.2)} className="px-2.5 py-1.5 hover:text-accent">
           +
         </button>
         <span className="h-4 w-px bg-line-strong" />
         <button onClick={() => fit()} className="px-2.5 py-1.5 hover:text-accent">
-          Fit
+          {tr("Fit", "Pas")}
         </button>
       </div>
       {size.w > 860 && (
         <div className="pointer-events-none absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-3.5 text-[11.5px] text-muted">
           {[
-            ["Space", "+ drag to pan"],
+            [tr("Space", "Spasi"), tr("+ drag to pan", "+ seret untuk menggeser")],
             ["⌘ scroll", "zoom"],
             ["⌘Z", "undo"],
-            ["⌫", "delete"],
+            ["⌫", tr("delete", "hapus")],
           ].map(([k, v]) => (
             <span key={k}>
               <kbd className="rounded bg-menu px-1.5 py-px font-mono text-[10px] text-fg shadow-[0_0_0_1px_var(--line)]">{k}</kbd> {v}
@@ -967,7 +968,7 @@ export function SketchApp({ win }: { win: Win }) {
       )}
       <div className="absolute right-3 bottom-4 z-20 flex items-center gap-1.5 text-[11.5px] font-semibold text-muted" aria-live="polite">
         <span className="size-[7px] rounded-full bg-[#34c759]" />
-        Saved on this device
+        {tr("Saved on this device", "Tersimpan di perangkat ini")}
       </div>
     </div>
   );

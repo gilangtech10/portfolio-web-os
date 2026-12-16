@@ -7,6 +7,7 @@ import { create } from "zustand";
 import { useViewport } from "./hooks";
 import { appMeta } from "./meta";
 import { MENUBAR_H, dockSpace, useOS, useSettings, type Tile, type Win } from "./store";
+import { t } from "@/lib/i18n";
 
 /*
  * Windows that fill a part of the screen: held against a side or a corner, or chosen from the menu of the
@@ -138,17 +139,17 @@ function Choice({ label, spots, onPick }: { label: string; spots: Tile[]; onPick
   );
 }
 
-const MOVE: [string, Tile][] = [
-  ["Left half", "left"],
-  ["Right half", "right"],
-  ["Top half", "top"],
-  ["Bottom half", "bottom"],
+const MOVE = (): [string, Tile][] => [
+  [t("Left half", "Setengah kiri"), "left"],
+  [t("Right half", "Setengah kanan"), "right"],
+  [t("Top half", "Setengah atas"), "top"],
+  [t("Bottom half", "Setengah bawah"), "bottom"],
 ];
-const ARRANGE: [string, Tile[]][] = [
-  ["Fill", ["fill"]],
-  ["Left and right", ["left", "right"]],
-  ["Left and quarters", ["left", "topRight", "bottomRight"]],
-  ["Quarters", ["topLeft", "topRight", "bottomLeft", "bottomRight"]],
+const ARRANGE = (): [string, Tile[]][] => [
+  [t("Fill", "Penuh"), ["fill"]],
+  [t("Left and right", "Kiri dan kanan"), ["left", "right"]],
+  [t("Left and quarters", "Kiri dan seperempat"), ["left", "topRight", "bottomRight"]],
+  [t("Quarters", "Seperempat"), ["topLeft", "topRight", "bottomLeft", "bottomRight"]],
 ];
 
 /** Wraps the green button: resting the pointer on it shows what can be done with the window. */
@@ -191,7 +192,7 @@ export function TileMenu({ win, children }: { win: Win; children: ReactNode }) {
         createPortal(
           <div
             role="menu"
-            aria-label="Move and resize"
+            aria-label={t("Move and resize", "Pindah dan ubah ukuran")}
             className="glass panel absolute z-[880] w-[196px] p-3 text-fg"
             style={{ left: Math.max(6, Math.min(at.x, window.innerWidth - 204)), top: at.y }}
             onPointerEnter={() => clearTimeout(timer.current)}
@@ -200,21 +201,21 @@ export function TileMenu({ win, children }: { win: Win; children: ReactNode }) {
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="mb-2 text-[11px] font-semibold text-muted">Move & Resize</p>
+            <p className="mb-2 text-[11px] font-semibold text-muted">{t("Move & Resize", "Pindah & Ubah Ukuran")}</p>
             <div className="flex justify-between">
-              {MOVE.map(([label, tile]) => (
+              {MOVE().map(([label, tile]) => (
                 <Choice key={tile} label={label} spots={[tile]} onPick={pick(() => tileWindow(win.id, tile))} />
               ))}
             </div>
-            <p className="mt-3 mb-2 text-[11px] font-semibold text-muted">Fill & Arrange</p>
+            <p className="mt-3 mb-2 text-[11px] font-semibold text-muted">{t("Fill & Arrange", "Penuhi & Susun")}</p>
             <div className="flex justify-between">
-              {ARRANGE.map(([label, spots]) => (
+              {ARRANGE().map(([label, spots]) => (
                 <Choice key={label} label={label} spots={spots} onPick={pick(() => arrange(win.id, spots))} />
               ))}
             </div>
             {win.untiled && (
               <button role="menuitem" onClick={pick(() => untileWindow(win.id))} className="mt-3 w-full rounded-lg border-t border-line pt-2 text-left text-[12.5px] hover:text-accent">
-                Return to Previous Size
+                {t("Return to Previous Size", "Kembali ke Ukuran Sebelumnya")}
               </button>
             )}
           </div>,

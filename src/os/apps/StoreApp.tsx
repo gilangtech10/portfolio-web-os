@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { STATUS_COLOR, getProject, projects } from "@/content/projects";
+import { STATUS_COLOR, getProject, projects, statusLabel } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectIcon } from "../finder/FileIcon";
@@ -14,6 +14,7 @@ import { appMeta, type AppId } from "../meta";
 import { useOS, type Win } from "../store";
 import { Avatar, Sidebar, SidebarItem, SidebarSection } from "../ui";
 import { openUrl } from "./browser/store";
+import { t } from "@/lib/i18n";
 
 /*
  * The projects as a store would show them, and the apps that were built for this desktop.
@@ -22,10 +23,10 @@ import { openUrl } from "./browser/store";
 
 type Page = "discover" | "projects" | "apps";
 
-const PAGES: Record<Page, { name: string; icon: ReactNode }> = {
-  discover: { name: "Discover", icon: <I.sparkle size={16} /> },
-  projects: { name: "Projects", icon: <I.folder size={15} /> },
-  apps: { name: "Built In", icon: <I.grid size={15} /> },
+const PAGES: Record<Page, { readonly name: string; icon: ReactNode }> = {
+  discover: { get name() { return t("Discover", "Jelajahi"); }, icon: <I.sparkle size={16} /> },
+  projects: { get name() { return t("Projects", "Proyek"); }, icon: <I.folder size={15} /> },
+  apps: { get name() { return t("Built In", "Bawaan"); }, icon: <I.grid size={15} /> },
 };
 
 const BUILT_IN: AppId[] = ["sketch", "notes", "browser", "terminal", "calculator", "clock", "weather", "calendar", "photos", "music", "reminders", "maps"];
@@ -36,8 +37,8 @@ const open = (app: AppId) => useOS.getState().open(app);
 /** What can be done with a project right away: try it, or see it running. */
 function actionOf(p: Project) {
   const demo = demoOf(p);
-  if (demo) return { label: "Open", note: "Runs right here", run: () => open(demo.app) };
-  if (p.links.live) return { label: "Visit", note: p.links.liveLabel ?? "Live site", run: () => openUrl(p.links.live!, p.links.liveLabel ?? p.name) };
+  if (demo) return { label: t("Open", "Buka"), note: t("Runs right here", "Jalan langsung di sini"), run: () => open(demo.app) };
+  if (p.links.live) return { label: t("Visit", "Kunjungi"), note: p.links.liveLabel ?? t("Live site", "Live site"), run: () => openUrl(p.links.live!, p.links.liveLabel ?? p.name) };
   return null;
 }
 
@@ -78,7 +79,7 @@ function ProjectRows({ list, show }: { list: Project[]; show: Show }) {
         const act = actionOf(p);
         return (
           <Row key={p.slug} icon={<ProjectIcon project={p} size={56} />} title={p.name} text={p.tagline} onClick={() => show(p.slug)}>
-            <Pill label={act?.label ?? "View"} name={p.name} onClick={act?.run ?? (() => show(p.slug))} />
+            <Pill label={act?.label ?? t("View", "Lihat")} name={p.name} onClick={act?.run ?? (() => show(p.slug))} />
           </Row>
         );
       })}
@@ -90,7 +91,7 @@ const AppRows = ({ list }: { list: AppId[] }) => (
   <Grid>
     {list.map((app) => (
       <Row key={app} icon={<AppIcon app={app} size={56} />} title={appMeta[app].title} text={appMeta[app].hint} onClick={() => open(app)}>
-        <Pill label="Open" name={appMeta[app].title} onClick={() => open(app)} />
+        <Pill label={t("Open", "Buka")} name={appMeta[app].title} onClick={() => open(app)} />
       </Row>
     ))}
   </Grid>
@@ -102,7 +103,7 @@ function Heading({ children, more }: { children: ReactNode; more?: () => void })
       <h3 className="text-[19px] font-bold tracking-tight text-fg">{children}</h3>
       {more && (
         <button onClick={more} className="text-[13px] text-accent hover:underline">
-          See All
+          {t("See All", "Lihat Semua")}
         </button>
       )}
     </div>
@@ -135,7 +136,7 @@ function Listing({ page, go, show }: { page: Page; go?: (page: Page) => void; sh
   if (page === "apps")
     return (
       <>
-        <p className="max-w-xl pb-1 text-[13px] leading-relaxed text-muted">Written for this portfolio, and they all work. They even run without a connection, apart from the weather and web pages.</p>
+        <p className="max-w-xl pb-1 text-[13px] leading-relaxed text-muted">{t("Written for this portfolio, and they all work. They even run without a connection, apart from the weather and web pages.", "Dibuat khusus untuk portofolio ini, dan semuanya berfungsi. Bahkan tetap jalan tanpa koneksi, kecuali cuaca dan halaman web.")}</p>
         <AppRows list={BUILT_IN} />
       </>
     );
@@ -144,14 +145,14 @@ function Listing({ page, go, show }: { page: Page; go?: (page: Page) => void; sh
   const second = rest.find((p) => p !== demo)!;
   return (
     <>
-      <Feature project={first} kicker={`Now in ${first.status.toLowerCase()}`} show={show} big />
+      <Feature project={first} kicker={t(`Now in ${first.status.toLowerCase()}`, `Sekarang di ${statusLabel(first.status).toLowerCase()}`)} show={show} big />
       <div className="mt-4 grid gap-4 @xl:grid-cols-2">
-        {demo && <Feature project={demo} kicker="Try it here" show={show} />}
+        {demo && <Feature project={demo} kicker={t("Try it here", "Coba di sini")} show={show} />}
         <Feature project={second} kicker={second.category} show={show} />
       </div>
-      <Heading more={go && (() => go("projects"))}>All projects</Heading>
+      <Heading more={go && (() => go("projects"))}>{t("All projects", "Semua proyek")}</Heading>
       <ProjectRows list={projects} show={show} />
-      <Heading more={go && (() => go("apps"))}>Built for this desktop</Heading>
+      <Heading more={go && (() => go("apps"))}>{t("Built for this desktop", "Dibuat untuk desktop ini")}</Heading>
       <AppRows list={go ? BUILT_IN.slice(0, 6) : BUILT_IN} />
     </>
   );
@@ -175,7 +176,7 @@ const CARD = "h-[250px] shrink-0 snap-start overflow-hidden rounded-2xl";
 function Gallery({ project: p }: { project: Project }) {
   const { bg, ink, accent, soft } = p.theme;
   return (
-    <div className="[scrollbar-width:none] -mx-6 flex snap-x scroll-px-6 gap-3 overflow-x-auto px-6 max-md:-mx-5 max-md:scroll-px-5 max-md:px-5" tabIndex={0} role="group" aria-label={`${p.name} at a glance`}>
+    <div className="[scrollbar-width:none] -mx-6 flex snap-x scroll-px-6 gap-3 overflow-x-auto px-6 max-md:-mx-5 max-md:scroll-px-5 max-md:px-5" tabIndex={0} role="group" aria-label={t(`${p.name} at a glance`, `Sekilas ${p.name}`)}>
       <div className={`${CARD} grid w-[400px] max-w-[84%] items-center`} style={{ background: bg }}>
         <ProjectCover project={p} index={projects.indexOf(p) + 1} />
       </div>
@@ -190,7 +191,7 @@ function Gallery({ project: p }: { project: Project }) {
         ))}
       </div>
       <div className={`${CARD} w-[330px] p-5 text-[#1d1d1f]`} style={{ background: soft }}>
-        <div className="mb-3 text-[17px] font-bold">How it fits together</div>
+        <div className="mb-3 text-[17px] font-bold">{t("How it fits together", "Cara semuanya terhubung")}</div>
         <dl className="space-y-2.5 text-[12px] leading-snug">
           {p.architecture.map((a) => (
             <div key={a.layer} className="flex gap-3">
@@ -203,7 +204,7 @@ function Gallery({ project: p }: { project: Project }) {
         </dl>
       </div>
       <div className={`${CARD} flex w-[290px] flex-col p-5`} style={{ background: bg, color: ink }}>
-        <div className="mb-3 text-[17px] font-bold">The hard parts</div>
+        <div className="mb-3 text-[17px] font-bold">{t("The hard parts", "Bagian tersulit")}</div>
         <ol className="space-y-3 text-[14px] leading-snug">
           {p.challenges.map((c, i) => (
             <li key={c.title} className="flex gap-2.5">
@@ -222,16 +223,17 @@ function Gallery({ project: p }: { project: Project }) {
 function Product({ project: p, show }: { project: Project; show: Show }) {
   const [more, setMore] = useState(false);
   const act = actionOf(p);
-  const state = p.sections.find((s) => /^(where it stands|what it is not)$/i.test(s.heading));
+  // The last section says where the project stands (or what a demo is not): shown under its own heading.
+  const state = p.sections.find((s) => /^(where it stands|what it is not|posisinya sekarang|yang bukan termasuk)$/i.test(s.heading));
   const about = p.sections.filter((s) => s !== state);
   const readCase = () => openProject(p.slug);
   const info: [string, ReactNode][] = [
     ["Developer", profile.name],
     ["Role", p.role],
-    ["Made for", p.client],
+    [t("Made for", "Dibuat untuk"), p.client],
     ["Timeline", `${p.year} · ${p.duration}`],
-    ["Source code", p.links.repo ? "Public" : p.confidential ? "Private" : "Not published"],
-    ["Built with", p.stack.join(", ")],
+    ["Source code", p.links.repo ? t("Public", "Publik") : p.confidential ? t("Private", "Privat") : t("Not published", "Tidak dipublikasikan")],
+    [t("Built with", "Dibuat dengan"), p.stack.join(", ")],
   ];
   return (
     <div className="mx-auto max-w-4xl px-6 pt-2 pb-10 max-md:px-5 max-md:pt-5">
@@ -241,7 +243,7 @@ function Product({ project: p, show }: { project: Project; show: Show }) {
           <h2 className="text-[25px] leading-tight font-bold tracking-tight text-fg max-md:text-[21px]">{p.name}</h2>
           <p className="mt-1 line-clamp-3 text-[13.5px] leading-snug text-muted">{p.tagline}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            {act ? <Pill strong label={act.label} name={p.name} onClick={act.run} /> : <Pill strong label="Case Study" onClick={readCase} />}
+            {act ? <Pill strong label={act.label} name={p.name} onClick={act.run} /> : <Pill strong label={t("Case Study", "Studi Kasus")} onClick={readCase} />}
             {act && <span className="text-[11.5px] text-muted">{act.note}</span>}
           </div>
         </div>
@@ -250,14 +252,14 @@ function Product({ project: p, show }: { project: Project; show: Show }) {
       <div className="[scrollbar-width:none] my-6 flex overflow-x-auto border-y border-line py-3.5">
         <Fact label="Status">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {p.status}
+            <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {statusLabel(p.status)}
           </span>
         </Fact>
-        <Fact label="Category">{p.category}</Fact>
-        <Fact label="Year" sub={p.duration}>
+        <Fact label={t("Category", "Kategori")}>{p.category}</Fact>
+        <Fact label={t("Year", "Tahun")} sub={p.duration}>
           {p.year}
         </Fact>
-        <Fact label="Team">{p.team}</Fact>
+        <Fact label={t("Team", "Tim")}>{p.team}</Fact>
       </div>
 
       <Gallery project={p} />
@@ -273,19 +275,19 @@ function Product({ project: p, show }: { project: Project; show: Show }) {
           ))}
         {!more && about.length > 0 && (
           <button onClick={() => setMore(true)} className="mt-1 font-medium text-accent hover:underline">
-            more
+            {t("more", "selengkapnya")}
           </button>
         )}
       </div>
 
       {state && (
         <>
-          <Heading>{state.heading === "Where it stands" ? "Where It Stands" : "What It Is Not"}</Heading>
+          <Heading>{state.heading}</Heading>
           <p className="selectable max-w-2xl text-[14px] leading-relaxed text-fg/85">{state.body}</p>
         </>
       )}
 
-      <Heading>Information</Heading>
+      <Heading>{t("Information", "Informasi")}</Heading>
       <dl className="text-[13px]">
         {info.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-6 border-b border-line py-2.5">
@@ -297,8 +299,8 @@ function Product({ project: p, show }: { project: Project; show: Show }) {
       {p.confidential && <p className="mt-2.5 text-[12px] text-muted">{p.confidential}</p>}
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <Pill label="Read the Case Study" onClick={readCase} />
-        {p.links.paper && <Pill label="Published Paper" onClick={() => openUrl(p.links.paper!, "Published Paper")} />}
+        <Pill label={t("Read the Case Study", "Baca Studi Kasus")} onClick={readCase} />
+        {p.links.paper && <Pill label={t("Published Paper", "Paper Terbit")} onClick={() => openUrl(p.links.paper!, t("Published Paper", "Paper Terbit"))} />}
         {p.links.repo && <Pill label="Source Code" onClick={() => openUrl(p.links.repo!, "Source Code")} />}
       </div>
 
@@ -319,8 +321,8 @@ export function StoreApp({ win }: { win: Win }) {
   return phone ? (
     <div className="os-scroll @container h-full px-5 pb-12">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[34px] leading-tight font-bold tracking-tight text-fg">Discover</h2>
-        <button onClick={() => open("about")} aria-label={`About ${profile.name}`}>
+        <h2 className="text-[34px] leading-tight font-bold tracking-tight text-fg">{t("Discover", "Jelajahi")}</h2>
+        <button onClick={() => open("about")} aria-label={t(`About ${profile.name}`, `Tentang ${profile.name}`)}>
           <Avatar size={34} className="rounded-full!" />
         </button>
       </div>
@@ -364,8 +366,8 @@ function DesktopStore({ win }: { win: Win }) {
               setQ(e.target.value);
               setSlug(undefined);
             }}
-            placeholder="Search"
-            aria-label="Search the store"
+            placeholder={t("Search", "Cari")}
+            aria-label={t("Search the store", "Cari di App Store")}
             className="w-full min-w-0 bg-transparent text-[12.5px] text-fg outline-none placeholder:text-faint"
           />
         </label>
@@ -387,7 +389,7 @@ function DesktopStore({ win }: { win: Win }) {
         {/* Stays where it was scrolled to while a project is open over it. */}
         <div className={`absolute inset-0 flex flex-col ${project ? "invisible" : ""}`} inert={!!project}>
           <h2 data-titlebar className="flex h-13 shrink-0 items-center px-6 text-[17px] font-bold text-fg">
-            {find ? `Results for “${q.trim()}”` : PAGES[page].name}
+            {find ? t(`Results for “${q.trim()}”`, `Hasil untuk “${q.trim()}”`) : PAGES[page].name}
           </h2>
           <div key={find ? "search" : page} className="os-scroll @container min-h-0 flex-1 px-6 pt-1 pb-8">
             {!find ? (
@@ -398,7 +400,7 @@ function DesktopStore({ win }: { win: Win }) {
                 <AppRows list={foundApps} />
               </>
             ) : (
-              <p className="pt-24 text-center text-[13px] text-muted">Nothing matches “{q}”.</p>
+              <p className="pt-24 text-center text-[13px] text-muted">{t(`Nothing matches “${q}”.`, `Tidak ada yang cocok dengan “${q}”.`)}</p>
             )}
           </div>
         </div>
@@ -407,7 +409,7 @@ function DesktopStore({ win }: { win: Win }) {
           <motion.div key={project.slug} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: "easeOut" }} className="absolute inset-0 flex flex-col">
             <div data-titlebar className="flex h-13 shrink-0 items-center px-4">
               <button onClick={() => setSlug(undefined)} className="capsule flex h-7 items-center gap-0.5 pr-3 pl-1.5 text-[12.5px] font-medium text-fg hover:bg-hover">
-                <I.chevronLeft size={16} /> {find ? "Search" : PAGES[page].name}
+                <I.chevronLeft size={16} /> {find ? t("Search", "Cari") : PAGES[page].name}
               </button>
             </div>
             <div className="os-scroll min-h-0 flex-1">
@@ -423,7 +425,7 @@ function DesktopStore({ win }: { win: Win }) {
 /** On the phone a project has a screen of its own, so going back works as everywhere else. */
 export function StoreProduct({ slug }: { slug: string }) {
   const project = getProject(slug);
-  if (!project) return <p className="p-8 text-muted">Project not found.</p>;
+  if (!project) return <p className="p-8 text-muted">{t("Project not found.", "Proyek tidak ditemukan.")}</p>;
   return (
     <div className="os-scroll h-full">
       <Product project={project} show={pushProduct} />

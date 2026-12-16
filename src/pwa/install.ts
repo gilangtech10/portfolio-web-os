@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { profile } from "@/content/profile";
 import { useOS } from "@/os/store";
+import { t } from "@/lib/i18n";
 
 /** Chrome and Edge hand this over when the site can be installed. */
 export interface InstallPrompt extends Event {
@@ -31,6 +32,6 @@ export async function install() {
     // A prompt can be used only once.
     useInstall.setState({ prompt: null });
   } else if (manual) {
-    useOS.getState().notify({ app: "system", title: `Install ${profile.osName}`, body: "Tap the Share button in your browser, then “Add to Home Screen”." });
+    useOS.getState().notify({ app: "system", title: `Install ${profile.osName}`, body: t("Tap the Share button in your browser, then “Add to Home Screen”.", "Ketuk tombol Bagikan di browser Anda, lalu “Tambah ke Layar Utama”.") });
   }
 }

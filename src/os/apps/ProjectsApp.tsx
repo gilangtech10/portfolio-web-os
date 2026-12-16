@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { STATUS_COLOR, getProject, projects } from "@/content/projects";
+import { STATUS_COLOR, getProject, projects, statusLabel } from "@/content/projects";
 import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectDetail } from "@/components/ProjectDetail";
 import { Finder } from "../finder/Finder";
@@ -30,7 +30,7 @@ function ProjectCards() {
               <div className="text-[17px] font-semibold text-fg">{p.name}</div>
               <p className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-muted">{p.tagline}</p>
               <div className="mt-2.5 flex items-center gap-1.5 text-[12px] text-muted">
-                <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {p.status} · {p.year}
+                <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {statusLabel(p.status)} · {p.year}
               </div>
             </div>
           </button>

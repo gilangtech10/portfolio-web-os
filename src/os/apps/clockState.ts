@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { useOS } from "../store";
 import { pad } from "../Widgets";
+import { t } from "@/lib/i18n";
 
 /** The stopwatch and the timer. They go on with Clock closed. */
 interface ClockState {
@@ -25,7 +26,7 @@ function armTimer(end: number) {
     alarm = null;
     useClock.setState({ timerEnd: null, timerLeft: null });
     if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
-    useOS.getState().notify({ app: "clock", title: "Timer", body: "Time's up ⏰", action: { app: "clock" } });
+    useOS.getState().notify({ app: "clock", title: "Timer", body: t("Time's up ⏰", "Waktu habis ⏰"), action: { app: "clock" } });
   }, Math.max(0, end - Date.now()));
 }
 

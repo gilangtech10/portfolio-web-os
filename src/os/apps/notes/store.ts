@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { seedNotes } from "@/content/notes";
 import { useOS } from "../../store";
+import { perLang, t } from "@/lib/i18n";
 
 export interface Note {
   id: string;
@@ -28,7 +29,7 @@ interface NotesState {
 const DAY = 86_400_000;
 export const KEEP_DAYS = 30;
 
-const ownerNotes: Note[] = seedNotes.map((n) => ({ ...n, at: 0, pinned: true }));
+const ownerNotes: Note[] = perLang(() => seedNotes.map((n) => ({ ...n, at: 0, pinned: true })));
 export const isOwners = (id: string) => ownerNotes.some((n) => n.id === id);
 
 export const useNotes = create<NotesState>()(
@@ -107,7 +108,7 @@ export const recoverNote = (id: string) => leave(id, () => change(id, { deleted:
 export const eraseNote = (id: string) => leave(id, () => set((s) => ({ mine: s.mine.filter((n) => n.id !== id) })));
 
 /** A note in a window of its own; on the phone, on a screen of its own. */
-export const openNoteWindow = (id: string) => useOS.getState().open("note", id, findNote(useNotes.getState(), id)?.title || "New Note");
+export const openNoteWindow = (id: string) => useOS.getState().open("note", id, findNote(useNotes.getState(), id)?.title || t("New Note", "Catatan Baru"));
 
 /* ───────────────────────── What a note may contain ───────────────────────── */
 

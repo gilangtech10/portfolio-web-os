@@ -31,10 +31,16 @@ function starters(): Delivered[] {
   const article = articles[0];
   const project = projects[0];
   return [
-    { id: "seed:journal", app: "journal", title: "New article", body: article.title, action: { app: "journal", payload: article.slug }, at: now - 2 * HOUR },
-    { id: "seed:projects", app: "projects", title: `Case study · ${project.name}`, body: project.tagline, action: { app: "projects" }, at: now - 5 * HOUR },
-    { id: "seed:availability", app: "mail", title: profile.availability, body: `${profile.availabilityDetail}. Write to me to start a conversation.`, action: { app: "mail", payload: "compose:Let's work together" }, at: now - 26 * HOUR },
+    { id: "seed:journal", app: "journal", title: t("New article", "Artikel baru"), body: article.title, action: { app: "journal", payload: article.slug }, at: now - 2 * HOUR },
+    { id: "seed:projects", app: "projects", title: t(`Case study · ${project.name}`, `Studi kasus · ${project.name}`), body: project.tagline, action: { app: "projects" }, at: now - 5 * HOUR },
+    { id: "seed:availability", app: "mail", title: profile.availability, body: t(`${profile.availabilityDetail}. Write to me to start a conversation.`, `${profile.availabilityDetail}. Kirim pesan untuk memulai percakapan.`), action: { app: "mail", payload: `compose:${t("Let's work together", "Ajakan kerja sama")}` }, at: now - 26 * HOUR },
   ];
+}
+
+/** The language changed: the notices that were there from the start say it again in the new one. */
+export function relabelStarters() {
+  const fresh = new Map(starters().map((n) => [n.id, n]));
+  useNotices.setState((s) => ({ items: s.items.map((n) => (fresh.has(n.id) ? { ...fresh.get(n.id)!, at: n.at } : n)) }));
 }
 
 export const useNotices = create<NoticeState>()((set) => ({

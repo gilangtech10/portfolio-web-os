@@ -5,14 +5,19 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { projects } from "@/content/projects";
 import { articles } from "@/content/journal";
 import { profile } from "@/content/profile";
-import { appMeta, launcherApps, type AppId } from "./meta";
+import { appMeta, defaultTitles, launcherApps, type AppId } from "./meta";
 import { useOS, useSettings } from "./store";
 import { AppIcon, I } from "./icons";
 import { openProject } from "./finder/files";
 import { openArticle } from "./apps/JournalApp";
 import { looksLikeAddress, openUrl, resolveInput } from "./apps/browser/store";
+import { t } from "@/lib/i18n";
 
 export type Result = { id: string; group: string; title: string; subtitle: string; icon: ReactNode; run: () => void; keywords: string };
+
+/** A group's heading. `group` itself stays English: other code picks results by it. */
+export const groupLabel = (group: string) =>
+  ({ Applications: t("Applications", "Aplikasi"), Projects: t("Projects", "Proyek"), Journal: t("Journal", "Jurnal"), Actions: t("Actions", "Tindakan"), Web: "Web" })[group] ?? group;
 
 export function buildIndex(): Result[] {
   const os = useOS.getState();
@@ -25,7 +30,7 @@ export function buildIndex(): Result[] {
       subtitle: appMeta[a].hint,
       icon: <AppIcon app={a} size={26} />,
       run: () => os.open(a),
-      keywords: `${a} ${appMeta[a].title} ${appMeta[a].hint}`,
+      keywords: `${a} ${defaultTitles(a).join(" ")} ${appMeta[a].hint}`,
     })),
     ...projects.map((p) => ({
       id: `p:${p.slug}`,
@@ -48,32 +53,32 @@ export function buildIndex(): Result[] {
     {
       id: "act:mail",
       group: "Actions",
-      title: `Email ${profile.firstName}`,
+      title: t(`Email ${profile.firstName}`, `Email ${profile.firstName}`),
       subtitle: profile.email,
       icon: <AppIcon app="mail" size={26} />,
       run: () => os.open("mail", "compose:"),
-      keywords: "contact email hire message write compose",
+      keywords: "contact email hire message write compose kontak hubungi pesan tulis",
     },
     {
       id: "act:dark",
       group: "Actions",
-      title: "Toggle Dark Mode",
-      subtitle: "Switch appearance",
+      title: t("Toggle Dark Mode", "Nyalakan/Matikan Dark Mode"),
+      subtitle: t("Switch appearance", "Ganti tampilan"),
       icon: <span className="grid size-[26px] place-items-center rounded-md bg-[#1c1c1e] text-white"><I.moon size={15} /></span>,
       run: () => {
         const s = useSettings.getState();
         s.update({ theme: document.documentElement.dataset.theme === "dark" ? "light" : "dark" });
       },
-      keywords: "dark light theme appearance mode night",
+      keywords: "dark light theme appearance mode night gelap terang tema tampilan malam",
     },
     {
       id: "act:cv",
       group: "Actions",
       title: "Download CV",
-      subtitle: "Printable résumé (PDF)",
+      subtitle: t("Printable résumé (PDF)", "CV siap cetak (PDF)"),
       icon: <span className="grid size-[26px] place-items-center rounded-md bg-[#e6452e] text-white"><I.download size={15} /></span>,
       run: () => window.open(profile.resumePdf, "_blank"),
-      keywords: "cv resume pdf download print",
+      keywords: "cv resume pdf download print unduh cetak",
     },
   ];
 }
@@ -85,8 +90,8 @@ export function webResult(q: string): Result {
   return {
     id: "web",
     group: "Web",
-    title: address ? `Go to ${text}` : `Search the web for “${text}”`,
-    subtitle: "Opens in Browser",
+    title: address ? t(`Go to ${text}`, `Buka ${text}`) : t(`Search the web for “${text}”`, `Cari “${text}” di web`),
+    subtitle: t("Opens in Browser", "Dibuka di Browser"),
     icon: <AppIcon app="browser" size={26} />,
     run: () => openUrl(resolveInput(text)),
     keywords: "",
@@ -112,7 +117,7 @@ function SpotlightPanel() {
 
   const results = useMemo(() => {
     const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const list = terms.length ? index.filter((r) => terms.every((t) => r.keywords.toLowerCase().includes(t) || r.title.toLowerCase().includes(t))) : index.filter((r) => r.group !== "Journal" || r.id.endsWith(articles[0].slug));
+    const list = terms.length ? index.filter((r) => terms.every((w) => r.keywords.toLowerCase().includes(w) || r.title.toLowerCase().includes(w))) : index.filter((r) => r.group !== "Journal" || r.id.endsWith(articles[0].slug));
     return terms.length ? [...list.slice(0, 12), webResult(q)] : list.slice(0, 12);
   }, [q, index]);
 
@@ -134,7 +139,7 @@ function SpotlightPanel() {
             onPointerDown={(e) => e.stopPropagation()}
             className="glass panel h-fit w-[min(640px,92vw)] overflow-hidden rounded-[26px]! text-fg"
             role="dialog"
-            aria-label="Spotlight search"
+            aria-label={t("Spotlight search", "Pencarian Spotlight")}
           >
             <div className="flex items-center gap-3 px-5 py-3.5">
               <I.search size={22} className="text-muted" />
@@ -155,9 +160,9 @@ function SpotlightPanel() {
                   } else if (e.key === "Enter") choose(results[active]);
                   else if (e.key === "Escape") setOpen(false);
                 }}
-                placeholder="Spotlight Search: projects, notes, the web…"
+                placeholder={t("Spotlight Search: projects, notes, the web…", "Spotlight: proyek, catatan, web…")}
                 className="flex-1 bg-transparent text-[21px] font-light outline-none placeholder:text-faint"
-                aria-label="Search"
+                aria-label={t("Search", "Cari")}
               />
               <kbd className="rounded border border-line-strong px-1.5 font-mono text-[10px] text-muted">ESC</kbd>
             </div>
@@ -167,7 +172,7 @@ function SpotlightPanel() {
                   const header = i === 0 || results[i - 1].group !== r.group ? r.group : null;
                   return (
                     <div key={r.id}>
-                      {header && <div className="px-2.5 pt-2 pb-1 text-[11px] font-semibold text-faint">{header}</div>}
+                      {header && <div className="px-2.5 pt-2 pb-1 text-[11px] font-semibold text-faint">{groupLabel(header)}</div>}
                       <button
                         onMouseMove={() => setActive(i)}
                         onClick={() => choose(r)}
@@ -178,14 +183,14 @@ function SpotlightPanel() {
                           <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
                           <span className={`block truncate text-[11.5px] ${i === active ? "opacity-80" : "text-muted"}`}>{r.subtitle}</span>
                         </span>
-                        {i === active && <span className="text-[11px] opacity-80">↵ Open</span>}
+                        {i === active && <span className="text-[11px] opacity-80">↵ {t("Open", "Buka")}</span>}
                       </button>
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="border-t border-line p-6 text-center text-sm text-muted">No results for “{q}”. Try “postgres”, “mobile” or “terminal”.</div>
+              <div className="border-t border-line p-6 text-center text-sm text-muted">{t(`No results for “${q}”. Try “postgres”, “mobile” or “terminal”.`, `Tidak ada hasil untuk “${q}”. Coba “postgres”, “mobile”, atau “terminal”.`)}</div>
             )}
           </motion.div>
         </motion.div>

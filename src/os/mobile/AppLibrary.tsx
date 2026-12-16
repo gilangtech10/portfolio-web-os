@@ -8,14 +8,15 @@ import { AppIcon, I } from "../icons";
 import { IOS_EASE } from "./gesture";
 import { launch } from "./tasks";
 import { openSearchFromTap } from "./Panels";
+import { t } from "@/lib/i18n";
 
 /** App Library groups, like the last page of an iPhone's home screen. Every app is in exactly one. */
-const GROUPS: { name: string; apps: AppId[] }[] = [
-  { name: "Work", apps: ["projects", "store", "crypto", "photos", "journal", "resume"] },
-  { name: "Credentials", apps: ["research", "certificates"] },
-  { name: "Get in touch", apps: ["mail", "messages", "about", "calendar"] },
-  { name: "Utilities", apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },
-  { name: "Creativity", apps: ["notes", "sketch", "reminders", "music", "terminal"] },
+const GROUPS: { readonly name: string; apps: AppId[] }[] = [
+  { get name() { return t("Work", "Kerja"); }, apps: ["projects", "store", "crypto", "photos", "journal", "resume"] },
+  { get name() { return t("Credentials", "Kredensial"); }, apps: ["research", "certificates"] },
+  { get name() { return t("Get in touch", "Kontak"); }, apps: ["mail", "messages", "about", "calendar"] },
+  { get name() { return t("Utilities", "Utilitas"); }, apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },
+  { get name() { return t("Creativity", "Kreativitas"); }, apps: ["notes", "sketch", "reminders", "music", "terminal"] },
 ];
 
 // Anything added to the launcher later still shows up somewhere.
@@ -23,7 +24,7 @@ const grouped = new Set(GROUPS.flatMap((g) => g.apps));
 const rest = launcherApps.filter((a) => !grouped.has(a));
 if (rest.length) GROUPS[3].apps.push(...rest);
 
-const label = (app: AppId) => (appMeta[app].title === "System Settings" ? "Settings" : appMeta[app].title);
+const label = (app: AppId) => (app === "settings" ? t("Settings", "Pengaturan") : appMeta[app].title);
 const open = (app: AppId, el: Element) => launch(app, el, () => useOS.getState().open(app));
 
 /** The last home page: every app, sorted into labelled boxes. */
@@ -48,14 +49,14 @@ export function AppLibrary({ onEditingTap }: { onEditingTap: (e: MouseEvent) => 
             <section key={g.name} aria-label={g.name}>
               <div className="glass grid aspect-square grid-cols-2 place-items-center gap-2 rounded-[24px] bg-white/18 p-3">
                 {big.map((app) => (
-                  <button key={app} onClick={(e) => onEditingTap(e) || open(app, e.currentTarget)} aria-label={`Open ${label(app)}`} className="no-callout active:scale-95">
+                  <button key={app} onClick={(e) => onEditingTap(e) || open(app, e.currentTarget)} aria-label={t(`Open ${label(app)}`, `Buka ${label(app)}`)} className="no-callout active:scale-95">
                     <AppIcon app={app} size={58} />
                   </button>
                 ))}
                 {more.length > 0 && (
                   <button
                     onClick={(e) => onEditingTap(e) || setExpanded(g.name)}
-                    aria-label={`Show all ${g.apps.length} apps in ${g.name}`}
+                    aria-label={t(`Show all ${g.apps.length} apps in ${g.name}`, `Tampilkan ${g.apps.length} app di ${g.name}`)}
                     className="grid size-[58px] grid-cols-2 place-items-center gap-1 rounded-[14px] p-1 active:scale-95"
                   >
                     {more.slice(0, 4).map((app) => (

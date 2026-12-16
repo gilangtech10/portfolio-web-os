@@ -7,16 +7,17 @@ import { I } from "../../icons";
 import { Btn, Segmented, Sidebar, SidebarItem, SidebarSection } from "../../ui";
 import { openUrl } from "../browser/store";
 import { BLOCK, CipherError, ROUNDS, aesDecrypt, aesEncrypt, caesar, letter, lettersOf, resultOf, tryEveryShift, vigenere, type AesResult, type Block, type Mode, type Step } from "./ciphers";
+import { t as tr } from "@/lib/i18n";
 
 type Algo = "caesar" | "vigenere" | "aes";
 
 const ALGOS: { id: Algo; name: string; short: string; about: string }[] = [
-  { id: "caesar", name: "Caesar", short: "Caesar", about: "Every letter moves the same number of places along the alphabet. Over 2,000 years old, and broken in a blink." },
-  { id: "vigenere", name: "Vigenère", short: "Vigenère", about: "A keyword gives each letter its own shift, so the same letter comes out differently. Trying 25 shifts no longer works." },
-  { id: "aes", name: "AES-256", short: "AES-256", about: "The standard that protects real data today. It mixes whole blocks of 16 bytes, with a 256-bit key made from your password." },
+  { id: "caesar", name: "Caesar", short: "Caesar", get about() { return tr("Every letter moves the same number of places along the alphabet. Over 2,000 years old, and broken in a blink.", "Setiap huruf bergeser sejumlah tempat yang sama di alfabet. Umurnya lebih dari 2.000 tahun, dan bisa dipecahkan dalam sekejap."); } },
+  { id: "vigenere", name: "Vigenère", short: "Vigenère", get about() { return tr("A keyword gives each letter its own shift, so the same letter comes out differently. Trying 25 shifts no longer works.", "Kata kunci memberi setiap huruf pergeserannya sendiri, jadi huruf yang sama bisa menjadi huruf berbeda. Mencoba 25 pergeseran tidak lagi berhasil."); } },
+  { id: "aes", name: "AES-256", short: "AES-256", get about() { return tr("The standard that protects real data today. It mixes whole blocks of 16 bytes, with a 256-bit key made from your password.", "Standar yang melindungi data sungguhan saat ini. AES mengacak blok 16 byte sekaligus, dengan kunci 256-bit yang dibuat dari password Anda."); } },
 ];
 
-const SAMPLE = "Meet me at the station at noon";
+const sample = () => tr("Meet me at the station at noon", "Sampai jumpa di stasiun jam dua belas siang");
 const MAX_TEXT = 2000;
 /** Letters and blocks drawn in the step-by-step part. The result always covers the whole text. */
 const MAX_CELLS = 120;
@@ -63,12 +64,12 @@ function ResultCard({ title, value, filename, empty }: { title: string; value: s
       actions={
         <span className="flex items-center">
           <span role="status" className="mr-1 text-[11.5px] text-muted">
-            {done ? "Copied" : ""}
+            {done ? tr("Copied", "Tersalin") : ""}
           </span>
-          <IconBtn label="Copy result" onClick={copy} disabled={!value}>
+          <IconBtn label={tr("Copy result", "Salin hasil")} onClick={copy} disabled={!value}>
             {done ? <I.check size={15} /> : <I.copy size={15} />}
           </IconBtn>
-          <IconBtn label="Download result" onClick={save} disabled={!value}>
+          <IconBtn label={tr("Download result", "Download hasil")} onClick={save} disabled={!value}>
             <I.download size={15} />
           </IconBtn>
         </span>
@@ -81,7 +82,7 @@ function ResultCard({ title, value, filename, empty }: { title: string; value: s
 
 function TextCard({ title, value, onChange, placeholder }: { title: string; value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <Card title={title} actions={<span className={`text-[11.5px] tabular-nums ${value.length >= MAX_TEXT ? "text-[#ff453a]" : "text-faint"}`}>{value.length >= MAX_TEXT ? `${MAX_TEXT} characters is the limit` : value.length}</span>}>
+    <Card title={title} actions={<span className={`text-[11.5px] tabular-nums ${value.length >= MAX_TEXT ? "text-[#ff453a]" : "text-faint"}`}>{value.length >= MAX_TEXT ? tr(`${MAX_TEXT} characters is the limit`, `Batasnya ${MAX_TEXT} karakter`) : value.length}</span>}>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -115,8 +116,8 @@ function Alphabets({ step, shift, mode }: { step: Step; shift: number; mode: Mod
   );
   return (
     <div className="space-y-1" aria-hidden>
-      {row(0, "Plain")}
-      {row(shift, "Secret")}
+      {row(0, tr("Plain", "Asli"))}
+      {row(shift, tr("Secret", "Rahasia"))}
     </div>
   );
 }
@@ -161,14 +162,14 @@ function Letters({ steps, mode, keyed }: { steps: Step[]; mode: Mode; keyed: boo
   if (!step) return null;
   return (
     <Card
-      title="Step by step"
+      title={tr("Step by step", "Langkah demi langkah")}
       actions={
         <span className="flex items-center">
-          <IconBtn label="Previous letter" onClick={() => pick(at - 1)} disabled={at === 0}>
+          <IconBtn label={tr("Previous letter", "Huruf sebelumnya")} onClick={() => pick(at - 1)} disabled={at === 0}>
             <I.chevronLeft size={16} />
           </IconBtn>
           <IconBtn
-            label={running ? "Pause" : "Play"}
+            label={running ? tr("Pause", "Jeda") : tr("Play", "Putar")}
             onClick={() => {
               if (atEnd) setPicked(0);
               setPlaying(!running);
@@ -176,18 +177,18 @@ function Letters({ steps, mode, keyed }: { steps: Step[]; mode: Mode; keyed: boo
           >
             {running ? <I.pause size={14} /> : <I.play size={14} />}
           </IconBtn>
-          <IconBtn label="Next letter" onClick={() => pick(at + 1)} disabled={atEnd}>
+          <IconBtn label={tr("Next letter", "Huruf berikutnya")} onClick={() => pick(at + 1)} disabled={atEnd}>
             <I.chevronRight size={16} />
           </IconBtn>
         </span>
       }
     >
-      <div ref={row} role="group" aria-label="Letters" onKeyDown={onKey} className="os-scroll mb-3 flex max-h-44 flex-wrap gap-1 p-0.5">
+      <div ref={row} role="group" aria-label={tr("Letters", "Huruf")} onKeyDown={onKey} className="os-scroll mb-3 flex max-h-44 flex-wrap gap-1 p-0.5">
         {cells.map((s, i) => (
           <button
             key={i}
             tabIndex={i === at ? 0 : -1}
-            aria-label={s.shift === null ? `${s.char.trim() || "space"}, unchanged` : `${s.char} becomes ${s.out}`}
+            aria-label={s.shift === null ? tr(`${s.char.trim() || "space"}, unchanged`, `${s.char.trim() || "spasi"}, tidak berubah`) : tr(`${s.char} becomes ${s.out}`, `${s.char} menjadi ${s.out}`)}
             aria-pressed={i === at}
             onClick={() => pick(i)}
             className={`flex w-[26px] flex-col items-center rounded-lg py-1 font-mono text-[13px] leading-[1.35] transition-colors ${i === at ? "bg-accent text-accent-ink" : s.shift === null ? "text-faint" : "bg-win text-fg shadow-[0_0_0_.5px_var(--line-strong)] hover:bg-hover"}`}
@@ -198,7 +199,7 @@ function Letters({ steps, mode, keyed }: { steps: Step[]; mode: Mode; keyed: boo
           </button>
         ))}
       </div>
-      {steps.length > MAX_CELLS && <p className="-mt-1 mb-3 text-[11.5px] text-muted">Showing the first {MAX_CELLS} characters. The result covers all of them.</p>}
+      {steps.length > MAX_CELLS && <p className="-mt-1 mb-3 text-[11.5px] text-muted">{tr(`Showing the first ${MAX_CELLS} characters. The result covers all of them.`, `Menampilkan ${MAX_CELLS} karakter pertama. Hasilnya mencakup semuanya.`)}</p>}
       <Alphabets step={step} mode={mode} shift={step.shift ?? cells.find((s) => s.shift !== null)?.shift ?? 0} />
       <p className="mt-3 min-h-10 text-[12.5px] leading-relaxed text-fg/85" aria-live={running ? "off" : "polite"}>
         {explain(step, mode)}
@@ -213,19 +214,19 @@ function BreakIt({ secret, onPick }: { secret: string; onPick: (shift: number) =
   const { tries, best } = tryEveryShift(secret);
   return (
     <Card
-      title="Break it without the key"
+      title={tr("Break it without the key", "Pecahkan tanpa kunci")}
       actions={
         <Btn onClick={() => setOpen(!open)} className="py-1! text-[12px]!">
-          {open ? "Hide" : "Try all 25 shifts"}
+          {open ? tr("Hide", "Sembunyikan") : tr("Try all 25 shifts", "Coba 25 pergeseran")}
         </Btn>
       }
     >
       <p className="text-[12.5px] leading-relaxed text-muted">
         {!open
-          ? "There are only 25 possible keys. Anyone can try them all and read the one that makes sense."
+          ? tr("There are only 25 possible keys. Anyone can try them all and read the one that makes sense.", "Hanya ada 25 kemungkinan kunci. Siapa pun bisa mencoba semuanya dan membaca yang masuk akal.")
           : best
-            ? `Shift ${best} has the letters that look most like English. Counting letters is enough to guess the key.`
-            : "One of these is the message. With a longer text, counting letters would point it out."}
+            ? tr(`Shift ${best} has the letters that look most like English. Counting letters is enough to guess the key.`, `Pergeseran ${best} menghasilkan huruf yang paling mirip bahasa Inggris. Menghitung huruf saja cukup untuk menebak kuncinya.`)
+            : tr("One of these is the message. With a longer text, counting letters would point it out.", "Salah satunya adalah pesannya. Dengan teks yang lebih panjang, menghitung huruf akan menunjukkannya.")}
       </p>
       {open && (
         <div className="os-scroll mt-3 max-h-56 rounded-xl bg-win p-1 shadow-[0_0_0_.5px_var(--line-strong)]">
@@ -233,7 +234,7 @@ function BreakIt({ secret, onPick }: { secret: string; onPick: (shift: number) =
             <button
               key={t.shift}
               onClick={() => onPick(t.shift)}
-              title={`Use shift ${t.shift}`}
+              title={tr(`Use shift ${t.shift}`, `Pakai pergeseran ${t.shift}`)}
               className={`flex w-full items-baseline gap-3 rounded-lg px-2.5 py-1 text-left font-mono text-[12.5px] ${t.shift === best ? "bg-accent text-accent-ink" : "text-fg/80 hover:bg-hover"}`}
             >
               <span className="w-5 shrink-0 text-right tabular-nums opacity-60">{t.shift}</span>
@@ -273,7 +274,7 @@ function Classic({ algo, message, onMessage, mode, onMode }: PaneProps & { algo:
         {algo === "caesar" ? (
           <>
             <label htmlFor="caesar-shift" className="text-[12.5px] font-semibold text-fg">
-              Shift
+              {tr("Shift", "Geser")}
             </label>
             <input id="caesar-shift" type="range" min={1} max={25} value={shift} onChange={(e) => setShift(Number(e.target.value))} className="min-w-32 flex-1 accent-[var(--accent)]" />
             <span className="w-24 text-right text-[12.5px] text-muted tabular-nums">
@@ -283,7 +284,7 @@ function Classic({ algo, message, onMessage, mode, onMode }: PaneProps & { algo:
         ) : (
           <>
             <label htmlFor="vigenere-key" className="text-[12.5px] font-semibold text-fg">
-              Keyword
+              {tr("Keyword", "Kata kunci")}
             </label>
             <input
               id="vigenere-key"
@@ -294,13 +295,13 @@ function Classic({ algo, message, onMessage, mode, onMode }: PaneProps & { algo:
               autoComplete="off"
               className="capsule h-7 min-w-32 flex-1 px-3 font-mono text-[13px] text-fg uppercase outline-none focus:outline-2 focus:outline-accent max-md:text-[16px]"
             />
-            <span className={`text-[12px] ${noKey ? "text-[#ff453a]" : "text-muted"}`}>{noKey ? "Needs at least one letter" : `${lettersOf(word).length} shifts, repeated`}</span>
+            <span className={`text-[12px] ${noKey ? "text-[#ff453a]" : "text-muted"}`}>{noKey ? tr("Needs at least one letter", "Minimal satu huruf") : tr(`${lettersOf(word).length} shifts, repeated`, `${lettersOf(word).length} pergeseran, berulang`)}</span>
           </>
         )}
       </div>
       <div className="grid gap-3 @2xl:grid-cols-2">
-        <TextCard title={mode === "encrypt" ? "Message" : "Secret text"} value={text} onChange={type} placeholder="Type something…" />
-        <ResultCard title={mode === "encrypt" ? "Secret text" : "Message"} value={noKey ? "" : result} filename={`${algo}-${mode}ed.txt`} empty={noKey ? "Enter a keyword first." : "It appears here as you type."} />
+        <TextCard title={mode === "encrypt" ? tr("Message", "Pesan") : tr("Secret text", "Teks rahasia")} value={text} onChange={type} placeholder={tr("Type something…", "Ketik sesuatu…")} />
+        <ResultCard title={mode === "encrypt" ? tr("Secret text", "Teks rahasia") : tr("Message", "Pesan")} value={noKey ? "" : result} filename={`${algo}-${mode}ed.txt`} empty={noKey ? tr("Enter a keyword first.", "Masukkan kata kunci dulu.") : tr("It appears here as you type.", "Hasilnya muncul di sini saat Anda mengetik.")} />
       </div>
       {!noKey && <Letters steps={steps} mode={mode} keyed={algo === "vigenere"} />}
       {algo === "caesar" && text.trim() && (
@@ -344,9 +345,9 @@ function Blocks({ blocks, mode }: { blocks: Block[]; mode: Mode }) {
   return (
     <>
       {blocks.slice(0, MAX_BLOCKS).map((b, i) => {
-        const plain = <ByteRow label={b.pad === BLOCK ? "Only padding" : "Message"} bytes={b.plain} pad={b.pad} strong={mode === "decrypt"} />;
+        const plain = <ByteRow label={b.pad === BLOCK ? tr("Only padding", "Hanya padding") : tr("Message", "Pesan")} bytes={b.plain} pad={b.pad} strong={mode === "decrypt"} />;
         const mix = <ByteRow label={i ? `⊕ Block ${i}` : "⊕ IV"} bytes={b.mix} />;
-        const secret = <ByteRow label="Secret" bytes={b.cipher} strong={mode === "encrypt"} />;
+        const secret = <ByteRow label={tr("Secret", "Rahasia")} bytes={b.cipher} strong={mode === "encrypt"} />;
         const turn = <div className="pl-[84px] text-[11px] text-muted">↓ 14 rounds of AES {mode === "encrypt" ? "with the key" : "backwards, with the same key"}</div>;
         return (
           <div key={i} className="space-y-1 rounded-xl bg-win p-3 shadow-[0_0_0_.5px_var(--line-strong)]">
@@ -369,7 +370,7 @@ function Blocks({ blocks, mode }: { blocks: Block[]; mode: Mode }) {
           </div>
         );
       })}
-      {blocks.length > MAX_BLOCKS && <p className="text-[12px] text-muted">And {blocks.length - MAX_BLOCKS} more, each chained to the one before it.</p>}
+      {blocks.length > MAX_BLOCKS && <p className="text-[12px] text-muted">{tr(`And ${blocks.length - MAX_BLOCKS} more, each chained to the one before it.`, `Dan ${blocks.length - MAX_BLOCKS} lagi, masing-masing terhubung ke blok sebelumnya.`)}</p>}
     </>
   );
 }
@@ -423,7 +424,7 @@ function Aes({ message, onMessage, mode }: PaneProps) {
     } catch (e) {
       if (mine !== turn.current) return;
       setDone(null);
-      setError(e instanceof CipherError ? e.message : "This browser can't run AES here. It needs a secure (https) page.");
+      setError(e instanceof CipherError ? e.message : tr("This browser can't run AES here. It needs a secure (https) page.", "Browser ini tidak bisa menjalankan AES di sini. Perlu halaman yang aman (https)."));
     }
     if (mine === turn.current) setBusy(false);
   }
@@ -448,23 +449,23 @@ function Aes({ message, onMessage, mode }: PaneProps) {
             value={password}
             onChange={(e) => change(() => setPassword(e.target.value))}
             maxLength={100}
-            placeholder="Make one up, not a real one"
+            placeholder={tr("Make one up, not a real one", "Buat yang baru, jangan yang asli")}
             autoComplete="off"
             data-1p-ignore
             data-lpignore="true"
             className="min-w-0 flex-1 bg-transparent text-[13px] text-fg outline-none placeholder:text-faint max-md:text-[16px]"
           />
-          <button type="button" aria-label="Show password" aria-pressed={shown} onClick={() => setShown(!shown)} className={`grid size-6 place-items-center rounded-full hover:bg-hover ${shown ? "text-accent" : "text-muted"}`}>
+          <button type="button" aria-label={tr("Show password", "Tampilkan password")} aria-pressed={shown} onClick={() => setShown(!shown)} className={`grid size-6 place-items-center rounded-full hover:bg-hover ${shown ? "text-accent" : "text-muted"}`}>
             <I.eye size={14} />
           </button>
         </span>
         <button type="submit" disabled={!text || !password || busy} className="h-7 min-w-24 rounded-full bg-accent px-4 text-[13px] font-medium text-accent-ink hover:opacity-90 disabled:opacity-40">
-          {busy ? "Working…" : mode === "encrypt" ? "Encrypt" : "Decrypt"}
+          {busy ? tr("Working…", "Memproses…") : mode === "encrypt" ? tr("Encrypt", "Enkripsi") : tr("Decrypt", "Dekripsi")}
         </button>
       </form>
       <div className="grid gap-3 @2xl:grid-cols-2">
         <TextCard
-          title={mode === "encrypt" ? "Message" : "Secret text"}
+          title={mode === "encrypt" ? tr("Message", "Pesan") : tr("Secret text", "Teks rahasia")}
           value={text}
           onChange={(v) =>
             change(() => {
@@ -472,39 +473,51 @@ function Aes({ message, onMessage, mode }: PaneProps) {
               if (mode === "encrypt") onMessage(v);
             })
           }
-          placeholder={mode === "encrypt" ? "Type something…" : "Paste a result from this app…"}
+          placeholder={mode === "encrypt" ? tr("Type something…", "Ketik sesuatu…") : tr("Paste a result from this app…", "Tempel hasil dari app ini…")}
         />
         <ResultCard
-          title={mode === "encrypt" ? "Secret text" : "Message"}
+          title={mode === "encrypt" ? tr("Secret text", "Teks rahasia") : tr("Message", "Pesan")}
           value={result?.output ?? ""}
           filename={`aes-${mode}ed.txt`}
-          empty={error ? <span className="text-[#ff453a]">{error}</span> : busy ? "Working…" : `Enter a password, then press ${mode === "encrypt" ? "Encrypt" : "Decrypt"}.`}
+          empty={error ? <span className="text-[#ff453a]">{error}</span> : busy ? tr("Working…", "Memproses…") : mode === "encrypt" ? tr("Enter a password, then press Encrypt.", "Masukkan password, lalu tekan Enkripsi.") : tr("Enter a password, then press Decrypt.", "Masukkan password, lalu tekan Dekripsi.")}
         />
       </div>
       {result && (
-        <Card title="Step by step">
+        <Card title={tr("Step by step", "Langkah demi langkah")}>
           <ol className="space-y-5">
-            <Stage n={1} title="Password into key">
+            <Stage n={1} title={tr("Password into key", "Password menjadi kunci")}>
               <p className="text-[12.5px] leading-relaxed text-muted">
-                PBKDF2 hashes the password {ROUNDS.toLocaleString("en-US")} times together with a random salt. That makes guessing passwords slow. Out come 256 bits, the real key.
+                {tr(
+                  `PBKDF2 hashes the password ${ROUNDS.toLocaleString("en-US")} times together with a random salt. That makes guessing passwords slow. Out come 256 bits, the real key.`,
+                  `PBKDF2 meng-hash password sebanyak ${ROUNDS.toLocaleString("id-ID")} kali bersama salt acak. Itu membuat menebak password jadi lambat. Hasilnya 256 bit, kunci yang sebenarnya.`,
+                )}
               </p>
               <ByteRow label="Salt" bytes={result.salt} />
-              <ByteRow label="Key" bytes={result.key.slice(0, BLOCK)} strong />
+              <ByteRow label={tr("Key", "Kunci")} bytes={result.key.slice(0, BLOCK)} strong />
               <ByteRow label="" bytes={result.key.slice(BLOCK)} strong />
             </Stage>
-            <Stage n={2} title={mode === "encrypt" ? "Message into blocks, block by block into secrets" : "Secrets back into the message"}>
+            <Stage n={2} title={mode === "encrypt" ? tr("Message into blocks, block by block into secrets", "Pesan menjadi blok, blok demi blok menjadi rahasia") : tr("Secrets back into the message", "Rahasia kembali menjadi pesan")}>
               <p className="text-[12.5px] leading-relaxed text-muted">
                 {mode === "encrypt"
-                  ? "The text becomes bytes in blocks of 16; the last one is filled up (orange). Each block is mixed with the secret block before it, the first with a random IV. So two equal blocks come out differently."
-                  : "Every block goes backwards through AES and is then unmixed with the secret block before it. The padding (orange) is thrown away."}
+                  ? tr(
+                      "The text becomes bytes in blocks of 16; the last one is filled up (orange). Each block is mixed with the secret block before it, the first with a random IV. So two equal blocks come out differently.",
+                      "Teks menjadi byte dalam blok berisi 16; blok terakhir diisi penuh (oranye). Setiap blok dicampur dengan blok rahasia sebelumnya, blok pertama dengan IV acak. Jadi dua blok yang sama hasilnya berbeda.",
+                    )
+                  : tr(
+                      "Every block goes backwards through AES and is then unmixed with the secret block before it. The padding (orange) is thrown away.",
+                      "Setiap blok diproses mundur lewat AES, lalu dipisahkan dari blok rahasia sebelumnya. Padding (oranye) dibuang.",
+                    )}
               </p>
               <Blocks blocks={result.blocks} mode={mode} />
             </Stage>
-            <Stage n={3} title={mode === "encrypt" ? "All in one text" : "Bytes into text"}>
+            <Stage n={3} title={mode === "encrypt" ? tr("All in one text", "Semua dalam satu teks") : tr("Bytes into text", "Byte menjadi teks")}>
               <p className="text-[12.5px] leading-relaxed text-muted">
                 {mode === "encrypt"
-                  ? "Salt, IV and the secret blocks are joined and written as Base64. Salt and IV are no secret: without the password they are of no use. Press Encrypt again and everything comes out differently."
-                  : "What is left is the message, exactly as it was typed."}
+                  ? tr(
+                      "Salt, IV and the secret blocks are joined and written as Base64. Salt and IV are no secret: without the password they are of no use. Press Encrypt again and everything comes out differently.",
+                      "Salt, IV, dan blok rahasia digabung dan ditulis sebagai Base64. Salt dan IV bukan rahasia: tanpa password keduanya tidak berguna. Tekan Enkripsi lagi dan semuanya keluar berbeda.",
+                    )
+                  : tr("What is left is the message, exactly as it was typed.", "Yang tersisa adalah pesannya, persis seperti yang diketik.")}
               </p>
             </Stage>
           </ol>
@@ -529,7 +542,7 @@ const project = getProject("cryptography-app")!;
 export function CryptoApp() {
   const [algo, setAlgo] = useState<Algo>("caesar");
   const [mode, setMode] = useState<Mode>("encrypt");
-  const [message, setMessage] = useState(SAMPLE);
+  const [message, setMessage] = useState(sample);
   const pick = (id: Algo) => {
     if (id === algo) return;
     setAlgo(id);
@@ -543,16 +556,16 @@ export function CryptoApp() {
     <div className="flex h-full">
       <Sidebar className="max-w-[184px] pt-0! max-md:hidden">
         <div data-titlebar className="-mx-2 -mb-4 h-11 shrink-0" />
-        <SidebarSection title="Classical">
+        <SidebarSection title={tr("Classical", "Klasik")}>
           {item("caesar", <I.reload size={15} />)}
           {item("vigenere", <I.tag size={15} />)}
         </SidebarSection>
-        <SidebarSection title="Modern">{item("aes", <I.lock size={15} />)}</SidebarSection>
-        <SidebarSection title="The project">
-          <SidebarItem icon={<I.folder size={15} />} label="Case study" onClick={() => openProject(project.slug)} />
-          <SidebarItem icon={<I.file size={15} />} label="Published paper" onClick={() => openUrl(project.links.paper!, "Published Paper")} />
+        <SidebarSection title={tr("Modern", "Modern")}>{item("aes", <I.lock size={15} />)}</SidebarSection>
+        <SidebarSection title={tr("The project", "Proyeknya")}>
+          <SidebarItem icon={<I.folder size={15} />} label={tr("Case study", "Studi kasus")} onClick={() => openProject(project.slug)} />
+          <SidebarItem icon={<I.file size={15} />} label={tr("Published paper", "Paper terbit")} onClick={() => openUrl(project.links.paper!, tr("Published Paper", "Paper Terbit"))} />
         </SidebarSection>
-        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">Everything runs in your browser. Nothing you type is sent or saved.</p>
+        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">{tr("Everything runs in your browser. Nothing you type is sent or saved.", "Semua berjalan di browser Anda. Apa pun yang Anda ketik tidak dikirim atau disimpan.")}</p>
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -566,8 +579,8 @@ export function CryptoApp() {
             value={mode}
             onChange={setMode}
             options={[
-              { value: "encrypt", label: "Encrypt" },
-              { value: "decrypt", label: "Decrypt" },
+              { value: "encrypt", label: tr("Encrypt", "Enkripsi") },
+              { value: "decrypt", label: tr("Decrypt", "Dekripsi") },
             ]}
           />
         </div>
@@ -576,7 +589,10 @@ export function CryptoApp() {
             <p className="text-[13px] leading-relaxed text-muted">{about.about}</p>
             {algo === "aes" ? <Aes {...pane} /> : <Classic key={algo} algo={algo} {...pane} />}
             <p className="pt-1 text-[11.5px] leading-relaxed text-muted">
-              Rebuilt for this portfolio from the student project I led in 2025. The original used CryptoJS and had an AI tutor; this version uses the browser&apos;s own Web Crypto and leaves the tutor out. It is for learning, so don&apos;t rely on it for real secrets.
+              {tr(
+                "Rebuilt for this portfolio from the student project I led in 2025. The original used CryptoJS and had an AI tutor; this version uses the browser's own Web Crypto and leaves the tutor out. It is for learning, so don't rely on it for real secrets.",
+                "Dibangun ulang untuk portofolio ini dari proyek mahasiswa yang saya pimpin pada 2025. Versi aslinya memakai CryptoJS dan punya tutor AI; versi ini memakai Web Crypto bawaan browser tanpa tutor. Ini untuk belajar, jadi jangan dipakai untuk rahasia sungguhan.",
+              )}
             </p>
           </div>
         </div>

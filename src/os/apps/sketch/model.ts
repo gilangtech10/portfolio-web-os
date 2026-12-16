@@ -1,3 +1,4 @@
+import { t as tr } from "@/lib/i18n";
 /* Sketch — data model, palette, persistence and the example board. */
 
 export type Tool = "select" | "hand" | "pen" | "rect" | "ellipse" | "arrow" | "line" | "text" | "note" | "eraser";
@@ -76,12 +77,12 @@ export interface Style {
 export const DEFAULT_STYLE: Style = { stroke: "ink", fill: "none", width: 2, dashed: false, opacity: 1, fontSize: 26, note: "yellow" };
 
 export const COLORS: Record<ColorKey, { light: string; dark: string; label: string }> = {
-  ink: { light: "#1d1d1f", dark: "#f2f2f7", label: "Ink" },
-  red: { light: "#e5372c", dark: "#ff6961", label: "Red" },
-  blue: { light: "#0a6fdc", dark: "#4da3ff", label: "Blue" },
-  green: { light: "#1f9d48", dark: "#4cd964", label: "Green" },
-  orange: { light: "#e8820c", dark: "#ffb340", label: "Orange" },
-  purple: { light: "#9b3fd6", dark: "#d18cff", label: "Purple" },
+  ink: { light: "#1d1d1f", dark: "#f2f2f7", get label() { return tr("Ink", "Tinta"); } },
+  red: { light: "#e5372c", dark: "#ff6961", get label() { return tr("Red", "Merah"); } },
+  blue: { light: "#0a6fdc", dark: "#4da3ff", get label() { return tr("Blue", "Biru"); } },
+  green: { light: "#1f9d48", dark: "#4cd964", get label() { return tr("Green", "Hijau"); } },
+  orange: { light: "#e8820c", dark: "#ffb340", get label() { return tr("Orange", "Oranye"); } },
+  purple: { light: "#9b3fd6", dark: "#d18cff", get label() { return tr("Purple", "Ungu"); } },
 };
 
 export const NOTE_COLORS: Record<NoteColor, string> = { yellow: "#ffe680", pink: "#ffc6d9", blue: "#c4e2ff", green: "#c9f0c4" };

@@ -10,6 +10,7 @@ import { useMediaQuery } from "../../hooks";
 import { AppIcon, I } from "../../icons";
 import { Avatar, Btn, Segmented } from "../../ui";
 import { START, canGoBack, catchLinks, current, hostOf, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
+import { getLang, t as tr } from "@/lib/i18n";
 
 /* ───────────────────────── Site checks ───────────────────────── */
 
@@ -90,12 +91,12 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
   return (
     <div className={onTabs ? "flex shrink-0 items-center gap-2 px-4 pt-2.5 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))]" : "flex h-11 shrink-0 items-center gap-0.5 border-b border-line bg-titlebar px-2"}>
       {!(onTabs && typed !== null) && (
-        <button onClick={back} disabled={!canGoBack(tab)} aria-label="Back" title="Back" className={onTabs ? roundButton : toolButton}>
+        <button onClick={back} disabled={!canGoBack(tab)} aria-label={tr("Back", "Kembali")} title={tr("Back", "Kembali")} className={onTabs ? roundButton : toolButton}>
           <I.chevronLeft size={onTabs ? 22 : 19} />
         </button>
       )}
       {(!onTabs || tab.index < tab.entries.length - 1) && !(onTabs && typed !== null) && (
-        <button onClick={forward} disabled={tab.index >= tab.entries.length - 1} aria-label="Forward" title="Forward" className={onTabs ? roundButton : toolButton}>
+        <button onClick={forward} disabled={tab.index >= tab.entries.length - 1} aria-label={tr("Forward", "Maju")} title={tr("Forward", "Maju")} className={onTabs ? roundButton : toolButton}>
           <I.chevronRight size={onTabs ? 22 : 19} />
         </button>
       )}
@@ -125,9 +126,9 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
           onKeyDown={(e) => {
             if (e.key === "Escape") e.currentTarget.blur();
           }}
-          placeholder={onTabs ? "Search or website" : "Search or type a URL"}
-          aria-label="Address and search bar"
-          title={tab.drifted ? "You followed a link on this page. Sites don't share the new address." : undefined}
+          placeholder={onTabs ? tr("Search or website", "Cari atau website") : tr("Search or type a URL", "Cari atau ketik URL")}
+          aria-label={tr("Address and search bar", "Bar alamat dan pencarian")}
+          title={tab.drifted ? tr("You followed a link on this page. Sites don't share the new address.", "Anda membuka link di halaman ini. Situs tidak membagikan alamat barunya.") : undefined}
           inputMode="url"
           enterKeyHint="go"
           autoComplete="off"
@@ -140,18 +141,18 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
           }
         />
         {!onStart && (
-          <button type="button" onClick={reload} aria-label="Reload page" title="Reload" className="absolute inset-y-0 right-0 grid w-8 place-items-center text-muted hover:text-fg">
+          <button type="button" onClick={reload} aria-label={tr("Reload page", "Muat ulang halaman")} title={tr("Reload", "Muat ulang")} className="absolute inset-y-0 right-0 grid w-8 place-items-center text-muted hover:text-fg">
             <I.reload size={13} />
           </button>
         )}
       </form>
       {!onStart && !(onTabs && typed !== null) && (
-        <a href={url} target="_blank" rel="noreferrer" data-external aria-label="Open in a real browser tab" title="Open in a real browser tab" className={onTabs ? roundButton : `${toolButton} hover:bg-hover`}>
+        <a href={url} target="_blank" rel="noreferrer" data-external aria-label={tr("Open in a real browser tab", "Buka di tab browser sungguhan")} title={tr("Open in a real browser tab", "Buka di tab browser sungguhan")} className={onTabs ? roundButton : `${toolButton} hover:bg-hover`}>
           <I.arrowUpRight size={onTabs ? 20 : 17} />
         </a>
       )}
       {!(onTabs && typed !== null) && (
-        <button onClick={onTabs ?? (() => newTab())} aria-label={onTabs ? "Tabs" : "New tab"} title={onTabs ? "Tabs" : "New tab"} className={onTabs ? roundButton : toolButton}>
+        <button onClick={onTabs ?? (() => newTab())} aria-label={onTabs ? "Tab" : tr("New tab", "Tab baru")} title={onTabs ? "Tab" : tr("New tab", "Tab baru")} className={onTabs ? roundButton : toolButton}>
           {onTabs ? <I.tabs size={20} /> : <I.plus size={18} />}
         </button>
       )}
@@ -163,7 +164,7 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
 function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; onClose: () => void }) {
   const { select, closeTab, newTab } = useBrowser.getState();
   return (
-    <div role="dialog" aria-label="Tabs" className="absolute inset-0 z-20 flex flex-col bg-win-2">
+    <div role="dialog" aria-label="Tab" className="absolute inset-0 z-20 flex flex-col bg-win-2">
       <div className="os-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-4 px-4 pt-2 pb-4">
         {tabs.map((t) => {
           const mark = [...favorites, ...explore].find((b) => b.url === current(t).url);
@@ -181,7 +182,7 @@ function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; 
                   {mark?.mark ?? (current(t).url === START ? <I.star size={26} /> : <I.globe size={28} />)}
                 </span>
               </button>
-              <button onClick={() => closeTab(t.id)} aria-label={`Close tab: ${tabTitle(t)}`} className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-black/10 text-fg active:opacity-50 dark:bg-white/15">
+              <button onClick={() => closeTab(t.id)} aria-label={tr(`Close tab: ${tabTitle(t)}`, `Tutup tab: ${tabTitle(t)}`)} className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-black/10 text-fg active:opacity-50 dark:bg-white/15">
                 <I.x size={12} strokeWidth={2.6} />
               </button>
               <p className="mt-2 truncate px-1 text-center text-[13px] font-medium text-fg">{tabTitle(t)}</p>
@@ -195,15 +196,15 @@ function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; 
             newTab();
             onClose();
           }}
-          aria-label="New tab"
+          aria-label={tr("New tab", "Tab baru")}
           className={roundButton}
         >
           <I.plus size={22} />
         </button>
         <span className="text-[16px] font-semibold text-fg">
-          {tabs.length} {tabs.length === 1 ? "Tab" : "Tabs"}
+          {tabs.length} {tabs.length === 1 || getLang() === "id" ? "Tab" : "Tabs"}
         </span>
-        <button onClick={onClose} aria-label="Done" className="grid size-11 place-items-center rounded-full bg-accent text-accent-ink active:opacity-60">
+        <button onClick={onClose} aria-label={tr("Done", "Selesai")} className="grid size-11 place-items-center rounded-full bg-accent text-accent-ink active:opacity-60">
           <I.check size={20} strokeWidth={2.4} />
         </button>
       </div>
@@ -214,7 +215,7 @@ function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; 
 function TabStrip({ tabs, activeId }: { tabs: Tab[]; activeId: string }) {
   const { select, closeTab } = useBrowser.getState();
   return (
-    <div className="flex h-8 shrink-0 overflow-x-auto border-b border-line [scrollbar-width:none] max-md:h-10" role="group" aria-label="Tabs">
+    <div className="flex h-8 shrink-0 overflow-x-auto border-b border-line [scrollbar-width:none] max-md:h-10" role="group" aria-label="Tab">
       {tabs.map((t) => {
         const on = t.id === activeId;
         return (
@@ -230,7 +231,7 @@ function TabStrip({ tabs, activeId }: { tabs: Tab[]; activeId: string }) {
             </button>
             <button
               onClick={() => closeTab(t.id)}
-              aria-label={`Close tab: ${tabTitle(t)}`}
+              aria-label={tr(`Close tab: ${tabTitle(t)}`, `Tutup tab: ${tabTitle(t)}`)}
               className={`absolute inset-y-0 left-1 my-auto grid size-5 place-items-center rounded text-muted hover:bg-hover hover:text-fg focus-visible:opacity-100 max-md:size-7 ${on ? "" : "opacity-0 group-hover:opacity-100 max-md:opacity-100"}`}
             >
               <I.x size={11} strokeWidth={2.4} />
@@ -319,7 +320,7 @@ function Page({ tab }: { tab: Tab }) {
         className={`absolute inset-0 size-full border-0 bg-white ${check ? "" : "opacity-0"}`}
       />
       {(!loaded || !check) && (
-        <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" role="progressbar" aria-label="Loading page">
+        <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden" role="progressbar" aria-label={tr("Loading page", "Memuat halaman")}>
           <div className="browser-progress h-full bg-accent" />
         </div>
       )}
@@ -350,9 +351,9 @@ function Notice({ url, check }: { url: string; check: SiteCheck }) {
     <div className="grid h-full place-items-center bg-win-2 p-6 text-center">
       <div>
         <I.wifi size={34} className="mx-auto text-faint" />
-        <h2 className="mt-3 text-[17px] font-bold text-fg">You&apos;re offline</h2>
-        <p className="mt-1 mb-4 text-[13px] text-muted">Connect to the internet to open {hostOf(url)}.</p>
-        <Btn onClick={() => useBrowser.getState().reload()}>Try again</Btn>
+        <h2 className="mt-3 text-[17px] font-bold text-fg">{tr("You're offline", "Anda sedang offline")}</h2>
+        <p className="mt-1 mb-4 text-[13px] text-muted">{tr(`Connect to the internet to open ${hostOf(url)}.`, `Sambungkan ke internet untuk membuka ${hostOf(url)}.`)}</p>
+        <Btn onClick={() => useBrowser.getState().reload()}>{tr("Try again", "Coba lagi")}</Btn>
       </div>
     </div>
   );
@@ -383,9 +384,9 @@ function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
             <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted">
               <I.globe size={13} /> {host}
             </div>
-            <h2 className="mt-1.5 text-[18px] leading-snug font-bold text-balance text-fg">{missing ? "Can't find this site" : (check.title ?? host)}</h2>
+            <h2 className="mt-1.5 text-[18px] leading-snug font-bold text-balance text-fg">{missing ? tr("Can't find this site", "Situs tidak ditemukan") : (check.title ?? host)}</h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-              {missing ? "Check the address for typos, or search for it instead." : (check.description ?? "No preview available for this page.")}
+              {missing ? tr("Check the address for typos, or search for it instead.", "Periksa apakah ada salah ketik di alamatnya, atau cari saja.") : (check.description ?? tr("No preview available for this page.", "Tidak ada pratinjau untuk halaman ini."))}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {missing ? (
@@ -398,7 +399,7 @@ function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
                 </a>
               )}
             </div>
-            {!missing && <p className="mt-4 border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">This site doesn&apos;t allow itself to be shown inside other pages, so it needs a real browser tab.</p>}
+            {!missing && <p className="mt-4 border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">{tr("This site doesn't allow itself to be shown inside other pages, so it needs a real browser tab.", "Situs ini tidak mengizinkan ditampilkan di dalam halaman lain, jadi perlu dibuka di tab browser sungguhan.")}</p>}
           </div>
         </div>
       </div>
@@ -433,19 +434,19 @@ function ProfilePage() {
           <p className="mt-4 text-[13.5px] leading-relaxed text-fg/85">{profile.headline}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={LINKEDIN} target="_blank" rel="noreferrer" data-external className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[13px] font-medium text-accent-ink shadow-sm hover:opacity-90">
-              View on LinkedIn <I.arrowUpRight size={14} />
+              {tr("View on LinkedIn", "Lihat di LinkedIn")} <I.arrowUpRight size={14} />
             </a>
             <Btn onClick={() => open("mail", "compose:")}>
-              <I.mail size={14} /> Message
+              <I.mail size={14} /> {tr("Message", "Kirim pesan")}
             </Btn>
-            <Btn onClick={() => open("resume")}>Full résumé</Btn>
+            <Btn onClick={() => open("resume")}>{tr("Full résumé", "CV lengkap")}</Btn>
           </div>
         </div>
 
-        <ProfileList title="Experience" items={experience.map((x) => ({ title: x.role, place: x.company, when: `${x.start} – ${x.end}` }))} />
-        <ProfileList title="Education" items={education.map((x) => ({ title: x.degree, place: x.school, when: x.period }))} />
+        <ProfileList title={tr("Experience", "Pengalaman")} items={experience.map((x) => ({ title: x.role, place: x.company, when: `${x.start} – ${x.end}` }))} />
+        <ProfileList title={tr("Education", "Pendidikan")} items={education.map((x) => ({ title: x.degree, place: x.school, when: x.period }))} />
 
-        <p className="mt-4 px-1 text-[11.5px] leading-relaxed text-muted">This summary comes from this portfolio. LinkedIn only opens in a real browser tab, and may ask you to sign in.</p>
+        <p className="mt-4 px-1 text-[11.5px] leading-relaxed text-muted">{tr("This summary comes from this portfolio. LinkedIn only opens in a real browser tab, and may ask you to sign in.", "Ringkasan ini diambil dari portofolio ini. LinkedIn hanya bisa dibuka di tab browser sungguhan, dan mungkin meminta Anda login.")}</p>
       </div>
     </div>
   );
@@ -477,14 +478,14 @@ function StartPage() {
   return (
     <div className="os-scroll h-full bg-win-2">
       <div className="mx-auto max-w-[620px] px-5 pt-9 pb-12">
-        <Section title={`${profile.firstName}'s pages`}>
+        <Section title={tr(`${profile.firstName}'s pages`, `Halaman ${profile.firstName}`)}>
           <Tiles items={favorites} />
         </Section>
-        <Section title="Places to browse">
+        <Section title={tr("Places to browse", "Tempat untuk dijelajahi")}>
           <Tiles items={explore} />
         </Section>
         <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-win px-4 py-3">
-          <span className="text-[13px] text-fg">Search with</span>
+          <span className="text-[13px] text-fg">{tr("Search with", "Cari dengan")}</span>
           <Segmented<Engine>
             size="sm"
             value={engine}
@@ -495,7 +496,7 @@ function StartPage() {
             ]}
           />
         </div>
-        <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-muted">Some sites, like GitHub and LinkedIn, only open in a real browser tab. You get a summary and a link for those.</p>
+        <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-muted">{tr("Some sites, like GitHub and LinkedIn, only open in a real browser tab. You get a summary and a link for those.", "Beberapa situs, seperti GitHub dan LinkedIn, hanya bisa dibuka di tab browser sungguhan. Untuk situs itu, Anda mendapat ringkasan dan link-nya.")}</p>
       </div>
     </div>
   );

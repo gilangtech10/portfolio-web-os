@@ -92,7 +92,7 @@ const appMetaId: Partial<Record<AppId, Pick<AppMeta, "title" | "hint">>> = {
   journal: { title: "Jurnal", hint: "Catatan lapangan engineering" },
   notes: { title: "Catatan", hint: "Tulis sesuatu" },
   store: { title: "App Store", hint: "Proyek saya, dan app di desktop ini" },
-  research: { title: "Riset", hint: "Makalah yang terbit" },
+  research: { title: "Riset", hint: "Paper yang terbit" },
   certificates: { title: "Sertifikat", hint: "Sertifikasi BNSP, TOEFL & kursus" },
   mail: { title: "Mail", hint: "Kirim pesan ke saya" },
   messages: { title: "Pesan", hint: "Tanya saya sesuatu" },

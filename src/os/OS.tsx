@@ -9,6 +9,7 @@ import { useOS, useSettings } from "./store";
 import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
 import { catchLinks } from "./apps/browser/store";
+import { relabelStarters } from "./mobile/notices";
 import { resolveLang, setLang, t } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 
@@ -75,6 +76,7 @@ export function OS() {
     document.documentElement.lang = lang;
     // Windows that kept their app's name are renamed; a project or a note keeps its own title.
     useOS.setState((s) => ({ windows: s.windows.map((w) => (defaultTitles(w.app).includes(w.title) ? { ...w, title: appMeta[w.app].title } : w)) }));
+    relabelStarters();
   }, [lang]);
 
   // See [data-less-motion] and [data-less-transparency] in globals.css.

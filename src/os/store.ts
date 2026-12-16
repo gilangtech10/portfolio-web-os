@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { LangPref } from "@/lib/i18n";
+import { t, type LangPref } from "@/lib/i18n";
 import { appMeta, type AppId } from "./meta";
 import { WIDGETS_MIN_W, placeWidgets, type WidgetId } from "./widgetLayout";
 
@@ -212,29 +212,29 @@ export type WallpaperId = "hills" | "sunrise" | "shoreline" | "dusk" | "fold" | 
 
 /** `tone` = overall brightness of the wallpaper, so desktop widgets can keep their contrast on it. `top` = its colour at the top, for the phone's own status bar. */
 export const wallpapers: { id: WallpaperId; name: string; note: string; tone: "light" | "dark"; top: string }[] = [
-  { id: "hills", name: "Hills", note: "Default · green hills by the sea", tone: "dark", top: "#1666c3" },
-  { id: "sunrise", name: "Sunrise", note: "A lighthouse in the valley", tone: "dark", top: "#a64961" },
-  { id: "shoreline", name: "Shoreline", note: "Glowing waves at night", tone: "dark", top: "#000000" },
-  { id: "dusk", name: "Dusk", note: "Dark violet curves", tone: "dark", top: "#191928" },
-  { id: "fold", name: "Fold", note: "Blue light on black", tone: "dark", top: "#000b23" },
-  { id: "ribbon", name: "Ribbon", note: "White fabric", tone: "light", top: "#737477" },
-  { id: "architecture", name: "Architecture", note: "Light through glass", tone: "dark", top: "#34383c" },
-  { id: "sonoma", name: "Sonoma", note: "Warm gradient hills", tone: "light", top: "#75c3fb" },
-  { id: "aurora", name: "Aurora", note: "Night sky glow", tone: "dark", top: "#0e1426" },
-  { id: "contour", name: "Contour", note: "Topographic lines", tone: "dark", top: "#162320" },
-  { id: "graphite", name: "Graphite", note: "Quiet and dark", tone: "dark", top: "#3f4247" },
-  { id: "daylight", name: "Daylight", note: "Soft pastel morning", tone: "light", top: "#e4f1fe" },
+  { id: "hills", name: "Hills", get note() { return t("Default · green hills by the sea", "Bawaan · bukit hijau di tepi laut"); }, tone: "dark", top: "#1666c3" },
+  { id: "sunrise", name: "Sunrise", get note() { return t("A lighthouse in the valley", "Mercusuar di lembah"); }, tone: "dark", top: "#a64961" },
+  { id: "shoreline", name: "Shoreline", get note() { return t("Glowing waves at night", "Ombak bercahaya di malam hari"); }, tone: "dark", top: "#000000" },
+  { id: "dusk", name: "Dusk", get note() { return t("Dark violet curves", "Lengkung ungu gelap"); }, tone: "dark", top: "#191928" },
+  { id: "fold", name: "Fold", get note() { return t("Blue light on black", "Cahaya biru di atas hitam"); }, tone: "dark", top: "#000b23" },
+  { id: "ribbon", name: "Ribbon", get note() { return t("White fabric", "Kain putih"); }, tone: "light", top: "#737477" },
+  { id: "architecture", name: "Architecture", get note() { return t("Light through glass", "Cahaya menembus kaca"); }, tone: "dark", top: "#34383c" },
+  { id: "sonoma", name: "Sonoma", get note() { return t("Warm gradient hills", "Bukit bergradasi hangat"); }, tone: "light", top: "#75c3fb" },
+  { id: "aurora", name: "Aurora", get note() { return t("Night sky glow", "Cahaya langit malam"); }, tone: "dark", top: "#0e1426" },
+  { id: "contour", name: "Contour", get note() { return t("Topographic lines", "Garis topografi"); }, tone: "dark", top: "#162320" },
+  { id: "graphite", name: "Graphite", get note() { return t("Quiet and dark", "Tenang dan gelap"); }, tone: "dark", top: "#3f4247" },
+  { id: "daylight", name: "Daylight", get note() { return t("Soft pastel morning", "Pagi pastel yang lembut"); }, tone: "light", top: "#e4f1fe" },
 ];
 
 export const accents = [
-  { name: "Blue", value: "#0a84ff" },
-  { name: "Purple", value: "#a550a7" },
-  { name: "Pink", value: "#f74f9e" },
-  { name: "Red", value: "#ff5257" },
-  { name: "Orange", value: "#f7821b" },
-  { name: "Yellow", value: "#e5a800" },
-  { name: "Green", value: "#28a745" },
-  { name: "Graphite", value: "#8c8c8c" },
+  { get name() { return t("Blue", "Biru"); }, value: "#0a84ff" },
+  { get name() { return t("Purple", "Ungu"); }, value: "#a550a7" },
+  { get name() { return t("Pink", "Merah muda"); }, value: "#f74f9e" },
+  { get name() { return t("Red", "Merah"); }, value: "#ff5257" },
+  { get name() { return t("Orange", "Oranye"); }, value: "#f7821b" },
+  { get name() { return t("Yellow", "Kuning"); }, value: "#e5a800" },
+  { get name() { return t("Green", "Hijau"); }, value: "#28a745" },
+  { get name() { return t("Graphite", "Grafit"); }, value: "#8c8c8c" },
 ];
 
 export interface SentMail {

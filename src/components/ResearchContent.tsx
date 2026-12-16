@@ -4,6 +4,7 @@ import Link from "next/link";
 import { research } from "@/content/research";
 import { I } from "@/os/icons";
 import { Kicker } from "./Rich";
+import { t, getLang } from "@/lib/i18n";
 
 /**
  * The two published papers with question, method, findings and limits.
@@ -20,14 +21,15 @@ export function ResearchContent({
     "inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-[13px] font-medium text-fg hover:bg-hover";
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-10 page-top">
-      <Kicker className="page-label">Research / Publications</Kicker>
+      <Kicker className="page-label">{t("Research / Publications", "Riset / Publikasi")}</Kicker>
       <h1 className="mt-3 text-4xl font-bold tracking-tight text-fg md:text-5xl">
-        Two papers, both from things I built.
+        {t("Two papers, both from things I built.", "Dua paper, keduanya dari hal yang saya bangun.")}
       </h1>
       <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted">
-        My undergraduate thesis and an earlier group project were both published
-        in Indonesian journals. Each one below lists the question, how we
-        answered it, what we found and what the results don&apos;t show.
+        {t(
+          "My undergraduate thesis and an earlier group project were both published in Indonesian journals. Each one below lists the question, how we answered it, what we found and what the results don't show.",
+          "Skripsi saya dan proyek kelompok sebelumnya sama-sama terbit di jurnal Indonesia. Masing-masing di bawah memuat pertanyaannya, cara kami menjawabnya, temuannya, dan apa yang tidak ditunjukkan oleh hasilnya.",
+        )}
       </p>
 
       <div className="mt-10 space-y-8">
@@ -37,9 +39,9 @@ export function ResearchContent({
               {r.year} · {r.authors}
             </div>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg">
-              {r.english}
+              {getLang() === "id" ? r.title : r.english}
             </h2>
-            <p className="mt-1 text-[13px] italic text-faint">{r.title}</p>
+            {getLang() === "en" && <p className="mt-1 text-[13px] italic text-faint">{r.title}</p>}
             <p className="mt-1 text-[13px] text-muted">{r.venue}</p>
 
             <p className="mt-5 text-[15px] leading-relaxed text-fg/85">
@@ -48,7 +50,7 @@ export function ResearchContent({
 
             <div className="mt-5 grid gap-5 md:grid-cols-2">
               <section>
-                <Kicker>Method</Kicker>
+                <Kicker>{t("Method", "Metode")}</Kicker>
                 <ul className="mt-2 space-y-1 text-[13.5px] text-fg/80">
                   {r.method?.map((m) => (
                     <li key={m}>· {m}</li>
@@ -56,7 +58,7 @@ export function ResearchContent({
                 </ul>
               </section>
               <section>
-                <Kicker>Built with</Kicker>
+                <Kicker>{t("Built with", "Dibuat dengan")}</Kicker>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {r.stack?.map((s) => (
                     <span
@@ -71,7 +73,7 @@ export function ResearchContent({
             </div>
 
             <section className="mt-5">
-              <Kicker>Reported results</Kicker>
+              <Kicker>{t("Reported results", "Hasil yang dilaporkan")}</Kicker>
               <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-fg/85">
                 {r.findings?.map((f) => (
                   <li key={f} className="flex gap-2">
@@ -83,7 +85,7 @@ export function ResearchContent({
             </section>
 
             <section className="mt-5 rounded-xl bg-win-2 p-4">
-              <Kicker>What it doesn&apos;t show</Kicker>
+              <Kicker>{t("What it doesn't show", "Yang tidak ditunjukkan")}</Kicker>
               <ul className="mt-2 space-y-1 text-[13.5px] text-muted">
                 {r.limits?.map((l) => (
                   <li key={l}>· {l}</li>
@@ -98,7 +100,7 @@ export function ResearchContent({
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-accent-ink hover:opacity-90"
               >
-                <I.file size={14} /> Read the paper
+                <I.file size={14} /> {t("Read the paper", "Baca paper")}
               </a>
               {r.project &&
                 (onProject ? (
@@ -106,11 +108,11 @@ export function ResearchContent({
                     onClick={() => onProject(r.project!)}
                     className={chip}
                   >
-                    Case study
+                    {t("Case study", "Studi kasus")}
                   </button>
                 ) : (
                   <Link href={`/work/${r.project}`} className={chip}>
-                    Case study
+                    {t("Case study", "Studi kasus")}
                   </Link>
                 ))}
               {r.article &&
@@ -119,11 +121,11 @@ export function ResearchContent({
                     onClick={() => onArticle(r.article!)}
                     className={chip}
                   >
-                    Journal note
+                    {t("Journal note", "Catatan jurnal")}
                   </button>
                 ) : (
                   <Link href={`/journal/${r.article}`} className={chip}>
-                    Journal note
+                    {t("Journal note", "Catatan jurnal")}
                   </Link>
                 ))}
             </div>
