@@ -29,6 +29,7 @@ export interface FileItem {
 /** Projects that can be tried right here, as an app. */
 const DEMOS: Record<string, { app: AppId; readonly name: string }> = {
   "cryptography-app": { app: "crypto", get name() { return t("Cryptography", "Kriptografi"); } },
+  "itech-commerce": { app: "itech", get name() { return "iTECH Store"; } },
 };
 export const demoOf = (p: Project | undefined) => (p ? DEMOS[p.slug] : undefined);
 

@@ -23,6 +23,7 @@ const MailApp = dynamic(() => import("./apps/MailApp").then((m) => m.MailApp), {
 const TerminalApp = dynamic(() => import("./apps/TerminalApp").then((m) => m.TerminalApp), { ssr: false });
 const SettingsApp = dynamic(() => import("./apps/SettingsApp").then((m) => m.SettingsApp), { ssr: false });
 const CryptoApp = dynamic(() => import("./apps/crypto/CryptoApp").then((m) => m.CryptoApp), { ssr: false });
+const ItechApp = dynamic(() => import("./apps/itech/ItechApp").then((m) => m.ItechApp), { ssr: false });
 const CalculatorApp = dynamic(() => import("./apps/CalculatorApp").then((m) => m.CalculatorApp), { ssr: false });
 const ClockApp = dynamic(() => import("./apps/ClockApp").then((m) => m.ClockApp), { ssr: false });
 const WeatherApp = dynamic(() => import("./apps/WeatherApp").then((m) => m.WeatherApp), { ssr: false });
@@ -56,6 +57,7 @@ export function preloadApps() {
     import("./apps/TerminalApp"),
     import("./apps/SettingsApp"),
     import("./apps/crypto/CryptoApp"),
+    import("./apps/itech/ItechApp"),
     import("./apps/CalculatorApp"),
     import("./apps/ClockApp"),
     import("./apps/WeatherApp"),
@@ -195,6 +197,8 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
       return <SettingsApp win={win} />;
     case "crypto":
       return <CryptoApp />;
+    case "itech":
+      return <ItechApp />;
     case "calculator":
       return <CalculatorApp win={win} />;
     case "clock":
