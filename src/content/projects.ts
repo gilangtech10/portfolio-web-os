@@ -22,7 +22,7 @@ const projectsEn: Project[] = [
     stack: ["MedusaJS", "Next.js", "TypeScript", "PostgreSQL", "Redis", "Centrifugo", "Cloudflare R2", "Nginx", "PM2"],
     links: { live: "https://itech-dev.store/", liveLabel: "Staging storefront", paper: "https://ipssj.com/index.php/ojs/article/view/2173" },
     confidential: "Source code is private: this is a company system.",
-    theme: { bg: "#123B6D", ink: "#FFFFFF", accent: "#5FB3FF", soft: "#E6F1FF" },
+    theme: { bg: "#0A5FC8", ink: "#FFFFFF", accent: "#BFE3FF", soft: "#E6F1FF" },
     cover: "shop",
     metrics: [
       { value: "4", label: "Progressive web apps" },
@@ -89,7 +89,7 @@ const projectsEn: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "Better Auth", "Cloudflare R2", "SeeGPS API", "WebSockets"],
     links: {},
     confidential: "Source code and the staging environment are private: this is a client system.",
-    theme: { bg: "#7A2E0E", ink: "#FFFFFF", accent: "#FFB86B", soft: "#FFF1E6" },
+    theme: { bg: "#2C2676", ink: "#FFFFFF", accent: "#FFC83D", soft: "#EEEDFA" },
     cover: "map",
     metrics: [
       { value: "8", label: "Roles over one permission matrix" },

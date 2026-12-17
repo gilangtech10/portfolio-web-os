@@ -154,7 +154,15 @@ const BACKDROPS: Record<string, readonly [string, string]> = {
   "julindo-erp": ["#38309a", "#1a1650"], // the indigo of the PT Julindo logo
 };
 
-export const backdropOf = (slug: string, fallback: string) => {
+/** The screens a project's cover is made of, wherever the cover shows (project lists, Finder, Store, Photos). */
+const COVERS: Record<string, { desktop: string; phone: string }> = {
+  "itech-commerce": { desktop: "store-home", phone: "app-flash-sale" },
+  "julindo-erp": { desktop: "dashboard", phone: "driver-task" },
+};
+
+export const coverOf = (slug: string) => COVERS[slug];
+
+export const backdropOf =(slug: string, fallback: string) => {
   const [from, to] = BACKDROPS[slug] ?? [fallback, `color-mix(in srgb, ${fallback} 70%, #000)`];
   return `linear-gradient(160deg, ${from}, ${to})`;
 };
