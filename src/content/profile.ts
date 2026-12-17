@@ -41,7 +41,7 @@ const profileEn = {
     { value: "6+", label: "Years in IT" },
     { value: "4", label: "PWAs in the iTECH platform" },
     { value: "2", label: "Published papers" },
-    { value: "3.81", label: "GPA, B.IT (S.Kom.)" },
+    { value: "3.83", label: "GPA, B.IT (S.Kom.)" },
   ],
   principles: [
     {

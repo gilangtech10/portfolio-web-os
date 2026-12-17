@@ -5,6 +5,7 @@ import type { Experience } from "../types";
 
 export const experienceId: DeepPartial<Experience>[] = [
   {
+    start: "Agu 2026",
     end: "Sekarang",
     type: "Full-time",
     summary:
@@ -49,6 +50,7 @@ export const experienceId: DeepPartial<Experience>[] = [
     highlights: ["Diagnosis, perbaikan, dan upgrade komputer dan laptop.", "Instalasi dan troubleshooting jaringan; instalasi CCTV/NVR."],
   },
   {
+    end: "Mei 2021",
     role: "Staf Technical Product & IT",
     type: "Full-time",
     summary: "Pengetahuan teknis produk dan dukungan purnajual untuk berbagai departemen iTECH.",
@@ -82,7 +84,7 @@ export const skillGroupsId = [
 export const educationId = [
   {
     degree: "Sarjana Teknologi Informasi (S.Kom.)",
-    detail: "IPK 3,81 / 4,00, diselesaikan sambil bekerja full-time. Skripsi (nilai A): arsitektur headless e-commerce dengan MedusaJS untuk transaksi B2B2C.",
+    detail: "IPK 3,83 / 4,00, diselesaikan sambil bekerja full-time. Skripsi (nilai A): arsitektur headless e-commerce dengan MedusaJS untuk transaksi B2B2C.",
   },
   {
     degree: "Teknik Komputer dan Jaringan (TKJ)",
