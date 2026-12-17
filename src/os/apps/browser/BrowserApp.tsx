@@ -5,6 +5,9 @@ import type { SiteCheck } from "@/lib/browse";
 import { explore, favorites, type Bookmark } from "@/content/bookmarks";
 import { profile } from "@/content/profile";
 import { education, experience } from "@/content/resume";
+import { projects } from "@/content/projects";
+import { coverOf, shotSrc } from "@/content/gallery";
+import { openProject } from "../../finder/files";
 import { useOS, type Win } from "../../store";
 import { useMediaQuery } from "../../hooks";
 import { AppIcon, I } from "../../icons";
@@ -365,11 +368,26 @@ function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
   const [square, setSquare] = useState(false);
   const host = hostOf(url);
   const missing = check.status === "unreachable";
+  // One of the projects' own sites (a staging storefront that refuses frames): show its real screens instead.
+  const project = missing ? undefined : projects.find((p) => p.links.live && hostOf(p.links.live) === host && coverOf(p.slug));
+  const shot = project && coverOf(project.slug)!.desktop;
   return (
     <div className="os-scroll h-full bg-win-2">
       <div className="flex min-h-full items-center justify-center p-5 pb-10">
-        <div className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-line bg-win shadow-[0_10px_40px_rgba(0,0,0,.08)]">
-          {image && !missing && (
+        <div className={`w-full overflow-hidden rounded-2xl border border-line bg-win shadow-[0_10px_40px_rgba(0,0,0,.08)] ${project ? "max-w-[560px]" : "max-w-[440px]"}`}>
+          {project && shot ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={shotSrc(project.slug, shot, true)}
+              srcSet={`${shotSrc(project.slug, shot, true)} 720w, ${shotSrc(project.slug, shot)} 1920w`}
+              sizes="560px"
+              alt={tr(`${project.name}, screenshot`, `${project.name}, screenshot`)}
+              width={1920}
+              height={1080}
+              decoding="async"
+              className="aspect-[16/9] w-full border-b border-line bg-white object-cover object-top"
+            />
+          ) : image && !missing && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
@@ -384,9 +402,15 @@ function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
             <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted">
               <I.globe size={13} /> {host}
             </div>
-            <h2 className="mt-1.5 text-[18px] leading-snug font-bold text-balance text-fg">{missing ? tr("Can't find this site", "Situs tidak ditemukan") : (check.title ?? host)}</h2>
+            <h2 className="mt-1.5 text-[18px] leading-snug font-bold text-balance text-fg">
+              {missing ? tr("Can't find this site", "Situs tidak ditemukan") : project ? `${project.name} · ${project.links.liveLabel ?? host}` : (check.title ?? host)}
+            </h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-              {missing ? tr("Check the address for typos, or search for it instead.", "Periksa apakah ada salah ketik di alamatnya, atau cari saja.") : (check.description ?? tr("No preview available for this page.", "Tidak ada pratinjau untuk halaman ini."))}
+              {missing
+                ? tr("Check the address for typos, or search for it instead.", "Periksa apakah ada salah ketik di alamatnya, atau cari saja.")
+                : project
+                  ? project.tagline
+                  : (check.description ?? tr("No preview available for this page.", "Tidak ada pratinjau untuk halaman ini."))}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {missing ? (
@@ -395,11 +419,25 @@ function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
                 </button>
               ) : (
                 <a href={url} target="_blank" rel="noreferrer" data-external className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink hover:opacity-90">
-                  Open {host} in a new tab <I.arrowUpRight size={14} />
+                  {tr(`Open ${host} in a new tab`, `Buka ${host} di tab baru`)} <I.arrowUpRight size={14} />
                 </a>
               )}
+              {project && (
+                <button onClick={() => openProject(project.slug)} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3.5 py-2 text-[13px] font-semibold text-fg hover:bg-hover">
+                  <I.eye size={14} /> {tr("See the screenshots", "Lihat screenshot")}
+                </button>
+              )}
             </div>
-            {!missing && <p className="mt-4 border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">{tr("This site doesn't allow itself to be shown inside other pages, so it needs a real browser tab.", "Situs ini tidak mengizinkan ditampilkan di dalam halaman lain, jadi perlu dibuka di tab browser sungguhan.")}</p>}
+            {!missing && (
+              <p className="mt-4 border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">
+                {project
+                  ? tr(
+                      "The staging server only allows itself in its own tab, for security, so it opens in a real browser tab. The screenshots are in the case study.",
+                      "Demi keamanan, server staging hanya mengizinkan dibuka di tab-nya sendiri, jadi perlu dibuka di tab browser sungguhan. Screenshot-nya ada di studi kasus.",
+                    )
+                  : tr("This site doesn't allow itself to be shown inside other pages, so it needs a real browser tab.", "Situs ini tidak mengizinkan ditampilkan di dalam halaman lain, jadi perlu dibuka di tab browser sungguhan.")}
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { projects, statusLabel } from "@/content/projects";
+import { coverOf, shotSrc } from "@/content/gallery";
 import { bookings, contributionLevels, github, playlist, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
@@ -513,6 +514,7 @@ function FeaturedWidget() {
   }, [paused]);
 
   const metric = p.metrics[0];
+  const cover = coverOf(p.slug);
   return (
     <Widget size="medium" label={`${t("Featured work", "Proyek unggulan")}: ${p.name}. ${p.tagline}`} delay={0.35} onOpen={() => openProject(p.slug)} surface={p.theme.bg}>
       <div className="absolute inset-0 overflow-hidden rounded-[inherit]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
@@ -529,8 +531,15 @@ function FeaturedWidget() {
             animate={{ opacity: 1, x: 0, rotate: -6 }}
             exit={{ opacity: 0, x: -12 }}
             transition={{ type: "spring", stiffness: 220, damping: 26 }}
-            className="absolute top-[22px] -right-2 h-[160px] w-[150px]"
+            className={cover ? "absolute top-[16px] right-[18px] w-[92px]" : "absolute top-[22px] -right-2 h-[160px] w-[150px]"}
           >
+            {cover ? (
+              // A project with screenshots shows its phone app, running off the bottom of the widget.
+              <div className="w-media overflow-hidden rounded-[16px] border-[4px] border-[#111] bg-white shadow-[0_16px_30px_rgba(0,0,0,.4)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shotSrc(p.slug, cover.phone, true)} alt="" width={400} height={844} decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
+              </div>
+            ) : (
             <div className="w-media h-full rounded-xl bg-white p-3.5 shadow-[0_16px_30px_rgba(0,0,0,.35)]" style={{ color: p.theme.bg }}>
               <div className="truncate text-[9px] font-extrabold tracking-[0.08em] uppercase opacity-60">{metric.label}</div>
               <div className="mt-1 text-[19px] font-extrabold tracking-tight">{metric.value}</div>
@@ -541,6 +550,7 @@ function FeaturedWidget() {
                 {statusLabel(p.status).toUpperCase()}
               </span>
             </div>
+            )}
           </motion.div>
         </AnimatePresence>
 
