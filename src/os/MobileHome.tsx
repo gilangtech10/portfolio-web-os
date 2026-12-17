@@ -10,6 +10,7 @@ import { AppIcon, Badge, I } from "./icons";
 import { useNow } from "./hooks";
 import { Avatar } from "./ui";
 import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
+import { coverOf, shotSrc } from "@/content/gallery";
 import { ProjectIcon } from "./finder/FileIcon";
 import { TodayWidgets } from "./Widgets";
 import { unlockProgress } from "./BootScreen";
@@ -309,6 +310,7 @@ function HomeWidget({ label: name, onOpen, className = "", children }: { label: 
 /** Who this is, and the main project. */
 function HomeWidgets() {
   const work = projects[0];
+  const cover = coverOf(work.slug);
   return (
     <div className="mb-4 grid grid-cols-2 gap-x-3">
       <HomeWidget label={appMeta.about.title} className="bg-win text-fg" onOpen={(el) => launch("about", el, () => useOS.getState().open("about"))}>
@@ -320,8 +322,16 @@ function HomeWidgets() {
         </span>
       </HomeWidget>
       <HomeWidget label={appMeta.projects.title} onOpen={(el) => launch(`project:${work.slug}`, el, () => openProject(work.slug))}>
-        <span className="flex h-full flex-col p-3.5" style={{ background: work.theme.bg, color: work.theme.ink }}>
-          <ProjectIcon project={work} size={44} />
+        <span className="relative flex h-full flex-col overflow-hidden p-3.5" style={{ background: work.theme.bg, color: work.theme.ink }}>
+          {cover ? (
+            // The real phone app, tilted in the corner.
+            <span aria-hidden className="absolute top-2.5 right-3 w-[38px] rotate-6 overflow-hidden rounded-[8px] border-[2px] border-[#111] bg-white shadow-[0_8px_16px_rgba(0,0,0,.35)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={shotSrc(work.slug, cover.phone, true)} alt="" width={400} height={844} decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
+            </span>
+          ) : (
+            <ProjectIcon project={work} size={44} />
+          )}
           <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{work.name}</span>
           <span className="mt-1 text-[11.5px] leading-tight opacity-75">{work.category}</span>
           <span className="mt-0.5 flex items-center gap-1 text-[10.8px] leading-tight font-semibold" style={{ color: work.theme.accent }}>
