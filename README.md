@@ -2,6 +2,14 @@
 
 An interactive desktop portfolio for a full stack developer: boot screen, menu bar, draggable windows, a magnifying Dock, Spotlight, a working Terminal and a Mail app that really sends messages. Every app also has a plain, SEO-friendly page (`/work`, `/journal`, `/resume`…).
 
+![GilangOS](.github/assets/banner.webp)
+
+**Live:** [portfolio-web-os.vercel.app](https://portfolio-web-os.vercel.app)
+
+| Desktop | Projects (Finder) | Phone |
+| --- | --- | --- |
+| ![The GilangOS desktop with widgets, files and the Dock](.github/assets/desktop.webp) | ![The Projects window with a case study preview](.github/assets/projects.webp) | ![The iOS-style home screen on a phone](.github/assets/phone.webp) |
+
 > All content is real: profile, résumé, projects, journal and Mail notes come from Gilang's records. The GitHub widget reads the public contribution calendar (cached hourly, snapshot fallback in `activity.ts`). The résumé prints to two pages via `/resume#print`; the downloadable copy is `public/Gilang-Ramadhan-Resume.pdf`, so **reprint it whenever `resume.ts` changes** (headless Chrome `--print-to-pdf` of `/resume`). Certificates in `public/certificates/` are only documents without personal identifiers.
 
 ## Run it
