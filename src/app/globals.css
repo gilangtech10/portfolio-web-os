@@ -884,3 +884,22 @@ body {
 .no-callout {
   -webkit-touch-callout: none;
 }
+
+/* iTECH Store prototype: where to tap lights up as a screen opens, and again after a tap that hits nothing. */
+.hotspots > button {
+  animation: hotspot-flash 1.4s ease-out;
+}
+.hotspots > button:hover {
+  background: rgb(10 132 255 / 0.1);
+}
+@keyframes hotspot-flash {
+  0%,
+  40% {
+    background: rgb(10 132 255 / 0.18);
+    box-shadow: inset 0 0 0 2px rgb(10 132 255 / 0.7);
+  }
+  100% {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}

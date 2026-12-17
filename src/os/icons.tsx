@@ -161,6 +161,16 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
       </>
     ),
   },
+  itech: {
+    bg: "linear-gradient(180deg,#1E86FF 0%,#0154B8 100%)",
+    glyph: (
+      <>
+        <path d="M37 38v-5a13 13 0 0 1 26 0v5" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+        <path d="M24 38h52l-4 38a6 6 0 0 1-6 5H34a6 6 0 0 1-6-5z" fill="#fff" />
+        <text x="50" y="69" textAnchor="middle" fontFamily="var(--font-inter)" fontWeight="800" fontSize="20" fill="#0161D3">iT</text>
+      </>
+    ),
+  },
   sketch: {
     bg: "linear-gradient(180deg,#FFFFFF 0%,#E9E9EE 100%)",
     glyph: (

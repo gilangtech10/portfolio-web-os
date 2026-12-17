@@ -44,6 +44,7 @@ const CHROME: Partial<Record<AppId, Chrome>> = {
   setting: { bar: "title", bg: "var(--group)" },
   sketch: { bar: "title" },
   crypto: { bar: "title" },
+  itech: { bar: "none", bg: "#016BE3", light: true, top: "#016BE3" },
 };
 
 const BAR = "2.75rem";

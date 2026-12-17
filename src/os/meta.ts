@@ -14,6 +14,7 @@ export type AppId =
   | "browser"
   | "terminal"
   | "crypto"
+  | "itech"
   | "sketch"
   | "settings"
   | "calculator"
@@ -64,6 +65,7 @@ const appMetaEn: Record<AppId, AppMeta> = {
   sketch: { title: "Sketch", w: 1080, h: 720, minW: 560, minH: 420, hint: "Whiteboard for diagrams & notes" },
   terminal: { title: "Terminal", w: 720, h: 460, minW: 420, minH: 260, hint: "Type help to start" },
   crypto: { title: "Cryptography", w: 900, h: 680, minW: 640, minH: 440, unified: true, hint: "Encrypt a message, step by step" },
+  itech: { title: "iTECH Store", w: 440, h: 900, minW: 320, minH: 560, hint: "The iTECH shopping app, on a phone" },
   settings: { title: "System Settings", w: 820, h: 600, minW: 660, minH: 420, unified: true, hint: "Appearance, wallpaper & dock" },
   calculator: { title: "Calculator", w: 300, h: 540, minW: 300, minH: 540, resizable: false, hint: "Quick sums" },
   clock: { title: "Clock", w: 440, h: 560, minW: 360, minH: 460, hint: "World clock, stopwatch & timer" },
@@ -100,6 +102,7 @@ const appMetaId: Partial<Record<AppId, Pick<AppMeta, "title" | "hint">>> = {
   sketch: { title: "Sketsa", hint: "Papan tulis untuk diagram & catatan" },
   terminal: { title: "Terminal", hint: "Ketik help untuk mulai" },
   crypto: { title: "Kriptografi", hint: "Enkripsi pesan, langkah demi langkah" },
+  itech: { title: "iTECH Store", hint: "App belanja iTECH, di dalam ponsel" },
   settings: { title: "Pengaturan Sistem", hint: "Tampilan, wallpaper & Dock" },
   calculator: { title: "Kalkulator", hint: "Hitungan cepat" },
   clock: { title: "Jam", hint: "Jam dunia, stopwatch & timer" },
@@ -144,6 +147,7 @@ export const launcherApps: AppId[] = [
   "sketch",
   "terminal",
   "crypto",
+  "itech",
   "settings",
   "calculator",
   "clock",
