@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import type { Project } from "@/content/types";
 import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
+import { galleryOf } from "@/content/gallery";
 import { ProjectCover } from "./ProjectCover";
+import { ProjectGallery } from "./ProjectGallery";
 import { CodeBlock, Kicker } from "./Rich";
 import { I } from "@/os/icons";
 import { t } from "@/lib/i18n";
@@ -40,9 +42,15 @@ export function ProjectDetail({ project, action, footer, compact = false }: { pr
       </div>
       {project.confidential && <p className="mt-3 text-[13px] text-muted">{project.confidential}</p>}
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-line shadow-sm">
-        <ProjectCover project={project} index={index} />
-      </div>
+      {galleryOf(project.slug) ? (
+        <div className="mt-8">
+          <ProjectGallery project={project} />
+        </div>
+      ) : (
+        <div className="mt-8 overflow-hidden rounded-2xl border border-line shadow-sm">
+          <ProjectCover project={project} index={index} />
+        </div>
+      )}
 
       <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-6 md:grid-cols-4">
         {[
