@@ -347,6 +347,14 @@ body {
   background-clip: content-box;
 }
 
+/* Rows that scroll sideways with a swipe or trackpad, without a bar under them. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .glass {
   backdrop-filter: saturate(140%) blur(24px);
 }
