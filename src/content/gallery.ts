@@ -3,7 +3,8 @@ import { t } from "@/lib/i18n";
 /*
  * Screenshots of the real projects, by project slug. The files live in public/shots/<slug>/ as AVIF in two
  * sizes: <id>.avif (1920 wide on desktop, the phone's own width on mobile) and <id>-sm.avif for thumbnails.
- * Left out on purpose: personal data (payroll, ID numbers, real e-mail addresses) and the phone's status bar.
+ * Left out on purpose: real personal data (Gilang's own e-mail address is blurred or the screen skipped) and the
+ * phone's status bar. Julindo's staging runs on made-up data, so its HR and payroll screens can be shown.
  * Captions are [English, Indonesian]; read them with `caption()`.
  */
 
@@ -109,6 +110,26 @@ export const galleries: Record<string, ShotGroup[]> = {
         desk("allowance", "Travel allowance waiting for payout", "Uang jalan menunggu pencairan"),
         desk("vehicle", "Vehicle history: odometer, inspections, documents", "Riwayat kendaraan: odometer, P2H, dokumen"),
         desk("permissions", "Permission matrix per role", "Matriks hak akses per role"),
+        desk("fleet", "Fleet with STNK, tax and KIR expiry dates", "Armada dengan masa berlaku STNK, pajak, dan KIR"),
+      ],
+    },
+    {
+      id: "finance-hr",
+      label: ["Finance & HR", "Keuangan & SDM"],
+      device: "desktop",
+      note: [
+        "Staging with sample data: the employees, ID numbers and amounts on screen are made up.",
+        "Staging dengan data contoh: karyawan, nomor identitas, dan nominal di layar adalah data rekaan.",
+      ],
+      shots: [
+        desk("finance-dashboard", "Finance dashboard: approvals that hold a departure", "Dashboard keuangan: persetujuan yang menahan keberangkatan"),
+        desk("allowance-report", "Travel allowance report per delivery order", "Laporan uang jalan per DO"),
+        desk("petty-cash", "Petty cash book", "Buku kas kecil"),
+        desk("route-tariffs", "Route tariffs that set the travel allowance", "Tarif rute sebagai dasar uang jalan"),
+        desk("employee", "Employee record: identity, employment, BPJS", "Data karyawan: identitas, kepegawaian, BPJS"),
+        desk("attendance", "Monthly attendance with leave and permits", "Kehadiran bulanan dengan cuti dan izin"),
+        desk("payroll", "Payroll for the month, before the period is locked", "Payroll bulanan sebelum periode dikunci"),
+        desk("payslip", "Payslip ready to print", "Slip gaji siap cetak"),
       ],
     },
     {
@@ -126,3 +147,14 @@ export const galleries: Record<string, ShotGroup[]> = {
 };
 
 export const galleryOf = (slug: string) => galleries[slug];
+
+/** Behind the screens: the product's own brand colour, light to dark, so the screenshots sit on their own colours. */
+const BACKDROPS: Record<string, readonly [string, string]> = {
+  "itech-commerce": ["#0a6fe6", "#063d8c"], // iTECH blue
+  "julindo-erp": ["#38309a", "#1a1650"], // the indigo of the PT Julindo logo
+};
+
+export const backdropOf = (slug: string, fallback: string) => {
+  const [from, to] = BACKDROPS[slug] ?? [fallback, `color-mix(in srgb, ${fallback} 70%, #000)`];
+  return `linear-gradient(160deg, ${from}, ${to})`;
+};

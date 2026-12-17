@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Project } from "@/content/types";
-import { caption, galleryOf, shotSrc, type Shot, type ShotGroup } from "@/content/gallery";
+import { backdropOf, caption, galleryOf, shotSrc, type Shot, type ShotGroup } from "@/content/gallery";
 import { I } from "@/os/icons";
 import { t } from "@/lib/i18n";
 
@@ -45,7 +45,7 @@ export function ProjectGallery({ project }: { project: Project }) {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-line shadow-sm" style={{ background: `linear-gradient(160deg, ${project.theme.bg}, color-mix(in srgb, ${project.theme.bg} 70%, #000))` }}>
+      <div className="overflow-hidden rounded-2xl border border-line shadow-sm" style={{ background: backdropOf(project.slug, project.theme.bg) }}>
         {group.device === "desktop" ? (
           <DesktopStage key={group.id} project={project} group={group} at={at} onAt={setAt} onOpen={setOpen} />
         ) : (
