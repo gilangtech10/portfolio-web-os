@@ -13,7 +13,7 @@ export const profileId: DeepPartial<Profile> = {
   ],
   availability: "Terbuka untuk peluang baru",
   availabilityDetail: "Saat ini full-time di iTECH, terbuka untuk diskusi soal peran baru",
-  stats: [{ label: "Tahun di bidang IT" }, { label: "PWA di platform iTECH" }, { label: "Makalah terbit" }, { value: "3,81", label: "IPK, S.Kom." }],
+  stats: [{ label: "Tahun di bidang IT" }, { label: "PWA di platform iTECH" }, { label: "Makalah terbit" }, { value: "3,83", label: "IPK, S.Kom." }],
   principles: [
     {
       title: "Mulai dari alur kerja nyata",

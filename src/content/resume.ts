@@ -7,7 +7,7 @@ import { awardsId, certificationsId, educationId, experienceId, languagesId, pub
 // The 2018 internship and the 2018 LKIR award were confirmed from the original documents.
 const experienceEn: Experience[] = [
   {
-    start: "2026",
+    start: "Aug 2026",
     end: "Present",
     role: "Full-Stack Developer",
     company: "PT Inovasi Teknologi Cemerlang (iTECH)",
@@ -41,8 +41,8 @@ const experienceEn: Experience[] = [
     stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Drizzle", "Better Auth", "Cloudflare R2"],
   },
   {
-    start: "2021",
-    end: "2026",
+    start: "Jun 2021",
+    end: "Jul 2026",
     role: "Head of IT Division",
     company: "PT Inovasi Teknologi Cemerlang (iTECH)",
     location: "Jakarta",
@@ -73,7 +73,7 @@ const experienceEn: Experience[] = [
   },
   {
     start: "Nov 2020",
-    end: "2021",
+    end: "May 2021",
     role: "Technical Product & IT Staff",
     company: "PT Inovasi Teknologi Cemerlang (iTECH)",
     location: "Jakarta",
@@ -123,7 +123,7 @@ const educationEn = [
     degree: "Bachelor of Information Technology (S.Kom.)",
     school: "Universitas Bina Sarana Informatika",
     period: "2022 – 2026",
-    detail: "GPA 3.81 / 4.00, completed while working full-time. Thesis (grade A): headless e-commerce architecture with MedusaJS for B2B2C transactions.",
+    detail: "GPA 3.83 / 4.00, completed while working full-time. Thesis (grade A): headless e-commerce architecture with MedusaJS for B2B2C transactions.",
   },
   {
     degree: "Computer and Network Engineering (TKJ)",
