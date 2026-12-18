@@ -29,7 +29,7 @@ const SUGGESTED: Suggestion[] = [
   { id: "crypto", get title() { return t("Encrypt a message", "Enkripsi sebuah pesan"); }, get note() { return t("Cryptography", "Kriptografi"); }, color: "#ef8354", go: () => useOS.getState().open("crypto"), doneWhen: ["crypto"] },
   { id: "terminal", get title() { return t("Type “help” in the Terminal", "Ketik “help” di Terminal"); }, note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
   { id: "calendar", get title() { return t("Check when I'm free", "Cek kapan saya luang"); }, get note() { return t("Calendar", "Kalender"); }, color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
-  { id: "cv", get title() { return t("Download the CV", "Download CV"); }, get note() { return t("PDF résumé", "CV PDF"); }, color: "#bf5af2", go: () => window.open(profile.resumePdf, "_blank", "noopener") },
+  { id: "cv", get title() { return t("Download the CV", "Download CV"); }, get note() { return t("PDF resume", "CV PDF"); }, color: "#bf5af2", go: () => window.open(profile.resumePdf, "_blank", "noopener") },
   { id: "hello", get title() { return t("Say hello", "Sapa saya"); }, note: "Mail", color: "#ff375f", go: () => useOS.getState().open("mail", `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}`) },
 ];
 

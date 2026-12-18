@@ -169,7 +169,7 @@ export function MenuBar() {
         : [
             { label: t(`About ${profile.name}`, `Tentang ${profile.name}`), onClick: () => os.open("about") },
             { label: t("Selected Projects", "Proyek Pilihan"), onClick: () => os.open("projects") },
-            { label: t("View Résumé", "Lihat CV"), onClick: () => os.open("resume") },
+            { label: t("View Resume", "Lihat CV"), onClick: () => os.open("resume") },
             { label: appMeta.journal.title, onClick: () => os.open("journal") },
             "sep",
             { label: t("Open Trash", "Buka Sampah"), onClick: () => os.open("projects", "trash") },
@@ -194,7 +194,7 @@ export function MenuBar() {
         { label: t("New Terminal", "Terminal Baru"), onClick: () => os.open("terminal") },
         "sep",
         { label: t("Open Projects", "Buka Proyek"), onClick: () => os.open("projects") },
-        { label: t("Open Résumé", "Buka CV"), onClick: () => os.open("resume") },
+        { label: t("Open Resume", "Buka CV"), onClick: () => os.open("resume") },
         { label: t("Download CV (PDF)", "Download CV (PDF)"), onClick: () => window.open(profile.resumePdf, "_blank") },
         "sep",
         { label: t("Close Window", "Tutup Window"), disabled: !focused, onClick: () => focused && os.close(focused.id) },

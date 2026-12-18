@@ -27,7 +27,7 @@ function build() {
   const head = experience[2];
   const [degree] = education;
   const social = (label: string) => profile.socials.find((s) => s.label === label)!;
-  const resumeTitle = t("Résumé", "CV");
+  const resumeTitle = t("Resume", "CV");
 
   const greeting = [
     t(`Hi, I'm ${profile.firstName} 👋`, `Halo, saya ${profile.firstName} 👋`),

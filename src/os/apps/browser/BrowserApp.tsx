@@ -477,7 +477,7 @@ function ProfilePage() {
             <Btn onClick={() => open("mail", "compose:")}>
               <I.mail size={14} /> {tr("Message", "Kirim pesan")}
             </Btn>
-            <Btn onClick={() => open("resume")}>{tr("Full résumé", "CV lengkap")}</Btn>
+            <Btn onClick={() => open("resume")}>{tr("Full resume", "CV lengkap")}</Btn>
           </div>
         </div>
 

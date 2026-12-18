@@ -260,7 +260,7 @@ export function TerminalApp({ win }: { win: Win }) {
       case "cat": {
         if (arg === "resume.pdf") {
           os.open("resume");
-          return print(<span className={dim}>{t("Binary file. Opened Résumé instead.", "File biner. CV dibuka sebagai gantinya.")}</span>);
+          return print(<span className={dim}>{t("Binary file. Opened Resume instead.", "File biner. CV dibuka sebagai gantinya.")}</span>);
         }
         const f = FILES()[arg];
         if (!f) return print(<span className="text-[#ff453a]">cat: {arg || "(missing file)"}: No such file or directory</span>);

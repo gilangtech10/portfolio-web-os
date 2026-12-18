@@ -20,16 +20,15 @@ const profileEn = {
   shortBio:
     "Full-stack developer in Jakarta. I build commerce platforms, ERP workflows and the infrastructure they run on, from the database schema to deployment on Linux.",
   bio: [
-    "I'm Gilang, a full-stack developer based in Jakarta. I started in 2020 as a computer technician, moved into technical product and IT work at PT Inovasi Teknologi Cemerlang (iTECH), and later led its IT division, a team of about six across marketplace administration, customer service and technical service, before moving into full-stack development in 2026.",
-    "Today I build iTECH's B2B2C commerce platform: four progressive web apps for customers, admins, sales and delivery on MedusaJS and Next.js, with dealer pricing, digital warranty registration and integrations with Midtrans, Biteship and the company's existing ERP. It currently runs in staging. Alongside it I build business systems for clients, including an operations ERP for PT Julindo, a transport and logistics company.",
-    "Years on the warranty desk and the office network taught me to start from how people actually work. I hold a Bachelor's degree in Information Technology from Universitas Bina Sarana Informatika and have published two papers, on headless commerce and on client-side cryptography.",
+    "I'm a full-stack developer in Jakarta. I build the commerce platform of PT Inovasi Teknologi Cemerlang (iTECH), now in staging, and as a freelancer an operations ERP for PT Julindo, a transport and logistics company.",
+    "Before that I spent six years in IT, from repairing computers to leading a division of about six people. The warranty desk and the office network taught me to start from how people actually work, and that is still how I begin a project.",
   ],
   location: "Jakarta, Indonesia",
   timezone: "Asia/Jakarta",
   timezoneLabel: "GMT+7",
   coords: { lat: -6.2088, lon: 106.8456, city: "Jakarta" },
   email: "gramadhan2511@gmail.com",
-  /** Two-page résumé PDF in /public, printed from /resume. Regenerate it when the résumé changes. */
+  /** Two-page resume PDF in /public, printed from /resume. Regenerate it when the resume changes. */
   resumePdf: "/Gilang-Ramadhan-Resume.pdf",
   availability: "Open to opportunities",
   availabilityDetail: "Full-time at iTECH, open to conversations about new roles",
@@ -39,9 +38,16 @@ const profileEn = {
   ],
   stats: [
     { value: "6+", label: "Years in IT" },
-    { value: "4", label: "PWAs in the iTECH platform" },
+    { value: "~6", label: "People led as Head of IT" },
     { value: "2", label: "Published papers" },
     { value: "3.83", label: "GPA, B.IT (S.Kom.)" },
+  ],
+  /** How the career went, oldest first. The full record is in resume.ts. */
+  path: [
+    { period: "2020", role: "Computer Technician", place: "Cahaya Komputer", body: "Repaired desktops and laptops in a service shop." },
+    { period: "2020 – 2021", role: "Technical Product & IT Staff", place: "iTECH", body: "Handled warranty claims, returns and technical service." },
+    { period: "2021 – 2026", role: "Head of IT Division", place: "iTECH", body: "Led about six people in marketplace, customer and technical service." },
+    { period: "2026 – now", role: "Full-Stack Developer", place: "iTECH", body: "Building the company's commerce platform, four web apps on one backend." },
   ],
   principles: [
     {
@@ -62,12 +68,6 @@ const profileEn = {
     { label: "Freelance", value: "ERP for PT Julindo (staging) and a travel app demo for Relax Travel" },
     { label: "Designing", value: "UI/UX for a restaurant ordering app" },
     { label: "Based in", value: "Jakarta, Indonesia (GMT+7)" },
-  ],
-  funFacts: [
-    { value: "963", label: "Commits on the iTECH platform since Aug 2026" },
-    { value: "~6", label: "People led as Head of IT" },
-    { value: "28", label: "Black-box test scenarios passed (thesis)" },
-    { value: "86.3%", label: "UAT score from 50 respondents (thesis)" },
   ],
 };
 

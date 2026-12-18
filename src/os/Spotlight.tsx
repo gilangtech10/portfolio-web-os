@@ -75,7 +75,7 @@ export function buildIndex(): Result[] {
       id: "act:cv",
       group: "Actions",
       title: "Download CV",
-      subtitle: t("Printable résumé (PDF)", "CV siap cetak (PDF)"),
+      subtitle: t("Printable resume (PDF)", "CV siap cetak (PDF)"),
       icon: <span className="grid size-[26px] place-items-center rounded-md bg-[#e6452e] text-white"><I.download size={15} /></span>,
       run: () => window.open(profile.resumePdf, "_blank"),
       keywords: "cv resume pdf download print unduh cetak",

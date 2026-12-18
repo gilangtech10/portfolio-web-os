@@ -823,7 +823,7 @@ body {
   @page {
     margin: 12mm;
   }
-  /* Résumé on paper: denser, card chrome removed, aiming for two pages. */
+  /* Resume on paper: denser, card chrome removed, aiming for two pages. */
   .resume-print {
     zoom: 0.7;
     padding: 0 !important;

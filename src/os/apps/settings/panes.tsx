@@ -152,7 +152,7 @@ function AccessibilityPane() {
         </Row>
       </Group>
       <Group>
-        <Row label={t("Text size", "Ukuran teks")} hint={t("For apps you read in, such as Projects, Résumé and Mail", "Untuk app yang dibaca, seperti Proyek, CV, dan Mail")}>
+        <Row label={t("Text size", "Ukuran teks")} hint={t("For apps you read in, such as Projects, Resume and Mail", "Untuk app yang dibaca, seperti Proyek, CV, dan Mail")}>
           <Segmented
             size="sm"
             value={String(s.textSize)}

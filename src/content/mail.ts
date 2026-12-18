@@ -16,7 +16,7 @@ const inboxEn: MailMessage[] = [
     body: [
       "Hi there,",
       "Thanks for stopping by! This portfolio works like a little computer: double-click icons on the desktop, open apps from the Dock, drag windows around, and press ⌘K (or Ctrl K) to search everything.",
-      "If you're short on time, start with Projects for case studies or the Résumé. If you prefer the command line, open Terminal and type `help`.",
+      "If you're short on time, start with Projects for case studies or the Resume. If you prefer the command line, open Terminal and type `help`.",
       "When you're ready to talk, hit Compose: the form sends straight to my inbox.",
       profile.firstName,
     ],
@@ -25,7 +25,7 @@ const inboxEn: MailMessage[] = [
       body: [
         "Hi there,",
         "Thanks for stopping by! This portfolio works like a phone: swipe up from the bottom to go home, swipe between the pages, press and hold an icon for shortcuts, and pull down to search everything.",
-        "If you're short on time, start with Projects for case studies or the Résumé. On a computer it turns into a desktop, with windows to drag around.",
+        "If you're short on time, start with Projects for case studies or the Resume. On a computer it turns into a desktop, with windows to drag around.",
         "When you're ready to talk, tap the button below.",
         profile.firstName,
       ],
@@ -51,15 +51,15 @@ const inboxEn: MailMessage[] = [
     id: "resume",
     from: profile.name,
     fromEmail: profile.email,
-    subject: "Résumé",
+    subject: "Resume",
     preview: "The full CV is one click away and prints cleanly to PDF.",
     date: "Pinned",
     label: "Pinned",
     body: [
-      "Looking for the formal version? My résumé lists experience, skills, education and publications, and prints cleanly to PDF.",
+      "Looking for the formal version? My resume lists experience, skills, education and publications, and prints cleanly to PDF.",
       "References are available on request.",
     ],
-    cta: { label: "Open résumé", action: "resume" },
+    cta: { label: "Open resume", action: "resume" },
   },
 ];
 

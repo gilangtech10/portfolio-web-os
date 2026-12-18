@@ -19,7 +19,7 @@ export const favorites: Bookmark[] = [
   { label: "LinkedIn", url: social("LinkedIn"), mark: "in", color: "#0a66c2" },
   { get label() { return t("Projects", "Proyek"); }, url: "/work", mark: "PR", color: "#1f6feb" },
   { get label() { return t("Journal", "Jurnal"); }, url: "/journal", mark: "JR", color: "#b88700" },
-  { get label() { return t("Résumé", "CV"); }, url: "/resume", mark: "CV", color: "#d63f28" },
+  { get label() { return t("Resume", "CV"); }, url: "/resume", mark: "CV", color: "#d63f28" },
   ...research.slice(0, 1).map((r) => ({ get label() { return t("Thesis paper", "Paper skripsi"); }, url: r.url, mark: "PA", color: "#4b3fd6" })),
 ];
 

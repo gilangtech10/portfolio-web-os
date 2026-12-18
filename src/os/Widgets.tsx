@@ -153,7 +153,7 @@ function ProfileWidget() {
             <span className="size-[7px] shrink-0 rounded-full bg-(--w-green-dot)" />
             <span className="truncate">{status}</span>
           </div>
-          <button onClick={() => os.open("resume")} aria-label={t("Open résumé", "Buka CV")} title={t("Résumé", "CV")} className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
+          <button onClick={() => os.open("resume")} aria-label={t("Open resume", "Buka CV")} title={t("Resume", "CV")} className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
             <I.file size={15} />
           </button>
           <button onClick={() => os.open("mail", "compose:")} aria-label={t("Write an email", "Kirim email")} title={t("Say hello", "Sapa saya")} className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-blue) text-(--w-on-blue) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent">
