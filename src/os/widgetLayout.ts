@@ -5,9 +5,10 @@ export const widgetList = [
   { id: "profile", get name() { return t("Profile", "Profil"); }, size: "medium", get hint() { return t("Who I am, and when I'm free", "Profil singkat dan ketersediaan saya"); } },
   { id: "clock", get name() { return t("World Clock", "Jam Dunia"); }, size: "small", get hint() { return t("Jakarta's time next to yours", "Waktu Jakarta di samping waktu Anda"); } },
   { id: "weather", get name() { return t("Weather", "Cuaca"); }, size: "small", get hint() { return t("Right now in Jakarta", "Saat ini di Jakarta"); } },
+  { id: "opensource", get name() { return t("Open Source", "Open Source"); }, size: "medium", get hint() { return t("My public projects on GitHub", "Proyek publik saya di GitHub"); } },
+  { id: "contributions", get name() { return t("Contributions", "Kontribusi"); }, size: "medium", get hint() { return t("The past year on GitHub", "Setahun terakhir di GitHub"); } },
   { id: "calendar", get name() { return t("Calendar", "Kalender"); }, size: "small", get hint() { return t("Today, and what comes next", "Hari ini, dan berikutnya"); } },
   { id: "music", get name() { return t("Now Playing", "Sedang Diputar"); }, size: "small", get hint() { return t("What's on while I code", "Lagu yang saya putar saat coding"); } },
-  { id: "contributions", get name() { return t("Contributions", "Kontribusi"); }, size: "medium", get hint() { return t("The past year on GitHub", "Setahun terakhir di GitHub"); } },
   { id: "featured", get name() { return t("Featured Work", "Proyek Unggulan"); }, size: "medium", get hint() { return t("One project at a time", "Proyek unggulan, bergantian"); } },
 ] as const;
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { profile } from "@/content/profile";
 import { projects, statusLabel } from "@/content/projects";
 import { coverOf, shotSrc } from "@/content/gallery";
+import { openSource } from "@/content/opensource";
 import { bookings, contributionLevels, github, playlist, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
@@ -575,6 +576,50 @@ function FeaturedWidget() {
   );
 }
 
+/* ───────────────────────── Open source · medium ───────────────────────── */
+
+const ossPicture = (repo: string) => `/shots/open-source/${repo}.avif`;
+
+/** The public repositories, one banner at a time. */
+function OpenSourceWidget() {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const p = openSource[i];
+
+  useEffect(() => {
+    if (paused) return;
+    // Have the next picture ready, so it never fades in empty.
+    new Image().src = ossPicture(openSource[(i + 1) % openSource.length].repo);
+    const id = setTimeout(() => setI((n) => (n + 1) % openSource.length), 7000);
+    return () => clearTimeout(id);
+  }, [i, paused]);
+
+  return (
+    <Widget size="medium" label={`Open source: ${p.name}. ${p.text}`} delay={0.2} onOpen={() => openUrl(`${github.url}/${p.repo}`, p.name)} surface="#0d1117">
+      <div className="absolute inset-0 overflow-hidden rounded-[inherit]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <AnimatePresence initial={false}>
+          <motion.div key={p.repo} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="absolute inset-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ossPicture(p.repo)} alt="" width={1020} height={510} decoding="async" className="w-media size-full object-cover object-right" />
+            <div className="absolute inset-y-0 left-0 flex w-[49%] flex-col p-4">
+              <span className="w-media grid size-9 place-items-center rounded-[10px] text-[14px] font-extrabold text-white" style={{ background: `linear-gradient(135deg, ${p.colors.join(", ")})` }}>
+                {p.mark}
+              </span>
+              <div className="mt-auto text-[18px] leading-tight font-bold tracking-tight">{p.name}</div>
+              <div className="mt-1 text-[11.5px] leading-[1.35] text-(--w-muted)">{p.text}</div>
+              <div className="mt-2 flex gap-[5px]" aria-hidden>
+                {openSource.map((x, n) => (
+                  <span key={x.repo} className={`h-1.5 rounded-full ${n === i ? "w-4 bg-(--w-fg)" : "w-1.5 bg-(--w-fill)"}`} />
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </Widget>
+  );
+}
+
 /* ───────────────────────── Column ───────────────────────── */
 
 const widgets: Record<WidgetId, () => ReactNode> = {
@@ -585,6 +630,7 @@ const widgets: Record<WidgetId, () => ReactNode> = {
   music: NowPlayingWidget,
   contributions: ContributionsWidget,
   featured: FeaturedWidget,
+  opensource: OpenSourceWidget,
 };
 
 export function Widgets() {
@@ -639,7 +685,7 @@ export function Widgets() {
   );
 }
 
-const TODAY: WidgetId[] = ["clock", "weather", "featured", "calendar", "music", "contributions"];
+const TODAY: WidgetId[] = ["clock", "weather", "featured", "opensource", "calendar", "music", "contributions"];
 
 /** The phone's Today page: the same widgets, full width, in one scrolling column. */
 export function TodayWidgets() {

@@ -14,6 +14,17 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     team: "Developer tunggal",
     links: { liveLabel: "Storefront staging" },
     confidential: "Source code bersifat privat: ini sistem perusahaan.",
+    brief: {
+      overview: "iTECH berjualan lewat marketplace dan menangani pesanan reseller secara manual, sehingga harga, pesanan, dan data pelanggan tersebar di berbagai alat. Platform ini memberi perusahaan kanal penjualan sendiri, tempat pembeli eceran dan dealer melihat harga masing-masing.",
+      did: [
+        "Membangun empat app web di atas satu backend: toko pelanggan, dashboard admin, app sales, dan app pengiriman.",
+        "Menyusun harga untuk tiga jenis pelanggan, termasuk harga negosiasi, cashback, dan promosi.",
+        "Mengganti input garansi satu per satu dengan scan nomor seri lewat kamera ponsel, beberapa produk sekaligus.",
+        "Menghubungkan platform ke ERP yang sudah dipakai perusahaan, pembayaran (Midtrans), dan pengiriman (Biteship).",
+        "Menyiapkan server Linux tempatnya berjalan, dengan pemeriksaan kode otomatis.",
+      ],
+      result: "Berjalan di staging dengan data produk asli, belum di production. Versi skripsinya lulus semua 28 skenario uji dan mendapat skor 86,3% dalam user acceptance testing dengan 50 responden internal.",
+    },
     metrics: [
       { label: "Progressive web app" },
       { label: "Segmen pelanggan dengan harga masing-masing" },
@@ -72,6 +83,17 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     duration: "Sejak Juni, berjalan",
     team: "Developer tunggal",
     confidential: "Source code dan environment staging bersifat privat: ini sistem klien.",
+    brief: {
+      overview: "PT Julindo mengangkut muatan cair, padat, dan ISO Tank untuk pelanggan bisnis. Setiap order diketik di tiga tempat dan laporan harian disusun manual. Di ERP ini order cukup dimasukkan sekali dan dipakai di setiap langkah berikutnya.",
+      did: [
+        "Memetakan cara kerja perusahaan ke dalam rencana produk tertulis (PRD), lalu membangun ulang sistemnya secara bertahap.",
+        "Membangun alur dari order pelanggan ke dispatch, perjalanan driver, dan bukti serah terima.",
+        "Membangun halaman driver untuk ponsel: penugasan, pemeriksaan kendaraan, deklarasi kesehatan, dan langkah perjalanan.",
+        "Merancang pemeriksaan keselamatan yang menahan keberangkatan sampai inspeksi, dokumen, dan uang jalan beres.",
+        "Merancang hak akses untuk delapan role, termasuk siapa yang boleh menyetujui apa.",
+      ],
+      result: "Operasional inti berjalan di staging dengan data contoh. Modul lainnya dibangun secara bertahap.",
+    },
     metrics: [
       { label: "Role di atas satu permission matrix" },
       { label: "Laporan yang dihasilkan dari data perjalanan" },
@@ -130,6 +152,16 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     role: "Desainer UI/UX & frontend developer",
     duration: "Desember",
     team: "Sendiri",
+    brief: {
+      overview: "Desain dan demo yang bisa diklik untuk agen perjalanan: satu produk yang terasa seperti app di ponsel dan menjadi website lengkap di desktop.",
+      did: [
+        "Mendesain logo, ikon, dan antarmuka untuk ponsel dan desktop, serta membuat ilustrasi destinasinya.",
+        "Membangun demo sebagai app web yang bisa di-install, dengan paket, destinasi, penerbangan, hotel, dan layanan.",
+        "Membangun alur pemesanan: tanggal dan peserta, checkout dengan kode promo, hitung mundur pembayaran, dan e-voucher.",
+        "Mengecilkan gambar dari sekitar 100 MB menjadi 8,7 MB supaya halamannya tetap ringan.",
+      ],
+      result: "Online sebagai demo yang bisa dicoba siapa saja. Semua datanya rekaan: tidak ada pemesanan atau pembayaran sungguhan.",
+    },
     metrics: [
       { label: "Ilustrasi destinasi" },
       { label: "Tata letak: app ponsel dan situs desktop" },
@@ -179,6 +211,15 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     client: "Proyek pribadi",
     duration: "September sampai Oktober",
     team: "Sendiri",
+    brief: {
+      overview: "Harga coret tidak menjelaskan apakah diskonnya sungguhan. Alat ini menyimpan riwayat harga toko yang saya ikuti, sehingga harga yang benar-benar turun bisa dibedakan dari harga yang dinaikkan dulu.",
+      did: [
+        "Membangun layanan Python yang membaca seluruh katalog toko dan mencatat setiap perubahan harga, diskon, dan stok.",
+        "Membangun dashboard dengan filter, riwayat harga, dan ekspor CSV.",
+        "Membangun ekstensi Chrome yang menampilkan tren harga setiap produk saat saya menjelajah.",
+      ],
+      result: "Dipakai pribadi di komputer saya. Data hanya dikumpulkan saat saya menjalankannya.",
+    },
     metrics: [
       { label: "Jenis perubahan yang dicatat" },
       { label: "Marketplace yang dicakup" },
@@ -230,6 +271,16 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     role: "Ketua tim & web developer",
     duration: "Mei sampai Juli",
     team: "4 mahasiswa",
+    brief: {
+      overview: "App web yang membantu mahasiswa memahami enkripsi: ketik pesan, pilih metode dan kunci, lalu ikuti setiap langkahnya. Pesan dienkripsi di browser, bukan di server.",
+      did: [
+        "Memimpin tim empat mahasiswa, dari konsep dan analisis sistem sampai pengujian dan deployment.",
+        "Membangun antarmuka, cipher Caesar dan Vigenère, serta integrasi AES-256.",
+        "Menambahkan asisten AI yang menjelaskan konsepnya, diuji dengan lebih dari dua puluh pertanyaan.",
+        "Memimpin penulisan makalahnya.",
+      ],
+      result: "Terbit di jurnal Kohesi, 9(3), 2025, dengan saya sebagai penulis pertama.",
+    },
     metrics: [
       { label: "Algoritma: Caesar, Vigenère, AES-256" },
       { label: "Anggota tim, dipimpin oleh saya" },
