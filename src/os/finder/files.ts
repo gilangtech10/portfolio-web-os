@@ -55,7 +55,7 @@ export const notes: FileItem[] = perLang(() =>
   })),
 );
 
-export const resumeFile: FileItem = perLang(() => ({ id: "pdf:resume", name: t("Résumé.pdf", "CV.pdf"), type: "pdf" as const, kind: t("PDF document", "Dokumen PDF"), href: profile.resumePdf }));
+export const resumeFile: FileItem = perLang(() => ({ id: "pdf:resume", name: t("Resume.pdf", "CV.pdf"), type: "pdf" as const, kind: t("PDF document", "Dokumen PDF"), href: profile.resumePdf }));
 
 function buildContents() {
   return new Map<string, FileItem[]>(

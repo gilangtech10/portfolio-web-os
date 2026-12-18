@@ -14,6 +14,17 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     team: "Developer tunggal",
     links: { liveLabel: "Storefront staging" },
     confidential: "Source code bersifat privat: ini sistem perusahaan.",
+    brief: {
+      overview: "iTECH berjualan lewat marketplace dan menangani pesanan reseller secara manual, sehingga harga, pesanan, dan data pelanggan tersebar di berbagai alat. Platform ini memberi perusahaan kanal penjualan sendiri, tempat pembeli eceran dan dealer melihat harga masing-masing.",
+      did: [
+        "Membangun empat app web di atas satu backend: toko pelanggan, dashboard admin, app sales, dan app pengiriman.",
+        "Menyusun harga untuk tiga jenis pelanggan, termasuk harga negosiasi, cashback, dan promosi.",
+        "Mengganti input garansi satu per satu dengan scan nomor seri lewat kamera ponsel, beberapa produk sekaligus.",
+        "Menghubungkan platform ke ERP yang sudah dipakai perusahaan, pembayaran (Midtrans), dan pengiriman (Biteship).",
+        "Menyiapkan server Linux tempatnya berjalan, dengan pemeriksaan kode otomatis.",
+      ],
+      result: "Berjalan di staging dengan data produk asli, belum di production. Versi skripsinya lulus semua 28 skenario uji dan mendapat skor 86,3% dalam user acceptance testing dengan 50 responden internal.",
+    },
     metrics: [
       { label: "Progressive web app" },
       { label: "Segmen pelanggan dengan harga masing-masing" },
@@ -72,6 +83,17 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     duration: "Sejak Juni, berjalan",
     team: "Developer tunggal",
     confidential: "Source code dan environment staging bersifat privat: ini sistem klien.",
+    brief: {
+      overview: "PT Julindo mengangkut muatan cair, padat, dan ISO Tank untuk pelanggan bisnis. Setiap order diketik di tiga tempat dan laporan harian disusun manual. Di ERP ini order cukup dimasukkan sekali dan dipakai di setiap langkah berikutnya.",
+      did: [
+        "Memetakan cara kerja perusahaan ke dalam rencana produk tertulis (PRD), lalu membangun ulang sistemnya secara bertahap.",
+        "Membangun alur dari order pelanggan ke dispatch, perjalanan driver, dan bukti serah terima.",
+        "Membangun halaman driver untuk ponsel: penugasan, pemeriksaan kendaraan, deklarasi kesehatan, dan langkah perjalanan.",
+        "Merancang pemeriksaan keselamatan yang menahan keberangkatan sampai inspeksi, dokumen, dan uang jalan beres.",
+        "Merancang hak akses untuk delapan role, termasuk siapa yang boleh menyetujui apa.",
+      ],
+      result: "Operasional inti berjalan di staging dengan data contoh. Modul lainnya dibangun secara bertahap.",
+    },
     metrics: [
       { label: "Role di atas satu permission matrix" },
       { label: "Laporan yang dihasilkan dari data perjalanan" },
@@ -121,69 +143,25 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
       },
     ],
   },
-  ludochi: {
-    tagline: "Platform pemesanan untuk toko donat dan mochi: app pelanggan, dashboard pemilik, dan POS kasir",
-    summary:
-      "LuDo-Chi menjual donat, bomboloni, dan roti mochi. Saya merancang dan membangun platform pemesanannya: PWA pelanggan yang mengutamakan ponsel dengan pemesanan lewat QR di meja, dashboard pemilik, dan kasir di tablet, semuanya dari satu codebase Next.js. Masih dalam pengembangan dan belum live.",
-    category: "Pemesanan F&B",
-    client: "LuDo-Chi (toko roti)",
-    role: "Freelance full-stack developer & desainer UI/UX",
-    duration: "Berjalan",
-    team: "Developer tunggal",
-    confidential: "Source code bersifat privat: ini proyek klien.",
-    metrics: [
-      { label: "App dari satu codebase" },
-      { label: "Commit, Nov sampai Des 2026" },
-      { label: "Kode QR per meja" },
-      { label: "Instalasi yang dibutuhkan (PWA)" },
-    ],
-    architecture: [
-      { layer: "Pelanggan", items: ["PWA ponsel", "Landing desktop", "Pemesanan lewat QR meja"] },
-      { layer: "Staf", items: ["Dashboard pemilik", "Kasir tablet (POS)", "Login dengan PIN"] },
-      { layer: "Server", items: ["Next.js di VPS", "Routing subdomain", "Login dengan OTP"] },
-      { layer: "Data", items: ["PostgreSQL", "Drizzle ORM", "Status pesanan"] },
-    ],
-    sections: [
-      {
-        heading: "Kebutuhannya",
-        body: "Toko roti kecil ini ingin pelanggan bisa memesan dari ponsel, di rumah atau di meja, dan staf bisa melihat serta memproses pesanan tanpa kerepotan membalas chat. Pemilik juga ingin satu tempat untuk mengelola menu dan melihat apa yang laku.",
-      },
-      {
-        heading: "App pelanggan",
-        body: "Halaman menu dan produk, keranjang, checkout, dan pelacakan pesanan, alamat tersimpan, serta pemesanan sebagai tamu. Pelanggan login dengan nomor WhatsApp dan kode OTP. Memindai kode QR di meja mengaitkan pesanan dengan meja itu, dan app tahu kapan outlet tutup.",
-      },
-      {
-        heading: "Kasir dan pemilik",
-        body: "Kasir berjalan di tablet mode lanskap: staf login dengan PIN, memproses pesanan masuk, mengecek stok, dan melihat riwayat. Dashboard pemilik mengelola menu dan operasional.",
-      },
-      {
-        heading: "Desain sebagai bagian dari pekerjaan",
-        body: "Saya juga mendesain antarmuka dan aset visualnya: ikon kategori menu, gambar produk, dan maskot burung hantu LuDo-Chi dengan beberapa pose untuk onboarding.",
-      },
-    ],
-    challenges: [
-      {
-        title: "Tiga app, satu proses",
-        body: "App pelanggan, dashboard pemilik, dan kasir dilayani dari satu proses Next.js di subdomain masing-masing. Sesi dibatasi per subdomain, dan area internal mengirim noindex supaya tidak pernah muncul di mesin pencari.",
-      },
-      {
-        title: "Tamu dan member",
-        body: "Banyak pelanggan hanya ingin memesan sekali. Checkout sebagai tamu tetap jadi pilihan utama, dan login dengan nomor ponsel adalah opsi yang menambah riwayat dan alamat tersimpan, bukan syarat.",
-      },
-      {
-        title: "Versi sebelumnya",
-        body: "Iterasi pertama memakai backend MedusaJS dengan app admin dan kasir terpisah. Versi sekarang menyatukannya dalam satu app Next.js dengan Drizzle dan PostgreSQL, yang juga memungkinkan pengaturan subdomain di atas.",
-      },
-    ],
-  },
   "relax-travel": {
     tagline: "UI/UX dan demo PWA frontend untuk agen tur dan perjalanan",
     summary:
       "Untuk klien agen perjalanan, saya mendesain brand dan antarmukanya, lalu membangun demo frontend yang terasa seperti app native di ponsel dan menjadi website lengkap di desktop. Semua datanya dummy: tidak ada pemesanan atau pembayaran sungguhan.",
     client: "Relax Travel (agen perjalanan)",
+    links: { liveLabel: "Demo" },
     role: "Desainer UI/UX & frontend developer",
     duration: "Desember",
     team: "Sendiri",
+    brief: {
+      overview: "Desain dan demo yang bisa diklik untuk agen perjalanan: satu produk yang terasa seperti app di ponsel dan menjadi website lengkap di desktop.",
+      did: [
+        "Mendesain logo, ikon, dan antarmuka untuk ponsel dan desktop, serta membuat ilustrasi destinasinya.",
+        "Membangun demo sebagai app web yang bisa di-install, dengan paket, destinasi, penerbangan, hotel, dan layanan.",
+        "Membangun alur pemesanan: tanggal dan peserta, checkout dengan kode promo, hitung mundur pembayaran, dan e-voucher.",
+        "Mengecilkan gambar dari sekitar 100 MB menjadi 8,7 MB supaya halamannya tetap ringan.",
+      ],
+      result: "Online sebagai demo yang bisa dicoba siapa saja. Semua datanya rekaan: tidak ada pemesanan atau pembayaran sungguhan.",
+    },
     metrics: [
       { label: "Ilustrasi destinasi" },
       { label: "Tata letak: app ponsel dan situs desktop" },
@@ -233,6 +211,15 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     client: "Proyek pribadi",
     duration: "September sampai Oktober",
     team: "Sendiri",
+    brief: {
+      overview: "Harga coret tidak menjelaskan apakah diskonnya sungguhan. Alat ini menyimpan riwayat harga toko yang saya ikuti, sehingga harga yang benar-benar turun bisa dibedakan dari harga yang dinaikkan dulu.",
+      did: [
+        "Membangun layanan Python yang membaca seluruh katalog toko dan mencatat setiap perubahan harga, diskon, dan stok.",
+        "Membangun dashboard dengan filter, riwayat harga, dan ekspor CSV.",
+        "Membangun ekstensi Chrome yang menampilkan tren harga setiap produk saat saya menjelajah.",
+      ],
+      result: "Dipakai pribadi di komputer saya. Data hanya dikumpulkan saat saya menjalankannya.",
+    },
     metrics: [
       { label: "Jenis perubahan yang dicatat" },
       { label: "Marketplace yang dicakup" },
@@ -284,6 +271,16 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
     role: "Ketua tim & web developer",
     duration: "Mei sampai Juli",
     team: "4 mahasiswa",
+    brief: {
+      overview: "App web yang membantu mahasiswa memahami enkripsi: ketik pesan, pilih metode dan kunci, lalu ikuti setiap langkahnya. Pesan dienkripsi di browser, bukan di server.",
+      did: [
+        "Memimpin tim empat mahasiswa, dari konsep dan analisis sistem sampai pengujian dan deployment.",
+        "Membangun antarmuka, cipher Caesar dan Vigenère, serta integrasi AES-256.",
+        "Menambahkan asisten AI yang menjelaskan konsepnya, diuji dengan lebih dari dua puluh pertanyaan.",
+        "Memimpin penulisan makalahnya.",
+      ],
+      result: "Terbit di jurnal Kohesi, 9(3), 2025, dengan saya sebagai penulis pertama.",
+    },
     metrics: [
       { label: "Algoritma: Caesar, Vigenère, AES-256" },
       { label: "Anggota tim, dipimpin oleh saya" },

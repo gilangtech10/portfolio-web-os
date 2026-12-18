@@ -70,7 +70,7 @@ export function ProjectViewer({ slug }: { slug: string }) {
               <I.arrowLeft size={15} /> {t("All projects", "Semua proyek")}
             </button>
             <button onClick={() => openProject(next.slug)} className="group text-right">
-              <div className="font-mono text-[10.5px] uppercase tracking-widest text-muted">{t("Next case study", "Studi kasus berikutnya")}</div>
+              <div className="text-[12px] text-muted">{t("Next project", "Proyek berikutnya")}</div>
               <div className="flex items-center gap-1.5 text-lg font-bold text-fg">
                 {next.name} <I.arrowRight size={16} className="transition group-hover:translate-x-1" />
               </div>

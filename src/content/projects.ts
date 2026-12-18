@@ -24,6 +24,17 @@ const projectsEn: Project[] = [
     confidential: "Source code is private: this is a company system.",
     theme: { bg: "#0A5FC8", ink: "#FFFFFF", accent: "#BFE3FF", soft: "#E6F1FF" },
     cover: "shop",
+    brief: {
+      overview: "iTECH sold through marketplaces and handled reseller orders by hand, so prices, orders and customer data were spread across tools. This platform gives the company its own sales channel, where retail buyers and dealers each see their own prices.",
+      did: [
+        "Built four web apps on one backend: customer store, admin dashboard, sales app and delivery app.",
+        "Set up pricing for three types of customer, including negotiated prices, cashback and promotions.",
+        "Replaced one-by-one warranty entry with scanning serial numbers by phone camera, several products at a time.",
+        "Connected the platform to the company's existing ERP, to payments (Midtrans) and to shipping (Biteship).",
+        "Set up the Linux server it runs on, with automated checks on the code.",
+      ],
+      result: "Running in staging with real product data, not in production yet. The thesis version passed all 28 test scenarios and scored 86.3% in user acceptance testing with 50 internal respondents.",
+    },
     metrics: [
       { value: "4", label: "Progressive web apps" },
       { value: "3", label: "Customer segments with their own pricing" },
@@ -91,6 +102,17 @@ const projectsEn: Project[] = [
     confidential: "Source code and the staging environment are private: this is a client system.",
     theme: { bg: "#2C2676", ink: "#FFFFFF", accent: "#FFC83D", soft: "#EEEDFA" },
     cover: "map",
+    brief: {
+      overview: "PT Julindo hauls liquid, solid and ISO Tank cargo for business customers. Each order was typed into three places and daily reports were put together by hand. In this ERP an order is entered once and feeds every step after it.",
+      did: [
+        "Mapped how the company works into a written product plan (PRD), then rebuilt the system from it in phases.",
+        "Built the flow from customer order to dispatch, the driver's trip and proof of delivery.",
+        "Built the driver's pages for the phone: assignment, vehicle inspection, health declaration and trip steps.",
+        "Designed safety checks that hold a departure until the inspection, documents and travel allowance are in order.",
+        "Designed access rights for eight roles, including who may approve what.",
+      ],
+      result: "Core operations run in staging with sample data. The remaining modules are being built in phases.",
+    },
     metrics: [
       { value: "8", label: "Roles over one permission matrix" },
       { value: "3", label: "Reports generated from trip data" },
@@ -141,69 +163,6 @@ const projectsEn: Project[] = [
     ],
   },
   {
-    slug: "ludochi",
-    name: "LuDo-Chi",
-    tagline: "Ordering platform for a donut and mochi bakery: customer app, owner dashboard and cashier POS",
-    summary:
-      "LuDo-Chi sells donuts, bomboloni and mochi bread. I'm designing and building its ordering platform: a mobile-first customer PWA with table QR ordering, an owner dashboard and a tablet cashier, all served from one Next.js codebase. It's in development and not live yet.",
-    category: "F&B ordering",
-    year: 2026,
-    client: "LuDo-Chi (bakery)",
-    role: "Freelance full-stack developer & UI/UX designer",
-    duration: "Ongoing",
-    team: "Solo developer",
-    status: "In development",
-    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Tailwind CSS", "shadcn/ui", "Vitest"],
-    links: {},
-    confidential: "Source code is private: this is a client project.",
-    theme: { bg: "#5B3A8C", ink: "#FFFFFF", accent: "#FFC857", soft: "#F3ECFF" },
-    cover: "kanban",
-    metrics: [
-      { value: "3", label: "Apps from one codebase" },
-      { value: "83", label: "Commits, Nov to Dec 2026" },
-      { value: "1", label: "QR code per table" },
-      { value: "0", label: "Installs needed (PWA)" },
-    ],
-    architecture: [
-      { layer: "Customer", items: ["Mobile PWA", "Desktop landing", "Table QR ordering"] },
-      { layer: "Staff", items: ["Owner dashboard", "Tablet cashier (POS)", "PIN sign-in"] },
-      { layer: "Server", items: ["Next.js on a VPS", "Subdomain routing", "OTP sign-in"] },
-      { layer: "Data", items: ["PostgreSQL", "Drizzle ORM", "Order status"] },
-    ],
-    sections: [
-      {
-        heading: "The brief",
-        body: "A small bakery needed customers to order from their phones, at home or at a table, and staff to see and handle those orders without juggling chat messages. The owner also wanted one place to manage the menu and see what's selling.",
-      },
-      {
-        heading: "Customer app",
-        body: "Menu and product pages, cart, checkout and order tracking, saved addresses and guest ordering. Customers sign in with their WhatsApp number and a one-time code. Scanning the QR code on a table ties the order to that table, and the app knows when the outlet is closed.",
-      },
-      {
-        heading: "Cashier and owner",
-        body: "The cashier runs on a landscape tablet: staff sign in with a PIN, handle incoming orders, check stock and look up history. The owner dashboard manages the menu and operations.",
-      },
-      {
-        heading: "Design as part of the job",
-        body: "I also designed the interface and the visual assets: menu category icons, product imagery and the LuDo-Chi owl mascot with poses for onboarding.",
-      },
-    ],
-    challenges: [
-      {
-        title: "Three apps, one process",
-        body: "Customer app, owner dashboard and cashier are served from one Next.js process on their own subdomains. Sessions are scoped per subdomain, and the internal areas send noindex so they never show up in search.",
-      },
-      {
-        title: "Guests and members",
-        body: "Many customers just want to order once. Guest checkout stays first-class, and signing in with a phone number is an option that adds history and saved addresses, not a gate.",
-      },
-      {
-        title: "Earlier versions",
-        body: "The first iterations used a MedusaJS backend with separate admin and cashier apps. The current build brings them together in one Next.js app with Drizzle and PostgreSQL, which also made the subdomain setup above possible.",
-      },
-    ],
-  },
-  {
     slug: "relax-travel",
     name: "Relax Travel",
     tagline: "UI/UX and a frontend PWA demo for a tour and travel agency",
@@ -217,9 +176,19 @@ const projectsEn: Project[] = [
     team: "Solo",
     status: "Demo",
     stack: ["React", "Vite", "TypeScript", "Tailwind CSS", "Zustand", "React Router", "Motion", "PWA"],
-    links: {},
-    theme: { bg: "#0E6E6E", ink: "#FFFFFF", accent: "#FFD166", soft: "#E3F7F5" },
+    links: { live: "https://relax-travel-demo.vercel.app/", liveLabel: "Live demo" },
+    theme: { bg: "#0B6E8A", ink: "#FFFFFF", accent: "#FFD166", soft: "#E3F4FA" },
     cover: "calendar",
+    brief: {
+      overview: "A design and a clickable demo for a travel agency: one product that feels like an app on a phone and becomes a full website on desktop.",
+      did: [
+        "Designed the logo, the icons and the interface for phone and desktop, and produced the destination illustrations.",
+        "Built the demo as an installable web app with packages, destinations, flights, hotels and services.",
+        "Built the booking flow: date and guests, checkout with a promo code, payment countdown and e-voucher.",
+        "Reduced the images from about 100 MB to 8.7 MB to keep the pages light.",
+      ],
+      result: "Online as a demo that anyone can try. All data is made up: there are no real bookings or payments.",
+    },
     metrics: [
       { value: "36", label: "Destination illustrations" },
       { value: "2", label: "Layouts: phone app and desktop site" },
@@ -278,6 +247,15 @@ const projectsEn: Project[] = [
     links: {},
     theme: { bg: "#1E5631", ink: "#FFFFFF", accent: "#9BE15D", soft: "#EAF7E3" },
     cover: "chart",
+    brief: {
+      overview: "A crossed-out price does not say whether a discount is real. These tools keep the price history of the stores I follow, so a real drop can be told apart from a price that was raised first.",
+      did: [
+        "Built a Python service that reads a store's full catalog and records every change in price, discount and stock.",
+        "Built a dashboard with filters, price history and CSV export.",
+        "Built a Chrome extension that shows the price trend of each product while I browse.",
+      ],
+      result: "In personal use on my own computer. It collects data only when I start it.",
+    },
     metrics: [
       { value: "8", label: "Kinds of change recorded" },
       { value: "2", label: "Marketplaces covered" },
@@ -361,6 +339,16 @@ const projectsEn: Project[] = [
     links: { paper: "https://cibangsa.com/index.php/kohesi/article/view/4400" },
     theme: { bg: "#2B2D42", ink: "#FFFFFF", accent: "#EF8354", soft: "#ECEDF3" },
     cover: "invoice",
+    brief: {
+      overview: "A web app that helps students understand encryption: type a message, choose a method and a key, and follow each step. Messages are encrypted in the browser, not on a server.",
+      did: [
+        "Led a team of four students from concept and system analysis to testing and deployment.",
+        "Built the interface, the Caesar and Vigenère ciphers and the AES-256 integration.",
+        "Added an AI assistant that explains the concepts, tested with more than twenty questions.",
+        "Led the writing of the paper.",
+      ],
+      result: "Published in the journal Kohesi, 9(3), 2025, with me as first author.",
+    },
     metrics: [
       { value: "3", label: "Algorithms: Caesar, Vigenère, AES-256" },
       { value: "4", label: "Team members, led by me" },

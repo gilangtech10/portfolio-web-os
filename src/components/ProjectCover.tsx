@@ -136,7 +136,7 @@ export function ProjectCover({
       <svg {...svgProps}>
         {defs}
         {bg}
-        <text x="320" y="300" textAnchor="middle" fill={theme.ink} opacity=".1" fontFamily="var(--font-inter)" fontWeight="900" fontSize={title.length > 7 ? 150 : 190} letterSpacing="-6">
+        <text x="320" y="300" textAnchor="middle" fill={theme.ink} opacity=".1" fontFamily="var(--font-inter)" fontWeight="900" fontSize={Math.min(190, Math.floor(600 / (title.length * 0.66)))} letterSpacing="-4">
           {title}
         </text>
         <text x="40" y="56" fill={theme.ink} opacity=".75" fontFamily="var(--font-jetbrains)" fontSize="12" letterSpacing="2.4">

@@ -14,7 +14,7 @@ export default function Home() {
         </h1>
         <p>{profile.shortBio}</p>
         <nav aria-label="Pages">
-          <Link href="/work">Selected work</Link> <Link href="/about">About</Link> <Link href="/resume">Résumé</Link> <Link href="/journal">Journal</Link>{" "}
+          <Link href="/work">Selected work</Link> <Link href="/about">About</Link> <Link href="/resume">Resume</Link> <Link href="/journal">Journal</Link>{" "}
           <Link href="/research">Research</Link> <Link href="/certificates">Certificates</Link> <Link href="/contact">Contact</Link>
         </nav>
         <ul>

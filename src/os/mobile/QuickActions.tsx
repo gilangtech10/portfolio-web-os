@@ -73,7 +73,7 @@ function actionsFor(app: AppId): Action[] {
     case "about":
       return [
         { label: t("Get in Touch", "Hubungi Saya"), icon: <I.mail size={18} />, run: compose("") },
-        { label: t("Résumé", "CV"), icon: <I.file size={18} />, run: open("resume") },
+        { label: t("Resume", "CV"), icon: <I.file size={18} />, run: open("resume") },
       ];
     case "resume":
       return [

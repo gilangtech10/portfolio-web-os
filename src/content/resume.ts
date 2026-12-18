@@ -35,7 +35,6 @@ const experienceEn: Experience[] = [
     highlights: [
       "ERP for PT Julindo, a transport and logistics company: orders, dispatch, a driver app with pre-trip inspection and proof of delivery, and GPS fleet tracking (staging).",
       "Designed role-based access with eight roles over a module-level permission matrix that includes approval rights.",
-      "LuDo-Chi ordering platform: customer PWA, owner dashboard and tablet cashier POS from one Next.js codebase, with QR table ordering.",
       "UI/UX design and a frontend PWA demo for a travel agency, plus UI/UX for a restaurant ordering app.",
     ],
     stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Drizzle", "Better Auth", "Cloudflare R2"],

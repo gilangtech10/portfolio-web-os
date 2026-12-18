@@ -1,94 +1,94 @@
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { skillGroups } from "@/content/resume";
 import { Avatar } from "@/os/ui";
-import { Kicker } from "./Rich";
 import { t } from "@/lib/i18n";
 
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-11">
+      <h2 className="text-[19px] font-bold tracking-tight text-fg">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Who Gilang is, for someone who has a minute: the person, the career so far, how he works and what he is on now. */
 export function AboutContent({ actions }: { actions?: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10 page-top">
-      <Kicker className="page-label">{t("About me", "Tentang saya")}</Kicker>
-      <div className="mt-4 flex flex-col-reverse items-start gap-6 sm:flex-row sm:items-center">
-        <h1 className="flex-1 text-4xl font-bold leading-[1.05] tracking-tight text-fg md:text-5xl">{profile.headline}</h1>
-        <Avatar size={112} className="rotate-3 shadow-xl" />
-      </div>
+    // Sized by its container, not the screen: it also lives in a window.
+    <div className="page-top @container mx-auto w-full max-w-4xl px-6 py-9">
+      <header className="flex flex-col gap-6 @xl:flex-row @xl:items-center @xl:gap-8">
+        <Avatar size={156} className="border border-line" />
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-[13px] font-medium text-[#1f8f37] dark:text-[#30d158]">
+            <span className="size-2 rounded-full bg-[#28c840]" />
+            {profile.availability}
+          </p>
+          <h1 className="mt-1.5 text-[34px] leading-tight font-bold tracking-tight text-fg @xl:text-[42px]">{profile.name}</h1>
+          <p className="mt-0.5 text-[16px] text-muted">
+            {profile.role} · {profile.location}
+          </p>
+          {actions && <div className="mt-5 flex flex-wrap gap-2">{actions}</div>}
+        </div>
+      </header>
 
-      <div className="selectable mt-6 space-y-4 text-[16px] leading-relaxed text-fg/80">
+      <div className="selectable mt-8 max-w-[68ch] space-y-4 text-[16px] leading-relaxed text-fg/80">
+        <p className="text-[21px] leading-snug font-semibold tracking-tight text-balance text-fg">{profile.headline}</p>
         {profile.bio.map((p) => (
           <p key={p}>{p}</p>
         ))}
       </div>
 
-      {actions && <div className="mt-6 flex flex-wrap gap-2">{actions}</div>}
-
-      <section className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="mt-9 grid grid-cols-2 gap-y-6 border-y border-line py-5 @xl:grid-cols-4 @xl:divide-x @xl:divide-line">
         {profile.stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-line bg-win-2 p-4">
-            <div className="text-2xl font-bold tracking-tight text-fg">{s.value}</div>
-            <div className="mt-0.5 text-xs text-muted">{s.label}</div>
+          <div key={s.label} className="flex flex-col-reverse justify-end pr-4 @xl:pl-5 @xl:first:pl-0">
+            <dt className="mt-0.5 text-[12.5px] leading-snug text-muted">{s.label}</dt>
+            <dd className="text-[26px] leading-tight font-bold tracking-tight text-fg tabular-nums">{s.value}</dd>
           </div>
         ))}
-      </section>
+      </dl>
 
-      <section className="mt-12">
-        <Kicker>{t("Working principles", "Prinsip kerja")}</Kicker>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          {profile.principles.map((p, i) => (
-            <div key={p.title} className="rounded-2xl border border-line p-5">
-              <div className="font-mono text-[11px] uppercase tracking-widest text-accent">{String(i + 1).padStart(2, "0")} / Principle</div>
-              <h3 className="mt-3 font-semibold text-fg">{p.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.body}</p>
+      <Part title={t("Career so far", "Perjalanan karier")}>
+        {/* Down the page on a phone, left to right where there is room; the line runs through the dots. */}
+        <ol className="mt-5 grid @2xl:grid-cols-4">
+          {profile.path.map((x, i) => {
+            const now = i === profile.path.length - 1;
+            return (
+              <li key={x.role} className="relative pb-7 pl-7 last:pb-0 @2xl:pt-7 @2xl:pr-5 @2xl:pb-0 @2xl:pl-0">
+                {!now && <span aria-hidden className="absolute top-[7px] bottom-[-7px] left-[5px] w-px bg-line-strong @2xl:top-[5px] @2xl:right-0 @2xl:bottom-auto @2xl:left-0 @2xl:h-px @2xl:w-full" />}
+                <span aria-hidden className={`absolute top-[5px] left-0 size-[11px] rounded-full @2xl:top-0 ${now ? "bg-accent" : "border-2 border-faint bg-win"}`} />
+                <p className={`text-[12.5px] font-medium tabular-nums ${now ? "text-accent" : "text-muted"}`}>{x.period}</p>
+                <h3 className="mt-0.5 text-[15px] leading-snug font-semibold text-fg">{x.role}</h3>
+                <p className="text-[13px] text-muted">{x.place}</p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-fg/75">{x.body}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </Part>
+
+      <Part title={t("How I work", "Cara saya bekerja")}>
+        <div className="mt-4 grid gap-x-8 gap-y-5 @2xl:grid-cols-3">
+          {profile.principles.map((p) => (
+            <div key={p.title}>
+              <h3 className="text-[15px] font-semibold text-fg">{p.title}</h3>
+              <p className="mt-1 text-[14px] leading-relaxed text-muted">{p.body}</p>
             </div>
           ))}
         </div>
-      </section>
+      </Part>
 
-      <section className="mt-12 grid gap-6 md:grid-cols-2">
-        <div>
-          <Kicker>{t("Right now", "Saat ini")}</Kicker>
-          <dl className="mt-4 divide-y divide-line rounded-2xl border border-line">
-            {profile.now.map((n) => (
-              <div key={n.label} className="flex gap-4 px-4 py-3">
-                <dt className="w-20 shrink-0 text-[12px] text-muted">{n.label}</dt>
-                <dd className="text-[13.5px] text-fg">{n.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div>
-          <Kicker>{t("By the numbers", "Dalam angka")}</Kicker>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {profile.funFacts.map((f) => (
-              <div key={f.label} className="rounded-2xl bg-win-2 p-4">
-                <div className="text-xl font-bold text-fg">{f.value}</div>
-                <div className="text-[11.5px] text-muted">{f.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <Kicker>{t("Daily toolbox", "Tools sehari-hari")}</Kicker>
-        <p className="mt-3 text-[15px] leading-relaxed text-fg/80">
-          {skillGroups
-            .slice(0, 4)
-            .map((g) => g.items.slice(0, 4).join(", "))
-            .join(" · ")}
-          .
-        </p>
-      </section>
-
-      <section className="mt-12 rounded-2xl border border-line p-5">
-        <h2 className="text-lg font-semibold text-fg">{t("How I work", "Cara saya bekerja")}</h2>
-        <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
-          {t(
-            "I start with the people who will use the system: what they do today, where it breaks and what has to stay the same. That becomes a short written spec and a decision log, then a staging environment they can click through early. Features ship in small steps, each one checked against the real workflow before the next.",
-            "Saya mulai dari orang-orang yang akan memakai sistemnya: apa yang mereka kerjakan sekarang, bagian mana yang sering terhambat, dan apa yang harus tetap sama. Dari situ saya menulis spec singkat dan decision log, lalu menyiapkan staging yang bisa mereka coba sejak awal. Fitur dirilis bertahap, dan setiap langkah dicek terhadap alur kerja yang sebenarnya sebelum lanjut.",
-          )}
-        </p>
-      </section>
+      <Part title={t("Right now", "Saat ini")}>
+        <dl className="mt-3 divide-y divide-line border-y border-line">
+          {/* The last one is where he lives, which the top of the page already says. */}
+          {profile.now.slice(0, -1).map((n) => (
+            <div key={n.label} className="grid gap-x-6 py-3 @lg:grid-cols-[150px_1fr]">
+              <dt className="text-[14px] text-muted">{n.label}</dt>
+              <dd className="text-[14.5px] text-fg">{n.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Part>
     </div>
   );
 }

@@ -4,149 +4,148 @@ import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
 import { galleryOf } from "@/content/gallery";
 import { ProjectCover } from "./ProjectCover";
 import { ProjectGallery } from "./ProjectGallery";
-import { CodeBlock, Kicker } from "./Rich";
 import { I } from "@/os/icons";
 import { t } from "@/lib/i18n";
 
+const button = "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold";
+const quiet = `${button} border border-line-strong text-fg hover:bg-hover`;
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-[19px] font-bold tracking-tight text-fg">{title}</h2>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+/**
+ * A case study for someone who hires: what it is, my part in it, what came of it, and the real screens.
+ * How it is built stays one click away, for the engineers on the panel.
+ */
 export function ProjectDetail({ project, action, footer, compact = false }: { project: Project; action?: ReactNode; footer?: ReactNode; compact?: boolean }) {
   const index = projects.findIndex((p) => p.slug === project.slug) + 1;
+  const { brief, links } = project;
   return (
-    <article className={`page-top mx-auto w-full ${compact ? "max-w-3xl px-6 py-8" : "max-w-4xl px-6 py-14"}`}>
-      <Kicker>
-        Case study {String(index).padStart(2, "0")} / {project.category}
-      </Kicker>
-      <h1 className={`mt-3 font-bold tracking-tight text-fg ${compact ? "text-4xl" : "text-5xl md:text-6xl"}`}>{project.name}</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{project.summary}</p>
+    // Sized by its container, not the screen: it also lives in a window and in Quick Look.
+    <article className={`page-top @container mx-auto w-full ${compact ? "max-w-3xl px-6 py-8" : "max-w-4xl px-6 py-10"}`}>
+      <header>
+        <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-medium text-muted">
+          {project.category}
+          <span aria-hidden>·</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[project.status] }} />
+            {statusLabel(project.status)}
+          </span>
+        </p>
+        <h1 className={`mt-2 font-bold tracking-tight text-balance text-fg ${compact ? "text-[34px] leading-tight" : "text-4xl md:text-5xl"}`}>{project.name}</h1>
+        <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-muted">{project.tagline}</p>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        {action}
-        {project.links.live && (
-          <a href={project.links.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">
-            <I.globe size={15} /> {project.links.liveLabel ?? t("Live site", "Live site")}
-          </a>
+        {(action || links.live || links.repo || links.paper) && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {action}
+            {links.live && (
+              <a href={links.live} target="_blank" rel="noreferrer" className={action ? quiet : `${button} bg-accent text-accent-ink hover:opacity-90`}>
+                <I.globe size={15} /> {links.liveLabel ?? t("Live site", "Live site")}
+              </a>
+            )}
+            {links.repo && (
+              <a href={links.repo} target="_blank" rel="noreferrer" className={quiet}>
+                <I.github size={15} /> {t("Source code", "Source code")}
+              </a>
+            )}
+            {links.paper && (
+              <a href={links.paper} target="_blank" rel="noreferrer" className={quiet}>
+                <I.file size={15} /> {t("Read the paper", "Baca paper")}
+              </a>
+            )}
+          </div>
         )}
-        {project.links.repo && (
-          <a href={project.links.repo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-fg hover:bg-hover">
-            <I.github size={15} /> {t("Source code", "Source code")}
-          </a>
-        )}
-        {project.links.paper && (
-          <a href={project.links.paper} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-fg hover:bg-hover">
-            <I.file size={15} /> {t("Read the paper", "Baca paper")}
-          </a>
-        )}
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-2 text-xs font-medium text-muted">
-          <span className="size-1.5 rounded-full" style={{ background: STATUS_COLOR[project.status] }} />
-          {statusLabel(project.status)}
-        </span>
-      </div>
-      {project.confidential && <p className="mt-3 text-[13px] text-muted">{project.confidential}</p>}
+      </header>
 
-      {galleryOf(project.slug) ? (
-        <div className="mt-8">
-          <ProjectGallery project={project} />
-        </div>
-      ) : (
-        <div className="mt-8 overflow-hidden rounded-2xl border border-line shadow-sm">
-          <ProjectCover project={project} index={index} />
-        </div>
-      )}
-
-      <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-6 md:grid-cols-4">
+      <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 @2xl:grid-cols-4">
         {[
-          [t("Client", "Klien"), project.client],
-          [t("Role", "Peran"), project.role],
-          [t("Timeline", "Timeline"), `${project.year} · ${project.duration}`],
+          [t("My role", "Peran saya"), project.role],
+          [t("Made for", "Dibuat untuk"), project.client],
+          [t("Period", "Periode"), `${project.year} · ${project.duration}`],
           [t("Team", "Tim"), project.team],
         ].map(([k, v]) => (
           <div key={k}>
-            <dt className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">{k}</dt>
-            <dd className="mt-1.5 text-sm font-medium leading-snug text-fg">{v}</dd>
+            <dt className="text-[12.5px] text-muted">{k}</dt>
+            <dd className="mt-0.5 text-[14px] leading-snug font-semibold text-fg">{v}</dd>
           </div>
         ))}
       </dl>
 
-      <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {project.metrics.map((m) => (
-          <div key={m.label} className="rounded-2xl border border-line bg-win-2 p-4">
-            <div className="text-2xl font-bold tracking-tight text-fg">{m.value}</div>
-            <div className="mt-1 text-xs text-muted">{m.label}</div>
+      <div className="mt-7">
+        {galleryOf(project.slug) ? (
+          <ProjectGallery project={project} />
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-line shadow-sm">
+            <ProjectCover project={project} index={index} />
           </div>
-        ))}
-      </section>
+        )}
+      </div>
 
-      <section className="mt-10">
-        <Kicker>Stack</Kicker>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {project.stack.map((s) => (
-            <span key={s} className="rounded-md border border-line bg-win-2 px-2.5 py-1 font-mono text-xs text-fg">
-              {s}
-            </span>
-          ))}
+      <div className="mt-10 grid gap-x-12 gap-y-9 @2xl:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="selectable space-y-9 text-[15.5px] leading-relaxed text-fg/85">
+          <Part title={t("Overview", "Gambaran")}>
+            <p>{brief.overview}</p>
+          </Part>
+          <Part title={t("What I did", "Yang saya kerjakan")}>
+            <ul className="space-y-2.5">
+              {brief.did.map((x) => (
+                <li key={x} className="flex gap-3">
+                  <I.check size={16} className="mt-[5px] shrink-0 text-accent" />
+                  <span>{x}</span>
+                </li>
+              ))}
+            </ul>
+          </Part>
+          <Part title={t("Result", "Hasil")}>
+            <p>{brief.result}</p>
+          </Part>
         </div>
-      </section>
 
-      <section className="mt-12 space-y-10">
-        {project.sections.map((s, i) => (
-          <div key={s.heading} className="grid gap-2 md:grid-cols-[140px_1fr] md:gap-8">
-            <div className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")} /</div>
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-fg">{s.heading}</h2>
-              <p className="selectable mt-2 leading-relaxed text-fg/80">{s.body}</p>
-            </div>
-          </div>
-        ))}
-      </section>
+        <aside>
+          <h2 className="text-[13px] font-semibold text-muted">{t("Technology", "Teknologi")}</h2>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {project.stack.map((s) => (
+              <li key={s} className="rounded-full border border-line bg-win-2 px-2.5 py-1 text-[12.5px] text-fg">
+                {s}
+              </li>
+            ))}
+          </ul>
+          {project.confidential && <p className="mt-4 text-[12.5px] leading-snug text-muted">{project.confidential}</p>}
+        </aside>
+      </div>
 
-      <section className="mt-14">
-        <Kicker>{t("Architecture", "Arsitektur")}</Kicker>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg">{t("How it fits together", "Cara semuanya terhubung")}</h2>
-        <div className="mt-6 grid gap-3 md:grid-cols-4">
-          {project.architecture.map((layer, i) => (
-            <div key={layer.layer} className="relative rounded-2xl border border-line bg-win-2 p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-widest text-accent">
-                  {String(i + 1).padStart(2, "0")} · {layer.layer}
-                </span>
+      <details className="group mt-10 border-y border-line">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-semibold text-fg [&::-webkit-details-marker]:hidden">
+          {t("Technical details", "Detail teknis")}
+          <I.chevronRight size={16} className="shrink-0 text-muted transition group-open:rotate-90" />
+        </summary>
+        <div className="selectable space-y-7 pt-1 pb-6">
+          <dl className="space-y-2 text-[14px] leading-relaxed">
+            {project.architecture.map((a) => (
+              <div key={a.layer} className="grid gap-x-6 @lg:grid-cols-[140px_1fr]">
+                <dt className="font-semibold text-fg">{a.layer}</dt>
+                <dd className="text-muted">{a.items.join(", ")}</dd>
               </div>
-              <ul className="mt-3 space-y-1.5 text-sm text-fg">
-                {layer.items.map((it) => (
-                  <li key={it} className="flex items-start gap-2">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full" style={{ background: project.theme.accent }} />
-                    {it}
-                  </li>
-                ))}
-              </ul>
-              {i < project.architecture.length - 1 && (
-                <I.arrowRight className="absolute top-1/2 -right-3 z-10 hidden -translate-y-1/2 rounded-full border border-line bg-win p-0.5 text-muted md:block" size={18} />
-              )}
-            </div>
-          ))}
+            ))}
+          </dl>
+          <div className="space-y-5">
+            {project.challenges.map((c) => (
+              <div key={c.title}>
+                <h3 className="text-[14.5px] font-semibold text-fg">{c.title}</h3>
+                <p className="mt-1 text-[14px] leading-relaxed text-muted">{c.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </section>
+      </details>
 
-      <section className="mt-14">
-        <Kicker>{t("Hard parts", "Bagian tersulit")}</Kicker>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg">{t("Challenges & trade-offs", "Tantangan & trade-off")}</h2>
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
-          {project.challenges.map((c) => (
-            <div key={c.title} className="rounded-2xl border border-line p-5">
-              <h3 className="font-semibold text-fg">{c.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{c.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {project.snippet && (
-        <section className="mt-14">
-          <Kicker>{t("From the codebase", "Dari codebase")}</Kicker>
-          <CodeBlock code={project.snippet.code} lang={project.snippet.lang} file={project.snippet.file} />
-          <p className="text-xs text-muted">{t("Shortened excerpt from the project's source.", "Potongan singkat dari source code proyek.")}</p>
-        </section>
-      )}
-
-      {footer && <div className="mt-14 border-t border-line pt-8">{footer}</div>}
+      {footer && <div className="mt-8">{footer}</div>}
     </article>
   );
 }

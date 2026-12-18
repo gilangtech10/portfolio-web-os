@@ -2,15 +2,18 @@ import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { experience, skillGroups, education, certifications, languages, publications, awards } from "@/content/resume";
 import { Avatar } from "@/os/ui";
-import { Kicker } from "./Rich";
 import { t, getLang } from "@/lib/i18n";
+
+function Title({ children }: { children: ReactNode }) {
+  return <h2 className="text-[15px] font-bold tracking-tight text-fg">{children}</h2>;
+}
 
 export function ResumeContent({ actions }: { actions?: ReactNode }) {
   return (
     <div className="resume-print page-top mx-auto w-full max-w-4xl px-6 py-8">
-      <div className="flex items-center justify-between">
-        <Kicker className="page-label">{t("Résumé / Profile", "CV / Profil")}</Kicker>
-        <Kicker className="max-sm:hidden">{t("Updated Dec 2026", "Diperbarui Des 2026")}</Kicker>
+      <div className="flex items-center justify-between text-[13px] font-medium text-muted">
+        <span className="page-label">{t("Resume", "CV")}</span>
+        <span className="max-sm:hidden">{t("Updated December 2026", "Diperbarui Desember 2026")}</span>
       </div>
 
       <section className="mt-4 flex flex-col gap-6 rounded-3xl border border-line bg-win-2 p-5 sm:flex-row">
@@ -18,7 +21,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           <Avatar size={152} />
         </div>
         <div className="flex-1">
-          <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#28a745]">
+          <div className="flex items-center gap-2 text-[13px] font-medium text-[#1f8f37] dark:text-[#30d158] print:text-[#1f8f37]">
             <span className="size-1.5 rounded-full bg-[#28c840] shadow-[0_0_0_3px_rgba(40,200,64,.2)]" />
             {profile.availability}
           </div>
@@ -43,10 +46,10 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_1.35fr] print:flex print:flex-col">
+      <div className="mt-6 grid items-start gap-6 md:grid-cols-[1fr_1.35fr] print:flex print:items-stretch print:flex-col">
         <div className="space-y-6">
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>{t("Core capabilities", "Skill utama")}</Kicker>
+            <Title>{t("Skills", "Skill")}</Title>
             <div className="mt-4 space-y-4">
               {skillGroups.map((g) => (
                 <div key={g.name}>
@@ -64,7 +67,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
 
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>{t("Education", "Pendidikan")}</Kicker>
+            <Title>{t("Education", "Pendidikan")}</Title>
             {education.map((e) => (
               <div key={e.degree} className="mt-3">
                 <div className="font-semibold text-fg">{e.degree}</div>
@@ -75,7 +78,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
 
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>{t("Certifications & courses", "Sertifikasi & kursus")}</Kicker>
+            <Title>{t("Certifications & courses", "Sertifikasi & kursus")}</Title>
             <ul className="mt-3 space-y-2 text-sm">
               {certifications.map((c) => (
                 <li key={c.name} className="flex justify-between gap-3">
@@ -87,7 +90,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
 
           <section className="rounded-2xl border border-line p-5">
-            <Kicker>{t("Publications", "Publikasi")}</Kicker>
+            <Title>{t("Publications", "Publikasi")}</Title>
             <ul className="mt-3 space-y-3 text-sm">
               {publications.map((p) => (
                 <li key={p.url}>
@@ -105,7 +108,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
 
           <section className="grid gap-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
             <div>
-              <Kicker>{t("Languages", "Bahasa")}</Kicker>
+              <Title>{t("Languages", "Bahasa")}</Title>
               <ul className="mt-3 space-y-2 text-sm">
                 {languages.map((l) => (
                   <li key={l.name}>
@@ -116,7 +119,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
               </ul>
             </div>
             <div>
-              <Kicker>{t("Recognition", "Penghargaan")}</Kicker>
+              <Title>{t("Recognition", "Penghargaan")}</Title>
               <ul className="mt-3 space-y-2 text-sm">
                 {awards.map((a) => (
                   <li key={a.name}>
@@ -129,15 +132,15 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           </section>
         </div>
 
-        <section className="rounded-2xl border border-line p-5 print:order-first">
-          <Kicker>{t("Experience / Timeline", "Pengalaman / Timeline")}</Kicker>
+        <section className="rounded-2xl border border-line p-5 max-md:order-first print:order-first">
+          <Title>{t("Experience", "Pengalaman")}</Title>
           <ol className="relative mt-5 space-y-7 border-l border-line pl-6">
             {experience.map((x, i) => (
               <li key={x.company + x.start} className="relative">
                 <span className={`absolute top-1.5 -left-[29px] size-2.5 rounded-full ring-4 ring-win ${i === 0 ? "bg-accent" : "bg-faint"}`} />
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <h3 className="font-semibold text-fg">{x.role}</h3>
-                  <span className="font-mono text-[11px] text-muted tabular-nums">
+                  <span className="text-[12.5px] text-muted tabular-nums">
                     {x.start} – {x.end}
                   </span>
                 </div>
@@ -149,7 +152,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
                   <ul className="mt-2 space-y-1 text-[13px] text-fg/75">
                     {x.highlights.map((h) => (
                       <li key={h} className="flex gap-2">
-                        <span className="text-accent">▸</span>
+                        <span aria-hidden className="mt-[7px] size-1 shrink-0 rounded-full bg-accent" />
                         {h}
                       </li>
                     ))}
@@ -158,7 +161,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
                 {x.stack.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1">
                   {x.stack.map((s) => (
-                    <span key={s} className="rounded border border-line px-1.5 py-0.5 font-mono text-[10.5px] text-muted">
+                    <span key={s} className="rounded-full border border-line px-2 py-0.5 text-[11.5px] text-muted">
                       {s}
                     </span>
                   ))}
