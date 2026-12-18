@@ -26,7 +26,6 @@ export const experienceId: DeepPartial<Experience>[] = [
     highlights: [
       "ERP untuk PT Julindo, perusahaan transportasi dan logistik: pesanan, dispatch, app driver dengan inspeksi sebelum jalan dan bukti pengiriman, serta pelacakan armada GPS (staging).",
       "Merancang role-based access dengan delapan role di atas permission matrix per modul, termasuk hak approval.",
-      "Platform pemesanan LuDo-Chi: PWA pelanggan, dashboard pemilik, dan POS kasir tablet dari satu codebase Next.js, dengan pemesanan lewat QR di meja.",
       "Desain UI/UX dan demo PWA frontend untuk agen perjalanan, serta UI/UX untuk app pemesanan restoran.",
     ],
   },

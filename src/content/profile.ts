@@ -59,7 +59,7 @@ const profileEn = {
   ],
   now: [
     { label: "At work", value: "iTECH B2B2C commerce platform, in staging" },
-    { label: "Freelance", value: "ERP for PT Julindo (staging) and the LuDo-Chi ordering app" },
+    { label: "Freelance", value: "ERP for PT Julindo (staging) and a travel app demo for Relax Travel" },
     { label: "Designing", value: "UI/UX for a restaurant ordering app" },
     { label: "Based in", value: "Jakarta, Indonesia (GMT+7)" },
   ],

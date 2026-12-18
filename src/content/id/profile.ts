@@ -30,7 +30,7 @@ export const profileId: DeepPartial<Profile> = {
   ],
   now: [
     { label: "Pekerjaan utama", value: "Platform commerce B2B2C iTECH, di staging" },
-    { label: "Freelance", value: "ERP untuk PT Julindo (staging) dan app pemesanan LuDo-Chi" },
+    { label: "Freelance", value: "ERP untuk PT Julindo (staging) dan demo app perjalanan untuk Relax Travel" },
     { label: "Mendesain", value: "UI/UX untuk app pemesanan restoran" },
     { label: "Berdomisili", value: "Jakarta, Indonesia (GMT+7)" },
   ],

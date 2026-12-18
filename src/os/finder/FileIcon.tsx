@@ -19,13 +19,6 @@ const EMBLEMS: Record<string, ReactNode> = {
       <path d="M7 18h.01M17 18h.01" strokeWidth="3.4" />
     </>
   ),
-  ludochi: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <circle cx="12" cy="12" r="2.8" />
-      <path d="M8 7.6l.8 1M15.6 7.4l-.6 1.1M17.2 13l-1.2-.2M8.2 15.8l.9-.8" />
-    </>
-  ),
   "relax-travel": <path d="M3 13.5 21 4l-6.5 16-3.2-6.8zM11.3 13.2 21 4" />,
   "price-monitor": <path d="M3.5 17.5 9 11l4 3.5L20.5 6M15.5 6h5v5" />,
   "cryptography-app": (

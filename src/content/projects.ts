@@ -141,69 +141,6 @@ const projectsEn: Project[] = [
     ],
   },
   {
-    slug: "ludochi",
-    name: "LuDo-Chi",
-    tagline: "Ordering platform for a donut and mochi bakery: customer app, owner dashboard and cashier POS",
-    summary:
-      "LuDo-Chi sells donuts, bomboloni and mochi bread. I'm designing and building its ordering platform: a mobile-first customer PWA with table QR ordering, an owner dashboard and a tablet cashier, all served from one Next.js codebase. It's in development and not live yet.",
-    category: "F&B ordering",
-    year: 2026,
-    client: "LuDo-Chi (bakery)",
-    role: "Freelance full-stack developer & UI/UX designer",
-    duration: "Ongoing",
-    team: "Solo developer",
-    status: "In development",
-    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Tailwind CSS", "shadcn/ui", "Vitest"],
-    links: {},
-    confidential: "Source code is private: this is a client project.",
-    theme: { bg: "#5B3A8C", ink: "#FFFFFF", accent: "#FFC857", soft: "#F3ECFF" },
-    cover: "kanban",
-    metrics: [
-      { value: "3", label: "Apps from one codebase" },
-      { value: "83", label: "Commits, Nov to Dec 2026" },
-      { value: "1", label: "QR code per table" },
-      { value: "0", label: "Installs needed (PWA)" },
-    ],
-    architecture: [
-      { layer: "Customer", items: ["Mobile PWA", "Desktop landing", "Table QR ordering"] },
-      { layer: "Staff", items: ["Owner dashboard", "Tablet cashier (POS)", "PIN sign-in"] },
-      { layer: "Server", items: ["Next.js on a VPS", "Subdomain routing", "OTP sign-in"] },
-      { layer: "Data", items: ["PostgreSQL", "Drizzle ORM", "Order status"] },
-    ],
-    sections: [
-      {
-        heading: "The brief",
-        body: "A small bakery needed customers to order from their phones, at home or at a table, and staff to see and handle those orders without juggling chat messages. The owner also wanted one place to manage the menu and see what's selling.",
-      },
-      {
-        heading: "Customer app",
-        body: "Menu and product pages, cart, checkout and order tracking, saved addresses and guest ordering. Customers sign in with their WhatsApp number and a one-time code. Scanning the QR code on a table ties the order to that table, and the app knows when the outlet is closed.",
-      },
-      {
-        heading: "Cashier and owner",
-        body: "The cashier runs on a landscape tablet: staff sign in with a PIN, handle incoming orders, check stock and look up history. The owner dashboard manages the menu and operations.",
-      },
-      {
-        heading: "Design as part of the job",
-        body: "I also designed the interface and the visual assets: menu category icons, product imagery and the LuDo-Chi owl mascot with poses for onboarding.",
-      },
-    ],
-    challenges: [
-      {
-        title: "Three apps, one process",
-        body: "Customer app, owner dashboard and cashier are served from one Next.js process on their own subdomains. Sessions are scoped per subdomain, and the internal areas send noindex so they never show up in search.",
-      },
-      {
-        title: "Guests and members",
-        body: "Many customers just want to order once. Guest checkout stays first-class, and signing in with a phone number is an option that adds history and saved addresses, not a gate.",
-      },
-      {
-        title: "Earlier versions",
-        body: "The first iterations used a MedusaJS backend with separate admin and cashier apps. The current build brings them together in one Next.js app with Drizzle and PostgreSQL, which also made the subdomain setup above possible.",
-      },
-    ],
-  },
-  {
     slug: "relax-travel",
     name: "Relax Travel",
     tagline: "UI/UX and a frontend PWA demo for a tour and travel agency",
@@ -217,8 +154,8 @@ const projectsEn: Project[] = [
     team: "Solo",
     status: "Demo",
     stack: ["React", "Vite", "TypeScript", "Tailwind CSS", "Zustand", "React Router", "Motion", "PWA"],
-    links: {},
-    theme: { bg: "#0E6E6E", ink: "#FFFFFF", accent: "#FFD166", soft: "#E3F7F5" },
+    links: { live: "https://relax-travel-demo.vercel.app/", liveLabel: "Live demo" },
+    theme: { bg: "#0B6E8A", ink: "#FFFFFF", accent: "#FFD166", soft: "#E3F4FA" },
     cover: "calendar",
     metrics: [
       { value: "36", label: "Destination illustrations" },

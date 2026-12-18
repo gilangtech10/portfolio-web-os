@@ -121,66 +121,12 @@ export const projectsId: Record<string, DeepPartial<Project>> = {
       },
     ],
   },
-  ludochi: {
-    tagline: "Platform pemesanan untuk toko donat dan mochi: app pelanggan, dashboard pemilik, dan POS kasir",
-    summary:
-      "LuDo-Chi menjual donat, bomboloni, dan roti mochi. Saya merancang dan membangun platform pemesanannya: PWA pelanggan yang mengutamakan ponsel dengan pemesanan lewat QR di meja, dashboard pemilik, dan kasir di tablet, semuanya dari satu codebase Next.js. Masih dalam pengembangan dan belum live.",
-    category: "Pemesanan F&B",
-    client: "LuDo-Chi (toko roti)",
-    role: "Freelance full-stack developer & desainer UI/UX",
-    duration: "Berjalan",
-    team: "Developer tunggal",
-    confidential: "Source code bersifat privat: ini proyek klien.",
-    metrics: [
-      { label: "App dari satu codebase" },
-      { label: "Commit, Nov sampai Des 2026" },
-      { label: "Kode QR per meja" },
-      { label: "Instalasi yang dibutuhkan (PWA)" },
-    ],
-    architecture: [
-      { layer: "Pelanggan", items: ["PWA ponsel", "Landing desktop", "Pemesanan lewat QR meja"] },
-      { layer: "Staf", items: ["Dashboard pemilik", "Kasir tablet (POS)", "Login dengan PIN"] },
-      { layer: "Server", items: ["Next.js di VPS", "Routing subdomain", "Login dengan OTP"] },
-      { layer: "Data", items: ["PostgreSQL", "Drizzle ORM", "Status pesanan"] },
-    ],
-    sections: [
-      {
-        heading: "Kebutuhannya",
-        body: "Toko roti kecil ini ingin pelanggan bisa memesan dari ponsel, di rumah atau di meja, dan staf bisa melihat serta memproses pesanan tanpa kerepotan membalas chat. Pemilik juga ingin satu tempat untuk mengelola menu dan melihat apa yang laku.",
-      },
-      {
-        heading: "App pelanggan",
-        body: "Halaman menu dan produk, keranjang, checkout, dan pelacakan pesanan, alamat tersimpan, serta pemesanan sebagai tamu. Pelanggan login dengan nomor WhatsApp dan kode OTP. Memindai kode QR di meja mengaitkan pesanan dengan meja itu, dan app tahu kapan outlet tutup.",
-      },
-      {
-        heading: "Kasir dan pemilik",
-        body: "Kasir berjalan di tablet mode lanskap: staf login dengan PIN, memproses pesanan masuk, mengecek stok, dan melihat riwayat. Dashboard pemilik mengelola menu dan operasional.",
-      },
-      {
-        heading: "Desain sebagai bagian dari pekerjaan",
-        body: "Saya juga mendesain antarmuka dan aset visualnya: ikon kategori menu, gambar produk, dan maskot burung hantu LuDo-Chi dengan beberapa pose untuk onboarding.",
-      },
-    ],
-    challenges: [
-      {
-        title: "Tiga app, satu proses",
-        body: "App pelanggan, dashboard pemilik, dan kasir dilayani dari satu proses Next.js di subdomain masing-masing. Sesi dibatasi per subdomain, dan area internal mengirim noindex supaya tidak pernah muncul di mesin pencari.",
-      },
-      {
-        title: "Tamu dan member",
-        body: "Banyak pelanggan hanya ingin memesan sekali. Checkout sebagai tamu tetap jadi pilihan utama, dan login dengan nomor ponsel adalah opsi yang menambah riwayat dan alamat tersimpan, bukan syarat.",
-      },
-      {
-        title: "Versi sebelumnya",
-        body: "Iterasi pertama memakai backend MedusaJS dengan app admin dan kasir terpisah. Versi sekarang menyatukannya dalam satu app Next.js dengan Drizzle dan PostgreSQL, yang juga memungkinkan pengaturan subdomain di atas.",
-      },
-    ],
-  },
   "relax-travel": {
     tagline: "UI/UX dan demo PWA frontend untuk agen tur dan perjalanan",
     summary:
       "Untuk klien agen perjalanan, saya mendesain brand dan antarmukanya, lalu membangun demo frontend yang terasa seperti app native di ponsel dan menjadi website lengkap di desktop. Semua datanya dummy: tidak ada pemesanan atau pembayaran sungguhan.",
     client: "Relax Travel (agen perjalanan)",
+    links: { liveLabel: "Demo" },
     role: "Desainer UI/UX & frontend developer",
     duration: "Desember",
     team: "Sendiri",
