@@ -279,7 +279,9 @@ interface SettingsState {
   /** Fade the widgets' colours while a window is active. */
   dimWidgets: boolean;
   introEveryVisit: boolean;
-  /** Has seen the welcome panel, which comes after the first intro. */
+  /** Has been through the intro, and picked a language there. */
+  introduced: boolean;
+  /** Has closed the welcome panel once: no more hints about getting around. */
   welcomed: boolean;
   /** Also on when the visitor's own system asks for it: see prefersLessMotion. */
   reduceMotion: boolean;
@@ -322,6 +324,7 @@ const defaults = {
   hiddenWidgets: HIDDEN_AT_FIRST,
   dimWidgets: false,
   introEveryVisit: false,
+  introduced: false,
   welcomed: false,
   reduceMotion: false,
   reduceTransparency: false,

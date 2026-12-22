@@ -10,7 +10,7 @@ An interactive desktop portfolio for a full stack developer: boot screen, menu b
 | --- | --- | --- |
 | ![The GilangOS desktop with widgets, files and the Dock](.github/assets/desktop.webp) | ![The Projects window with a case study preview](.github/assets/projects.webp) | ![The iOS-style home screen on a phone](.github/assets/phone.webp) |
 
-> All content is real: profile, resume, projects, journal and Mail notes come from Gilang's records. The GitHub widget reads the public contribution calendar (cached hourly, snapshot fallback in `activity.ts`). The resume prints to two pages via `/resume#print`; the downloadable copy is `public/Gilang-Ramadhan-Resume.pdf`, so **reprint it whenever `resume.ts` changes** (headless Chrome `--print-to-pdf` of `/resume`). Certificates in `public/certificates/` are only documents without personal identifiers.
+> All content is real: profile, resume, projects, journal and Mail notes come from Gilang's records. The GitHub widget reads the public contribution calendar (cached hourly, snapshot fallback in `activity.ts`). The resume prints to two pages via `/resume#print`; the downloadable copies are `public/Gilang-Ramadhan-Resume.pdf` and, from `/resume/id`, `public/CV-Gilang-Ramadhan.pdf`, so **reprint them whenever `resume.ts` changes** (headless Chrome `--print-to-pdf` of `/resume`). Certificates in `public/certificates/` are only documents without personal identifiers.
 
 ## Run it
 
@@ -40,8 +40,8 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 ## What's inside
 
 **Desktop (≥ 768px)**
-- Intro on the first visit: a handwritten "hello" ("halo" in Indonesian) and who this is, skippable with a click or any key. Replayed from the menu it ends at the lock screen
-- A welcome panel after it (`os/Welcome.tsx`): who this is, and three ways in (resume, projects, discuss a project). Also in the Help menu
+- Intro on the first visit: a handwritten "hello", who this is, and the choice of English or Indonesian. Replayed from the menu it ends at the lock screen
+- A welcome panel once per visit (`os/Welcome.tsx`): who this is, and three ways in (resume, projects, discuss a project). Also in the Help menu
 - Menu bar: logo menu, active-app menu, File/View/Window/Help, availability status, Control Center, Spotlight, live weather, clock + calendar
 - Desktop files, in columns from the top right: the resume, then a folder per project. Drag (positions saved), marquee multi-select, double-click to open, right-click menu (sort, clean up, wallpaper…)
 - Trash, at the end of the Dock: drop desktop files on it (or Delete / ⌘⌫), put them back, or empty it. Only the desktop loses them; Projects keeps everything. An emptied file returns with "Restore Erased Files" in the desktop's right-click menu

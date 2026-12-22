@@ -9,7 +9,7 @@ import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
 import { catchLinks } from "./apps/browser/store";
 import { relabelStarters } from "./mobile/notices";
-import { showWelcome } from "./Welcome";
+import { greet } from "./Welcome";
 import { resolveLang, setLang, t } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 
@@ -55,7 +55,11 @@ export function OS() {
       const s = useSettings.getState();
       setLang(resolveLang(s.language));
       const opened = openAsked();
-      if (opened || (!s.introEveryVisit && s.welcomed)) setBootedNonce(useOS.getState().bootNonce);
+      if (opened || (!s.introEveryVisit && s.introduced)) {
+        setBootedNonce(useOS.getState().bootNonce);
+        // Whoever asked for one app gets that app.
+        if (!opened) greet(900);
+      }
       setMounted(true);
     });
   }, []);
@@ -78,11 +82,6 @@ export function OS() {
     useOS.setState((s) => ({ windows: s.windows.map((w) => (defaultTitles(w.app).includes(w.title) ? { ...w, title: appMeta[w.app].title } : w)) }));
     relabelStarters();
   }, [lang]);
-
-  // Not before the settings are in: firstPaintScript has it right by then, and changing it starts the intro over.
-  useEffect(() => {
-    if (mounted) document.documentElement.dataset.hello = lang;
-  }, [lang, mounted]);
 
   // See [data-less-motion] and [data-less-transparency] in globals.css.
   useEffect(() => {
@@ -147,7 +146,7 @@ export function OS() {
 
   const finishBoot = useCallback(() => {
     setBootedNonce(useOS.getState().bootNonce);
-    if (!useSettings.getState().welcomed) setTimeout(showWelcome, 700);
+    greet(700);
   }, []);
 
   return (

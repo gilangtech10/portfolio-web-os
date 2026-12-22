@@ -11,8 +11,21 @@ import { Avatar } from "./ui";
 
 const useWelcome = create<{ open: boolean }>(() => ({ open: false }));
 
-/** Says who this is and where to start. By itself only on the first visit; also in the Help menu. */
+/** Says who this is and where to start. Also in the Help menu. */
 export const showWelcome = () => useWelcome.setState({ open: true });
+
+const GREETED = "gilang-greeted";
+
+/** By itself once per visit: not again when the page is reloaded, or on the way back from another page of the site. */
+export function greet(delay: number) {
+  try {
+    if (sessionStorage.getItem(GREETED)) return;
+    sessionStorage.setItem(GREETED, "1");
+  } catch {
+    // Storage is blocked: greet every time.
+  }
+  setTimeout(showWelcome, delay);
+}
 
 /** How to get around, for a visitor who chose to look around alone. */
 function hint() {
