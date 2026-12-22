@@ -33,7 +33,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         project={project}
         footer={
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <Link href="/contact" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-white/85">
+            <Link href="/contact" className="rounded-full bg-fg px-4 py-2 text-sm font-semibold text-win hover:opacity-85">
               Contact me
             </Link>
             <Link href={`/work/${next.slug}`} className="group text-right">

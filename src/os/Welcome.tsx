@@ -36,7 +36,7 @@ function hint() {
     app: "mail",
     title: profile.name,
     body: phone
-      ? t("Swipe up from the bottom to go home, and pull down to search. Tap here to say hi.", "Swipe ke atas dari bawah untuk ke Home, tarik ke bawah untuk mencari. Ketuk di sini untuk menyapa.")
+      ? t("Swipe up from the bottom to go home, or tap the round button for the menu. Hold anything to see what it can do.", "Swipe ke atas dari bawah untuk ke Home, atau ketuk tombol bulat untuk menu. Tahan apa saja untuk melihat pilihannya.")
       : touch
         ? t("Tap a folder to open it, or the magnifier to search. Tap here to say hi.", "Ketuk folder untuk membukanya, atau kaca pembesar untuk mencari. Ketuk di sini untuk menyapa.")
         : t("Double-click a folder to open it, or press Ctrl K / ⌘K to search. Click here to say hi.", "Klik dua kali folder untuk membukanya, atau tekan Ctrl K / ⌘K untuk mencari. Klik di sini untuk menyapa."),

@@ -6,7 +6,10 @@ import { flushSync } from "react-dom";
 import { buildIndex, groupLabel, webResult, type Result } from "../Spotlight";
 import type { AppId } from "../meta";
 import { AppIcon, I } from "../icons";
+import { useOS } from "../store";
+import { prefersLessMotion } from "../hooks";
 import { usePan } from "./gesture";
+import { visibleStack } from "./history";
 import { useHome } from "./home";
 import { NotificationCenter } from "./NotificationCenter";
 import { ControlCenter } from "./ControlCenter";
@@ -50,6 +53,20 @@ export function Panels() {
   );
 }
 
+/** A tap on the status bar takes the page under it back to its top. */
+function scrollToTop() {
+  if (!visibleStack(useOS.getState().windows).length) return;
+  const screen = [...document.querySelectorAll(".phone-app")].at(-1);
+  if (!screen) return;
+  const top = { top: 0, behavior: prefersLessMotion() ? "auto" : "smooth" } as const;
+  for (const el of screen.querySelectorAll(".os-scroll")) if (el.scrollTop > 0 && el.clientWidth > window.innerWidth * 0.8) el.scrollTo(top);
+  const frame = screen.querySelector("iframe");
+  try {
+    // Only a page of this site lets us.
+    frame?.contentWindow?.scrollTo(top);
+  } catch {}
+}
+
 /**
  * The top edge: pull down from the left for Notification Centre, from the
  * right for Control Centre. It is as high as the status bar, or where an installed app hardly has one,
@@ -68,8 +85,9 @@ function TopEdge() {
       beginPull((x < window.innerWidth * 0.6 ? "notifications" : "control") satisfies SheetKind);
     },
     onMove: ({ dy }) => sheetProgress.set(Math.max(0, Math.min(1, dy / travel()))),
-    onEnd: ({ vy }) => {
+    onEnd: ({ dx, dy, vy, cancelled }) => {
       setPulling(false);
+      if (!cancelled && Math.hypot(dx, dy) < 6) scrollToTop();
       const p = sheetProgress.get();
       settlePull(p > 0.3 || vy > 0.35, (vy * 1000) / travel());
     },
@@ -141,7 +159,7 @@ function MobileSearch() {
               <div className="mb-2 text-[13px] font-semibold text-white/70">App</div>
               <div className="grid grid-cols-4 gap-y-4 rounded-[20px] bg-white/15 p-3">
                 {apps.map((r) => (
-                  <button key={r.id} onClick={() => choose(r)} className="flex flex-col items-center gap-1.5 active:scale-95">
+                  <button key={r.id} onClick={() => choose(r)} className="flex flex-col items-center gap-1.5 icon-press">
                     <AppIcon app={r.id.slice("app:".length) as AppId} size={52} />
                     <span className="max-w-full truncate text-[11px]">{r.id === "app:settings" ? t("Settings", "Pengaturan") : r.title}</span>
                   </button>

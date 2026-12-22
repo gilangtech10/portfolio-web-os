@@ -49,7 +49,7 @@ export function AppLibrary({ onEditingTap }: { onEditingTap: (e: MouseEvent) => 
             <section key={g.name} aria-label={g.name}>
               <div className="glass grid aspect-square grid-cols-2 place-items-center gap-2 rounded-[24px] bg-white/18 p-3">
                 {big.map((app) => (
-                  <button key={app} onClick={(e) => onEditingTap(e) || open(app, e.currentTarget)} aria-label={t(`Open ${label(app)}`, `Buka ${label(app)}`)} className="no-callout active:scale-95">
+                  <button key={app} onClick={(e) => onEditingTap(e) || open(app, e.currentTarget)} aria-label={t(`Open ${label(app)}`, `Buka ${label(app)}`)} className="no-callout icon-press">
                     <AppIcon app={app} size={58} />
                   </button>
                 ))}
@@ -57,7 +57,7 @@ export function AppLibrary({ onEditingTap }: { onEditingTap: (e: MouseEvent) => 
                   <button
                     onClick={(e) => onEditingTap(e) || setExpanded(g.name)}
                     aria-label={t(`Show all ${g.apps.length} apps in ${g.name}`, `Tampilkan ${g.apps.length} app di ${g.name}`)}
-                    className="grid size-[58px] grid-cols-2 place-items-center gap-1 rounded-[14px] p-1 active:scale-95"
+                    className="grid size-[58px] grid-cols-2 place-items-center gap-1 rounded-[14px] p-1 icon-press"
                   >
                     {more.slice(0, 4).map((app) => (
                       <AppIcon key={app} app={app} size={24} />
@@ -97,7 +97,7 @@ export function AppLibrary({ onEditingTap }: { onEditingTap: (e: MouseEvent) => 
                       setExpanded(null);
                       open(app, e.currentTarget.firstElementChild ?? e.currentTarget);
                     }}
-                    className="flex flex-col items-center gap-1.5 active:scale-95"
+                    className="flex flex-col items-center gap-1.5 icon-press"
                   >
                     <AppIcon app={app} size={62} />
                     <span className="text-[12px] font-medium">{label(app)}</span>

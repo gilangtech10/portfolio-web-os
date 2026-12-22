@@ -6,7 +6,10 @@ import { ArticleView } from "@/components/ArticleView";
 import { useOS, type Win } from "../store";
 import { useMediaQuery } from "../hooks";
 import { I } from "../icons";
+import { useLift } from "../mobile/Lift";
 import { LargeTitle, SearchField } from "../mobile/List";
+import { linkActions } from "../mobile/share";
+import type { Article } from "@/content/types";
 import { t } from "@/lib/i18n";
 
 export function openArticle(slug: string) {
@@ -19,6 +22,20 @@ const categories = ["All", ...Array.from(new Set(articles.map((a) => a.category)
 export function JournalApp({ win }: { win: Win }) {
   const phone = useMediaQuery("(max-width: 767px)");
   return phone ? <PhoneJournal win={win} /> : <DesktopJournal win={win} />;
+}
+
+function ArticleCard({ a }: { a: Article }) {
+  const hold = useLift(() => [{ label: t("Read", "Baca"), icon: <I.eye size={18} />, run: () => openArticle(a.slug) }, ...linkActions(`/journal/${a.slug}`, a.title)]);
+  return (
+    <button {...hold} onClick={() => openArticle(a.slug)} className="no-callout block w-full rounded-[22px] bg-(--cell) p-4 text-left transition-transform duration-200 active:scale-[.98]">
+      <span className="text-[13px] font-semibold text-[#17945a] dark:text-[#4fd08f]">{a.category}</span>
+      <span className="mt-0.5 block text-[20px] leading-tight font-bold tracking-tight text-fg">{a.title}</span>
+      <span className="mt-1.5 line-clamp-3 text-[15px] leading-snug text-muted">{a.excerpt}</span>
+      <span className="mt-3 block border-t border-line pt-2.5 text-[13px] text-muted">
+        {formatDate(a.date)} · {a.readTime}
+      </span>
+    </button>
+  );
 }
 
 /** On a phone: the list, and each article on a screen of its own. */
@@ -35,14 +52,7 @@ function PhoneJournal({ win }: { win: Win }) {
       <SearchField value={q} onChange={setQ} label={t("Search articles", "Cari artikel")} />
       <div className="space-y-3.5">
         {list.map((a) => (
-          <button key={a.slug} onClick={() => openArticle(a.slug)} className="block w-full rounded-[22px] bg-(--cell) p-4 text-left active:opacity-60">
-            <span className="text-[13px] font-semibold text-[#17945a] dark:text-[#4fd08f]">{a.category}</span>
-            <span className="mt-0.5 block text-[20px] leading-tight font-bold tracking-tight text-fg">{a.title}</span>
-            <span className="mt-1.5 line-clamp-3 text-[15px] leading-snug text-muted">{a.excerpt}</span>
-            <span className="mt-3 block border-t border-line pt-2.5 text-[13px] text-muted">
-              {formatDate(a.date)} · {a.readTime}
-            </span>
-          </button>
+          <ArticleCard key={a.slug} a={a} />
         ))}
       </div>
       {!list.length && <p className="pt-16 text-center text-[16px] text-muted">No results for “{q}”</p>}

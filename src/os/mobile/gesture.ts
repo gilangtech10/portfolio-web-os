@@ -19,8 +19,36 @@ interface Track {
   samples: { t: number; x: number; y: number }[];
 }
 
+/** A tap felt in the hand, on phones that let a page do that (Android; not the iPhone). */
+export function haptic(ms: number | number[] = 10) {
+  if ("vibrate" in navigator) navigator.vibrate(ms);
+}
+
 /** iOS-style ease used for screen transitions. */
 export const IOS_EASE = [0.32, 0.72, 0, 1] as const;
+
+/**
+ * After a touch the browser still sends a click to whatever is under the finger by then. When lifting it has
+ * brought up a menu or another screen, that click would press something there: only `el` itself may have it.
+ */
+function keepClickTo(el: Element) {
+  const stop = () => {
+    window.removeEventListener("click", click, true);
+    window.removeEventListener("pointerdown", stop, true);
+    clearTimeout(timer);
+  };
+  const click = (e: globalThis.MouseEvent) => {
+    // A click without a pointer comes from a keyboard or a script.
+    if (e.detail === 0) return;
+    stop();
+    if (el.contains(e.target as Node)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const timer = setTimeout(stop, 400);
+  window.addEventListener("click", click, true);
+  window.addEventListener("pointerdown", stop, true);
+}
 
 /**
  * Tracks one finger (or mouse) from down to up on an element, with velocity
@@ -43,6 +71,7 @@ export function usePan({ onStart, onMove, onEnd }: { onStart?: (at: { x: number;
     if (track.current?.id !== e.pointerId) return;
     const p = read(e, cancelled);
     track.current = null;
+    if (!cancelled) keepClickTo(e.currentTarget);
     onEnd(p);
   }
 
@@ -63,6 +92,25 @@ export function usePan({ onStart, onMove, onEnd }: { onStart?: (at: { x: number;
     },
     onPointerUp: (e: PointerEvent) => end(e, false),
     onPointerCancel: (e: PointerEvent) => end(e, true),
+  };
+}
+
+/**
+ * For a menu that comes up while the finger is still down: lifting it can end in a click on whatever is under
+ * it by then. Only a touch that began on the menu counts.
+ */
+export function useFreshTouch() {
+  const down = useRef(false);
+  return {
+    onPointerDownCapture() {
+      down.current = true;
+    },
+    onClickCapture(e: MouseEvent) {
+      // A click without a pointer comes from a keyboard.
+      if (down.current || e.detail === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
   };
 }
 
@@ -91,7 +139,7 @@ export function useLongPress(onHold: (el: HTMLElement) => void, ms = 450) {
         timer: window.setTimeout(() => {
           press.current = null;
           held.current = true;
-          if ("vibrate" in navigator) navigator.vibrate(10);
+          haptic();
           onHold(el);
         }, ms),
       };

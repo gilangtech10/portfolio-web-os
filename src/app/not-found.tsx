@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { SiteTheme } from "@/components/SiteTheme";
 
 export default function NotFound() {
   return (
-    <div data-theme="dark" className="grid min-h-dvh place-items-center bg-[#0e0e10] px-6 text-fg">
+    <div className="grid min-h-dvh place-items-center bg-win-2 px-6 text-fg dark:bg-[#0e0e10]">
+      <SiteTheme />
       <div className="w-full max-w-lg overflow-hidden rounded-xl bg-win shadow-[var(--shadow-win)]">
         <div className="flex h-10 items-center gap-2 border-b border-line bg-titlebar px-4">
           <span className="size-3 rounded-full bg-[#ff5f57]" />

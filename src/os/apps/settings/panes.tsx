@@ -113,7 +113,7 @@ function WidgetsPane() {
         </Group>
       )}
       <Group>
-        {/* A phone has the profile on its home screen instead. */}
+        {/* The Today page leaves the profile out: on a phone it is an icon away. */}
         {widgetList
           .filter((w) => desktop || w.id !== "profile")
           .map((w) => (
@@ -167,7 +167,7 @@ function AccessibilityPane() {
       </Group>
       {!desktop && (
         <Group>
-          <Row label="AssistiveTouch" hint={t("A floating button. Tap it to go home, hold it for the open apps", "Tombol melayang. Ketuk untuk ke Home, tahan untuk melihat app yang terbuka")}>
+          <Row label="AssistiveTouch" hint={t("A floating button. Tap it for the menu, hold it to go home, drag it anywhere", "Tombol melayang. Ketuk untuk membuka menu, tahan untuk ke Home, geser ke mana saja")}>
             <Toggle label="AssistiveTouch" on={assist} onChange={(v) => s.update({ assistiveTouch: v })} />
           </Row>
         </Group>

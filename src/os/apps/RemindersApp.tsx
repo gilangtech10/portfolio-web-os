@@ -7,6 +7,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { useOS, useSettings } from "../store";
 import type { AppId } from "../meta";
 import { I } from "../icons";
+import { SwipeRow } from "../mobile/SwipeRow";
 import { projects } from "@/content/projects";
 import { profile } from "@/content/profile";
 import { t } from "@/lib/i18n";
@@ -139,7 +140,7 @@ export function RemindersApp() {
                     }}
                     className="self-center rounded-full bg-hover px-3 py-1 text-[12.5px] font-semibold text-accent active:opacity-60"
                   >
-                    Go
+                    {t("Go", "Buka")}
                   </button>
                 </motion.li>
               );
@@ -152,7 +153,9 @@ export function RemindersApp() {
         <ul className="mt-2">
           <AnimatePresence initial={false}>
             {own.map((m) => (
-              <motion.li key={m.id} layout initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="group flex gap-3 border-b border-line py-2.5">
+              <motion.li key={m.id} layout initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="group border-b border-line">
+                <SwipeRow className="[--row:var(--win)]" trailing={[{ label: t("Delete", "Hapus"), icon: <I.trash size={19} />, color: "#ff3b30", removes: true, run: () => useReminders.setState((s) => ({ mine: s.mine.filter((x) => x.id !== m.id) })) }]}>
+                <div className="flex gap-3 py-2.5">
                 <Check on={m.done} color="#ff9f0a" label={m.title} onClick={() => useReminders.setState({ mine: mine.map((x) => (x.id === m.id ? { ...x, done: !x.done } : x)) })} />
                 <span className={`min-w-0 flex-1 text-[15.5px] break-words ${m.done ? "text-muted" : ""}`}>{m.title}</span>
                 <button
@@ -162,6 +165,8 @@ export function RemindersApp() {
                 >
                   <I.x size={14} />
                 </button>
+                </div>
+                </SwipeRow>
               </motion.li>
             ))}
           </AnimatePresence>

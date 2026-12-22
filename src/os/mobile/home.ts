@@ -2,6 +2,7 @@
 
 import { animate, motionValue } from "motion/react";
 import { create } from "zustand";
+import { useViewport } from "../hooks";
 import { useSettings, type MobileLayout } from "../store";
 import { launcherApps, type AppId } from "../meta";
 import { IOS_EASE } from "./gesture";
@@ -9,19 +10,23 @@ import { IOS_EASE } from "./gesture";
 /** Apps that live on the phone's home screen. */
 export const HOME_APPS: AppId[] = launcherApps;
 export const DOCK_MAX = 4;
-/** The first home page shares its space with the profile and featured-work cards. */
-export const FIRST_PAGE_APPS = 8;
+/** The first home page shares its space with two widgets: two rows of apps on a small phone, three on a taller one. */
+export function firstPageApps(vw: number, vh: number) {
+  // The status bar, the widgets with their names, and the Search button with the dock.
+  const taken = 56 + ((vw - 52) / 2 - 18 + 40) + 150;
+  return 4 * Math.max(2, Math.min(3, Math.floor((vh - taken + 20) / 104)));
+}
 export const PAGE_APPS = 20;
 
 /** The grid split into home pages, each with where it starts in the full list and how many it holds. */
-export function homePages(grid: AppId[]) {
-  const pages = [{ start: 0, cap: FIRST_PAGE_APPS, apps: grid.slice(0, FIRST_PAGE_APPS) }];
-  for (let start = FIRST_PAGE_APPS; start < grid.length; start += PAGE_APPS) pages.push({ start, cap: PAGE_APPS, apps: grid.slice(start, start + PAGE_APPS) });
+export function homePages(grid: AppId[], first: number) {
+  const pages = [{ start: 0, cap: first, apps: grid.slice(0, first) }];
+  for (let start = first; start < grid.length; start += PAGE_APPS) pages.push({ start, cap: PAGE_APPS, apps: grid.slice(start, start + PAGE_APPS) });
   return pages;
 }
 const DEFAULT_LAYOUT: MobileLayout = {
   dock: ["projects", "resume", "mail", "messages"],
-  grid: ["about", "crypto", "store", "certificates", "research", "journal", "browser", "photos", "calendar", "notes", "sketch", "weather", "clock", "music", "maps", "reminders", "calculator", "terminal", "settings"],
+  grid: ["about", "crypto", "store", "certificates", "research", "journal", "browser", "photos", "notes", "sketch", "reminders", "maps", "calendar", "weather", "clock", "music", "calculator", "terminal", "settings"],
 };
 
 /** A stored layout made safe: every home app exactly once, at most four in the dock. */
@@ -69,6 +74,12 @@ export const useHome = create<HomeState>()((set) => ({
   setMenu: (menu) => set({ menu }),
   setPage: (page) => set((s) => (s.page === page ? s : { page })),
 }));
+
+/** The home pages as they are now, on this screen. */
+export function useHomePages() {
+  const { vw, vh } = useViewport();
+  return homePages(useLayout().grid, firstPageApps(vw, vh));
+}
 
 /** The layout to draw: the one being dragged, otherwise the saved one. */
 export function useLayout() {

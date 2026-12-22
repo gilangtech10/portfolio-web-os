@@ -9,7 +9,9 @@ import { useContactForm, type ContactValues } from "@/components/useContactForm"
 import { I } from "../icons";
 import { IOS_EASE } from "../mobile/gesture";
 import { navBack } from "../mobile/history";
+import { useLift } from "../mobile/Lift";
 import { LargeTitle } from "../mobile/List";
+import { SwipeRow } from "../mobile/SwipeRow";
 import { useOS, useSettings } from "../store";
 import { Avatar } from "../ui";
 import { dayFirstLocale, t } from "@/lib/i18n";
@@ -31,9 +33,20 @@ const subjectOf = (m: MailMessage) => m.onPhone?.subject ?? m.subject;
 /** Messages that were opened on this visit: their dot is gone. */
 const read = new Set<string>();
 
-function Row({ from, when, subject, preview, unread, onClick }: { from: string; when: string; subject: string; preview: string; unread?: boolean; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="relative block w-full pl-9 text-left active:bg-hover">
+function Row({ from, when, subject, preview, unread, onClick, onRead }: { from: string; when: string; subject: string; preview: string; unread?: boolean; onClick: () => void; onRead?: () => void }) {
+  const reply = () => compose(`Re: ${subject}`);
+  const mark = unread ? t("Mark as Read", "Tandai Dibaca") : t("Mark as Unread", "Tandai Belum Dibaca");
+  const hold = useLift(() => [
+    { label: t("Open", "Buka"), icon: <I.mail size={18} />, run: onClick },
+    ...(onRead
+      ? [
+          { label: t("Reply", "Balas"), icon: <I.reply size={18} />, run: reply },
+          { label: mark, icon: unread ? <I.check size={18} /> : <I.inbox size={18} />, run: onRead },
+        ]
+      : []),
+  ]);
+  const row = (
+    <button {...hold} onClick={onClick} className="no-callout relative block w-full pl-9 text-left active:bg-hover">
       {unread && <span aria-label={t("Unread", "Belum dibaca")} className="absolute top-[19px] left-3.5 size-2.5 rounded-full bg-accent" />}
       <span className="block border-b border-line py-3 pr-4">
         <span className="flex items-baseline gap-2">
@@ -46,6 +59,16 @@ function Row({ from, when, subject, preview, unread, onClick }: { from: string; 
         <span className="line-clamp-2 text-[15px] leading-snug text-muted">{preview}</span>
       </span>
     </button>
+  );
+  if (!onRead) return row;
+  return (
+    <SwipeRow
+      className="[--row:var(--win)]"
+      leading={{ label: mark, icon: unread ? <I.check size={22} strokeWidth={2.4} /> : <I.mail size={22} />, color: "#0a84ff", run: onRead }}
+      trailing={[{ label: t("Reply", "Balas"), icon: <I.reply size={20} />, color: "#8e5cf6", run: reply }]}
+    >
+      {row}
+    </SwipeRow>
   );
 }
 
@@ -98,6 +121,10 @@ export function PhoneMail() {
                 read.add(m.id);
                 setSeen(new Set(read));
                 openMessage(m.id, subjectOf(m));
+              }}
+              onRead={() => {
+                if (!read.delete(m.id)) read.add(m.id);
+                setSeen(new Set(read));
               }}
             />
           ))}

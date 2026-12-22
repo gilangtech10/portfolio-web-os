@@ -190,7 +190,7 @@ function ExperienceWidget() {
 }
 
 /** Two lines with a coloured bar, as in Apple's "Up Next". */
-function WidgetRows({ rows }: { rows: { title: string; sub: string; bar: string }[] }) {
+export function WidgetRows({ rows }: { rows: { title: string; sub: string; bar: string }[] }) {
   return (
     <ul className="mt-auto space-y-1.5">
       {rows.map((r, i) => (
@@ -272,7 +272,7 @@ function overlapHours(ownOffMin: number, visitorOffMin: number) {
 }
 
 /** Whether it is working time in Jakarta, or else when it is again. */
-function presence(own: ReturnType<typeof zoned>) {
+export function presence(own: ReturnType<typeof zoned>) {
   if (dayStatus(own.y, own.mo, own.d) === "open" && own.h >= workingHours.start && own.h < workingHours.end) return { online: true, text: t("Online now", "Online sekarang") };
   for (let i = 0; i < 60; i++) {
     const day = new Date(Date.UTC(own.y, own.mo, own.d + i));
