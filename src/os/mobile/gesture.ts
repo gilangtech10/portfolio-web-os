@@ -28,6 +28,29 @@ export function haptic(ms: number | number[] = 10) {
 export const IOS_EASE = [0.32, 0.72, 0, 1] as const;
 
 /**
+ * After a touch the browser still sends a click to whatever is under the finger by then. When lifting it has
+ * brought up a menu or another screen, that click would press something there: only `el` itself may have it.
+ */
+function keepClickTo(el: Element) {
+  const stop = () => {
+    window.removeEventListener("click", click, true);
+    window.removeEventListener("pointerdown", stop, true);
+    clearTimeout(timer);
+  };
+  const click = (e: globalThis.MouseEvent) => {
+    // A click without a pointer comes from a keyboard or a script.
+    if (e.detail === 0) return;
+    stop();
+    if (el.contains(e.target as Node)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const timer = setTimeout(stop, 400);
+  window.addEventListener("click", click, true);
+  window.addEventListener("pointerdown", stop, true);
+}
+
+/**
  * Tracks one finger (or mouse) from down to up on an element, with velocity
  * taken from the last ~80 ms so a quick flick counts even if it is short.
  */
@@ -48,6 +71,7 @@ export function usePan({ onStart, onMove, onEnd }: { onStart?: (at: { x: number;
     if (track.current?.id !== e.pointerId) return;
     const p = read(e, cancelled);
     track.current = null;
+    if (!cancelled) keepClickTo(e.currentTarget);
     onEnd(p);
   }
 
