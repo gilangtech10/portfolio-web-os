@@ -8,9 +8,9 @@ import { AppIcon } from "../icons";
 import { AppContent } from "../AppContent";
 import { hasSystemBar } from "./Assist";
 import { AppScreen, isDark, shortTitle } from "./AppScreen";
-import { IOS_EASE, usePan } from "./gesture";
+import { IOS_EASE, haptic, usePan } from "./gesture";
 import { navBack, navHome, setPopAnimator, visibleStack } from "./history";
-import { launchOrigin, useTasks } from "./tasks";
+import { launchOrigin, sliding, switchBeside, useTasks } from "./tasks";
 import { t } from "@/lib/i18n";
 
 /** How far the screen underneath sits to the left while covered (share of the width). */
@@ -41,7 +41,8 @@ function poseAt(el: Element | null): Pose {
   if (!r || !r.width || r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) return { ...FULL, scale: 0.86, opacity: 0 };
   const s = r.width / W;
   const clipY = Math.max(0, (H - r.height / s) / 2);
-  const round = (Math.min(r.width, r.height) * 0.225) / s;
+  // A widget has corners of its own; an icon is drawn with a quarter of its size.
+  const round = (parseFloat(getComputedStyle(el!).borderTopLeftRadius) || Math.min(r.width, r.height) * 0.225) / s;
   return {
     x: r.left + r.width / 2 - W / 2,
     y: r.top + r.height / 2 - H / 2,
@@ -59,17 +60,39 @@ interface Origin {
 
 function originElement({ id, launch }: Origin) {
   if (launch) return launchOrigin(id);
-  return document.querySelector(`[data-launch="${CSS.escape(id)}"]`);
+  const name = CSS.escape(id);
+  // Its widget, if that is what is on screen, otherwise its icon.
+  const all = [...document.querySelectorAll(`[data-widget="${name}"], [data-launch="${name}"]`)];
+  return (
+    all.find((el) => {
+      const r = el.getBoundingClientRect();
+      // In view, also inside a stack of widgets, where the others lie above and below it.
+      const frame = el.closest("[data-stack]")?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+      const y = r.top + r.height / 2;
+      return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth && y > frame.top && y < frame.bottom;
+    }) ??
+    all[0] ??
+    null
+  );
 }
 
+const isWidget = (el: Element | null) => !!el?.hasAttribute("data-widget");
+
 const frameVariants = {
-  icon: (o: Origin) => ({ ...poseAt(originElement(o)), transition: { duration: 0.42, ease: IOS_EASE } }),
+  icon: (o: Origin) => {
+    const dir = sliding();
+    if (dir) return { ...FULL, x: (o.launch ? -dir : dir) * window.innerWidth, transition: { duration: 0.4, ease: IOS_EASE } };
+    const el = originElement(o);
+    // A widget shows something else than the app's icon, so the app fades into it at the end.
+    if (isWidget(el)) return { ...poseAt(el), opacity: 0, transition: { duration: 0.42, ease: IOS_EASE, opacity: { duration: 0.16, delay: 0.24 } } };
+    return { ...poseAt(el), transition: { duration: 0.42, ease: IOS_EASE } };
+  },
   open: { ...FULL, transition: { duration: 0.5, ease: IOS_EASE } },
 };
 
 /** The app's icon over the frame, so the icon grows into the app and the app shrinks back into it. */
 const iconCoverVariants = {
-  icon: { opacity: 1, transition: { duration: 0.2, delay: 0.14 } },
+  icon: (o: Origin) => ({ opacity: sliding() || isWidget(originElement(o)) ? 0 : 1, transition: { duration: 0.2, delay: 0.14 } }),
   open: { opacity: 0, transition: { duration: 0.26, delay: 0.1 } },
 };
 
@@ -111,7 +134,9 @@ function AppFrame({ stack }: { stack: Win[] }) {
   const lift = useMotionValue(0);
   const scale = useTransform(lift, (v) => 1 - Math.min(v / window.innerHeight, 1) * 0.55);
   const y = useTransform(lift, (v) => -v * 0.45);
-  const radius = useTransform(lift, [0, 60], [0, 44], { clamp: true });
+  /** And sideways, on the way to the app beside this one. */
+  const aside = useMotionValue(0);
+  const radius = useTransform(() => Math.min(44, (Math.max(lift.get(), Math.abs(aside.get())) / 60) * 44));
 
   /** 1 when the top screen fully covers the one beneath it, 0 when it has slid away. */
   const cover = useMotionValue(1);
@@ -145,13 +170,23 @@ function AppFrame({ stack }: { stack: Win[] }) {
     if (h.timer !== null) window.clearTimeout(h.timer);
     h.timer = null;
   };
+  /** Which way the finger went first; the rest of the swipe stays on that line. */
+  const axis = useRef<"x" | "y" | null>(null);
   const indicator = usePan({
     onStart: () => {
       lift.stop();
+      aside.stop();
+      axis.current = null;
       disarm();
       hold.current.armed = false;
     },
-    onMove: ({ dy }) => {
+    onMove: ({ dx, dy }) => {
+      if (!axis.current && Math.hypot(dx, dy) > 8) axis.current = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+      if (axis.current === "x") {
+        // With no other app open it gives a little, and comes back.
+        aside.set(useTasks.getState().tasks.length ? dx : dx * 0.2);
+        return;
+      }
       const v = Math.max(0, -dy);
       lift.set(v);
       const h = hold.current;
@@ -164,12 +199,18 @@ function AppFrame({ stack }: { stack: Win[] }) {
         h.timer = window.setTimeout(() => {
           h.timer = null;
           h.armed = true;
-          if ("vibrate" in navigator) navigator.vibrate(8);
+          haptic(8);
         }, 160);
       }
     },
-    onEnd: ({ dy, vy }) => {
+    onEnd: ({ dx, dy, vx, vy, cancelled }) => {
       disarm();
+      if (axis.current === "x") {
+        const far = !cancelled && (Math.abs(dx) > window.innerWidth * 0.3 || (Math.abs(vx) > 0.4 && Math.sign(vx) === Math.sign(dx)));
+        if (far && switchBeside(dx > 0 ? 1 : -1)) haptic(6);
+        else animate(aside, 0, { type: "spring", stiffness: 420, damping: 38 });
+        return;
+      }
       if (hold.current.armed && vy > -0.5) {
         useTasks.getState().setSwitcher(true);
         animate(lift, 0, { type: "spring", stiffness: 420, damping: 40 });
@@ -197,7 +238,7 @@ function AppFrame({ stack }: { stack: Win[] }) {
     >
       <motion.div
         className={`absolute inset-0 overflow-hidden text-fg shadow-[0_20px_60px_rgba(0,0,0,.35)] ${isSheet(top) ? "bg-black" : "bg-win"}`}
-        style={{ y, scale, borderRadius: radius, transformOrigin: "50% 100%" }}
+        style={{ x: aside, y, scale, borderRadius: radius, transformOrigin: "50% 100%" }}
       >
         {stack.map((w, i) => (
           <Screen
@@ -225,7 +266,7 @@ function AppFrame({ stack }: { stack: Win[] }) {
       </motion.div>
 
       {rootApp && (
-        <motion.div variants={iconCoverVariants} aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
+        <motion.div variants={iconCoverVariants} custom={{ id: stack[0].id, launch: true }} aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
           <AppIcon app={rootApp} size={typeof window === "undefined" ? 390 : window.innerWidth} />
         </motion.div>
       )}
@@ -251,7 +292,7 @@ function HomeHint() {
           exit={{ opacity: 0 }}
           transition={{ delay: 0.9, duration: 1.8, times: [0, 0.2, 0.55, 0.75, 1] }}
         >
-          <span className="rounded-full bg-[rgba(40,40,44,.92)] px-4 py-2 text-[14px] font-medium text-white shadow-lg">{hasSystemBar() ? t("Tap the round button to go home", "Ketuk tombol bulat untuk ke Home") : t("Swipe up to go home", "Swipe ke atas untuk ke Home")}</span>
+          <span className="rounded-full bg-[rgba(40,40,44,.92)] px-4 py-2 text-[14px] font-medium text-white shadow-lg">{hasSystemBar() ? t("Hold the round button to go home", "Tahan tombol bulat untuk ke Home") : t("Swipe up to go home", "Swipe ke atas untuk ke Home")}</span>
         </motion.div>
       )}
     </AnimatePresence>

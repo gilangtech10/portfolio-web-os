@@ -7,7 +7,9 @@ import { askFirst } from "../../Alert";
 import { ContextMenu, type MenuItem } from "../../ContextMenu";
 import { useMediaQuery, useNow } from "../../hooks";
 import { AppIcon, I } from "../../icons";
+import { useLift, type LiftAction } from "../../mobile/Lift";
 import { SearchField } from "../../mobile/List";
+import { SwipeRow, type SwipeAction } from "../../mobile/SwipeRow";
 import { Sidebar, SidebarItem, SidebarSection } from "../../ui";
 import { FormatButtons, NoteButton, NoteEditor } from "./Editor";
 import { KEEP_DAYS, deleteNote, eraseNote, findNote, isOwners, newNote, notesIn, openNote, openNoteWindow, recoverNote, showFolder, togglePin, useNotes, type Folder, type Note } from "./store";
@@ -44,7 +46,24 @@ const eraseFirst = (n: Note) =>
     run: () => eraseNote(n.id),
   });
 
-function NoteList({ notes, selected, onPick, onMenu, now }: { notes: Note[]; selected?: string; onPick: (n: Note) => void; onMenu?: (at: { x: number; y: number }, n: Note) => void; now: number }) {
+/** A note in the phone's list: hold it or swipe it to pin or delete it. The owner's own notes stay as they are. */
+function PhoneNoteRow({ n, children }: { n: Note; children: (hold: ReturnType<typeof useLift>) => ReactNode }) {
+  const mine = !isOwners(n.id);
+  const pin = { label: n.pinned ? t("Unpin", "Lepas") : t("Pin", "Sematkan"), icon: <I.pushpin size={19} />, run: () => togglePin(n) };
+  const recover = { label: t("Recover", "Pulihkan"), icon: <I.reply size={19} />, run: () => recoverNote(n.id) };
+  const drop = { label: t("Delete", "Hapus"), icon: <I.trash size={19} />, run: () => (n.deleted ? eraseFirst(n) : deleteNote(n.id)) };
+  const hold = useLift((): LiftAction[] => [
+    { label: t("Open", "Buka"), icon: <I.eye size={18} />, run: () => openNoteWindow(n.id) },
+    ...(mine ? [n.deleted ? recover : pin, { ...drop, danger: true }] : []),
+  ]);
+  if (!mine) return children(hold);
+  const actions: SwipeAction[] = n.deleted
+    ? [{ ...recover, color: "#0a84ff", removes: true }, { ...drop, color: "#ff3b30" }]
+    : [{ ...pin, color: "#ff9f0a" }, { ...drop, color: "#ff3b30", removes: true }];
+  return <SwipeRow trailing={actions}>{children(hold)}</SwipeRow>;
+}
+
+function NoteList({ notes, selected, onPick, onMenu, now, phone }: { notes: Note[]; selected?: string; onPick: (n: Note) => void; onMenu?: (at: { x: number; y: number }, n: Note) => void; now: number; phone?: boolean }) {
   const groups = [...new Set(notes.map((n) => groupOf(n, now)))];
   return groups.map((g) => (
     <section key={g} className="mb-3">
@@ -52,7 +71,8 @@ function NoteList({ notes, selected, onPick, onMenu, now }: { notes: Note[]; sel
       <div className="max-md:overflow-hidden max-md:rounded-[22px] max-md:bg-(--cell)">
         {notes
           .filter((n) => groupOf(n, now) === g)
-          .map((n) => (
+          .map((n) => {
+            const row = (hold?: ReturnType<typeof useLift>) => (
             <button
               key={n.id}
               aria-current={n.id === selected || undefined}
@@ -64,7 +84,8 @@ function NoteList({ notes, selected, onPick, onMenu, now }: { notes: Note[]; sel
                 e.stopPropagation();
                 onMenu({ x: e.clientX, y: e.clientY }, n);
               }}
-              className={`block w-full px-3 py-2 text-left max-md:border-b max-md:border-line max-md:py-2.5 max-md:last:border-0 max-md:active:bg-hover md:rounded-lg ${n.id === selected ? "bg-[#f5b700]/35" : "md:hover:bg-hover"}`}
+              {...hold}
+              className={`no-callout block w-full px-3 py-2 text-left max-md:border-b max-md:border-line max-md:py-2.5 max-md:last:border-0 max-md:active:bg-hover md:rounded-lg ${n.id === selected ? "bg-[#f5b700]/35" : "md:hover:bg-hover"}`}
             >
               <div className="truncate text-[13px] font-semibold text-fg max-md:text-[16px]">{n.title || t("New Note", "Catatan Baru")}</div>
               <div className="mt-0.5 flex gap-1.5 text-[12px] max-md:text-[14px]">
@@ -72,7 +93,9 @@ function NoteList({ notes, selected, onPick, onMenu, now }: { notes: Note[]; sel
                 <span className="truncate text-muted">{n.snippet || t("No additional text", "Tidak ada teks tambahan")}</span>
               </div>
             </button>
-          ))}
+            );
+            return phone ? <PhoneNoteRow key={n.id} n={n}>{row}</PhoneNoteRow> : row();
+          })}
       </div>
     </section>
   ));
@@ -135,7 +158,7 @@ function PhoneNotes() {
           <SearchField value={q} onChange={setQ} label={t("Search notes", "Cari catatan")} />
         </div>
         {bin && <DeletedHint />}
-        <NoteList notes={list} now={now} onPick={(n) => openNoteWindow(n.id)} />
+        <NoteList phone notes={list} now={now} onPick={(n) => openNoteWindow(n.id)} />
         {!list.length && <p className="p-8 text-center text-sm text-muted">{t("No notes", "Tidak ada catatan")}</p>}
         {(gone > 0 || bin) && (
           <button onClick={() => showFolder(bin ? "all" : "deleted")} className="flex w-full items-center gap-2.5 rounded-[22px] bg-(--cell) px-4 py-3 text-[16px] text-fg active:bg-hover">

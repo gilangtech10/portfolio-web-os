@@ -2,15 +2,44 @@
 
 import { useState } from "react";
 import { STATUS_COLOR, getProject, projects, statusLabel } from "@/content/projects";
+import type { Project } from "@/content/types";
 import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectDetail } from "@/components/ProjectDetail";
 import { Finder } from "../finder/Finder";
 import { demoOf, openProject } from "../finder/files";
 import { useMediaQuery } from "../hooks";
+import { useLift } from "../mobile/Lift";
 import { SearchField } from "../mobile/List";
+import { linkActions } from "../mobile/share";
 import { I } from "../icons";
 import { useOS, type Win } from "../store";
 import { t } from "@/lib/i18n";
+
+function ProjectCard({ p }: { p: Project }) {
+  const hold = useLift(() => {
+    const demo = demoOf(p);
+    return [
+      { label: t("Open Case Study", "Buka Studi Kasus"), icon: <I.eye size={18} />, run: () => openProject(p.slug) },
+      ...(demo ? [{ label: t("Try It", "Coba Langsung"), icon: <I.play size={17} />, run: () => useOS.getState().open(demo.app) }] : []),
+      ...linkActions(`/work/${p.slug}`, p.name),
+      { label: t("Ask About This", "Tanya Soal Ini"), icon: <I.mail size={18} />, run: () => useOS.getState().open("mail", `compose:${p.name}`) },
+    ];
+  });
+  return (
+    <button {...hold} onClick={() => openProject(p.slug)} className="no-callout rounded-[22px] bg-(--cell) p-2 text-left transition-transform duration-200 active:scale-[.98]">
+      <div className="overflow-hidden rounded-[15px]">
+        <ProjectCover project={p} index={projects.indexOf(p) + 1} />
+      </div>
+      <div className="px-2 pt-3 pb-2">
+        <div className="text-[17px] font-semibold text-fg">{p.name}</div>
+        <p className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-muted">{p.tagline}</p>
+        <div className="mt-2.5 flex items-center gap-1.5 text-[12px] text-muted">
+          <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {statusLabel(p.status)} · {p.year}
+        </div>
+      </div>
+    </button>
+  );
+}
 
 /** On a phone there is no room for columns, so each project is a picture to tap. */
 function ProjectCards() {
@@ -22,18 +51,7 @@ function ProjectCards() {
       <SearchField value={q} onChange={setQ} label={t("Search projects", "Cari proyek")} />
       <div className="grid gap-4">
         {list.map((p) => (
-          <button key={p.slug} onClick={() => openProject(p.slug)} className="rounded-[22px] bg-(--cell) p-2 text-left active:opacity-60">
-            <div className="overflow-hidden rounded-[15px]">
-              <ProjectCover project={p} index={projects.indexOf(p) + 1} />
-            </div>
-            <div className="px-2 pt-3 pb-2">
-              <div className="text-[17px] font-semibold text-fg">{p.name}</div>
-              <p className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-muted">{p.tagline}</p>
-              <div className="mt-2.5 flex items-center gap-1.5 text-[12px] text-muted">
-                <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {statusLabel(p.status)} · {p.year}
-              </div>
-            </div>
-          </button>
+          <ProjectCard key={p.slug} p={p} />
         ))}
       </div>
       {!list.length && <p className="p-8 text-center text-sm text-muted">No projects match “{q}”.</p>}

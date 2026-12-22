@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { SiteTheme } from "@/components/SiteTheme";
 import { profile } from "@/content/profile";
 
 const nav = [
@@ -11,11 +12,12 @@ const nav = [
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div data-theme="dark" className="min-h-dvh bg-[#0e0e10] text-fg selection:bg-accent/40">
-      <header className="no-print sticky top-0 z-50 border-b border-line bg-[#0e0e10]/80 backdrop-blur-xl">
+    <div className="min-h-dvh bg-win text-fg selection:bg-accent/40 dark:bg-[#0e0e10]">
+      <SiteTheme />
+      <header className="no-print sticky top-0 z-50 border-b border-line bg-win/80 backdrop-blur-xl dark:bg-[#0e0e10]/80">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-6">
           <Link href="/" className="flex items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.2em] text-fg">
-            <span className="grid h-[18px] place-items-center rounded bg-white px-1 text-[8.5px] font-black tracking-tight text-black">{profile.initials}</span>
+            <span className="grid h-[18px] place-items-center rounded bg-fg px-1 text-[8.5px] font-black tracking-tight text-win">{profile.initials}</span>
             <span className="max-sm:hidden">{profile.name.toUpperCase()} / PORTFOLIO</span>
           </Link>
           <nav className="flex items-center gap-1 text-[13px]">
@@ -24,7 +26,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                 {n.label}
               </Link>
             ))}
-            <Link href="/contact" className="ml-1 rounded-full bg-white px-3 py-1 font-semibold text-black transition hover:bg-white/85">
+            <Link href="/contact" className="ml-1 rounded-full bg-fg px-3 py-1 font-semibold text-win transition hover:opacity-85">
               Contact ↗
             </Link>
           </nav>

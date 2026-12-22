@@ -12,7 +12,7 @@ import { AppIcon, I } from "../icons";
 import { openProject } from "../finder/files";
 import { openArticle } from "../apps/JournalApp";
 import { newBrowserTab, openUrl } from "../apps/browser/store";
-import { IOS_EASE } from "./gesture";
+import { IOS_EASE, useFreshTouch } from "./gesture";
 import { useHome } from "./home";
 import { launch, markLaunch } from "./tasks";
 import { t } from "@/lib/i18n";
@@ -115,6 +115,7 @@ const ROW_H = 45;
 
 function Menu({ app, el, rect }: { app: AppId; el: Element; rect: { left: number; top: number; width: number; height: number } }) {
   const close = () => useHome.getState().setMenu(null);
+  const fresh = useFreshTouch();
   const actions: Action[] = [
     ...actionsFor(app),
     { label: t("Edit Home Screen", "Edit Layar Home"), icon: <I.grid size={18} />, run: () => useHome.getState().setEditing(true) },
@@ -137,7 +138,7 @@ function Menu({ app, el, rect }: { app: AppId; el: Element; rect: { left: number
   const origin = `${onLeft ? "left" : "right"} ${below ? "top" : "bottom"}`;
 
   return (
-    <motion.div className="absolute inset-0 z-[55]" onClick={close} onContextMenu={(e) => e.preventDefault()}>
+    <motion.div {...fresh} className="absolute inset-0 z-[55]" onClick={close} onContextMenu={(e) => e.preventDefault()}>
       <motion.div
         className="absolute inset-0 bg-black/25 backdrop-blur-md"
         initial={{ opacity: 0 }}

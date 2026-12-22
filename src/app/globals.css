@@ -124,7 +124,7 @@ body {
   --group: #000000;
   --cell: #1c1c1e;
 }
-[data-theme="dark"] .phone-app {
+[data-theme="dark"] :is(.phone-app, .phone-lift) {
   --win: #000000;
   --win-2: #1c1c1e;
   --capsule: #2c2c2e;
@@ -936,4 +936,28 @@ body {
 /* No "save image / copy" sheet when an icon is pressed and held. */
 .no-callout {
   -webkit-touch-callout: none;
+}
+
+/* An icon under a finger goes darker, as on an iPhone. It does not shrink. */
+.icon-press {
+  transition: filter 0.25s ease;
+}
+button:active > .icon-press,
+button.icon-press:active {
+  filter: brightness(0.7);
+  transition-duration: 0s;
+}
+
+/* A stack of widgets on the phone's home screen: one card fills it, a swipe up or down turns to the next. */
+.widget-stack {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.widget-stack::-webkit-scrollbar {
+  display: none;
+}
+.widget-stack > * {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }

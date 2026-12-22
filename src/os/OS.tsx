@@ -64,11 +64,13 @@ export function OS() {
   }, []);
 
   useEffect(() => {
+    // Until the settings are here, firstPaintScript has set the theme.
+    if (!mounted) return;
     const root = document.documentElement;
     root.dataset.theme = theme === "auto" ? (systemDark ? "dark" : "light") : theme;
     root.style.setProperty("--accent", accent);
     root.style.setProperty("--accent-ink", accent === "#e5a800" ? "#1d1d1f" : "#ffffff");
-  }, [theme, systemDark, accent]);
+  }, [mounted, theme, systemDark, accent]);
 
   useEffect(() => {
     if (!mounted) return;

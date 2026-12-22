@@ -1,20 +1,14 @@
 "use client";
 
 import { motion, useTransform } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { profile } from "@/content/profile";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { appMeta, type AppId } from "./meta";
 import { useOS, useSettings, wallpapers } from "./store";
 import { Alert } from "./Alert";
 import { AppIcon, Badge, I } from "./icons";
 import { useNow } from "./hooks";
-import { Avatar } from "./ui";
-import { STATUS_COLOR, projects, statusLabel } from "@/content/projects";
-import { coverOf, shotSrc } from "@/content/gallery";
-import { ProjectIcon } from "./finder/FileIcon";
 import { TodayWidgets } from "./Widgets";
 import { unlockProgress } from "./BootScreen";
-import { openProject } from "./finder/files";
 import { topColor } from "./mobile/AppScreen";
 import { AppStack } from "./mobile/AppStack";
 import { AssistiveTouch, hasSystemBar } from "./mobile/Assist";
@@ -24,7 +18,9 @@ import { launch, useTaskTracking } from "./mobile/tasks";
 import { HomeBar, Switcher } from "./mobile/Switcher";
 import { QuickActions } from "./mobile/QuickActions";
 import { useLongPress } from "./mobile/gesture";
-import { dragScale, dragX, dragY, homePages, openMenu, startDrag, useHome, useLayout } from "./mobile/home";
+import { dragScale, dragX, dragY, openMenu, startDrag, useHome, useHomePages, useLayout } from "./mobile/home";
+import { HomeWidgets } from "./mobile/HomeWidgets";
+import { LiftMenu } from "./mobile/Lift";
 import { AppLibrary } from "./mobile/AppLibrary";
 import { DisplayFilter } from "./Display";
 import { Island } from "./mobile/Island";
@@ -73,6 +69,7 @@ export function MobileHome() {
       <DragOverlay />
       <QuickActions />
       <AppStack />
+      <LiftMenu />
       <Switcher />
       <Panels />
       <Alert />
@@ -136,13 +133,13 @@ function StatusBar() {
 
 /** Today, the home pages, then the App Library. */
 function usePageCount() {
-  return homePages(useLayout().grid).length + 2;
+  return useHomePages().length + 2;
 }
 
 /** Swipe sideways between the Today page and the apps, like a phone's home screen. */
 function Pager() {
   const ref = useRef<HTMLDivElement>(null);
-  const pages = homePages(useLayout().grid);
+  const pages = useHomePages();
 
   // Start on the apps page (or wherever the visitor left it).
   useLayoutEffect(() => {
@@ -160,6 +157,8 @@ function Pager() {
       pulling = false;
       start = null;
       if (e.touches.length !== 1 || useHome.getState().editing || useSheet.getState().sheet) return;
+      // A stack of widgets turns by itself.
+      if ((e.target as Element).closest("[data-stack]")) return;
       const t = e.touches[0];
       start = { x: t.clientX, y: t.clientY, top: (e.target as Element).closest("section")?.scrollTop ?? 0 };
     };
@@ -297,52 +296,6 @@ function TodayPage() {
   );
 }
 
-/** A small widget on the home screen: as wide as two icons and the space between them, with its app's name below. */
-function HomeWidget({ label: name, onOpen, className = "", children }: { label: string; onOpen: (el: Element) => void; className?: string; children: ReactNode }) {
-  return (
-    <button onClick={(e) => editingTap(e) || onOpen(e.currentTarget.firstElementChild!)} className="block min-w-0 px-[9px] text-center active:scale-[.97]">
-      <span className={`relative block aspect-square w-full overflow-hidden rounded-[22px] text-left shadow-[0_2px_10px_rgba(0,0,0,.14)] ${className}`}>{children}</span>
-      <span className="mt-1.5 block text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{name}</span>
-    </button>
-  );
-}
-
-/** Who this is, and the main project. */
-function HomeWidgets() {
-  const work = projects[0];
-  const cover = coverOf(work.slug);
-  return (
-    <div className="mb-4 grid grid-cols-2 gap-x-3">
-      <HomeWidget label={appMeta.about.title} className="bg-win text-fg" onOpen={(el) => launch("about", el, () => useOS.getState().open("about"))}>
-        <span className="flex h-full flex-col p-3.5">
-          <Avatar size={36} className="rounded-full! bg-gradient-to-b from-[#dbe7f5] to-[#b4c9e2]" />
-          <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{profile.name}</span>
-          <span className="mt-1 text-[11.5px] leading-tight text-muted">{profile.role}</span>
-          <span className="mt-0.5 text-[10.8px] leading-tight font-semibold text-[#1f8f37] dark:text-[#30d158]">{profile.availability}</span>
-        </span>
-      </HomeWidget>
-      <HomeWidget label={appMeta.projects.title} onOpen={(el) => launch(`project:${work.slug}`, el, () => openProject(work.slug))}>
-        <span className="relative flex h-full flex-col overflow-hidden p-3.5" style={{ background: work.theme.bg, color: work.theme.ink }}>
-          {cover ? (
-            // The real phone app, tilted in the corner.
-            <span aria-hidden className="absolute top-2.5 right-3 w-[38px] rotate-6 overflow-hidden rounded-[8px] border-[2px] border-[#111] bg-white shadow-[0_8px_16px_rgba(0,0,0,.35)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={shotSrc(work.slug, cover.phone, true)} alt="" width={400} height={844} decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
-            </span>
-          ) : (
-            <ProjectIcon project={work} size={44} />
-          )}
-          <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{work.name}</span>
-          <span className="mt-1 text-[11.5px] leading-tight opacity-75">{work.category}</span>
-          <span className="mt-0.5 flex items-center gap-1 text-[10.8px] leading-tight font-semibold" style={{ color: work.theme.accent }}>
-            <span className="size-[6px] rounded-full" style={{ background: STATUS_COLOR[work.status] }} /> {statusLabel(work.status)}
-          </span>
-        </span>
-      </HomeWidget>
-    </div>
-  );
-}
-
 /** A home page: up to a screenful of apps. The first one also carries two widgets, so it holds fewer apps. */
 function HomePage({ first, start, cap, apps }: { first: boolean; start: number; cap: number; apps: AppId[] }) {
   return (
@@ -406,17 +359,17 @@ function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDoc
           launch(app, e.currentTarget.querySelector("[data-launch]"), () => useOS.getState().open(app));
         }}
         aria-label={inDock ? t(`Open ${appMeta[app].title}`, `Buka ${appMeta[app].title}`) : undefined}
-        className={`no-callout flex w-full flex-col items-center gap-1.5 ${editing ? "touch-none" : "active:scale-95"}`}
+        className={`no-callout flex w-full flex-col items-center gap-1.5 ${editing ? "touch-none" : ""}`}
       >
         <span
           data-launch={app}
-          className={`relative block ${editing ? "jiggle" : ""}`}
+          className={`relative block ${editing ? "jiggle" : "icon-press"}`}
           style={{ animationDelay: `${(index % 4) * -0.07}s`, visibility: lifted ? "hidden" : undefined }}
         >
           <AppIcon app={app} size={inDock ? 56 : 60} />
           {unread && <Badge size={60} />}
         </span>
-        {!inDock && <span className="text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{label(app)}</span>}
+        {!inDock && <span className="whitespace-nowrap text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{label(app)}</span>}
       </button>
     </motion.div>
   );

@@ -3,11 +3,11 @@
 import { useState, type CSSProperties, type UIEvent } from "react";
 import { AppContent, pageOf } from "../AppContent";
 import { SketchTitleActions } from "../apps/sketch/TitleActions";
-import { openUrl } from "../apps/browser/store";
 import { I } from "../icons";
 import type { AppId } from "../meta";
 import type { Win } from "../store";
 import { StatusRow } from "./StatusBar";
+import { shareLink } from "./share";
 import { t } from "@/lib/i18n";
 
 /**
@@ -57,19 +57,9 @@ export const shortTitle = (w: Win) => {
   return w.app === "settings" ? t("Settings", "Pengaturan") : w.title.split(" · ")[0];
 };
 
-/** The phone's own share sheet, or the page itself where there is none. */
 function Share({ win, href }: { win: Win; href: string }) {
-  const share = async () => {
-    const url = new URL(href, window.location.origin).href;
-    if (!navigator.share) return openUrl(href, win.title);
-    try {
-      await navigator.share({ title: win.title, url });
-    } catch {
-      // Put away without choosing anything.
-    }
-  };
   return (
-    <button onClick={() => void share()} aria-label={t(`Share ${shortTitle(win)}`, `Bagikan ${shortTitle(win)}`)} className="capsule grid size-9 place-items-center text-fg active:opacity-50">
+    <button onClick={() => void shareLink(href, win.title)} aria-label={t(`Share ${shortTitle(win)}`, `Bagikan ${shortTitle(win)}`)} className="capsule grid size-9 place-items-center text-fg active:opacity-50">
       <I.share size={18} />
     </button>
   );

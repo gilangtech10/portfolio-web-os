@@ -286,7 +286,7 @@ interface SettingsState {
   reduceTransparency: boolean;
   /** Scale of what there is to read in a window. */
   textSize: number;
-  /** The floating Home button on the phone. null: only where it is needed, see Assist.tsx. */
+  /** The floating button on the phone. null: never touched, which means on. See Assist.tsx. */
   assistiveTouch: boolean | null;
   clock24: boolean;
   fahrenheit: boolean;

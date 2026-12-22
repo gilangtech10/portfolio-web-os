@@ -65,6 +65,27 @@ export function switchTo(ids: string[]) {
   resume(ids);
 }
 
+let slide: { dir: 1 | -1; at: number } | null = null;
+
+/** Apps are changing places sideways right now: 1 to the right, -1 to the left, otherwise 0. */
+export const sliding = () => (slide && Date.now() - slide.at < 600 ? slide.dir : 0);
+
+/**
+ * Swiped along the bar at the bottom: to the right for the app used before this one, to the left for the one at
+ * the other end, so the open apps go round. False when this is the only one.
+ */
+export function switchBeside(dir: 1 | -1) {
+  const { tasks } = useTasks.getState();
+  const next = dir === 1 ? tasks[0] : tasks.at(-1);
+  if (!next) return false;
+  const left = visibleStack(useOS.getState().windows)[0]?.id;
+  slide = { dir, at: Date.now() };
+  switchTo(next.screens);
+  // The app just left comes after all the others, or the next swipe would only go back to it.
+  if (dir === 1) useTasks.setState((s) => ({ tasks: [...s.tasks.filter((t) => t.screens[0] !== left), ...s.tasks.filter((t) => t.screens[0] === left)] }));
+  return true;
+}
+
 /** Swiped away in the app switcher. */
 export function quit(ids: string[]) {
   const os = useOS.getState();

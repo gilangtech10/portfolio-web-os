@@ -19,6 +19,11 @@ interface Track {
   samples: { t: number; x: number; y: number }[];
 }
 
+/** A tap felt in the hand, on phones that let a page do that (Android; not the iPhone). */
+export function haptic(ms: number | number[] = 10) {
+  if ("vibrate" in navigator) navigator.vibrate(ms);
+}
+
 /** iOS-style ease used for screen transitions. */
 export const IOS_EASE = [0.32, 0.72, 0, 1] as const;
 
@@ -67,6 +72,25 @@ export function usePan({ onStart, onMove, onEnd }: { onStart?: (at: { x: number;
 }
 
 /**
+ * For a menu that comes up while the finger is still down: lifting it can end in a click on whatever is under
+ * it by then. Only a touch that began on the menu counts.
+ */
+export function useFreshTouch() {
+  const down = useRef(false);
+  return {
+    onPointerDownCapture() {
+      down.current = true;
+    },
+    onClickCapture(e: MouseEvent) {
+      // A click without a pointer comes from a keyboard.
+      if (down.current || e.detail === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+  };
+}
+
+/**
  * Press and hold (~0.45 s without moving) on an element. The click that
  * follows a hold is swallowed, and so is the browser's own long-press menu.
  */
@@ -91,7 +115,7 @@ export function useLongPress(onHold: (el: HTMLElement) => void, ms = 450) {
         timer: window.setTimeout(() => {
           press.current = null;
           held.current = true;
-          if ("vibrate" in navigator) navigator.vibrate(10);
+          haptic();
           onHold(el);
         }, ms),
       };
