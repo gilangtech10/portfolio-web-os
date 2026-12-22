@@ -128,7 +128,7 @@ export function ControlCenter({ close }: { close: () => void }) {
         label={t("Lock screen", "Kunci layar")}
         onClick={() => {
           close();
-          os.replayIntro();
+          os.replayIntro("lock");
         }}
       >
         <I.lock size={19} />

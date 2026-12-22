@@ -59,6 +59,8 @@ interface OSState {
   menuBarShown: boolean;
   notices: Notice[];
   bootNonce: number;
+  /** What the next intro starts with: the hello, or straight at the lock screen. */
+  introStart: "hello" | "lock";
   open: (app: AppId, payload?: string, title?: string) => void;
   close: (id: string) => void;
   focus: (id: string) => void;
@@ -75,7 +77,7 @@ interface OSState {
   setSpread: (spread: OSState["spread"]) => void;
   notify: (n: Omit<Notice, "id">) => void;
   dismiss: (id: string) => void;
-  replayIntro: () => void;
+  replayIntro: (start?: OSState["introStart"]) => void;
 }
 
 const MULTI_INSTANCE: AppId[] = ["project", "article", "note", "product", "message", "setting", "info"];
@@ -107,6 +109,7 @@ export const useOS = create<OSState>()((set, get) => ({
   menuBarShown: false,
   notices: [],
   bootNonce: 0,
+  introStart: "hello",
 
   open: (app, payload, title) => {
     // On a phone a new message is a sheet over whatever is open, or over Mail.
@@ -196,7 +199,7 @@ export const useOS = create<OSState>()((set, get) => ({
 
   dismiss: (id) => set((s) => ({ notices: s.notices.filter((n) => n.id !== id) })),
 
-  replayIntro: () => set((s) => ({ bootNonce: s.bootNonce + 1, windows: [], focusedId: null, spotlightOpen: false, spread: null })),
+  replayIntro: (introStart = "hello") => set((s) => ({ bootNonce: s.bootNonce + 1, introStart, windows: [], focusedId: null, spotlightOpen: false, spread: null })),
 }));
 
 /** The window that has the whole screen right now, if any. */

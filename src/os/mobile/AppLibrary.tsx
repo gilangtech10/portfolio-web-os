@@ -12,7 +12,7 @@ import { t } from "@/lib/i18n";
 
 /** App Library groups, like the last page of an iPhone's home screen. Every app is in exactly one. */
 const GROUPS: { readonly name: string; apps: AppId[] }[] = [
-  { get name() { return t("Work", "Kerja"); }, apps: ["projects", "store", "crypto", "itech", "photos", "journal", "resume"] },
+  { get name() { return t("Work", "Kerja"); }, apps: ["projects", "store", "crypto", "photos", "journal", "resume"] },
   { get name() { return t("Credentials", "Kredensial"); }, apps: ["research", "certificates"] },
   { get name() { return t("Get in touch", "Kontak"); }, apps: ["mail", "messages", "about", "calendar"] },
   { get name() { return t("Utilities", "Utilitas"); }, apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },

@@ -183,7 +183,7 @@ export function ControlCenter() {
         <Circle label={t("Next wallpaper", "Wallpaper berikutnya")} onClick={nextWallpaper}>
           <I.sparkle size={27} />
         </Circle>
-        <Circle label={t("Back to the lock screen", "Kembali ke layar kunci")} onClick={go(() => useOS.getState().replayIntro())}>
+        <Circle label={t("Back to the lock screen", "Kembali ke layar kunci")} onClick={go(() => useOS.getState().replayIntro("lock"))}>
           <I.lock size={25} />
         </Circle>
 

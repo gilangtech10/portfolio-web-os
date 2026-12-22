@@ -156,12 +156,16 @@ export function tabTitle(tab: Tab) {
   return title ?? (q ? `${q} · Search` : hostOf(url));
 }
 
+/** Sites of mine that refuse to be shown inside another page. The visitor's own browser can show them live. */
+const REFUSE_FRAMES = new Set(["itech-dev.store"]);
+
 /**
  * Open a web address in the Browser app: in the tab that already shows it, in an unused
  * start page, or in a new tab.
  */
 export function openUrl(address: string, title?: string) {
   const url = normalize(address);
+  if (URL.canParse(url) && REFUSE_FRAMES.has(new URL(url).hostname)) return void window.open(url, "_blank", "noopener");
   const { tabs, activeId, select, newTab, go } = useBrowser.getState();
   const active = tabs.find((t) => t.id === activeId);
   const there = tabs.find((t) => current(t).url === url && !t.drifted);

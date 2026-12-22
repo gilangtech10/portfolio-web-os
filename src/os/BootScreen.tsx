@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { useSettings, wallpapers, type WallpaperId } from "./store";
 import { I } from "./icons";
@@ -9,7 +9,7 @@ import { StatusIcons } from "./mobile/StatusBar";
 import { Avatar } from "./ui";
 import { bigTime, useMediaQuery, useNow, useWeather } from "./hooks";
 import { IOS_EASE, usePan } from "./mobile/gesture";
-import { getLang, locale, t } from "@/lib/i18n";
+import { getLang, inLang, locale, t } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 
 /**
@@ -18,81 +18,101 @@ import { useLang } from "@/lib/useLang";
  */
 export const unlockProgress = motionValue(1);
 
-type Phase = "boot" | "lock";
+type Phase = "hello" | "lock";
 
-/** How long the boot screen shows; matches .boot-bar in globals.css. */
-const BOOT_MS = 1200;
+/** When the intro ends: as long as .intro plays in globals.css. */
+const INTRO_MS = 3600;
+
+/** "hello" and "halo" in one stroke of the pen, as on a new Mac or iPhone. */
+const HELLO = {
+  en: "M8 152C34 138 62 96 74 58C82 32 76 16 64 20C48 26 44 70 40 160C44 122 60 92 78 92C96 92 94 116 90 136C87 154 96 162 112 156C132 148 150 128 150 110C150 90 126 88 118 114C111 142 124 162 146 160C164 158 178 144 188 128C206 100 222 62 222 40C222 14 202 16 196 48C190 84 186 116 192 140C197 160 214 164 230 144C248 100 264 62 264 40C264 14 244 16 238 48C232 84 228 116 234 140C239 160 256 164 272 144C279 135 284 122 290 112C298 98 308 92 318 92C296 92 283 110 283 129C283 148 294 160 310 160C330 160 342 144 342 124C342 105 332 92 318 92C324 110 348 114 372 100",
+  id: "M8 152C34 138 62 96 74 58C82 32 76 16 64 20C48 26 44 70 40 160C44 122 60 92 78 92C96 92 94 116 90 136C87 154 95 163 107 155C119 147 121 128 131 112C140 98 150 92 161 92C173 92 182 97 186 105C180 96 170 91 158 93C136 97 125 116 125 135C125 151 134 160 146 160C166 160 181 128 187 98C182 128 179 160 198 160C211 160 221 146 228 130C246 100 262 62 262 40C262 14 242 16 236 48C230 84 226 116 232 140C237 160 254 164 270 144C277 135 282 122 288 112C296 98 306 92 316 92C294 92 281 110 281 129C281 148 292 160 308 160C328 160 340 144 340 124C340 105 330 92 316 92C322 110 346 114 370 100",
+};
+
+/** Both languages are in the page, as the server can't know which one it will be; the CSS shows one. */
+const INTRO = {
+  en: { name: `I'm ${profile.name}`, role: inLang("en", () => profile.role), skip: "Click or press any key to skip", tap: "Tap to skip" },
+  id: { name: `Saya ${profile.name}`, role: inLang("id", () => profile.role), skip: "Klik atau tekan tombol apa saja untuk lewati", tap: "Ketuk untuk lewati" },
+};
+const LANGS = ["en", "id"] as const;
 
 /**
- * The intro, as a real OS starts: a black boot screen with the "hello." mark and
- * a progress bar, then the lock screen (iOS on phones, the macOS login on
- * desktops) that waits for the visitor to swipe up or press Enter.
+ * The intro: a handwritten hello, and who this is. A first visit goes on to the desktop from there.
+ * `lock`: the lock screen comes after it (iOS on phones, the macOS login on desktops) and waits for the
+ * visitor to swipe up or press Enter. `first`: the one the server renders.
  */
-export function BootScreen({ onDone, active }: { onDone: () => void; active: boolean }) {
-  const [phase, setPhase] = useState<Phase>("boot");
+export function BootScreen({ onDone, active, first, start, lock }: { onDone: () => void; active: boolean; first: boolean; start: Phase; lock: boolean }) {
+  const [phase, setPhase] = useState<Phase>(start);
   const phone = useMediaQuery("(max-width: 767px)");
   // Re-render, not remount, when the language changes on the lock screen.
   useLang();
-  const bar = useRef<HTMLDivElement>(null);
+  const intro = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     unlockProgress.set(0);
     return () => unlockProgress.set(1);
   }, []);
 
+  function finish() {
+    animate(unlockProgress, 1, { duration: 0.5, ease: IOS_EASE });
+    onDone();
+  }
+  const next = () => (phase === "hello" && lock ? setPhase("lock") : finish());
+
+  const end = useEffectEvent(next);
   useEffect(() => {
-    if (!active || phase !== "boot") return;
-    // The boot animation is CSS and has been running since the first paint, while the scripts
-    // loaded. Only wait for what is left of it.
-    const played = Number(bar.current?.getAnimations()[0]?.currentTime ?? 0);
-    const t = setTimeout(() => setPhase("lock"), Math.max(200, BOOT_MS - played));
+    if (!active || phase !== "hello") return;
+    // It has been playing since the first paint, while the scripts loaded: only wait for what is left.
+    const played = Number(intro.current?.getAnimations()[0]?.currentTime ?? 0);
+    const t = setTimeout(() => end(), Math.max(200, INTRO_MS - played));
     return () => clearTimeout(t);
   }, [active, phase]);
 
-  // Keyboard: the first press skips the boot, the next one unlocks.
+  // Any key skips the intro. The lock screen opens with Enter, Space or Esc.
   useEffect(() => {
     if (!active) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" && e.key !== " " && e.key !== "Escape") return;
+      if (e.metaKey || e.ctrlKey || e.altKey || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      if (phase === "lock" && e.key !== "Enter" && e.key !== " " && e.key !== "Escape") return;
       e.preventDefault();
-      if (phase === "boot") setPhase("lock");
-      else finish();
+      if (!e.repeat) next();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
 
-  function finish() {
-    animate(unlockProgress, 1, { duration: 0.5, ease: IOS_EASE });
-    onDone();
-  }
-
   return (
     <motion.div
-      className="fixed inset-0 z-[1000] overflow-hidden text-white select-none"
+      className={`fixed inset-0 z-[1000] overflow-hidden text-white select-none ${first ? "intro-first" : ""}`}
       exit={{ opacity: 0, scale: 1.03, filter: "blur(10px)" }}
       transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
     >
       {phase === "lock" && (phone ? <PhoneLock onUnlock={onDone} /> : <DesktopLock onUnlock={finish} />)}
 
       <AnimatePresence>
-        {phase === "boot" && (
+        {phase === "hello" && (
           <motion.div
-            key="boot"
-            className="absolute inset-0 flex flex-col items-center justify-center bg-black"
-            exit={{ opacity: 0, transition: { duration: 0.7, ease: "easeInOut" } }}
-            role="status"
-            aria-label={t("Starting up", "Memulai")}
+            key="hello"
+            ref={intro}
+            onClick={next}
+            className="intro absolute inset-0 flex cursor-pointer flex-col items-center justify-center px-6 text-center"
+            exit={{ opacity: 0, transition: { duration: 0.6, ease: "easeInOut" } }}
           >
-            <div className="boot-hello font-script text-[clamp(84px,21vw,190px)] leading-none" aria-hidden>
-              hello.
-            </div>
-            <div className="mt-[clamp(28px,6vh,56px)] h-[5px] w-[min(210px,46vw)] overflow-hidden rounded-full bg-white/22">
-              <div ref={bar} className="boot-bar h-full origin-left rounded-full bg-white" />
-            </div>
-            <button onClick={finish} className="absolute top-[calc(env(safe-area-inset-top)+18px)] right-6 text-[13px] text-white/45 transition hover:text-white/80">
-              {t("Skip intro", "Lewati intro")}
-            </button>
+            {LANGS.map((l) => (
+              <div key={l} data-in={l} lang={l} className="flex flex-col items-center">
+                <svg viewBox="0 6 380 164" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" className="w-[min(400px,68vw)] overflow-visible" role="img" aria-label={l === "id" ? "halo" : "hello"}>
+                  <path d={HELLO[l]} pathLength={1} className="intro-pen" />
+                </svg>
+                <div className="intro-name mt-[clamp(32px,6vh,60px)]">
+                  <p className="text-[clamp(28px,4.4vw,48px)] leading-tight font-bold tracking-[-0.02em]">{INTRO[l].name}</p>
+                  <p className="mt-2 text-[clamp(18px,2vw,24px)] font-medium text-white/85">{INTRO[l].role}</p>
+                </div>
+                <p className="absolute inset-x-6 bottom-[calc(env(safe-area-inset-bottom)+28px)] text-[14px] text-white/70">
+                  <span className="pointer-coarse:hidden">{INTRO[l].skip}</span>
+                  <span className="hidden pointer-coarse:inline">{INTRO[l].tap}</span>
+                </p>
+              </div>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>
@@ -254,7 +274,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
         <button onClick={unlock} className="flex flex-col items-center gap-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
           <motion.span
             className="text-[14px] font-medium text-white/85"
-            animate={{ opacity: [0.45, 1, 0.45] }}
+            animate={{ opacity: [0.75, 1, 0.75] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
           >
             {t("Swipe up to open", "Swipe ke atas untuk membuka")}
@@ -306,7 +326,7 @@ function DesktopLock({ onUnlock }: { onUnlock: () => void }) {
       aria-label={t("Login screen", "Layar login")}
     >
       <div className={`wp wp-${wallpaper} noise scale-110 blur-xl`} />
-      <div className="absolute inset-0 bg-black/20" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/20 to-black/55" />
       <LangSwitch className="absolute top-4 right-5 z-10" />
 
       <div className="relative flex h-full flex-col items-center [text-shadow:0_2px_16px_rgba(0,0,0,.25)]">
@@ -318,35 +338,24 @@ function DesktopLock({ onUnlock }: { onUnlock: () => void }) {
             <span className="block overflow-hidden rounded-full shadow-[0_10px_30px_rgba(0,0,0,.35)] ring-1 ring-white/30">
               <Avatar size={78} />
             </span>
-            <div className="mt-3 text-[17px] font-semibold">{profile.name}</div>
+            <div className="mt-3 text-[22px] font-semibold">{profile.name}</div>
+            <div className="mt-0.5 text-[15px] font-medium text-white/90">
+              {profile.role} · {profile.location}
+            </div>
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onUnlock();
               }}
               autoFocus
-              className="glass mt-4 flex h-9 w-[230px] items-center justify-between rounded-full bg-white/22 pr-1 pl-4 text-[13px] text-white/75 [text-shadow:none] outline-none hover:bg-white/30 focus-visible:ring-2 focus-visible:ring-white/70"
+              className="glass mt-5 flex h-11 w-[290px] items-center justify-between rounded-full bg-black/40 pr-1.5 pl-5 text-[15px] font-medium text-white [text-shadow:none] outline-none hover:bg-black/50 focus-visible:ring-2 focus-visible:ring-white/70"
             >
               {t("Press Enter to unlock", "Tekan Enter untuk membuka")}
-              <span className="grid size-7 place-items-center rounded-full bg-white/30 text-white">
+              <span className="grid size-8 place-items-center rounded-full bg-white/30 text-white">
                 <I.arrowRight size={15} />
               </span>
             </button>
           </motion.div>
-          <div className="mt-8 flex gap-8 text-[11.5px] text-white/70 [text-shadow:none]">
-            <span className="flex flex-col items-center gap-1.5">
-              <span className="grid size-9 place-items-center rounded-full bg-white/18">
-                <I.terminal size={16} />
-              </span>
-              {profile.role}
-            </span>
-            <span className="flex flex-col items-center gap-1.5">
-              <span className="grid size-9 place-items-center rounded-full bg-white/18">
-                <I.globe size={16} />
-              </span>
-              {profile.location}
-            </span>
-          </div>
         </div>
       </div>
     </motion.div>
