@@ -7,6 +7,7 @@ import { immersiveId, useOS, useSettings, wallpapers } from "./store";
 import { install, useCanInstall } from "@/pwa/install";
 import { newBrowserTab, openUrl } from "./apps/browser/store";
 import { newNote } from "./apps/notes/store";
+import { showWelcome } from "./Welcome";
 import { emptyTrash } from "./finder/trash";
 import { ControlCenter } from "./ControlCenter";
 import { I, WeatherIcon, weatherLabel } from "./icons";
@@ -215,8 +216,8 @@ export function MenuBar() {
           const i = wallpapers.findIndex((w) => w.id === settings.wallpaper);
           settings.update({ wallpaper: wallpapers[(i + 1) % wallpapers.length].id });
         } },
-        { label: "Edit Widgets…", onClick: () => os.open("settings", "widgets") },
-        { label: "Change Wallpaper…", onClick: () => os.open("settings", "wallpaper") },
+        { label: t("Edit Widgets…", "Edit Widget…"), onClick: () => os.open("settings", "widgets") },
+        { label: t("Change Wallpaper…", "Ganti Wallpaper…"), onClick: () => os.open("settings", "wallpaper") },
       ],
     },
     {
@@ -246,6 +247,7 @@ export function MenuBar() {
       id: "help",
       label: t("Help", "Bantuan"),
       items: [
+        { label: t("Welcome…", "Selamat Datang…"), onClick: showWelcome },
         {
           label: t("Keyboard Shortcuts", "Shortcut Keyboard"),
           onClick: () =>

@@ -18,9 +18,9 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
 
       <section className="mt-4 flex flex-col gap-6 rounded-3xl border border-line bg-win-2 p-5 sm:flex-row">
         <div className="relative">
-          <Avatar size={152} />
+          <Avatar size={152} className="max-sm:size-24!" />
         </div>
-        <div className="flex-1">
+        <div className="flex flex-1 flex-col">
           <div className="flex items-center gap-2 text-[13px] font-medium text-[#1f8f37] dark:text-[#30d158] print:text-[#1f8f37]">
             <span className="size-1.5 rounded-full bg-[#28c840] shadow-[0_0_0_3px_rgba(40,200,64,.2)]" />
             {profile.availability}
@@ -28,8 +28,9 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
           <h1 className="mt-2 text-4xl font-bold tracking-tight text-fg">{profile.name}</h1>
           <div className="mt-1 text-lg text-muted">{profile.role}</div>
           <div className="text-[14px] text-muted">{resumeIntro.focus}</div>
-          <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-fg/80">{resumeIntro.summary}</p>
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
+          {/* On a phone the buttons come first, so they are there without scrolling. */}
+          <p className="mt-3 max-w-xl text-[14.5px] max-sm:order-2 leading-relaxed text-fg/80">{resumeIntro.summary}</p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted max-sm:order-3">
             <li>{profile.location}</li>
             <li>
               <a href={`mailto:${profile.email}`} className="hover:text-fg hover:underline">
@@ -44,7 +45,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
               </li>
             ))}
           </ul>
-          {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
+          {actions && <div className="mt-4 flex flex-wrap gap-2 max-sm:order-1">{actions}</div>}
         </div>
       </section>
 

@@ -21,7 +21,7 @@ export const unlockProgress = motionValue(1);
 type Phase = "boot" | "lock";
 
 /** How long the boot screen shows; matches .boot-bar in globals.css. */
-const BOOT_MS = 2400;
+const BOOT_MS = 1200;
 
 /**
  * The intro, as a real OS starts: a black boot screen with the "hello." mark and
@@ -91,7 +91,7 @@ export function BootScreen({ onDone, active }: { onDone: () => void; active: boo
               <div ref={bar} className="boot-bar h-full origin-left rounded-full bg-white" />
             </div>
             <button onClick={finish} className="absolute top-[calc(env(safe-area-inset-top)+18px)] right-6 text-[13px] text-white/45 transition hover:text-white/80">
-              Skip intro
+              {t("Skip intro", "Lewati intro")}
             </button>
           </motion.div>
         )}

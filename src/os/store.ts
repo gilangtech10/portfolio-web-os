@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { t, type LangPref } from "@/lib/i18n";
 import { appMeta, type AppId } from "./meta";
-import { WIDGETS_MIN_W, placeWidgets, type WidgetId } from "./widgetLayout";
+import { HIDDEN_AT_FIRST, WIDGETS_MIN_W, placeWidgets, type WidgetId } from "./widgetLayout";
 
 export const MENUBAR_H = 28;
 const DOCK_SPACE = 92;
@@ -276,6 +276,8 @@ interface SettingsState {
   /** Fade the widgets' colours while a window is active. */
   dimWidgets: boolean;
   introEveryVisit: boolean;
+  /** Has seen the welcome panel, which comes after the first intro. */
+  welcomed: boolean;
   /** Also on when the visitor's own system asks for it: see prefersLessMotion. */
   reduceMotion: boolean;
   reduceTransparency: boolean;
@@ -314,9 +316,10 @@ const defaults = {
   dockAutoHide: false,
   minimizeEffect: "genie" as SettingsState["minimizeEffect"],
   showWidgets: true,
-  hiddenWidgets: [] as WidgetId[],
+  hiddenWidgets: HIDDEN_AT_FIRST,
   dimWidgets: false,
-  introEveryVisit: true,
+  introEveryVisit: false,
+  welcomed: false,
   reduceMotion: false,
   reduceTransparency: false,
   textSize: 1,
@@ -344,7 +347,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "gilang-os-settings",
-      version: 4,
+      version: 5,
       migrate: (old, version) => {
         const s = old as SettingsState;
         // 2: the desktop icons moved to the right and are files now, so places saved for the old ones mean nothing.
@@ -353,6 +356,11 @@ export const useSettings = create<SettingsState>()(
         if (version < 3 && s.wallpaper === "architecture") s.wallpaper = "hills";
         // 4: widgets stay in full colour by default. "Automatic" was the old default, saved for everyone, so it is not a choice anyone made.
         if (version < 4) s.dimWidgets = false;
+        // 5: the intro plays once, and fewer widgets are on. Both old defaults were saved for everyone; a visitor's own pick of widgets stays.
+        if (version < 5) {
+          s.introEveryVisit = false;
+          if (!s.hiddenWidgets?.length) s.hiddenWidgets = HIDDEN_AT_FIRST;
+        }
         return s;
       },
       storage: createJSONStorage(() => localStorage),

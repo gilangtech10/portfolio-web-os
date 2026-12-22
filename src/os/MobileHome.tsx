@@ -6,6 +6,7 @@ import { profile } from "@/content/profile";
 import { appMeta, type AppId } from "./meta";
 import { useOS, useSettings, wallpapers } from "./store";
 import { Alert } from "./Alert";
+import { Welcome } from "./Welcome";
 import { AppIcon, Badge, I } from "./icons";
 import { useNow } from "./hooks";
 import { Avatar } from "./ui";
@@ -76,6 +77,7 @@ export function MobileHome() {
       <Switcher />
       <Panels />
       <Alert />
+      <Welcome />
       <Island />
       <AssistiveTouch />
       <SystemBars />
@@ -125,7 +127,7 @@ function StatusBar() {
           onClick={() => useHome.getState().setEditing(false)}
           className="glass absolute top-[calc(env(safe-area-inset-top)+10px)] right-4 z-[59] rounded-full bg-white/30 px-4 py-1 text-[14px] font-semibold [text-shadow:none] active:bg-white/45"
         >
-          Done
+          {t("Done", "Selesai")}
         </motion.button>
       )}
     </div>

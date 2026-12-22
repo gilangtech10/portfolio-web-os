@@ -3,20 +3,18 @@
 import { AnimatePresence, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
-import { profile } from "@/content/profile";
 import { appMeta, defaultTitles, launcherApps, type AppId } from "./meta";
 import { useOS, useSettings } from "./store";
 import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
 import { catchLinks } from "./apps/browser/store";
 import { relabelStarters } from "./mobile/notices";
+import { showWelcome } from "./Welcome";
 import { resolveLang, setLang, t } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 
 const DesktopShell = dynamic(() => import("./DesktopShell").then((m) => m.DesktopShell), { ssr: false });
 const MobileHome = dynamic(() => import("./MobileHome").then((m) => m.MobileHome), { ssr: false });
-
-const INTRO_KEY = "gilang-intro-seen";
 
 /** "/?app=messages" goes straight to an app: the shortcuts of the installed app use it, and it can be shared. "compose" starts a message. */
 function openAsked() {
@@ -55,7 +53,7 @@ export function OS() {
       const s = useSettings.getState();
       setLang(resolveLang(s.language));
       const opened = openAsked();
-      if (opened || (!s.introEveryVisit && sessionStorage.getItem(INTRO_KEY))) setBootedNonce(useOS.getState().bootNonce);
+      if (opened || (!s.introEveryVisit && s.welcomed)) setBootedNonce(useOS.getState().bootNonce);
       setMounted(true);
     });
   }, []);
@@ -142,31 +140,7 @@ export function OS() {
 
   const finishBoot = useCallback(() => {
     setBootedNonce(useOS.getState().bootNonce);
-    const first = !sessionStorage.getItem(INTRO_KEY);
-    sessionStorage.setItem(INTRO_KEY, "1");
-    if (first) {
-      setTimeout(() => {
-        useOS.getState().notify({
-          app: "mail",
-          title: `${profile.name}`,
-          body: window.matchMedia("(max-width: 767px)").matches
-            ? t(
-                "Thanks for stopping by 👋 Swipe up from the bottom to go home, press and hold an icon for shortcuts, pull down to search. Tap to say hi.",
-                "Terima kasih sudah mampir 👋 Swipe ke atas dari bawah untuk ke Home, tekan lama ikon untuk shortcut, dan tarik ke bawah untuk mencari. Ketuk untuk menyapa.",
-              )
-            : window.matchMedia("(pointer: coarse)").matches
-              ? t(
-                  "Thanks for stopping by 👋 Tap a folder to open it, drag windows by their top edge, or tap the magnifier to search. Tap to say hi.",
-                  "Terima kasih sudah mampir 👋 Ketuk folder untuk membukanya, geser window dari bagian atasnya, atau ketuk ikon kaca pembesar untuk mencari. Ketuk untuk menyapa.",
-                )
-              : t(
-                  "Thanks for stopping by 👋 Double-click a folder to open it, press Space to peek inside, or ⌘K / Ctrl K to search. Click to say hi.",
-                  "Terima kasih sudah mampir 👋 Klik dua kali folder untuk membukanya, tekan Spasi untuk melihat isinya sekilas, atau ⌘K / Ctrl K untuk mencari. Klik untuk menyapa.",
-                ),
-          action: { app: "mail", payload: `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}` },
-        });
-      }, 6000);
-    }
+    if (!useSettings.getState().welcomed) setTimeout(showWelcome, 700);
   }, []);
 
   return (

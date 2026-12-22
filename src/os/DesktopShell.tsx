@@ -10,6 +10,7 @@ import { DesktopIcons } from "./Desktop";
 import { Widgets } from "./Widgets";
 import { Window } from "./Window";
 import { Alert } from "./Alert";
+import { Welcome } from "./Welcome";
 import { DisplayFilter } from "./Display";
 import { useNoticeHistory } from "./mobile/notices";
 import { TilePreview, tileKey, useRetile } from "./tiling";
@@ -75,6 +76,7 @@ export function DesktopShell({ booting }: { booting: boolean }) {
       <Spotlight />
       <Notifications />
       <Alert />
+      <Welcome />
       <DisplayFilter />
     </MotionConfig>
   );

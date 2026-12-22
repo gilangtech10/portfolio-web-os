@@ -129,7 +129,7 @@ export const defaultTitles = (app: AppId) => [appMetaEn[app].title, appMetaId[ap
 export const appMeta: Record<AppId, AppMeta> = localized(appMetaEn, merge(appMetaEn, appMetaId as DeepPartial<Record<AppId, AppMeta>>));
 
 /** Kept in the Dock: the first one, the Finder, comes before Launchpad. Everything else is in Launchpad, and joins the Dock while it runs. */
-export const dockApps: AppId[] = ["projects", "about", "resume", "journal", "mail", "messages", "notes", "browser", "terminal", "store", "settings"];
+export const dockApps: AppId[] = ["projects", "about", "resume", "mail", "messages", "browser", "store", "settings"];
 
 /** Every app a visitor can launch, in Launchpad / home-screen order. */
 export const launcherApps: AppId[] = [

@@ -40,7 +40,8 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 ## What's inside
 
 **Desktop (≥ 768px)**
-- Boot intro ("hello."), skippable with Enter/Esc; can replay from the menu or Settings
+- Boot intro ("hello.") and lock screen on the first visit, skippable with Enter/Esc; can replay from the menu or Settings
+- A welcome panel after it (`os/Welcome.tsx`): who this is, and three ways in (resume, projects, discuss a project). Also in the Help menu
 - Menu bar: logo menu, active-app menu, File/View/Window/Help, availability status, Control Center, Spotlight, live weather, clock + calendar
 - Desktop files, in columns from the top right: the resume, then a folder per project. Drag (positions saved), marquee multi-select, double-click to open, right-click menu (sort, clean up, wallpaper…)
 - Trash, at the end of the Dock: drop desktop files on it (or Delete / ⌘⌫), put them back, or empty it. Only the desktop loses them; Projects keeps everything. An emptied file returns with "Restore Erased Files" in the desktop's right-click menu
@@ -50,7 +51,7 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 - Notification Center behind the clock: what arrived, with the calendar. Control Center: dark mode, Focus, what is playing, brightness and Night Shift, wallpaper
 - Mission Control (Ctrl ↑) and Show Desktop, in the Window menu
 - Dock: magnification, tooltips, running indicators, launch bounce, live pictures of minimised windows, running apps that aren't pinned; icons glide aside when something is added
-- Widgets on the left (≥ 1180px; each can be switched off in System Settings or with a right click): profile, analog Jakarta clock, weather, contribution graph, featured project, "right now"
+- Widgets on the left (≥ 1180px; each can be switched off in System Settings or with a right click): profile, featured project, experience, availability and GitHub. Open source, world clock, weather and music are off at first (`HIDDEN_AT_FIRST` in `widgetLayout.ts`)
 - Spotlight (⌘K / Ctrl K), notifications
 
 **Apps**: Projects (a Finder: icon, list and column views, preview, tags for each project's status, search, back/forward, arrow keys) · App Store (the same projects as a store shows them, built from `content/projects.ts` without invented ratings or screenshots, plus the apps made for this desktop) · Case-study viewer · About · Resume (prints to PDF) · Journal (Notes-style) · Mail (inbox, drafts, sent, real sending) · Messages (prepared answers to the usual questions from `content/messages.ts`, picked by keyword, with the way to Mail for the rest; no AI, nothing is sent) · Notes (rich text, checklists, pin, Recently Deleted; a visitor's notes stay in their browser, the owner's are in `content/notes.ts`) · Browser (tabs, address bar, web search; every external link opens here) · Cryptography (Caesar, Vigenère and AES-256 with every step shown; `os/apps/crypto/`) · Terminal (`help`, `neofetch`, `projects`, `open`, `theme`, `wallpaper`, history, tab completion) · System Settings (search, appearance, accent, accessibility, wallpaper, Dock, widgets, time and units).

@@ -6,6 +6,7 @@ import { profile } from "@/content/profile";
 import { projects, statusLabel } from "@/content/projects";
 import { coverOf, shotSrc } from "@/content/gallery";
 import { openSource } from "@/content/opensource";
+import { experience } from "@/content/resume";
 import { bookings, contributionLevels, github, playlist, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
@@ -130,38 +131,78 @@ function Widget({
 
 function ProfileWidget() {
   const os = useOS.getState();
-  const avail = useAvailability();
-  const next = avail?.next;
-  const status = !next ? profile.availability : next.today ? profile.availability : t("Available from", "Tersedia mulai") + ` ${next.date.toLocaleDateString(locale(), { month: "short", year: "numeric", timeZone: "UTC" })}`;
+  const next = useAvailability()?.next;
+  const status = !next || next.today ? profile.availability : t("Available from", "Tersedia mulai") + ` ${next.date.toLocaleDateString(locale(), { month: "short", year: "numeric", timeZone: "UTC" })}`;
+  const button = "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent";
   return (
     <Widget size="medium" label={`${profile.name}, ${profile.role}`} delay={0.05}>
       <div className="flex h-full flex-col justify-between">
         <button onClick={() => os.open("about")} className="-m-1 flex items-center gap-3.5 rounded-2xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
           <span className="w-media block shrink-0 overflow-hidden rounded-full">
-            <Avatar size={64} />
+            <Avatar size={68} />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[17px] leading-[22px] font-semibold">{profile.name}</span>
-            <span className="block truncate text-[13px] leading-[17px] text-(--w-muted)">{profile.role}</span>
-            <span className="mt-0.5 flex items-center gap-1 text-[12px] leading-[16px] text-(--w-muted)">
-              <I.pin size={11} /> {profile.location}
+            <span className="block truncate text-[18px] leading-[23px] font-semibold">{profile.name}</span>
+            <span className="block truncate text-[13px] leading-[17px] text-(--w-muted)">
+              {profile.role} · {profile.coords.city}
+            </span>
+            <span className="mt-1 flex items-center gap-1.5 text-[12px] leading-[16px] font-semibold text-(--w-green)">
+              <span className="size-[7px] shrink-0 rounded-full bg-(--w-green-dot)" />
+              <span className="truncate">{status}</span>
             </span>
           </span>
         </button>
-        <div className="flex items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] leading-[16px] font-semibold text-(--w-green)">
-            <span className="size-[7px] shrink-0 rounded-full bg-(--w-green-dot)" />
-            <span className="truncate">{status}</span>
-          </div>
-          <button onClick={() => os.open("resume")} aria-label={t("Open resume", "Buka CV")} title={t("Resume", "CV")} className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-fill) outline-none hover:bg-(--w-fill-hover) focus-visible:ring-2 focus-visible:ring-accent">
-            <I.file size={15} />
+        <div className="flex gap-2">
+          <button onClick={() => os.open("resume")} className={`${button} bg-(--w-blue) text-(--w-on-blue) hover:opacity-90`}>
+            <I.file size={14} /> {t("See resume", "Lihat CV")}
           </button>
-          <button onClick={() => os.open("mail", "compose:")} aria-label={t("Write an email", "Kirim email")} title={t("Say hello", "Sapa saya")} className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--w-blue) text-(--w-on-blue) outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent">
-            <I.mail size={15} />
+          <button onClick={() => os.open("mail", "compose:")} className={`${button} bg-(--w-fill) hover:bg-(--w-fill-hover)`}>
+            <I.mail size={14} /> {t("Contact me", "Hubungi saya")}
           </button>
         </div>
       </div>
     </Widget>
+  );
+}
+
+/* ───────────────────────── Experience · small ───────────────────────── */
+
+const year = (when: string) => when.match(/\d{4}/)?.[0] ?? when;
+
+/** How long in IT, and the two latest roles at the company. Everything comes from the resume. */
+function ExperienceWidget() {
+  const [years] = profile.stats;
+  const now = experience[0];
+  const before = experience.find((x) => x !== now && x.company === now.company)!;
+  const roles = [
+    { role: now.role, when: t(`iTECH, since ${year(now.start)}`, `iTECH, sejak ${year(now.start)}`), bar: "bg-(--w-blue)" },
+    { role: before.role, when: `iTECH, ${year(before.start)} – ${year(before.end)}`, bar: "bg-(--w-grey-dot)" },
+  ];
+  return (
+    <Widget label={`${t("Experience", "Pengalaman")}: ${years.value} ${years.label}. ${roles.map((r) => `${r.role}, ${r.when}`).join(". ")}`} delay={0.15} onOpen={() => useOS.getState().open("resume")}>
+      <div className="flex h-full flex-col">
+        <div className="truncate text-[11px] leading-[13px] font-semibold text-(--w-orange)">{years.label}</div>
+        <div className="text-[34px] leading-[38px] font-light tracking-[-0.02em] tabular-nums">{years.value}</div>
+        <WidgetRows rows={roles.map((r) => ({ title: r.role, sub: r.when, bar: r.bar }))} />
+      </div>
+    </Widget>
+  );
+}
+
+/** Two lines with a coloured bar, as in Apple's "Up Next". */
+function WidgetRows({ rows }: { rows: { title: string; sub: string; bar: string }[] }) {
+  return (
+    <ul className="mt-auto space-y-1.5">
+      {rows.map((r, i) => (
+        <li key={i} className={`flex gap-2 ${i ? "opacity-80" : ""}`}>
+          <span className={`w-[3px] shrink-0 rounded-full ${r.bar}`} />
+          <span className="min-w-0">
+            <span className="block truncate text-[11.5px] leading-[15px] font-semibold">{r.title}</span>
+            <span className="block truncate text-[11px] leading-[14px] text-(--w-muted)">{r.sub}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -230,6 +271,18 @@ function overlapHours(ownOffMin: number, visitorOffMin: number) {
   return Math.max(...[-24, 0, 24].map((k) => Math.max(0, Math.min(a2, b2 + k) - Math.max(a1, b1 + k))));
 }
 
+/** Whether it is working time in Jakarta, or else when it is again. */
+function presence(own: ReturnType<typeof zoned>) {
+  if (dayStatus(own.y, own.mo, own.d) === "open" && own.h >= workingHours.start && own.h < workingHours.end) return { online: true, text: t("Online now", "Online sekarang") };
+  for (let i = 0; i < 60; i++) {
+    const day = new Date(Date.UTC(own.y, own.mo, own.d + i));
+    if (dayStatus(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()) !== "open" || (i === 0 && own.h >= workingHours.start)) continue;
+    const back = `${i <= 1 ? "" : `${dayName(day.getUTCDay())} `}${formatHour(workingHours.start, 0).replace(":00 ", "")}`;
+    return { online: false, text: t(`Back ${back}`, `Kembali ${back}`) };
+  }
+  return { online: false, text: t("Away", "Sedang tidak online") };
+}
+
 function ClockWidget() {
   const now = useNow(1000);
   const visitorTz = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
@@ -238,22 +291,10 @@ function ClockWidget() {
   const own = zoned(now, profile.timezone);
   const you = zoned(now, visitorTz);
   const diff = (you.off - own.off) / 60;
-  const working = workingHours.days.includes(own.dow) && own.h >= workingHours.start && own.h < workingHours.end;
+  const { online: working, text } = presence(own);
   const overlap = Math.round(overlapHours(own.off, you.off));
 
-  let status: string;
-  if (working) status = diff === 0 ? t("Online now", "Online sekarang") : overlap > 0 ? t(`Online · ${overlap}h overlap`, `Online · overlap ${overlap} jam`) : t("Online now", "Online sekarang");
-  else {
-    let back = "";
-    for (let i = 0; i < 8; i++) {
-      const dow = (own.dow + i) % 7;
-      if (!workingHours.days.includes(dow)) continue;
-      if (i === 0 && own.h >= workingHours.start) continue;
-      back = `${i <= 1 ? "" : `${dayName(dow)} `}${formatHour(workingHours.start, 0).replace(":00 ", "")}`;
-      break;
-    }
-    status = t(`Back ${back}`, `Kembali ${back}`);
-  }
+  const status = working && diff !== 0 && overlap > 0 ? t(`Online · ${overlap}h overlap`, `Online · overlap ${overlap} jam`) : text;
   const hm = (z: { h: number; m: number }) => formatHour(z.h, z.m);
 
   return (
@@ -339,43 +380,37 @@ function statusRun(y: number, mo: number, d: number) {
 const shortDay = (date: Date) => date.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const hour = (h: number) => formatHour(h, 0).replace(":00", "");
 
-/** Apple's "Up Next" calendar widget: the day in red, the date large, and what today and the next change look like. */
+/** The time in Jakarta, whether I'm at work now, and then the visitor's own time or the next change. */
 function CalendarWidget() {
-  const os = useOS.getState();
-  const avail = useAvailability();
-  if (!avail) return <Widget label={t("Calendar", "Kalender")} delay={0.2}>{null}</Widget>;
+  const now = useNow(1000);
+  if (!now) return <Widget label={t("Availability", "Ketersediaan")} delay={0.2}>{null}</Widget>;
 
-  const { today } = avail;
-  const run = statusRun(today.y, today.mo, today.d);
-  const weekday = new Date(Date.UTC(today.y, today.mo, today.d)).toLocaleDateString(locale(), { weekday: "long", timeZone: "UTC" });
-  const events = [
-    { status: run.status, when: run.status === "open" ? `${hour(workingHours.start)} – ${hour(workingHours.end)} ${workingHours.label}` : t(`Until ${shortDay(run.last)}`, `Sampai ${shortDay(run.last)}`) },
-    { status: run.nextStatus, when: run.nextIn === 1 ? t("Tomorrow", "Besok") : shortDay(run.next) },
+  const own = zoned(now, profile.timezone);
+  const you = zoned(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const diff = (you.off - own.off) / 60;
+  const run = statusRun(own.y, own.mo, own.d);
+  const { online, text } = presence(own);
+  const time = formatHour(own.h, own.m);
+  const rows = [
+    { title: text, sub: `${hour(workingHours.start)} – ${hour(workingHours.end)} ${workingHours.label}`, bar: online ? "bg-(--w-green-dot)" : "bg-(--w-orange-dot)" },
+    diff !== 0
+      ? { title: t("Your time", "Waktu Anda"), sub: `${formatHour(you.h, you.m)} (${formatOffset(diff)})`, bar: "bg-(--w-blue)" }
+      : { title: statusName(run.nextStatus), sub: run.nextIn === 1 ? t("Tomorrow", "Besok") : shortDay(run.next), bar: STATUS_BAR[run.nextStatus] },
   ];
 
   return (
     <Widget
-      label={t(
-        `Calendar, ${weekday} ${today.d}. Today: ${statusName(events[0].status)}, ${events[0].when}. Then ${statusName(events[1].status)}, ${events[1].when}. Click to open Calendar.`,
-        `Kalender, ${weekday} ${today.d}. Hari ini: ${statusName(events[0].status)}, ${events[0].when}. Lalu ${statusName(events[1].status)}, ${events[1].when}. Klik untuk membuka Kalender.`,
-      )}
+      label={t(`Availability. ${time} in ${profile.coords.city}. ${rows.map((r) => `${r.title}, ${r.sub}`).join(". ")}. Opens Calendar.`, `Ketersediaan. Pukul ${time} di ${profile.coords.city}. ${rows.map((r) => `${r.title}, ${r.sub}`).join(". ")}. Membuka Kalender.`)}
       delay={0.2}
-      onOpen={() => os.open("calendar")}
+      onOpen={() => useOS.getState().open("calendar")}
     >
       <div className="flex h-full flex-col">
-        <div className="text-[11px] leading-[13px] font-semibold tracking-[0.01em] text-(--w-red) uppercase">{weekday}</div>
-        <div className="text-[34px] leading-[38px] font-light tracking-[-0.02em] tabular-nums">{today.d}</div>
-        <ul className="mt-auto space-y-1.5">
-          {events.map((e, i) => (
-            <li key={i} className={`flex gap-2 ${i ? "opacity-80" : ""}`}>
-              <span className={`w-[3px] shrink-0 rounded-full ${STATUS_BAR[e.status]}`} />
-              <span className="min-w-0">
-                <span className="block truncate text-[12px] leading-[15px] font-semibold">{statusName(e.status)}</span>
-                <span className="block truncate text-[11px] leading-[14px] text-(--w-muted)">{e.when}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="truncate text-[11px] leading-[13px] font-semibold text-(--w-green)">{t(`Time in ${profile.coords.city}`, `Waktu ${profile.coords.city}`)}</div>
+        <div className="flex items-baseline gap-1 leading-[38px] tabular-nums">
+          <span className="text-[34px] font-light tracking-[-0.02em]">{time.split(" ")[0]}</span>
+          <span className="text-[13px] font-medium text-(--w-muted)">{time.split(" ")[1]}</span>
+        </div>
+        <WidgetRows rows={rows} />
       </div>
     </Widget>
   );
@@ -462,40 +497,42 @@ function useContributions() {
   return data;
 }
 
+/** The year in squares, and below it the public projects, one tap away. */
 function ContributionsWidget() {
   const c = useContributions();
-  const asOf = new Date(`${c.asOf}T00:00:00Z`).toLocaleDateString(locale(), { month: "short", day: "numeric", timeZone: "UTC" });
-  const period = c.source === "live" ? "past year" : c.asOf.slice(0, 4);
+  const total = c.total.toLocaleString(locale());
+  const period = c.source === "live" ? t("in the past year", "dalam setahun terakhir") : `${t("in", "pada")} ${c.asOf.slice(0, 4)}`;
   return (
-    <Widget
-      size="medium"
-      label={t(
-        `GitHub contributions: ${c.total.toLocaleString(locale())} in the ${c.source === "live" ? "past year" : `year ${period}`}. Opens GitHub.`,
-        `Kontribusi GitHub: ${c.total.toLocaleString(locale())} dalam ${c.source === "live" ? "setahun terakhir" : `tahun ${period}`}. Membuka GitHub.`,
-      )}
-      delay={0.3}
-      onOpen={() => openUrl(github.url, "GitHub")}
-    >
-      <div className="flex items-center justify-between">
+    <Widget size="medium" label={t(`GitHub: ${total} contributions ${period}`, `GitHub: ${total} kontribusi ${period}`)} delay={0.3}>
+      <button onClick={() => openUrl(github.url, "GitHub")} aria-label={t("Open my GitHub", "Buka GitHub saya")} className="flex w-full items-center justify-between rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
         <span className="flex items-center gap-1.5 text-[13px] leading-[16px] font-semibold">
-          <I.github size={14} /> {t("Contributions", "Kontribusi")}
+          <I.github size={14} /> GitHub
         </span>
-        <span className="text-[11.5px] leading-[16px] font-medium text-(--w-muted)">{c.total.toLocaleString(locale())} {c.source === "live" ? t("in the past year", "dalam setahun terakhir") : `${t("in", "pada")} ${period}`}</span>
-      </div>
+        <span className="text-[11.5px] leading-[16px] font-medium text-(--w-muted)">
+          {t(`${total} contributions ${period}`, `${total} kontribusi ${period}`)}
+        </span>
+      </button>
       <div className="mt-2 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridAutoColumns: 10 }} aria-hidden>
         {c.levels.flatMap((week, w) =>
           week.map((lvl, d) => (
-            <i key={`${w}-${d}`} className="block size-[10px] rounded-[2.5px]" style={{ background: lvl < 0 ? "transparent" : `var(--w-heat-${lvl})` }} />
+            <i key={`${w}-${d}`} className="block size-[9px] rounded-[2.5px]" style={{ background: lvl < 0 ? "transparent" : `var(--w-heat-${lvl})` }} />
           )),
         )}
       </div>
-      <div className="mt-2 flex justify-between text-[10.5px] leading-[13px] font-medium text-(--w-muted)">
-        <span>{t(`${c.longestStreakDays}-day streak`, `streak ${c.longestStreakDays} hari`)}</span>
-        <span>{t("As of", "Per")} {asOf}</span>
-        <span className="flex items-center gap-1">
-          <span className="w-media size-[7px] rounded-full" style={{ background: github.topLanguage.color }} />
-          {github.topLanguage.name} {github.topLanguage.share}%
-        </span>
+      <div className="mt-2 flex items-center justify-between gap-1">
+        {openSource.map((p) => (
+          <button
+            key={p.repo}
+            onClick={() => openUrl(`${github.url}/${p.repo}`, p.name)}
+            title={`${p.name}: ${p.text}`}
+            className="flex min-w-0 items-center gap-1 rounded-md text-[11px] leading-[18px] font-semibold outline-none hover:opacity-75 focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <span className="w-media grid size-[17px] shrink-0 place-items-center rounded-[5px] text-[7.5px] font-extrabold text-white" style={{ background: `linear-gradient(135deg, ${p.colors.join(", ")})` }} aria-hidden>
+              {p.mark}
+            </span>
+            <span className="truncate">{p.name}</span>
+          </button>
+        ))}
       </div>
     </Widget>
   );
@@ -529,17 +566,21 @@ function FeaturedWidget() {
           <motion.div
             key={p.slug}
             initial={{ opacity: 0, x: 24, rotate: -2 }}
-            animate={{ opacity: 1, x: 0, rotate: -6 }}
+            animate={{ opacity: 1, x: 0, rotate: cover ? -3 : -6 }}
             exit={{ opacity: 0, x: -12 }}
             transition={{ type: "spring", stiffness: 220, damping: 26 }}
-            className={cover ? "absolute top-[16px] right-[18px] w-[92px]" : "absolute top-[22px] -right-2 h-[160px] w-[150px]"}
+            className={cover ? "absolute top-[20px] -right-[44px] w-[216px]" : "absolute top-[22px] -right-2 h-[160px] w-[150px]"}
           >
             {cover ? (
-              // A project with screenshots shows its phone app, running off the bottom of the widget.
-              <div className="w-media overflow-hidden rounded-[16px] border-[4px] border-[#111] bg-white shadow-[0_16px_30px_rgba(0,0,0,.4)]">
+              // A project with screenshots shows its site, and its phone app in front, running off the edges of the widget.
+              <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={shotSrc(p.slug, cover.phone, true)} alt="" width={400} height={844} decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
-              </div>
+                <img src={shotSrc(p.slug, cover.desktop, true)} alt="" width={960} height={540} decoding="async" className="w-media block aspect-video w-full rounded-[8px] bg-white object-cover object-top shadow-[0_12px_28px_rgba(0,0,0,.4)]" />
+                <div className="w-media absolute top-[26px] right-[58px] w-[76px] overflow-hidden rounded-[13px] border-[3px] border-[#111] bg-white shadow-[0_12px_24px_rgba(0,0,0,.45)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={shotSrc(p.slug, cover.phone, true)} alt="" width={400} height={844} decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
+                </div>
+              </>
             ) : (
             <div className="w-media h-full rounded-xl bg-white p-3.5 shadow-[0_16px_30px_rgba(0,0,0,.35)]" style={{ color: p.theme.bg }}>
               <div className="truncate text-[9px] font-extrabold tracking-[0.08em] uppercase opacity-60">{metric.label}</div>
@@ -562,13 +603,13 @@ function FeaturedWidget() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.25 }}
-            className="absolute right-[150px] bottom-4 left-4"
+            className={`absolute bottom-4 left-4 ${cover ? "right-[176px]" : "right-[150px]"}`}
           >
             <div className="truncate text-[11px] leading-[14px] font-semibold text-(--w-muted)">
-              {t("Featured", "Unggulan")} · {p.category}
+              {p.category}
             </div>
-            <div className="mt-0.5 truncate text-[20px] leading-[25px] font-semibold">{p.name}</div>
-            <div className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.35] text-(--w-muted)">{p.tagline}</div>
+            <div className="mt-0.5 line-clamp-2 text-[18px] leading-[22px] font-semibold">{p.name}</div>
+            <div className="mt-1 line-clamp-3 text-[11.5px] leading-[1.35] text-(--w-muted)">{p.tagline}</div>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -626,6 +667,7 @@ const widgets: Record<WidgetId, () => ReactNode> = {
   profile: ProfileWidget,
   clock: ClockWidget,
   weather: WeatherWidget,
+  experience: ExperienceWidget,
   calendar: CalendarWidget,
   music: NowPlayingWidget,
   contributions: ContributionsWidget,
@@ -685,7 +727,7 @@ export function Widgets() {
   );
 }
 
-const TODAY: WidgetId[] = ["clock", "weather", "featured", "opensource", "calendar", "music", "contributions"];
+const TODAY: WidgetId[] = ["featured", "experience", "calendar", "contributions", "opensource", "clock", "weather", "music"];
 
 /** The phone's Today page: the same widgets, full width, in one scrolling column. */
 export function TodayWidgets() {
