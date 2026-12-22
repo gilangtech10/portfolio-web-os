@@ -18,10 +18,10 @@ import { launch, useTaskTracking } from "./mobile/tasks";
 import { HomeBar, Switcher } from "./mobile/Switcher";
 import { QuickActions } from "./mobile/QuickActions";
 import { useLongPress } from "./mobile/gesture";
-import { dragScale, dragX, dragY, folderName, isFolder, keyOf, openMenu, startDrag, useHome, useHomePages, useLayout, type HomeItem } from "./mobile/home";
+import { dragScale, dragX, dragY, folderName, hideApp, isFolder, keyOf, openMenu, startDrag, useHome, useHomePages, useLayout, type HomeItem } from "./mobile/home";
 import { FolderIcon, FolderView } from "./mobile/Folder";
 import { LiftMenu, liftUp } from "./mobile/Lift";
-import { ProfileCard } from "./mobile/ProfileCard";
+import { HomeWidgets, RemoveBadge, WidgetGallery } from "./mobile/HomeWidgets";
 import { AppLibrary } from "./mobile/AppLibrary";
 import { DisplayFilter } from "./Display";
 import { Island } from "./mobile/Island";
@@ -70,6 +70,7 @@ export function MobileHome() {
       <FolderView tile={(app, i) => <Tile key={app} app={app} index={i} />} />
       <DragOverlay />
       <QuickActions />
+      <WidgetGallery />
       <AppStack />
       <LiftMenu />
       <Switcher />
@@ -116,7 +117,19 @@ function StatusBar() {
   const editing = useHome((s) => s.editing);
   return (
     <div className="relative shrink-0">
-      <StatusRow className="[text-shadow:0_1px_2px_rgba(0,0,0,.25)]" />
+      {/* While editing, the buttons are in its place. */}
+      <StatusRow className={`[text-shadow:0_1px_2px_rgba(0,0,0,.25)] transition-opacity duration-200 ${editing ? "opacity-0" : ""}`} />
+      {editing && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          onClick={() => useHome.setState({ gallery: true })}
+          aria-label={t("Add widgets", "Tambah widget")}
+          className="glass absolute top-[calc(env(safe-area-inset-top)+10px)] left-4 z-[59] grid h-[29px] w-[46px] place-items-center rounded-full bg-white/30 active:bg-white/45"
+        >
+          <I.plus size={18} strokeWidth={2.6} />
+        </motion.button>
+      )}
       {editing && (
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
@@ -296,11 +309,11 @@ function TodayPage() {
   );
 }
 
-/** A home page: up to a screenful of apps. The first one also carries the profile card, so it holds fewer. */
+/** A home page: up to a screenful of apps. The first one also carries the widgets, so it holds fewer. */
 function HomePage({ first, start, cap, apps }: { first: boolean; start: number; cap: number; apps: HomeItem[] }) {
   return (
     <>
-      {first && <ProfileCard />}
+      {first && <HomeWidgets />}
 
       <div data-grid data-start={start} data-cap={cap} className="grid grid-cols-4 gap-x-3 gap-y-5">
         {apps.map((item, i) => (isFolder(item) ? <FolderTile key={item.id} folder={item} index={start + i} /> : <Tile key={item} app={item} index={start + i} />))}
@@ -392,6 +405,7 @@ function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDoc
   return (
     <motion.div
       {...TILE}
+      className="relative"
       data-tile={app}
       transition={settle(index, editing)}
     >
@@ -417,6 +431,7 @@ function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDoc
         </span>
         {!inDock && <span className={NAME}>{label(app)}</span>}
       </button>
+      {editing && !lifted && <RemoveBadge label={t(`Remove ${label(app)} from the Home Screen`, `Hapus ${label(app)} dari layar Home`)} onClick={() => hideApp(app)} className={`-top-3 ${inDock ? "-left-4" : "left-1/2 -ml-[46px]"}`} />}
     </motion.div>
   );
 }

@@ -266,6 +266,8 @@ export interface HomeFolder {
 }
 
 export interface MobileLayout {
+  /** Taken off the home screen; still in the App Library. */
+  hidden?: AppId[];
   grid: (AppId | HomeFolder)[];
   dock: AppId[];
 }
@@ -307,6 +309,8 @@ interface SettingsState {
   erased: string[];
   /** null until the visitor rearranges the phone's home screen. */
   mobileLayout: MobileLayout | null;
+  /** The widgets above the icons on the phone's first home page. */
+  homeWidgets: WidgetId[];
   draft: Draft | null;
   /** Messages was opened once: no more badge on its icon. */
   messagesRead: boolean;
@@ -342,6 +346,7 @@ const defaults = {
   trash: [] as string[],
   erased: [] as string[],
   mobileLayout: null as MobileLayout | null,
+  homeWidgets: ["profile"] as WidgetId[],
   draft: null,
   messagesRead: false,
   knowsHome: false,

@@ -52,6 +52,34 @@ function poseAt(el: Element | null): Pose {
   };
 }
 
+/* ───────────────────────── A card that grows into a page ───────────────────────── */
+
+/** Opened from its card in the list: the card itself becomes the page. */
+const grows = (w: Win, from?: Win) => w.app === "project" && from?.app === "projects";
+
+interface CardSpot {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  round: number;
+  /** Not on screen (filtered out, scrolled away): the page fades into the middle instead. */
+  seen: boolean;
+}
+
+const cardOf = (id: string) => document.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`);
+
+function cardSpot(id: string): CardSpot {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const el = cardOf(id);
+  const r = el?.getBoundingClientRect();
+  if (!el || !r?.width || r.bottom < 80 || r.top > H - 40) return { left: W * 0.08, top: H * 0.16, width: W * 0.84, height: H * 0.6, round: 24, seen: false };
+  return { left: r.left, top: r.top, width: r.width, height: r.height, round: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 20, seen: true };
+}
+
+const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+
 /** Which app the frame belongs to, and whether it is opening from a tap (else it closes to its icon). */
 interface Origin {
   id: string;
@@ -248,6 +276,8 @@ function AppFrame({ stack }: { stack: Win[] }) {
             backLabel={i === 0 ? "Home" : shortTitle(stack[i - 1])}
             screens={xs}
             underSheet={!!stack[i + 1] && isSheet(stack[i + 1])}
+            card={grows(w, stack[i - 1])}
+            underCard={!!stack[i + 1] && grows(stack[i + 1], w)}
           />
         ))}
 
@@ -283,7 +313,7 @@ function HomeHint() {
     <AnimatePresence>
       {!knows && !over && (
         <motion.div
-          className="pointer-events-none absolute inset-x-0 bottom-[max(34px,calc(env(safe-area-inset-bottom)+20px))] z-30 flex justify-center"
+          className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+104px)] z-30 flex justify-center"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: [16, 0, 0, -8, 0] }}
           exit={{ opacity: 0 }}
@@ -308,6 +338,8 @@ function Screen({
   backLabel,
   screens,
   underSheet,
+  card,
+  underCard,
 }: {
   win: Win;
   index: number;
@@ -319,6 +351,9 @@ function Screen({
   /** Where each screen's slide position is kept, so a back press can animate it away. */
   screens: RefObject<Map<string, MotionValue<number>>>;
   underSheet: boolean;
+  /** Grows out of its card in the screen before it; the one under it then stays where it is. */
+  card: boolean;
+  underCard: boolean;
 }) {
   const isTop = index === depth - 1;
   const isUnder = index === depth - 2;
@@ -336,6 +371,88 @@ function Screen({
   const backRadius = useTransform(cover, (v) => v * 34);
   const backY = useTransform(cover, (v) => v * 12);
 
+  // The card's way: x still runs from the width (a card) to 0 (the page), so swipes and back work as for any screen.
+  const [firstSpot] = useState(() => cardSpot(win.id));
+  const spot = useMotionValue(firstSpot);
+  /** Pixels the page has been pulled down by its top. */
+  const pull = useMotionValue(0);
+  const root = useRef<HTMLDivElement>(null);
+  const grown = useTransform(x, (v) => Math.max(0, Math.min(1, 1 - v / window.innerWidth)));
+  const shrink = useTransform(pull, (v) => 1 - Math.min(v / 900, 0.16));
+  const cardX = useTransform(() => mix(spot.get().left, 0, grown.get()) + (window.innerWidth * (1 - shrink.get())) / 2);
+  const cardY = useTransform(() => mix(spot.get().top, 0, grown.get()) + pull.get() * 0.4);
+  const cardScale = useTransform(() => mix(spot.get().width / window.innerWidth, 1, grown.get()) * shrink.get());
+  const cardFade = useTransform(() => (spot.get().seen ? 1 : grown.get()));
+  const cardClip = useTransform(() => {
+    const s = spot.get();
+    const k = window.innerWidth / s.width;
+    const height = mix(s.height * k, window.innerHeight, grown.get());
+    const round = mix(s.round * k, Math.min(38, pull.get()), grown.get());
+    return `inset(0px 0px ${Math.max(0, window.innerHeight - height)}px 0px round ${round}px)`;
+  });
+
+  // The card is the page now: its place in the list is empty until it comes back.
+  useEffect(() => {
+    if (!card) return;
+    const el = cardOf(win.id);
+    if (el) el.style.visibility = "hidden";
+    return () => {
+      const back = cardOf(win.id);
+      if (back) back.style.visibility = "";
+    };
+  }, [card, win.id]);
+
+  // On its way back: to where the card is by now, from the top of the page.
+  useMotionValueEvent(x, "change", (v) => {
+    if (!card || v <= 0 || (x.getPrevious() ?? 0) > 0) return;
+    spot.set(cardSpot(win.id));
+    const page = root.current?.querySelector(".os-scroll");
+    if (page?.scrollTop) page.scrollTo({ top: 0 });
+    animate(pull, 0, { duration: 0.3, ease: IOS_EASE });
+  });
+
+  // At its top, pulling the page down lets go of it.
+  useEffect(() => {
+    const el = root.current;
+    if (!card || !isTop || !el) return;
+    let start: { x: number; y: number } | null = null;
+    let on = false;
+    const down = (e: TouchEvent) => {
+      on = false;
+      const page = (e.target as Element).closest(".os-scroll");
+      start = e.touches.length === 1 && page && page.scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    };
+    const move = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      if (!on) {
+        if (dy < -6 || Math.abs(dx) > 12) return void (start = null);
+        if (dy < 8) return;
+        on = true;
+        pull.stop();
+      }
+      e.preventDefault();
+      pull.set(Math.max(0, dy - 8));
+    };
+    const up = (e: TouchEvent) => {
+      if (on && e.type === "touchend" && pull.get() > 90) navBack();
+      else if (on) animate(pull, 0, { type: "spring", stiffness: 420, damping: 36 });
+      start = null;
+      on = false;
+    };
+    el.addEventListener("touchstart", down, { passive: true });
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", up);
+    el.addEventListener("touchcancel", up);
+    return () => {
+      el.removeEventListener("touchstart", down);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", up);
+      el.removeEventListener("touchcancel", up);
+    };
+  }, [card, isTop, pull]);
+
   useEffect(() => {
     const map = screens.current;
     map.set(win.id, x);
@@ -345,8 +462,8 @@ function Screen({
   }, [screens, win.id, x]);
 
   useEffect(() => {
-    if (x.get() > 0) animate(x, 0, { duration: 0.42, ease: IOS_EASE });
-  }, [x]);
+    if (x.get() > 0) animate(x, 0, card ? { type: "spring", stiffness: 210, damping: 27, restDelta: 0.5 } : { duration: 0.42, ease: IOS_EASE });
+  }, [x, card]);
 
   // The top screen's position decides how far the screen beneath it is covered.
   const topRef = useRef(isTop);
@@ -398,19 +515,26 @@ function Screen({
       </motion.div>
     );
 
+  const place = card
+    ? { x: cardX, y: cardY, scale: cardScale, clipPath: cardClip, opacity: cardFade, transformOrigin: "0% 0%", "--grown": grown }
+    : underSheet
+      ? { x: 0, y: backY, scale: back, borderRadius: backRadius, transformOrigin: "50% 0%" }
+      : { x: isTop ? x : underCard ? 0 : underX, y: 0, scale: 1, borderRadius: 0 };
+
   return (
     <motion.div
-      className={`absolute inset-0 overflow-hidden bg-win ${pushed ? "shadow-[-10px_0_30px_rgba(0,0,0,.12)]" : ""} ${!isTop && !isUnder ? "invisible" : ""}`}
-      style={underSheet ? { x: 0, y: backY, scale: back, borderRadius: backRadius, transformOrigin: "50% 0%" } : { x: isTop ? x : underX, y: 0, scale: 1, borderRadius: 0 }}
+      ref={root}
+      className={`absolute inset-0 isolate overflow-hidden bg-win ${pushed && !card ? "shadow-[-10px_0_30px_rgba(0,0,0,.12)]" : ""} ${!isTop && !isUnder ? "invisible" : ""}`}
+      style={place}
       inert={!isTop}
       role={isTop ? "dialog" : undefined}
       aria-label={isTop ? win.title : undefined}
     >
-      <AppScreen win={win} backLabel={backLabel} onBack={pushed ? navBack : undefined} />
+      <AppScreen win={win} backLabel={backLabel} onBack={pushed ? navBack : undefined} grown={card} />
 
       {pushed && isTop && <div {...edge} aria-hidden className="absolute bottom-0 left-0 top-[calc(var(--status)+2.75rem)] z-20 w-5 touch-none" />}
 
-      {!isTop && <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: shade }} />}
+      {!isTop && <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-black" style={{ opacity: shade }} />}
     </motion.div>
   );
 }

@@ -10,6 +10,7 @@ import { InfoApp } from "./finder/InfoApp";
 import { openProject } from "./finder/files";
 import { JournalApp, ArticleViewer, openArticle } from "./apps/JournalApp";
 import { Btn } from "./ui";
+import { useMediaQuery } from "./hooks";
 import dynamic from "next/dynamic";
 import { Component, type ReactNode } from "react";
 import { SketchTitleActions } from "./apps/sketch/TitleActions";
@@ -42,6 +43,8 @@ const MapsApp = dynamic(() => import("./apps/MapsApp").then((m) => m.MapsApp), {
 const BrowserApp = dynamic(() => import("./apps/browser/BrowserApp").then((m) => m.BrowserApp), { ssr: false });
 const AboutContent = dynamic(() => import("@/components/AboutContent").then((m) => m.AboutContent), { ssr: false });
 const ResumeContent = dynamic(() => import("@/components/ResumeContent").then((m) => m.ResumeContent), { ssr: false });
+const AboutPhone = dynamic(() => import("./apps/AboutPhone").then((m) => m.AboutPhone), { ssr: false });
+const ResumePhone = dynamic(() => import("./apps/ResumePhone").then((m) => m.ResumePhone), { ssr: false });
 const ResearchContent = dynamic(() => import("@/components/ResearchContent").then((m) => m.ResearchContent), { ssr: false });
 const CertificatesContent = dynamic(() => import("@/components/CertificatesContent").then((m) => m.CertificatesContent), { ssr: false });
 // Sketch pulls in rough.js and a handwriting font, so it loads only when opened.
@@ -49,6 +52,8 @@ const SketchApp = dynamic(() => import("./apps/sketch/SketchApp").then((m) => m.
   ssr: false,
   loading: () => <div className="grid h-full place-items-center text-[13px] text-muted">{t("Opening Sketch…", "Membuka Sketsa…")}</div>,
 });
+
+const onPhone = () => window.matchMedia("(max-width: 767px)").matches;
 
 export function preloadApps() {
   return Promise.allSettled([
@@ -68,8 +73,8 @@ export function preloadApps() {
     import("./apps/RemindersApp"),
     import("./apps/MapsApp"),
     import("./apps/browser/BrowserApp"),
-    import("@/components/AboutContent"),
-    import("@/components/ResumeContent"),
+    // The phone has pages of its own for these two.
+    ...(onPhone() ? [import("./apps/AboutPhone"), import("./apps/ResumePhone")] : [import("@/components/AboutContent"), import("@/components/ResumeContent")]),
     import("@/components/ResearchContent"),
     import("@/components/CertificatesContent"),
   ]);
@@ -155,6 +160,7 @@ export function AppContent(props: { win: Win; still?: boolean }) {
 }
 
 function AppView({ win, still }: { win: Win; still?: boolean }) {
+  const phone = useMediaQuery("(max-width: 767px)");
   switch (win.app) {
     case "projects":
       return <ProjectsApp win={win} />;
@@ -222,6 +228,7 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
     case "certificates":
       return <CertificatesContent contained />;
     case "about":
+      if (phone) return <AboutPhone />;
       return (
         <div className="os-scroll h-full">
           <AboutContent
@@ -238,6 +245,7 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
         </div>
       );
     case "resume":
+      if (phone) return <ResumePhone />;
       return (
         <div className="os-scroll h-full">
           <ResumeContent

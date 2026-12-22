@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { useSettings } from "../store";
-import { formatTime, useNow } from "../hooks";
+import { formatTime, useMediaQuery, useNow } from "../hooks";
+import { Tabbed } from "../mobile/TabBar";
 import { ClockFace, pad, zoned } from "../Widgets";
 import { I } from "../icons";
 import { cancelTimer, fmtTimer, pauseTimer, resumeTimer, startTimer, swLapOrReset, swToggle, useClock } from "./clockState";
@@ -36,17 +37,32 @@ type Tab = "world" | "stopwatch" | "timer";
 
 export function ClockApp() {
   const [tab, setTab] = useState<Tab>("world");
+  const phone = useMediaQuery("(max-width: 767px)");
   const tabs: { id: Tab; label: string; icon: ReactNode }[] = [
     { id: "world", label: t("World Clock", "Jam Dunia"), icon: <I.globe size={22} /> },
     { id: "stopwatch", label: "Stopwatch", icon: <I.clock size={22} /> },
     { id: "timer", label: "Timer", icon: <TimerGlyph /> },
   ];
+  const page = (
+    <>
+      {tab === "world" && <WorldClock />}
+      {tab === "stopwatch" && <Stopwatch />}
+      {tab === "timer" && <Timer />}
+    </>
+  );
+  if (phone)
+    return (
+      <div className="h-full bg-black text-white">
+        <Tabbed tabs={tabs} active={tab} onChange={setTab} label={t("Clock", "Jam")} dark tint="text-[#ff9f0a]">
+          {/* The list goes on under the bar; the others keep clear of it. */}
+          <div className={`h-full ${tab === "world" ? "" : "pb-24"}`}>{page}</div>
+        </Tabbed>
+      </div>
+    );
   return (
     <div className="flex h-full flex-col bg-black text-white">
       <div className="min-h-0 flex-1">
-        {tab === "world" && <WorldClock />}
-        {tab === "stopwatch" && <Stopwatch />}
-        {tab === "timer" && <Timer />}
+        {page}
       </div>
       <nav className="flex shrink-0 justify-around border-t border-white/10 bg-[#121214] pt-1.5 pb-[max(6px,calc(env(safe-area-inset-bottom)+14px))]" aria-label={t("Clock", "Jam")}>
         {tabs.map((tab_) => (
@@ -97,7 +113,7 @@ function WorldClock() {
   const you = zoned(now, visitorTz);
 
   return (
-    <div className="os-scroll h-full px-5 pt-4">
+    <div className="os-scroll h-full px-5 pt-4 max-md:pb-28">
       <h2 className="mb-2 text-[30px] font-bold">{t("World Clock", "Jam Dunia")}</h2>
       {rows.map((r) => {
         const z = zoned(now, r.tz);

@@ -21,15 +21,17 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * A case study for someone who hires: what it is, my part in it, what came of it, and the real screens.
- * How it is built stays one click away, for the engineers on the panel.
+ * How it is built stays one click away, for the engineers on the panel. `untitled`: the name is above it already.
  */
-export function ProjectDetail({ project, action, footer, compact = false }: { project: Project; action?: ReactNode; footer?: ReactNode; compact?: boolean }) {
+export function ProjectDetail({ project, action, footer, compact = false, untitled = false }: { project: Project; action?: ReactNode; footer?: ReactNode; compact?: boolean; untitled?: boolean }) {
   const index = projects.findIndex((p) => p.slug === project.slug) + 1;
   const { brief, links } = project;
   return (
     // Sized by its container, not the screen: it also lives in a window and in Quick Look.
-    <article className={`page-top @container mx-auto w-full ${compact ? "max-w-3xl px-6 py-8" : "max-w-4xl px-6 py-10"}`}>
+    <article className={`${untitled ? "pt-6!" : "page-top"} @container mx-auto w-full ${compact ? "max-w-3xl px-6 py-8" : "max-w-4xl px-6 py-10"}`}>
       <header>
+        {!untitled && (
+        <>
         <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-medium text-muted">
           {project.category}
           <span aria-hidden>·</span>
@@ -40,9 +42,11 @@ export function ProjectDetail({ project, action, footer, compact = false }: { pr
         </p>
         <h1 className={`mt-2 font-bold tracking-tight text-balance text-fg ${compact ? "text-[34px] leading-tight" : "text-4xl md:text-5xl"}`}>{project.name}</h1>
         <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-muted">{project.tagline}</p>
+        </>
+        )}
 
         {(action || links.live || links.repo || links.paper) && (
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className={`flex flex-wrap gap-2 ${untitled ? "" : "mt-5"}`}>
             {action}
             {links.live && (
               <a href={links.live} target="_blank" rel="noreferrer" className={action ? quiet : `${button} bg-accent text-accent-ink hover:opacity-90`}>

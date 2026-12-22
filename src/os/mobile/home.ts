@@ -4,6 +4,7 @@ import { animate, motionValue } from "motion/react";
 import { create } from "zustand";
 import { useViewport } from "../hooks";
 import { useSettings, type HomeFolder, type MobileLayout } from "../store";
+import { tidy, widgetList, type WidgetId } from "../widgetLayout";
 import { launcherApps, type AppId } from "../meta";
 import { IOS_EASE, haptic } from "./gesture";
 import { GROUPS } from "./groups";
@@ -18,11 +19,34 @@ export const keyOf = (item: HomeItem) => (isFolder(item) ? item.id : item);
 /** Its own name, or else what its first apps are for. A folder's id starts with that group's. */
 export const folderName = (f: HomeFolder) => f.name || (GROUPS.find((g) => f.id.startsWith(g.id))?.name ?? "Folder");
 
-/** The first home page shares its space with the profile card: two rows of apps on a small phone, three on a taller one. */
-export function firstPageApps(vh: number) {
-  // The status bar, the card with the space under it, and the Search button with the dock.
-  const taken = 56 + 192 + 150;
-  return 4 * Math.max(2, Math.min(3, Math.floor((vh - taken + 20) / 104)));
+/** A widget, wide or small, and the space under it. */
+export const WIDGET_H = 172;
+const WIDGET_ROW = WIDGET_H + 20;
+/** The status bar on top, and the Search button with the dock below. */
+const AROUND = 56 + 150;
+
+/** Wide ones take a row, small ones half of it. */
+export const widgetRows = (ids: WidgetId[]) => {
+  const small = ids.filter((id) => widgetList.find((w) => w.id === id)?.size === "small").length;
+  return ids.length - small + Math.ceil(small / 2);
+};
+/** Two rows of apps always stay. */
+export const widgetRowsThatFit = (vh: number) => Math.max(1, Math.min(2, Math.floor((vh - AROUND - 208) / WIDGET_ROW)));
+
+/** How many apps the first home page holds, next to its widgets. */
+export function firstPageApps(vh: number, rows: number) {
+  const fit = Math.floor((vh - AROUND - rows * WIDGET_ROW + 20) / 104);
+  // One row stays open under a card, or the page looks crammed.
+  return 4 * Math.max(2, Math.min(rows ? 3 : 5, fit));
+}
+
+/** The chosen widgets that there is room for, with a single small one last. */
+export function useHomeWidgets() {
+  const ids = useSettings((s) => s.homeWidgets);
+  const { vh } = useViewport();
+  const shown: WidgetId[] = [];
+  for (const id of ids) if (widgetList.some((w) => w.id === id) && widgetRows([...shown, id]) <= widgetRowsThatFit(vh)) shown.push(id);
+  return tidy(shown);
 }
 export const PAGE_APPS = 20;
 
@@ -49,13 +73,16 @@ export function normalizeLayout(saved: MobileLayout | null): MobileLayout {
   const valid = (list: AppId[] | undefined) => [...new Set((list ?? []).filter((a) => HOME_APPS.includes(a)))];
   const dock = valid(src.dock).slice(0, DOCK_MAX);
   const seen = new Set(dock);
+  // Before the rest, or they would be put back at the end.
+  const hidden = valid(src.hidden).filter((a) => !seen.has(a));
   const fresh = (list: AppId[]) => valid(list).filter((a) => !seen.has(a) && seen.add(a));
   const grid = (src.grid ?? []).flatMap((item): HomeItem[] => {
     if (!isFolder(item)) return fresh([item]);
     const apps = fresh(item.apps);
     return apps.length > 1 ? [{ ...item, apps }] : apps;
   });
-  return { dock, grid: [...grid, ...fresh(HOME_APPS)] };
+  const gone = hidden.filter((a) => !seen.has(a));
+  return { dock, grid: [...grid, ...fresh(HOME_APPS.filter((a) => !gone.includes(a)))], hidden: gone };
 }
 
 interface Menu {
@@ -78,6 +105,8 @@ interface HomeState {
   leaving: boolean;
   renaming: boolean;
   openFolder: (folder: string | null, renaming?: boolean) => void;
+  /** The sheet to choose widgets from. */
+  gallery: boolean;
   /** The layout while a drag is under way; saved when the icon is dropped. */
   draft: MobileLayout | null;
   /** Which home page is showing: 0 = Today, 1 = apps. */
@@ -97,6 +126,7 @@ export const useHome = create<HomeState>()((set) => ({
   folder: null,
   leaving: false,
   renaming: false,
+  gallery: false,
   openFolder: (folder, renaming = false) => set({ folder, renaming, leaving: false }),
   draft: null,
   page: 1,
@@ -109,7 +139,7 @@ export const useHome = create<HomeState>()((set) => ({
 /** The home pages as they are now, on this screen. */
 export function useHomePages() {
   const { vh } = useViewport();
-  return homePages(useLayout().grid, firstPageApps(vh));
+  return homePages(useLayout().grid, firstPageApps(vh, widgetRows(useHomeWidgets())));
 }
 
 /** The layout to draw: the one being dragged, otherwise the saved one. */
@@ -177,6 +207,7 @@ function spotAt(item: HomeItem, x: number, y: number, layout: MobileLayout): (Sp
 /** The layout with the item taken out, wherever it was. */
 function without(layout: MobileLayout, key: string): MobileLayout {
   return {
+    ...layout,
     dock: layout.dock.filter((a) => a !== key),
     grid: layout.grid.filter((a) => keyOf(a) !== key).map((a) => (isFolder(a) && a.apps.some((x) => x === key) ? { ...a, apps: a.apps.filter((x) => x !== key) } : a)),
   };
@@ -192,15 +223,17 @@ function place(layout: MobileLayout, item: HomeItem, spot: Spot): MobileLayout {
 /**
  * What happens when the finger stays where it is. Over the middle of an icon, that one opens up to take this one in;
  * beside it, the others make room. Not at once: on the way to an icon the finger crosses its edge first, and by
- * then it must not have moved away. Letting go sooner puts the icon there all the same.
+ * then it must not have moved away, however slowly it goes: with `still`, moving on starts the wait again. Letting go
+ * sooner puts the icon there all the same.
  */
-let aim: { id: string; spot: Spot; timer: ReturnType<typeof setTimeout> } | null = null;
-function aimAt(id: string | null, spot?: Spot, ms = 0, then?: () => void) {
-  if ((aim?.id ?? null) === id) return;
+let aim: { id: string; spot: Spot; still?: { x: number; y: number }; timer: ReturnType<typeof setTimeout> } | null = null;
+function aimAt(id: string | null, spot?: Spot, ms = 0, then?: () => void, still?: { x: number; y: number }) {
+  const moved = !!still && !!aim?.still && Math.hypot(still.x - aim.still.x, still.y - aim.still.y) > 5;
+  if ((aim?.id ?? null) === id && !moved) return;
   if (aim) clearTimeout(aim.timer);
   aim = null;
   if (useHome.getState().into) useHome.setState({ into: null });
-  if (id && spot && then) aim = { id, spot, timer: setTimeout(then, ms) };
+  if (id && spot && then) aim = { id, spot, still, timer: setTimeout(then, ms) };
 }
 
 function retarget(item: HomeItem, x: number, y: number) {
@@ -225,7 +258,7 @@ function retarget(item: HomeItem, x: number, y: number) {
   aimAt(`${spot.zone} ${spot.index}`, spot, 180, () => {
     const now = useHome.getState().draft;
     if (now) useHome.setState({ draft: place(now, item, spot) });
-  });
+  }, { x, y });
 }
 
 /** Moves the app inside its open folder. False once the finger is outside it. */
@@ -285,6 +318,27 @@ export function startDrag(item: HomeItem, e: { clientX: number; clientY: number;
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", up);
+}
+
+const saved = () => normalizeLayout(useSettings.getState().mobileLayout);
+
+/** Takes an app off the home screen. It stays in the App Library, and can be put back from there. */
+export function hideApp(app: AppId) {
+  const next = without(saved(), app);
+  useSettings.getState().update({ mobileLayout: normalizeLayout({ ...next, hidden: [...(next.hidden ?? []), app] }) });
+}
+
+export function unhideApp(app: AppId) {
+  const now = saved();
+  useSettings.getState().update({ mobileLayout: normalizeLayout({ ...now, hidden: now.hidden?.filter((a) => a !== app) }) });
+}
+
+export const isHidden = (app: AppId) => !!saved().hidden?.includes(app);
+
+/** As on the first visit. */
+export function resetHome() {
+  useSettings.getState().update({ mobileLayout: null, homeWidgets: ["profile"] });
+  useHome.setState({ gallery: false, editing: false, folder: null });
 }
 
 export function renameFolder(id: string, name: string) {
