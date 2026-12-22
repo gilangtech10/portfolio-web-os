@@ -74,9 +74,6 @@ function Folder({ item, size }: { item: FileItem; size: number }) {
 }
 
 const BADGE: Partial<Record<FileItem["type"], { text: string; color: string }>> = {
-  architecture: { text: "MD", color: "#3a3a3c" },
-  challenges: { text: "MD", color: "#3a3a3c" },
-  note: { text: "MD", color: "#3a3a3c" },
   code: { text: "PY", color: "#2f6f9f" },
   pdf: { text: "PDF", color: "#e6452e" },
 };

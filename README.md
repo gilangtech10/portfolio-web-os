@@ -42,7 +42,7 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 **Desktop (≥ 768px)**
 - Boot intro ("hello."), skippable with Enter/Esc; can replay from the menu or Settings
 - Menu bar: logo menu, active-app menu, File/View/Window/Help, availability status, Control Center, Spotlight, live weather, clock + calendar
-- Desktop files, in columns from the top right: a folder per project, the resume and field notes. Drag (positions saved), marquee multi-select, double-click to open, right-click menu (sort, clean up, wallpaper…)
+- Desktop files, in columns from the top right: the resume, then a folder per project. Drag (positions saved), marquee multi-select, double-click to open, right-click menu (sort, clean up, wallpaper…)
 - Trash, at the end of the Dock: drop desktop files on it (or Delete / ⌘⌫), put them back, or empty it. Only the desktop loses them; Projects keeps everything. An emptied file returns with "Restore Erased Files" in the desktop's right-click menu
 - Quick Look (Space) and Get Info (⌘I / Ctrl I) for any file, on the desktop and in the Projects window
 - Windows: drag, resize from 8 edges, minimise to the Dock with the Genie or Scale effect (hold Shift for slow motion), open from the icon that was double-clicked, full screen (green button: the menu bar and the Dock hide until the pointer reaches the edge), zoom (double-click the title bar or Alt-click green: the Dock stays), focus/z-order, arrow keys move the focused title bar

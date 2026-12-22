@@ -97,7 +97,7 @@ function TextFile({ item }: { item: FileItem }) {
       : p.challenges.map((c) => ({ heading: c.title, body: <p className="mt-1">{c.body}</p> }));
   return (
     <div className="selectable text-[13.5px] leading-relaxed text-fg/80">
-      <h2 className="text-[19px] font-bold tracking-tight text-fg">{item.name.replace(/\.md$/, "")}</h2>
+      <h2 className="text-[19px] font-bold tracking-tight text-fg">{item.name}</h2>
       <p className="text-[12.5px] text-muted">{p.name}</p>
       {parts.map((s) => (
         <section key={s.heading} className="mt-4">
@@ -126,7 +126,7 @@ export function PreviewPane({ item }: { item: FileItem }) {
         </Btn>
         {demo && (
           <Btn className="mt-2 w-full" onClick={() => useOS.getState().open(demo.app)}>
-            <I.play size={12} /> Try It
+            <I.play size={12} /> {t("Try It", "Coba Langsung")}
           </Btn>
         )}
         <h3 className="mt-5 mb-1 text-[12px] font-bold text-fg">{t("Information", "Informasi")}</h3>
