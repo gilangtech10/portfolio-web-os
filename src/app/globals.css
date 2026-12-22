@@ -994,3 +994,28 @@ button.icon-press:active {
     radial-gradient(80% 70% at 50% 45%, #f8fbff 0%, transparent 75%),
     linear-gradient(180deg, #e6f0ff 0%, #c9deff 55%, #a4c5fa 100%);
 }
+
+/* Cryptography has a colour of its own. --crypto-mark is for charts, checked against both surfaces. */
+.crypto-app {
+  --accent: #c94f1b;
+  --accent-ink: #ffffff;
+  --crypto-mark: #d4571f;
+  background: var(--group);
+}
+[data-theme="dark"] .crypto-app {
+  --accent: #ff8f5e;
+  --accent-ink: #2a1005;
+  --crypto-mark: #e8703a;
+}
+/* The lamp of the Enigma that just lit up. */
+.enigma-lamp {
+  animation: enigma-lamp 0.5s ease-out both;
+}
+@keyframes enigma-lamp {
+  from {
+    box-shadow: 0 0 34px 14px rgba(255, 216, 90, 0.95);
+  }
+  to {
+    box-shadow: 0 0 16px 4px rgba(255, 216, 90, 0.6);
+  }
+}

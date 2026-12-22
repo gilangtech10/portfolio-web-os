@@ -333,6 +333,10 @@ const iconStyles: Record<AppId, { bg: string; glyph: ReactNode }> = {
     bg: "linear-gradient(180deg,#FF7AB6 0%,#E02478 100%)",
     glyph: <path d="m24 76 5-19 34-34 14 14-34 34z" fill="#fff" />,
   },
+  cipher: {
+    bg: "linear-gradient(180deg,#4A4E75 0%,#1F2136 100%)",
+    glyph: <path d="M36 46V36a14 14 0 0 1 28 0v10M26 46h48v34H26z" fill="#EF8354" />,
+  },
   setting: {
     bg: "linear-gradient(180deg,#B8BCC4 0%,#6B7079 100%)",
     glyph: <circle cx="50" cy="50" r="20" fill="none" stroke="#fff" strokeWidth="12" />,

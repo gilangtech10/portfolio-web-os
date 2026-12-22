@@ -8,6 +8,7 @@ import { useOS, useSettings } from "./store";
 import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
 import { catchLinks } from "./apps/browser/store";
+import { secretFrom } from "./apps/crypto/link";
 import { relabelStarters } from "./mobile/notices";
 import { Welcome, greet, showWelcome } from "./Welcome";
 import { resolveLang, setLang, t } from "@/lib/i18n";
@@ -20,10 +21,13 @@ const MobileHome = dynamic(() => import("./MobileHome").then((m) => m.MobileHome
 function openAsked() {
   const app = new URLSearchParams(window.location.search).get("app");
   if (!app) return false;
+  // A locked message can come along after the #, which stays in the browser. See secretLink.
+  const secret = secretFrom(window.location.hash);
   // Once: not again when the page is reloaded.
   window.history.replaceState(window.history.state, "", "/");
   const os = useOS.getState();
   if (app === "compose") os.open("mail", "compose:");
+  else if (app === "crypto" && secret) os.open("crypto", `secret:${secret}`);
   else if (launcherApps.includes(app as AppId)) os.open(app as AppId);
   else return false;
   return true;
