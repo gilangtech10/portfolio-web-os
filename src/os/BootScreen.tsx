@@ -21,23 +21,10 @@ export const unlockProgress = motionValue(1);
 type Phase = "hello" | "lock";
 
 /** When the intro ends: as long as .intro plays in globals.css. */
-const INTRO_MS = 3600;
-
-/** "hello" and "halo" in one stroke of the pen, as on a new Mac or iPhone. */
-const HELLO = {
-  en: "M8 152C34 138 62 96 74 58C82 32 76 16 64 20C48 26 44 70 40 160C44 122 60 92 78 92C96 92 94 116 90 136C87 154 96 162 112 156C132 148 150 128 150 110C150 90 126 88 118 114C111 142 124 162 146 160C164 158 178 144 188 128C206 100 222 62 222 40C222 14 202 16 196 48C190 84 186 116 192 140C197 160 214 164 230 144C248 100 264 62 264 40C264 14 244 16 238 48C232 84 228 116 234 140C239 160 256 164 272 144C279 135 284 122 290 112C298 98 308 92 318 92C296 92 283 110 283 129C283 148 294 160 310 160C330 160 342 144 342 124C342 105 332 92 318 92C324 110 348 114 372 100",
-  id: "M8 152C34 138 62 96 74 58C82 32 76 16 64 20C48 26 44 70 40 160C44 122 60 92 78 92C96 92 94 116 90 136C87 154 95 163 107 155C119 147 121 128 131 112C140 98 150 92 161 92C173 92 182 97 186 105C180 96 170 91 158 93C136 97 125 116 125 135C125 151 134 160 146 160C166 160 181 128 187 98C182 128 179 160 198 160C211 160 221 146 228 130C246 100 262 62 262 40C262 14 242 16 236 48C230 84 226 116 232 140C237 160 254 164 270 144C277 135 282 122 288 112C296 98 306 92 316 92C294 92 281 110 281 129C281 148 292 160 308 160C328 160 340 144 340 124C340 105 330 92 316 92C322 110 346 114 370 100",
-};
-
-/** Both languages are in the page, as the server can't know which one it will be; the CSS shows one. */
-const INTRO = {
-  en: { name: `I'm ${profile.name}`, role: inLang("en", () => profile.role), skip: "Click or press any key to skip", tap: "Tap to skip" },
-  id: { name: `Saya ${profile.name}`, role: inLang("id", () => profile.role), skip: "Klik atau tekan tombol apa saja untuk lewati", tap: "Ketuk untuk lewati" },
-};
-const LANGS = ["en", "id"] as const;
+const INTRO_MS = 3000;
 
 /**
- * The intro: a handwritten hello, and who this is. A first visit goes on to the desktop from there.
+ * The intro: "hello." and who this is, then the desktop. A click or any key skips it.
  * `lock`: the lock screen comes after it (iOS on phones, the macOS login on desktops) and waits for the
  * visitor to swipe up or press Enter. `first`: the one the server renders.
  */
@@ -57,7 +44,11 @@ export function BootScreen({ onDone, active, first, start, lock }: { onDone: () 
     animate(unlockProgress, 1, { duration: 0.5, ease: IOS_EASE });
     onDone();
   }
-  const next = () => (phase === "hello" && lock ? setPhase("lock") : finish());
+  const next = () => {
+    if (!active) return;
+    if (phase === "hello" && lock) setPhase("lock");
+    else finish();
+  };
 
   const end = useEffectEvent(next);
   useEffect(() => {
@@ -72,10 +63,10 @@ export function BootScreen({ onDone, active, first, start, lock }: { onDone: () 
   useEffect(() => {
     if (!active) return;
     const key = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
       if (phase === "lock" && e.key !== "Enter" && e.key !== " " && e.key !== "Escape") return;
       e.preventDefault();
-      if (!e.repeat) next();
+      next();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -98,21 +89,17 @@ export function BootScreen({ onDone, active, first, start, lock }: { onDone: () 
             className="intro absolute inset-0 flex cursor-pointer flex-col items-center justify-center px-6 text-center"
             exit={{ opacity: 0, transition: { duration: 0.6, ease: "easeInOut" } }}
           >
-            {LANGS.map((l) => (
-              <div key={l} data-in={l} lang={l} className="flex flex-col items-center">
-                <svg viewBox="0 6 380 164" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" className="w-[min(400px,68vw)] overflow-visible" role="img" aria-label={l === "id" ? "halo" : "hello"}>
-                  <path d={HELLO[l]} pathLength={1} className="intro-pen" />
-                </svg>
-                <div className="intro-name mt-[clamp(32px,6vh,60px)]">
-                  <p className="text-[clamp(28px,4.4vw,48px)] leading-tight font-bold tracking-[-0.02em]">{INTRO[l].name}</p>
-                  <p className="mt-2 text-[clamp(18px,2vw,24px)] font-medium text-white/85">{INTRO[l].role}</p>
-                </div>
-                <p className="absolute inset-x-6 bottom-[calc(env(safe-area-inset-bottom)+28px)] text-[14px] text-white/70">
-                  <span className="pointer-coarse:hidden">{INTRO[l].skip}</span>
-                  <span className="hidden pointer-coarse:inline">{INTRO[l].tap}</span>
-                </p>
-              </div>
-            ))}
+            <div className="intro-hello px-6 pb-2 font-script text-[clamp(104px,min(24vw,30vh),220px)] leading-none" aria-hidden>
+              hello.
+            </div>
+            <div className="intro-name mt-[clamp(12px,3vh,32px)]">
+              <p className="text-[clamp(28px,4.4vw,48px)] leading-tight font-bold tracking-[-0.02em]">{profile.name}</p>
+              <p className="mt-2 text-[clamp(18px,2vw,24px)] font-medium text-white/75">{inLang("en", () => profile.role)}</p>
+            </div>
+            <div className="mt-[clamp(32px,8vh,76px)] h-[5px] w-[min(210px,46vw)] overflow-hidden rounded-full bg-white/20" aria-hidden>
+              <div className="intro-bar h-full origin-left rounded-full bg-white" />
+            </div>
+            <button className="absolute bottom-[calc(env(safe-area-inset-bottom)+24px)] rounded-full px-4 py-2 text-[14px] font-medium text-white/70 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/60">Skip</button>
           </motion.div>
         )}
       </AnimatePresence>

@@ -335,7 +335,7 @@ export function PaneContent({ pane }: { pane: Pane }) {
               </Group>
               )}
               <Group>
-                <Row label={t("Play intro on every visit", "Putar intro tiap kunjungan")} hint={t("The hello, then the lock screen", "Sapaan halo, lalu layar kunci")}>
+                <Row label={t("Play intro on every visit", "Putar intro tiap kunjungan")} hint={t("The hello, before the desktop", "Sapaan hello, sebelum desktop")}>
                   <Toggle label={t("Play intro", "Putar intro")} on={s.introEveryVisit} onChange={(v) => s.update({ introEveryVisit: v })} />
                 </Row>
                 {desktop && (

@@ -279,7 +279,7 @@ interface SettingsState {
   /** Fade the widgets' colours while a window is active. */
   dimWidgets: boolean;
   introEveryVisit: boolean;
-  /** Has seen the welcome panel, which comes after the first intro. */
+  /** Has closed the welcome panel once: no more hints about getting around. */
   welcomed: boolean;
   /** Also on when the visitor's own system asks for it: see prefersLessMotion. */
   reduceMotion: boolean;
@@ -290,7 +290,7 @@ interface SettingsState {
   assistiveTouch: boolean | null;
   clock24: boolean;
   fahrenheit: boolean;
-  /** "auto" follows the browser's language. */
+  /** English until the visitor picks another, in the welcome panel for one. "auto" follows the browser's language. */
   language: LangPref;
   /** How the Projects window shows its files. */
   finderView: "icons" | "list" | "columns";
@@ -321,7 +321,7 @@ const defaults = {
   showWidgets: true,
   hiddenWidgets: HIDDEN_AT_FIRST,
   dimWidgets: false,
-  introEveryVisit: false,
+  introEveryVisit: true,
   welcomed: false,
   reduceMotion: false,
   reduceTransparency: false,
@@ -329,7 +329,7 @@ const defaults = {
   assistiveTouch: null as boolean | null,
   clock24: false,
   fahrenheit: false,
-  language: "auto" as LangPref,
+  language: "en" as LangPref,
   finderView: "columns" as SettingsState["finderView"],
   iconPositions: {},
   trash: [] as string[],
@@ -350,7 +350,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "gilang-os-settings",
-      version: 5,
+      version: 6,
       migrate: (old, version) => {
         const s = old as SettingsState;
         // 2: the desktop icons moved to the right and are files now, so places saved for the old ones mean nothing.
@@ -359,10 +359,12 @@ export const useSettings = create<SettingsState>()(
         if (version < 3 && s.wallpaper === "architecture") s.wallpaper = "hills";
         // 4: widgets stay in full colour by default. "Automatic" was the old default, saved for everyone, so it is not a choice anyone made.
         if (version < 4) s.dimWidgets = false;
-        // 5: the intro plays once, and fewer widgets are on. Both old defaults were saved for everyone; a visitor's own pick of widgets stays.
-        if (version < 5) {
-          s.introEveryVisit = false;
-          if (!s.hiddenWidgets?.length) s.hiddenWidgets = HIDDEN_AT_FIRST;
+        // 5: fewer widgets are on. The old default was saved for everyone; a visitor's own pick stays.
+        if (version < 5 && !s.hiddenWidgets?.length) s.hiddenWidgets = HIDDEN_AT_FIRST;
+        // 6: the intro plays every time again, and English is the default instead of the browser's language.
+        if (version < 6) {
+          s.introEveryVisit = true;
+          if (s.language === "auto") s.language = "en";
         }
         return s;
       },

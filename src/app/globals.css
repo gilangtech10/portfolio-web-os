@@ -52,6 +52,7 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-script: var(--font-script-face), cursive;
   --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-accent: var(--accent);
@@ -185,13 +186,12 @@ body {
 }
 
 /* ───────────── Intro ─────────────
-   Plain CSS, so it plays from the first paint instead of waiting for scripts. firstPaintScript says
-   in which language, and leaves it out for someone who has been here before. INTRO_MS in BootScreen.tsx
-   is when it ends. */
+   Plain CSS, so it plays from the first paint instead of waiting for scripts. firstPaintScript leaves
+   it out where it isn't wanted. INTRO_MS in BootScreen.tsx is when it ends. */
 .intro {
-  background: radial-gradient(120% 90% at 50% 30%, #1d56b8 0%, #0e2a66 48%, #060d22 100%);
-  /* Does nothing to see: BootScreen reads from it how long the intro has been playing. */
-  animation: intro-clock 3.6s linear both;
+  background: radial-gradient(90% 60% at 50% 32%, #15151c 0%, #000 70%);
+  /* Nothing to see: BootScreen reads from it how long the intro has been playing. */
+  animation: intro-clock 3s linear both;
 }
 @keyframes intro-clock {
   from {
@@ -201,29 +201,45 @@ body {
 [data-no-intro] .intro-first {
   display: none;
 }
-html:not([data-hello="id"]) .intro [data-in="id"],
-[data-hello="id"] .intro [data-in="en"] {
-  display: none;
+/* Written from left to right, with a soft edge, in colours that drift a little. */
+.intro-hello {
+  color: transparent;
+  background: linear-gradient(100deg, #6cc6ff 0%, #a99bff 28%, #ff9ad0 52%, #ffc07a 76%, #6cc6ff 100%) 0 0 / 220% 100%;
+  background-clip: text;
+  mask: linear-gradient(90deg, #000 42%, transparent 58%) 0 0 / 300% 100% no-repeat;
+  animation:
+    intro-hello 1.3s cubic-bezier(0.4, 0.1, 0.5, 1) 0.1s both,
+    intro-colours 9s ease-in-out infinite alternate;
 }
-.intro-pen {
-  stroke-dasharray: 1;
-  animation: intro-pen 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) 0.1s both;
-}
-@keyframes intro-pen {
+@keyframes intro-hello {
   from {
-    stroke-dashoffset: 1.02;
+    /* The soft edge is just off the left side here, and just off the right side at the end. */
+    mask-position: 88% 0;
   }
   to {
-    stroke-dashoffset: 0;
+    mask-position: 12% 0;
+  }
+}
+@keyframes intro-colours {
+  to {
+    background-position: 100% 0;
   }
 }
 .intro-name {
-  animation: intro-name 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.15s both;
+  animation: intro-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.2s both;
 }
-@keyframes intro-name {
+.intro-bar {
+  animation: intro-bar 2.6s cubic-bezier(0.5, 0, 0.3, 1) 0.1s both;
+}
+@keyframes intro-rise {
   from {
     opacity: 0;
     transform: translateY(14px);
+  }
+}
+@keyframes intro-bar {
+  from {
+    transform: scaleX(0);
   }
 }
 
