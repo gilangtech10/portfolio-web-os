@@ -38,6 +38,11 @@ const STAGING: Words = [
   "Staging dengan produk asli, pelanggan dummy, dan pesanan sandbox: angka di layar bukan penjualan sungguhan.",
 ];
 
+const DEMO: Words = [
+  "A frontend demo with made-up data: packages, prices, ratings, bookings and payments are not real.",
+  "Demo frontend dengan data rekaan: paket, harga, rating, pesanan, dan pembayarannya tidak sungguhan.",
+];
+
 export const galleries: Record<string, ShotGroup[]> = {
   "itech-commerce": [
     {
@@ -144,6 +149,49 @@ export const galleries: Record<string, ShotGroup[]> = {
       ],
     },
   ],
+  "relax-travel": [
+    {
+      id: "app",
+      label: ["Phone app", "App ponsel"],
+      device: "phone",
+      note: DEMO,
+      shots: [
+        phone("app-home", "Home: services, categories and promos", "Beranda: layanan, kategori, dan promo"),
+        phone("app-services", "All services", "Semua layanan"),
+        phone("app-packages", "Featured tour packages", "Paket wisata pilihan"),
+        phone("app-explore", "Explore destinations", "Eksplor destinasi"),
+        phone("app-destination", "Destination: Bali", "Destinasi: Bali"),
+        phone("app-package", "Tour package", "Paket wisata"),
+        phone("app-itinerary", "Day-by-day itinerary", "Itinerary per hari"),
+        phone("app-schedule", "Choosing a date and guests", "Memilih tanggal dan peserta"),
+        phone("app-checkout", "Booking details", "Data pemesan"),
+        phone("app-payment", "Promo code and payment method", "Kode promo dan metode pembayaran"),
+        phone("app-countdown", "Payment countdown", "Hitung mundur pembayaran"),
+        phone("app-success", "Payment received", "Pembayaran berhasil"),
+        phone("app-voucher", "E-voucher with a QR code", "E-voucher dengan kode QR"),
+        phone("app-orders", "Orders and the next trip", "Pesanan dan perjalanan berikutnya"),
+        phone("app-account", "Account and points", "Akun dan poin"),
+        phone("app-vouchers", "Vouchers", "Voucher"),
+      ],
+    },
+    {
+      id: "website",
+      label: ["Desktop site", "Situs desktop"],
+      device: "desktop",
+      note: DEMO,
+      shots: [
+        desk("web-home", "Home: the same routes as a full website", "Beranda: rute yang sama sebagai website lengkap"),
+        desk("web-packages", "Tour packages with filters", "Paket wisata dengan filter"),
+        desk("web-package", "Tour package", "Paket wisata"),
+        desk("web-itinerary", "Itinerary beside the departure dates", "Itinerary di samping tanggal keberangkatan"),
+        desk("web-explore", "Destinations by category", "Destinasi per kategori"),
+        desk("web-flights", "Flight search", "Pencarian tiket pesawat"),
+        desk("web-checkout", "Checkout: booking details", "Checkout: data pemesan"),
+        desk("web-payment", "Checkout: promo code and payment method", "Checkout: kode promo dan metode pembayaran"),
+        desk("web-voucher", "E-voucher", "E-voucher"),
+      ],
+    },
+  ],
 };
 
 export const galleryOf = (slug: string) => galleries[slug];
@@ -152,12 +200,14 @@ export const galleryOf = (slug: string) => galleries[slug];
 const BACKDROPS: Record<string, readonly [string, string]> = {
   "itech-commerce": ["#0a6fe6", "#063d8c"], // iTECH blue
   "julindo-erp": ["#38309a", "#1a1650"], // the indigo of the PT Julindo logo
+  "relax-travel": ["#0b5fcc", "#0b6b6b"], // the blue and lagoon green of the logo
 };
 
 /** The screens a project's cover is made of, wherever the cover shows (project lists, Finder, Store, Photos). */
 const COVERS: Record<string, { desktop: string; phone: string }> = {
   "itech-commerce": { desktop: "store-home", phone: "app-flash-sale" },
   "julindo-erp": { desktop: "dashboard", phone: "driver-task" },
+  "relax-travel": { desktop: "web-home", phone: "app-package" },
 };
 
 export const coverOf = (slug: string) => COVERS[slug];

@@ -5,7 +5,7 @@ import { profile } from "@/content/profile";
 import { PrintOnHash } from "./print";
 
 export const metadata: Metadata = {
-  title: "Résumé",
+  title: "Resume",
   description: "Experience, skills, education and publications of Gilang Ramadhan, full-stack developer in Jakarta.",
 };
 

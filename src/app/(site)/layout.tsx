@@ -5,7 +5,7 @@ import { profile } from "@/content/profile";
 const nav = [
   { href: "/work", label: "Projects" },
   { href: "/journal", label: "Journal" },
-  { href: "/resume", label: "Résumé" },
+  { href: "/resume", label: "Resume" },
   { href: "/about", label: "About" },
 ];
 

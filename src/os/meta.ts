@@ -53,7 +53,7 @@ export interface AppMeta {
 const appMetaEn: Record<AppId, AppMeta> = {
   projects: { title: "Projects", w: 960, h: 680, minW: 560, minH: 400, unified: true, href: "/work", hint: "Case studies & selected work" },
   about: { title: "About Me", w: 880, h: 640, minW: 480, minH: 400, href: "/about", hint: "Who I am and how I work" },
-  resume: { title: "Résumé", w: 920, h: 700, minW: 520, minH: 420, href: "/resume", hint: "Experience, skills & education" },
+  resume: { title: "Resume", w: 920, h: 700, minW: 520, minH: 420, href: "/resume", hint: "Experience, skills & education" },
   journal: { title: "Journal", w: 1000, h: 660, minW: 560, minH: 400, href: "/journal", hint: "Engineering field notes" },
   notes: { title: "Notes", w: 980, h: 640, minW: 600, minH: 400, unified: true, hint: "Write something down" },
   store: { title: "App Store", w: 1060, h: 700, minW: 680, minH: 420, unified: true, hint: "My projects, and the apps on this desktop" },

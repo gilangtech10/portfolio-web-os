@@ -25,8 +25,8 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   return (
     <>
       <div className="mx-auto max-w-4xl px-6 pt-10">
-        <Link href="/work" className="font-mono text-[11px] tracking-[0.18em] text-muted hover:text-fg">
-          ← ALL WORK
+        <Link href="/work" className="text-[13px] font-medium text-muted hover:text-fg">
+          ← All projects
         </Link>
       </div>
       <ProjectDetail
@@ -34,11 +34,11 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         footer={
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Link href="/contact" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-white/85">
-              Start a similar project ↗
+              Contact me
             </Link>
             <Link href={`/work/${next.slug}`} className="group text-right">
-              <div className="font-mono text-[10.5px] uppercase tracking-widest text-muted">Next case study</div>
-              <div className="text-2xl font-bold tracking-tight">
+              <div className="text-[12.5px] text-muted">Next project</div>
+              <div className="text-xl font-bold tracking-tight">
                 {next.name} <span className="inline-block transition group-hover:translate-x-1">→</span>
               </div>
             </Link>

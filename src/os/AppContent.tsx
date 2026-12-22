@@ -235,7 +235,7 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
                   <I.mail size={15} /> {t("Get in touch", "Hubungi saya")}
                 </Btn>
                 <Btn onClick={() => useOS.getState().open("projects")}>{t("See my work", "Lihat proyek saya")}</Btn>
-                <Btn onClick={() => useOS.getState().open("resume")}>{t("Résumé", "CV")}</Btn>
+                <Btn onClick={() => useOS.getState().open("resume")}>{t("Resume", "CV")}</Btn>
               </>
             }
           />

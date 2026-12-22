@@ -6,7 +6,7 @@ import { MENUBAR_H, dockSpace, openFrom, useOS, useSettings, wallpapers } from "
 import { openUrl } from "./apps/browser/store";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { FileIcon } from "./finder/FileIcon";
-import { folders, getInfo, notes, openFile, openProject, resumeFile, toggleQuickLook, type FileItem } from "./finder/files";
+import { folders, getInfo, openFile, openProject, resumeFile, toggleQuickLook, type FileItem } from "./finder/files";
 import { flyToTrash, markTrash, moveToTrash, overTrash, restoreErased } from "./finder/trash";
 import { useViewport } from "./hooks";
 import { t } from "@/lib/i18n";
@@ -17,8 +17,8 @@ const ICON_W = 100;
 const ICON_H = 98;
 const ART = 62;
 
-/** What lies on the desktop, less what the visitor threw away. Apps are in the Dock and in Launchpad. */
-const everything: FileItem[] = [...folders, resumeFile, ...notes];
+/** What lies on the desktop, the resume first, less what the visitor threw away. Apps are in the Dock and in Launchpad. */
+const everything: FileItem[] = [resumeFile, ...folders];
 
 type Place = { x: number; y: number };
 

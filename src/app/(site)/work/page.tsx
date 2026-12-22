@@ -6,7 +6,7 @@ import { Kicker } from "@/components/Rich";
 
 export const metadata: Metadata = {
   title: "Selected Work",
-  description: "Six full stack case studies across SaaS, real-time data, mobile, e-commerce, open source and health tech.",
+  description: "Case studies of a B2B2C commerce platform, a logistics ERP, a travel app demo, a price monitor and a published cryptography app.",
 };
 
 export default function WorkPage() {
@@ -15,7 +15,7 @@ export default function WorkPage() {
       <Kicker>Projects / Selected work</Kicker>
       <h1 className="mt-3 max-w-3xl text-5xl font-bold tracking-tight md:text-6xl">Work, explained through decisions.</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-        Commerce, ERP and ordering systems I&apos;m building, plus a personal tool and a research project. Each case study says what state the project is in, what I built and the trade-offs.
+        A commerce platform and an ERP I&apos;m building, a travel app demo, a personal tool and a research project. Each case study says what state the project is in, what I built and the trade-offs.
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">

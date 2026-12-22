@@ -1,10 +1,18 @@
 import type { Experience } from "./types";
 import { localized, merge } from "@/lib/i18n";
-import { awardsId, certificationsId, educationId, experienceId, languagesId, publicationsId, skillGroupsId } from "./id/resume";
+import { awardsId, certificationsId, educationId, experienceId, languagesId, publicationsId, resumeIntroId, skillGroupsId } from "./id/resume";
 
-// Career record taken from the private resume master (docs/, not committed).
-// Keep dates approximate where the master says so, and never add unverified items.
-// The 2018 internship and the 2018 LKIR award were confirmed from the original documents.
+// The career as in the Full-Stack Developer CV of December 2026 (docs/resumecv/, not committed): same roles,
+// dates and facts. Two things differ on purpose: the phone number stays off the site, and the LKIR first
+// place is left out because its certificate is lost. Never add unverified items.
+
+/** What the role line and the opening paragraph of the resume say. */
+const resumeIntroEn = {
+  focus: "E-Commerce, ERP & System Integration",
+  summary:
+    "Full-Stack Developer with 6+ years of combined IT experience spanning software development, infrastructure, operations, and technical leadership. Experienced in building B2B2C e-commerce platforms and custom ERP systems using Next.js, TypeScript, Node.js, MedusaJS, PostgreSQL, and Redis. Developed four interconnected Progressive Web Apps and independently built core logistics ERP workflows covering fleet management, dispatch, GPS tracking, and operational reporting. Previously served as Head of IT Division.",
+};
+
 const experienceEn: Experience[] = [
   {
     start: "Aug 2026",
@@ -13,149 +21,122 @@ const experienceEn: Experience[] = [
     company: "PT Inovasi Teknologi Cemerlang (iTECH)",
     location: "Jakarta",
     type: "Full-time",
-    summary:
-      "Building iTECH's B2B2C headless commerce platform, which grew out of my undergraduate research. It runs in staging with real product data and sandbox services.",
+    summary: "",
     highlights: [
-      "Built four progressive web apps on one commerce core: customer storefront, admin dashboard, sales app and delivery app.",
-      "Implemented B2C, Dealer and Master Dealer pricing, customer-specific negotiated prices, cashback, flash sales, bundles and pre-orders.",
-      "Developed warranty and order APIs for the company's existing Java desktop ERP; integrated Ginee product data, Midtrans payments and Biteship shipping.",
-      "Replaced one-by-one warranty entry with camera-based serial-number scanning and multi-product registration.",
-      "Set up PostgreSQL, Redis, Centrifugo, Nginx, PM2 and Cloudflare R2 on a Linux VPS, with GitHub CI.",
+      "Develop an integrated B2B2C headless commerce platform using Next.js, Node.js, and MedusaJS v2, comprising four Progressive Web Apps (PWAs) for customers, administrators, sales representatives, and delivery personnel.",
+      "Implement business logic for customer segmentation, dynamic pricing, negotiated pricing, dealer management, cashback, and promotional campaigns.",
+      "Build RESTful APIs for order and warranty integration with a Java-based desktop ERP and integrate Ginee for omnichannel product data retrieval.",
+      "Integrate Midtrans, Biteship, Google OAuth, Resend, and Centrifugo for payment processing, logistics, authentication, and real-time messaging.",
+      "Developed a digital warranty registration system with camera-based serial number scanning and multi-product registration, replacing manual single-product entry.",
+      "Manage staging infrastructure and application deployment using PostgreSQL, Redis, Linux VPS, Nginx, PM2, Cloudflare R2, and GitHub CI.",
     ],
-    stack: ["MedusaJS", "Next.js", "TypeScript", "PostgreSQL", "Redis", "Centrifugo", "Nginx", "Cloudflare R2"],
+    stack: [],
   },
   {
     start: "Jun 2026",
     end: "Present",
     role: "Freelance Full-Stack Developer",
-    company: "Independent",
-    location: "Jakarta",
+    company: "PT Julindo",
+    location: "Serang, Banten",
     type: "Freelance",
-    summary: "Business systems for clients, from requirements and UI/UX to deployment. All projects are still in development.",
+    summary: "",
     highlights: [
-      "ERP for PT Julindo, a transport and logistics company: orders, dispatch, a driver app with pre-trip inspection and proof of delivery, and GPS fleet tracking (staging).",
-      "Designed role-based access with eight roles over a module-level permission matrix that includes approval rights.",
-      "LuDo-Chi ordering platform: customer PWA, owner dashboard and tablet cashier POS from one Next.js codebase, with QR table ordering.",
-      "UI/UX design and a frontend PWA demo for a travel agency, plus UI/UX for a restaurant ordering app.",
-    ],
-    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Drizzle", "Better Auth", "Cloudflare R2"],
-  },
-  {
-    start: "Jun 2021",
-    end: "Jul 2026",
-    role: "Head of IT Division",
-    company: "PT Inovasi Teknologi Cemerlang (iTECH)",
-    location: "Jakarta",
-    type: "Full-time",
-    summary: "Led the team behind after-sales service, marketplace administration and office IT.",
-    highlights: [
-      "Led about six people across marketplace administration, customer service and technical service.",
-      "Coordinated warranty claims, RMA, returns, repairs and spare parts; developed operational SOPs with the team.",
-      "Built Notion records for spare parts and repairs; analysed recurring defects and firmware issues in Excel reports.",
-      "Took part in interviews and hiring decisions, trained new staff and gave product training across departments.",
-      "Maintained office IT: computers, printers, CCTV, IP phones, switches, LAN, Wi-Fi and DHCP.",
+      "Independently develop a custom ERP system for transportation and logistics, now in staging, using Next.js, React, TypeScript, PostgreSQL, and Prisma.",
+      "Build integrated workflows covering order management, fleet dispatch, driver assignments, vehicle inspections, and proof of delivery.",
+      "Implement role-based access control (RBAC) across eight user roles, driver safety checks, and travel allowance approval workflows.",
+      "Integrate SeeGPS API, WebSockets, and Cloudflare R2 for vehicle tracking, real-time communication, document storage, and automated operational reporting.",
     ],
     stack: [],
   },
   {
-    start: "2022",
-    end: "Present",
-    role: "Independent IT Technician",
-    company: "Independent",
+    start: "Nov 2021",
+    end: "Aug 2026",
+    role: "Head of IT Division",
+    company: "PT Inovasi Teknologi Cemerlang (iTECH)",
     location: "Jakarta",
-    type: "Freelance",
-    summary: "Hardware and network services for individuals and small offices.",
+    type: "Full-time",
+    summary: "",
     highlights: [
-      "Computer and laptop diagnostics, repair and upgrades.",
-      "Network installation and troubleshooting; CCTV/NVR installation.",
+      "Led a team of approximately six employees across technical services, customer support, and marketplace administration.",
+      "Co-developed standard operating procedures (SOPs) for warranty claims, RMA, product returns, repairs, and spare parts management.",
+      "Established Notion-based operational records and produced Excel reports to identify recurring product defects and firmware issues.",
+      "Managed office IT infrastructure, staff onboarding, technical training, and cross-functional coordination.",
     ],
     stack: [],
   },
   {
     start: "Nov 2020",
-    end: "May 2021",
+    end: "Nov 2021",
     role: "Technical Product & IT Staff",
     company: "PT Inovasi Teknologi Cemerlang (iTECH)",
     location: "Jakarta",
     type: "Full-time",
-    summary: "Technical product knowledge and after-sales support across iTECH's departments.",
+    summary: "",
     highlights: [
-      "Handled RMA, returns, warranty claims and technical service.",
-      "Diagnosed product issues and backed up customer service with technical answers.",
+      "Diagnosed technical product issues, handled warranty claims and product returns, and coordinated repair services.",
+      "Provided technical product support to internal departments and assisted with IT infrastructure maintenance.",
     ],
     stack: [],
   },
   {
-    start: "Jul 2020",
-    end: "Oct 2020",
+    start: "Jun 2020",
+    end: "Nov 2020",
     role: "Computer Technician",
-    company: "Cahaya Komputer",
-    location: "Harco Mangga Dua, Jakarta",
-    type: "Full-time",
-    summary: "Repaired desktops and laptops in a retail service shop.",
-    highlights: ["Hardware and software troubleshooting, operating system support and basic network fixes."],
-    stack: [],
-  },
-  {
-    start: "Aug 2018",
-    end: "Nov 2018",
-    role: "IT Intern (vocational internship)",
-    company: "Badan Litbang SDM, Ministry of Communication and Informatics",
+    company: "Cahaya Computer",
     location: "Jakarta",
-    type: "Internship",
-    summary: "Four-month internship (PKL) while studying Computer and Network Engineering at SMK Negeri 54 Jakarta.",
-    highlights: [],
+    type: "Full-time",
+    summary: "",
+    highlights: ["Diagnosed and repaired desktops and laptops; troubleshot hardware, software, operating system and basic network problems."],
     stack: [],
   },
 ];
 
 const skillGroupsEn = [
-  { name: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "shadcn/ui", "PWA", "Zustand"] },
-  { name: "Backend", items: ["Node.js", "MedusaJS", "REST APIs", "WebSockets", "Better Auth", "Python"] },
-  { name: "Data", items: ["PostgreSQL", "Redis", "Prisma", "Drizzle ORM", "MySQL", "Meilisearch"] },
-  { name: "Infrastructure", items: ["Linux VPS", "Nginx", "PM2", "Cloudflare R2", "GitHub Actions", "Networking", "CCTV/NVR"] },
-  { name: "Integrations", items: ["Midtrans", "Biteship", "Ginee", "SeeGPS", "Resend", "Google OAuth"] },
-  { name: "Practice", items: ["Requirements analysis", "UML & ERD", "Black-box testing & UAT", "SOPs & documentation", "Team leadership"] },
+  { name: "Programming Languages", items: ["JavaScript", "TypeScript", "Python", "Java", "PHP", "SQL"] },
+  { name: "Frontend", items: ["React.js", "Next.js", "Tailwind CSS", "Alpine.js", "HTML5", "CSS3", "SSR", "PWA"] },
+  { name: "Backend", items: ["Node.js", "MedusaJS v2", "RESTful APIs", "Webhooks", "WebSockets", "Centrifugo"] },
+  { name: "Databases & ORM", items: ["PostgreSQL", "Redis", "Prisma", "Meilisearch"] },
+  { name: "Cloud & DevOps", items: ["Linux", "Nginx", "PM2", "Git", "GitHub CI", "Cloudflare R2", "Cloudflare Tunnel"] },
+  { name: "API & Integrations", items: ["ERP Integration", "Midtrans", "Biteship", "Ginee", "SeeGPS API", "Google OAuth", "Resend"] },
+  { name: "Testing & Security", items: ["Functional Testing", "UAT", "RBAC", "Better Auth", "OAuth 2.0", "Input Validation"] },
+  { name: "Familiar With", items: ["Express.js", "Laravel", "Docker", "GitHub Actions", "Drizzle ORM", "Postman", "Playwright"] },
 ];
 
 const educationEn = [
   {
     degree: "Bachelor of Information Technology (S.Kom.)",
-    school: "Universitas Bina Sarana Informatika",
-    period: "2022 – 2026",
-    detail: "GPA 3.83 / 4.00, completed while working full-time. Thesis (grade A): headless e-commerce architecture with MedusaJS for B2B2C transactions.",
+    school: "Universitas Bina Sarana Informatika (UBSI)",
+    period: "Sep 2022 – Sep 2026",
+    detail: "GPA 3.83/4.00; thesis grade A. Thesis: Implementation of Headless E-Commerce Architecture Using MedusaJS to Support B2B2C Transactions at PT Inovasi Teknologi Cemerlang, North Jakarta.",
   },
   {
     degree: "Computer and Network Engineering (TKJ)",
     school: "SMK Negeri 54 Jakarta",
-    period: "2017 – 2020",
-    detail: "Vocational high school: computer hardware, networking and operating systems.",
+    period: "Jun 2017 – Jun 2020",
+    detail: "",
   },
 ];
 
-/** One professional certification (BNSP), then tests and course completions. */
+/** The ones on the CV. The Certificates app has them all. PCAP is the course, not the exam: keep saying so. */
 const certificationsEn = [
-  { name: "BNSP Certificate of Competence: Intermediate Network Administrator · LSP UBSI", year: "2025" },
-  { name: "TOEFL Prediction Test, 640 · UBSI Language Institute", year: "2026" },
+  { name: "Network Administrator Madya · BNSP", year: "2025" },
   { name: "Code Generation and Optimization Using IBM Granite · IBM SkillsBuild", year: "2025" },
-  { name: "Belajar Penggunaan Generative AI · Dicoding", year: "2025" },
-  { name: "Exploring Networking with Cisco Packet Tracer · Cisco Networking Academy", year: "2025" },
   { name: "Introduction to Cybersecurity · Cisco Networking Academy", year: "2024" },
-  { name: "Programming Essentials in Python (course) · Cisco Networking Academy", year: "2023" },
+  { name: "PCAP: Programming Essentials in Python (course) · Cisco Networking Academy & OpenEDG Python Institute", year: "2023" },
 ];
 
-const awardsEn = [{ name: "2nd place, Appropriate Technology (individual), Youth Scientific Paper Competition DKI Jakarta", year: "2018" }];
+const awardsEn = [{ name: "2nd Place, Lomba Karya Ilmiah Remaja (LKIR), DKI Jakarta", year: "2018" }];
 
 const languagesEn = [
-  { name: "Bahasa Indonesia", level: "Native" },
-  { name: "English", level: "TOEFL Prediction 640 (Mar 2026); daily technical reading and writing" },
+  { name: "Indonesian", level: "Native" },
+  { name: "English", level: "TOEFL Prediction Test: 640 (March 2026), Universitas Bina Sarana Informatika" },
 ];
 
 const publicationsEn = [
   {
     title: "Implementasi Arsitektur Headless E-Commerce Menggunakan MedusaJS untuk Mendukung Transaksi B2B2C pada PT Inovasi Teknologi Cemerlang, Jakarta Utara",
     english: "Headless e-commerce architecture with MedusaJS for B2B2C transactions",
-    venue: "Integrative Perspectives of Social and Science Journal (IPSSJ), 3(10)",
+    venue: "Integrative Perspectives of Social and Science Journal (IPSSJ), 3(10), 972–983",
     year: "2026",
     authors: "Sole author",
     url: "https://ipssj.com/index.php/ojs/article/view/2173",
@@ -170,6 +151,7 @@ const publicationsEn = [
   },
 ];
 
+export const resumeIntro = localized(resumeIntroEn, merge(resumeIntroEn, resumeIntroId));
 export const experience = localized(experienceEn, merge(experienceEn, experienceId));
 export const skillGroups = localized(skillGroupsEn, merge(skillGroupsEn, skillGroupsId));
 export const education = localized(educationEn, merge(educationEn, educationId));

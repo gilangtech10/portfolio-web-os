@@ -7,13 +7,18 @@ export const profileId: DeepPartial<Profile> = {
   shortBio:
     "Full-stack developer di Jakarta. Saya membangun platform commerce, alur kerja ERP, dan infrastruktur tempat semuanya berjalan, dari skema database sampai deployment di Linux.",
   bio: [
-    "Saya Gilang, full-stack developer yang tinggal di Jakarta. Saya mulai pada 2020 sebagai teknisi komputer, lalu pindah ke technical product dan IT di PT Inovasi Teknologi Cemerlang (iTECH), dan kemudian memimpin divisi IT-nya, tim sekitar enam orang di administrasi marketplace, layanan pelanggan, dan layanan teknis, sebelum beralih ke full-stack development pada 2026.",
-    "Saat ini saya membangun platform commerce B2B2C milik iTECH: empat progressive web app untuk pelanggan, admin, sales, dan pengiriman di atas MedusaJS dan Next.js, dengan harga dealer, registrasi garansi digital, serta integrasi dengan Midtrans, Biteship, dan ERP yang sudah dipakai perusahaan. Saat ini platform tersebut berjalan di staging. Di samping itu saya membangun sistem bisnis untuk klien, termasuk ERP operasional untuk PT Julindo, perusahaan transportasi dan logistik.",
-    "Bertahun-tahun di meja garansi dan jaringan kantor mengajari saya untuk mulai dari cara orang benar-benar bekerja. Saya bergelar Sarjana Teknologi Informasi dari Universitas Bina Sarana Informatika dan telah menerbitkan dua makalah, tentang headless commerce dan kriptografi client-side.",
+    "Saya full-stack developer di Jakarta. Saya membangun platform commerce PT Inovasi Teknologi Cemerlang (iTECH) yang kini di staging, dan sebagai freelancer membangun ERP operasional untuk PT Julindo, perusahaan transportasi dan logistik.",
+    "Sebelumnya saya enam tahun di bidang IT, dari memperbaiki komputer sampai memimpin divisi berisi sekitar enam orang. Meja garansi dan jaringan kantor mengajari saya untuk mulai dari cara orang benar-benar bekerja, dan sampai sekarang begitulah saya memulai sebuah proyek.",
   ],
-  availability: "Terbuka untuk peluang baru",
-  availabilityDetail: "Saat ini full-time di iTECH, terbuka untuk diskusi soal peran baru",
-  stats: [{ label: "Tahun di bidang IT" }, { label: "PWA di platform iTECH" }, { label: "Makalah terbit" }, { value: "3,83", label: "IPK, S.Kom." }],
+  availability: "Terbuka untuk kerja & freelance",
+  availabilityDetail: "Saat ini full-time di iTECH, terbuka untuk peran baru dan proyek freelance",
+  stats: [{ label: "Tahun di bidang IT" }, { label: "Orang dipimpin sebagai Kepala IT" }, { label: "Makalah terbit" }, { value: "3,83", label: "IPK, S.Kom." }],
+  path: [
+    { role: "Teknisi Komputer", body: "Memperbaiki desktop dan laptop di toko servis." },
+    { body: "Menangani klaim garansi, retur, dan layanan teknis." },
+    { role: "Kepala Divisi IT", body: "Memimpin sekitar enam orang di marketplace, layanan pelanggan, dan layanan teknis." },
+    { period: "2026 – sekarang", body: "Membangun platform commerce perusahaan, empat app web di atas satu backend." },
+  ],
   principles: [
     {
       title: "Mulai dari alur kerja nyata",
@@ -30,14 +35,8 @@ export const profileId: DeepPartial<Profile> = {
   ],
   now: [
     { label: "Pekerjaan utama", value: "Platform commerce B2B2C iTECH, di staging" },
-    { label: "Freelance", value: "ERP untuk PT Julindo (staging) dan app pemesanan LuDo-Chi" },
+    { label: "Freelance", value: "ERP untuk PT Julindo (staging) dan demo app perjalanan untuk Relax Travel" },
     { label: "Mendesain", value: "UI/UX untuk app pemesanan restoran" },
     { label: "Berdomisili", value: "Jakarta, Indonesia (GMT+7)" },
-  ],
-  funFacts: [
-    { label: "Commit di platform iTECH sejak Agu 2026" },
-    { label: "Orang yang dipimpin sebagai Kepala IT" },
-    { label: "Skenario black-box test lulus (skripsi)" },
-    { value: "86,3%", label: "Skor UAT dari 50 responden (skripsi)" },
   ],
 };

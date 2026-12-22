@@ -31,6 +31,8 @@ export interface Project {
   confidential?: string;
   theme: { bg: string; ink: string; accent: string; soft: string };
   cover: CoverKind;
+  /** The case study itself, for someone who hires: plain words, short. The fields below are the technical depth behind it. */
+  brief: { overview: string; did: string[]; result: string };
   /** Documented scope facts (counts, sizes), not invented impact numbers. */
   metrics: { value: string; label: string }[];
   architecture: { layer: string; items: string[] }[];

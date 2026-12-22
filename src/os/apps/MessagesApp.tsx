@@ -122,7 +122,7 @@ function CardFor({ card }: { card: Card }) {
     case "link":
       return <CardView icon={<AppIcon app="browser" size={42} />} title={card.title} text={card.text} action={t("Open", "Buka")} onClick={() => openUrl(card.url, card.title)} />;
     case "cv":
-      return <CardView icon={<AppIcon app="resume" size={42} />} title={t("Résumé.pdf", "CV.pdf")} text={t("PDF document", "Dokumen PDF")} action={t("Open", "Buka")} onClick={() => window.open(profile.resumePdf, "_blank", "noopener")} />;
+      return <CardView icon={<AppIcon app="resume" size={42} />} title={t("Resume.pdf", "CV.pdf")} text={t("PDF document", "Dokumen PDF")} action={t("Open", "Buka")} onClick={() => window.open(profile.resumePdf, "_blank", "noopener")} />;
     case "mail":
       return <CardView icon={<AppIcon app="mail" size={42} />} title={t(`Write to ${profile.firstName}`, `Tulis ke ${profile.firstName}`)} text={card.subject} action={t("Write", "Tulis")} onClick={() => os.open("mail", `compose:${card.subject}`)} />;
   }
