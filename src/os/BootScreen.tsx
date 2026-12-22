@@ -9,6 +9,7 @@ import { StatusIcons } from "./mobile/StatusBar";
 import { Avatar } from "./ui";
 import { bigTime, useMediaQuery, useNow, useWeather } from "./hooks";
 import { IOS_EASE, usePan } from "./mobile/gesture";
+import { LockNotices, type LockPan } from "./mobile/LockNotices";
 import { getLang, inLang, locale, t } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 
@@ -145,27 +146,27 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
   const y = useMotionValue(0);
   const fade = useTransform(y, (v) => 1 + v / (window.innerHeight * 0.5));
 
-  function unlock() {
+  function unlock(then?: () => void) {
     if (opening) return;
     setOpening(true);
     const H = window.innerHeight;
     animate(y, -H, { duration: 0.42, ease: IOS_EASE, delay: 0.12 });
-    animate(unlockProgress, 1, { duration: 0.5, ease: IOS_EASE, delay: 0.12, onComplete: onUnlock });
+    animate(unlockProgress, 1, { duration: 0.5, ease: IOS_EASE, delay: 0.12, onComplete: () => (onUnlock(), then?.()) });
   }
 
   // The whole screen follows the finger up; let go high enough (or flick) to open.
-  const pan = usePan({
-    onStart: () => {
+  const lock: LockPan = {
+    start: () => {
       y.stop();
       unlockProgress.stop();
     },
-    onMove: ({ dy }) => {
+    move: ({ dy }) => {
       if (opening) return;
       const v = dy < 0 ? dy : dy * 0.12;
       y.set(v);
       unlockProgress.set(Math.max(0, Math.min(1, -v / window.innerHeight)));
     },
-    onEnd: ({ dy, vy }) => {
+    end: ({ dy, vy }) => {
       if (opening) return;
       if (-dy > window.innerHeight * 0.16 || vy < -0.5) unlock();
       else {
@@ -173,7 +174,8 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
         animate(unlockProgress, 0, { type: "spring", stiffness: 420, damping: 36 });
       }
     },
-  });
+  };
+  const pan = usePan({ onStart: lock.start, onMove: lock.move, onEnd: lock.end });
 
   const dark = theme === "dark";
 
@@ -212,25 +214,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
         </div>
 
         <div className="mt-auto px-3">
-          <motion.button
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, type: "spring", stiffness: 300, damping: 28 }}
-            onClick={unlock}
-            className="glass flex w-full gap-3 rounded-[22px] bg-white/22 p-3 text-left [text-shadow:none] active:bg-white/30"
-          >
-            <span className="grid size-[38px] shrink-0 place-items-center rounded-[10px] bg-gradient-to-b from-[#5ac8fa] to-[#0a84ff]">
-              <I.mail size={20} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex justify-between text-[12px] text-white/70">
-                <span className="font-semibold tracking-wide uppercase">Mail</span>
-                <span>{t("now", "sekarang")}</span>
-              </span>
-              <span className="block text-[14.5px] font-semibold">{profile.name}</span>
-              <span className="block text-[13.5px] leading-snug text-white/85">{t("Thanks for stopping by 👋 Swipe up to look around.", "Terima kasih sudah mampir 👋 Swipe ke atas untuk mulai melihat-lihat.")}</span>
-            </span>
-          </motion.button>
+          <LockNotices pan={lock} unlock={unlock} />
         </div>
 
         <div className="flex items-center justify-between px-11 pt-6 pb-4">
@@ -258,7 +242,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
           </button>
         </div>
 
-        <button onClick={unlock} className="flex flex-col items-center gap-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <button onClick={() => unlock()} className="flex flex-col items-center gap-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
           <motion.span
             className="text-[14px] font-medium text-white/85"
             animate={{ opacity: [0.75, 1, 0.75] }}

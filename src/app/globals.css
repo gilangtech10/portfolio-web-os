@@ -948,16 +948,40 @@ button.icon-press:active {
   transition-duration: 0s;
 }
 
-/* A stack of widgets on the phone's home screen: one card fills it, a swipe up or down turns to the next. */
-.widget-stack {
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
+/* The profile on the phone's home screen. Light in both themes: the portrait was taken against white, and is
+   multiplied with what is behind it. */
+.profile-card {
+  background:
+    radial-gradient(70% 110% at 82% 30%, #f6faff 0%, transparent 70%),
+    linear-gradient(135deg, #e6f0ff 0%, #c4dbff 55%, #a9c9fb 100%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.8),
+    0 10px 30px rgba(8, 30, 80, 0.24);
+  isolation: isolate;
 }
-.widget-stack::-webkit-scrollbar {
-  display: none;
+[data-theme="dark"] .profile-card {
+  background:
+    radial-gradient(70% 110% at 82% 30%, #dbe6f5 0%, transparent 70%),
+    linear-gradient(135deg, #c3d2e8 0%, #a3bbdc 55%, #86a5cf 100%);
 }
-.widget-stack > * {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+/* Something as wide as the screen turns less, or its ends would swing. */
+.jiggle-wide {
+  animation: jiggle-wide 0.3s ease-in-out infinite;
+}
+@keyframes jiggle-wide {
+  0%,
+  100% {
+    transform: rotate(-0.45deg);
+  }
+  50% {
+    transform: rotate(0.45deg);
+  }
+}
+[data-less-motion] .jiggle-wide {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jiggle-wide {
+    animation: none;
+  }
 }

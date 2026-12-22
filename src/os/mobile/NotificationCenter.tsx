@@ -116,7 +116,7 @@ function NoticeCard({ n }: { n: Delivered }) {
   );
 }
 
-function NoticeBody({ n, when }: { n: Pick<Notice, "app" | "title" | "body">; when: string }) {
+export function NoticeBody({ n, when }: { n: Pick<Notice, "app" | "title" | "body">; when: string }) {
   return (
     <div className="flex gap-3">
       <AppIcon app={n.app} size={36} />

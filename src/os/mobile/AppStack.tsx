@@ -61,15 +61,12 @@ interface Origin {
 function originElement({ id, launch }: Origin) {
   if (launch) return launchOrigin(id);
   const name = CSS.escape(id);
-  // Its widget, if that is what is on screen, otherwise its icon.
-  const all = [...document.querySelectorAll(`[data-widget="${name}"], [data-launch="${name}"]`)];
+  // In an open folder, in its widget or on the page: whichever is on screen.
+  const all = [...document.querySelectorAll(`[data-folder-view] [data-launch="${name}"]`), ...document.querySelectorAll(`[data-widget="${name}"], [data-launch="${name}"]`)];
   return (
     all.find((el) => {
       const r = el.getBoundingClientRect();
-      // In view, also inside a stack of widgets, where the others lie above and below it.
-      const frame = el.closest("[data-stack]")?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
-      const y = r.top + r.height / 2;
-      return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth && y > frame.top && y < frame.bottom;
+      return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth;
     }) ??
     all[0] ??
     null

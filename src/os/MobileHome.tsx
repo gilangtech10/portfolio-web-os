@@ -3,7 +3,7 @@
 import { motion, useTransform } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { appMeta, type AppId } from "./meta";
-import { useOS, useSettings, wallpapers } from "./store";
+import { useOS, useSettings, wallpapers, type HomeFolder } from "./store";
 import { Alert } from "./Alert";
 import { AppIcon, Badge, I } from "./icons";
 import { useNow } from "./hooks";
@@ -18,9 +18,10 @@ import { launch, useTaskTracking } from "./mobile/tasks";
 import { HomeBar, Switcher } from "./mobile/Switcher";
 import { QuickActions } from "./mobile/QuickActions";
 import { useLongPress } from "./mobile/gesture";
-import { dragScale, dragX, dragY, openMenu, startDrag, useHome, useHomePages, useLayout } from "./mobile/home";
-import { HomeWidgets } from "./mobile/HomeWidgets";
-import { LiftMenu } from "./mobile/Lift";
+import { dragScale, dragX, dragY, folderName, isFolder, keyOf, openMenu, startDrag, useHome, useHomePages, useLayout, type HomeItem } from "./mobile/home";
+import { FolderIcon, FolderView } from "./mobile/Folder";
+import { LiftMenu, liftUp } from "./mobile/Lift";
+import { ProfileCard } from "./mobile/ProfileCard";
 import { AppLibrary } from "./mobile/AppLibrary";
 import { DisplayFilter } from "./Display";
 import { Island } from "./mobile/Island";
@@ -66,6 +67,7 @@ export function MobileHome() {
       <Pager />
       <Bottom />
       <HomeBar />
+      <FolderView tile={(app, i) => <Tile key={app} app={app} index={i} />} />
       <DragOverlay />
       <QuickActions />
       <AppStack />
@@ -157,8 +159,6 @@ function Pager() {
       pulling = false;
       start = null;
       if (e.touches.length !== 1 || useHome.getState().editing || useSheet.getState().sheet) return;
-      // A stack of widgets turns by itself.
-      if ((e.target as Element).closest("[data-stack]")) return;
       const t = e.touches[0];
       start = { x: t.clientX, y: t.clientY, top: (e.target as Element).closest("section")?.scrollTop ?? 0 };
     };
@@ -296,16 +296,14 @@ function TodayPage() {
   );
 }
 
-/** A home page: up to a screenful of apps. The first one also carries two widgets, so it holds fewer apps. */
-function HomePage({ first, start, cap, apps }: { first: boolean; start: number; cap: number; apps: AppId[] }) {
+/** A home page: up to a screenful of apps. The first one also carries the profile card, so it holds fewer. */
+function HomePage({ first, start, cap, apps }: { first: boolean; start: number; cap: number; apps: HomeItem[] }) {
   return (
     <>
-      {first && <HomeWidgets />}
+      {first && <ProfileCard />}
 
       <div data-grid data-start={start} data-cap={cap} className="grid grid-cols-4 gap-x-3 gap-y-5">
-        {apps.map((app, i) => (
-          <Tile key={app} app={app} index={start + i} />
-        ))}
+        {apps.map((item, i) => (isFolder(item) ? <FolderTile key={item.id} folder={item} index={start + i} /> : <Tile key={item} app={item} index={start + i} />))}
       </div>
     </>
   );
@@ -324,33 +322,78 @@ function Dock() {
   );
 }
 
+/** While icons jiggle: pick this one up. */
+const dragHandlers = (item: HomeItem) => ({
+  onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    startDrag(item, e);
+  },
+  onContextMenu: (e: MouseEvent) => e.preventDefault(),
+});
+
+const TILE = {
+  layout: "position",
+  initial: { opacity: 0, scale: 0.8 },
+  animate: { opacity: 1, scale: 1 },
+} as const;
+const settle = (index: number, editing: boolean) => ({ type: "spring", stiffness: 520, damping: 40, delay: editing ? 0 : 0.03 * index }) as const;
+const NAME = "whitespace-nowrap text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]";
+
+/** A folder on the home screen. Tap to open it; hold it to give it another name. */
+function FolderTile({ folder, index }: { folder: HomeFolder; index: number }) {
+  const editing = useHome((s) => s.editing);
+  const lifted = useHome((s) => !!s.drag && keyOf(s.drag.item) === folder.id);
+  const into = useHome((s) => s.into === folder.id);
+  const unread = useSettings((s) => folder.apps.includes("messages") && !s.messagesRead);
+  const hold = useLongPress((el) =>
+    liftUp(el.querySelector<HTMLElement>("[data-folder]")!, [
+      { label: t("Rename", "Ganti Nama"), icon: <I.compose size={18} />, run: () => useHome.getState().openFolder(folder.id, true) },
+      { label: t("Edit Home Screen", "Edit Layar Home"), icon: <I.grid size={18} />, run: () => useHome.getState().setEditing(true) },
+    ]),
+  );
+  return (
+    <motion.div {...TILE} data-tile={folder.id} transition={settle(index, editing)}>
+      <button
+        {...(editing ? dragHandlers(folder) : hold)}
+        onClick={() => !useHome.getState().editing && useHome.getState().openFolder(folder.id)}
+        aria-label={t(`${folderName(folder)}, folder with ${folder.apps.length} apps`, `${folderName(folder)}, folder berisi ${folder.apps.length} app`)}
+        className={`no-callout flex w-full flex-col items-center gap-1.5 ${editing ? "touch-none" : ""}`}
+      >
+        <span
+          data-folder={folder.id}
+          className={`relative block rounded-[15px] ${editing ? "jiggle" : "icon-press"}`}
+          style={{ animationDelay: `${(index % 4) * -0.07}s`, visibility: lifted ? "hidden" : undefined }}
+        >
+          <span className={`block transition-transform duration-200 ${into ? "scale-[1.18]" : ""}`}>
+            <FolderIcon folder={folder} size={60} />
+          </span>
+          {unread && <Badge size={60} />}
+        </span>
+        <span className={NAME}>{folderName(folder)}</span>
+      </button>
+    </motion.div>
+  );
+}
+
 /**
  * An app on the home screen. Tap to open, press and hold for its shortcuts;
  * while editing, drag it anywhere on the grid or into the dock.
  */
 function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDock?: boolean }) {
   const editing = useHome((s) => s.editing);
-  const lifted = useHome((s) => s.drag?.app === app);
+  const lifted = useHome((s) => s.drag?.item === app);
+  // Another app is held over this one: they are about to share a folder.
+  const into = useHome((s) => s.into === app);
   const unread = useSettings((s) => app === "messages" && !s.messagesRead);
   const hold = useLongPress((el) => openMenu(app, el.querySelector("[data-launch]")));
-  const handlers = editing
-    ? {
-        onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
-          if (e.pointerType === "mouse" && e.button !== 0) return;
-          e.preventDefault();
-          startDrag(app, e);
-        },
-        onContextMenu: (e: MouseEvent) => e.preventDefault(),
-      }
-    : hold;
+  const handlers = editing ? dragHandlers(app) : hold;
 
   return (
     <motion.div
-      layout="position"
+      {...TILE}
       data-tile={app}
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: "spring", stiffness: 520, damping: 40, delay: editing ? 0 : 0.03 * index }}
+      transition={settle(index, editing)}
     >
       <button
         {...handlers}
@@ -366,10 +409,13 @@ function Tile({ app, index, inDock = false }: { app: AppId; index: number; inDoc
           className={`relative block ${editing ? "jiggle" : "icon-press"}`}
           style={{ animationDelay: `${(index % 4) * -0.07}s`, visibility: lifted ? "hidden" : undefined }}
         >
-          <AppIcon app={app} size={inDock ? 56 : 60} />
+          {into && <span aria-hidden className="absolute -inset-2 rounded-[21px] bg-white/45" />}
+          <span className={`relative block transition-transform duration-200 ${into ? "scale-[.72]" : ""}`}>
+            <AppIcon app={app} size={inDock ? 56 : 60} />
+          </span>
           {unread && <Badge size={60} />}
         </span>
-        {!inDock && <span className="whitespace-nowrap text-[12px] font-medium [text-shadow:0_1px_2px_rgba(0,0,0,.4)]">{label(app)}</span>}
+        {!inDock && <span className={NAME}>{label(app)}</span>}
       </button>
     </motion.div>
   );
@@ -381,7 +427,7 @@ function DragOverlay() {
   if (!drag) return null;
   return (
     <motion.div className="pointer-events-none absolute top-0 left-0 z-[45] drop-shadow-[0_12px_20px_rgba(0,0,0,.35)]" style={{ x: dragX, y: dragY, scale: dragScale }}>
-      <AppIcon app={drag.app} size={drag.size} />
+      {isFolder(drag.item) ? <FolderIcon bare folder={drag.item} size={drag.size} /> : <AppIcon app={drag.item} size={drag.size} />}
     </motion.div>
   );
 }
