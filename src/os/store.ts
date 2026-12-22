@@ -80,7 +80,7 @@ interface OSState {
   replayIntro: (start?: OSState["introStart"]) => void;
 }
 
-const MULTI_INSTANCE: AppId[] = ["project", "article", "note", "product", "message", "setting", "info"];
+const MULTI_INSTANCE: AppId[] = ["project", "article", "note", "product", "message", "setting", "cipher", "info"];
 
 function viewport() {
   if (typeof window === "undefined") return { vw: 1440, vh: 900 };

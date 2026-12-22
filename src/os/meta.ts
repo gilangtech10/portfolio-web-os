@@ -14,6 +14,7 @@ export type AppId =
   | "browser"
   | "terminal"
   | "crypto"
+  | "cipher"
   | "sketch"
   | "settings"
   | "calculator"
@@ -63,7 +64,8 @@ const appMetaEn: Record<AppId, AppMeta> = {
   browser: { title: "Browser", w: 1100, h: 740, minW: 480, minH: 380, hint: "Browse the web, with tabs & search" },
   sketch: { title: "Sketch", w: 1080, h: 720, minW: 560, minH: 420, hint: "Whiteboard for diagrams & notes" },
   terminal: { title: "Terminal", w: 720, h: 460, minW: 420, minH: 260, hint: "Type help to start" },
-  crypto: { title: "Cryptography", w: 900, h: 680, minW: 640, minH: 440, unified: true, hint: "Encrypt a message, step by step" },
+  crypto: { title: "Cryptography", w: 1040, h: 740, minW: 640, minH: 440, unified: true, hint: "Ciphers, Enigma and a code breaker" },
+  cipher: { title: "Cryptography", w: 720, h: 640, minW: 420, minH: 400, hint: "A cipher" },
   settings: { title: "System Settings", w: 820, h: 600, minW: 660, minH: 420, unified: true, hint: "Appearance, wallpaper & dock" },
   calculator: { title: "Calculator", w: 300, h: 540, minW: 300, minH: 540, resizable: false, hint: "Quick sums" },
   clock: { title: "Clock", w: 440, h: 560, minW: 360, minH: 460, hint: "World clock, stopwatch & timer" },
@@ -99,7 +101,8 @@ const appMetaId: Partial<Record<AppId, Pick<AppMeta, "title" | "hint">>> = {
   browser: { title: "Browser", hint: "Jelajahi web, dengan tab & pencarian" },
   sketch: { title: "Sketsa", hint: "Papan tulis untuk diagram & catatan" },
   terminal: { title: "Terminal", hint: "Ketik help untuk mulai" },
-  crypto: { title: "Kriptografi", hint: "Enkripsi pesan, langkah demi langkah" },
+  crypto: { title: "Kriptografi", hint: "Sandi, Enigma, dan pemecah sandi" },
+  cipher: { title: "Kriptografi", hint: "Sebuah sandi" },
   settings: { title: "Pengaturan Sistem", hint: "Tampilan, wallpaper & Dock" },
   calculator: { title: "Kalkulator", hint: "Hitungan cepat" },
   clock: { title: "Jam", hint: "Jam dunia, stopwatch & timer" },

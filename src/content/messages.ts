@@ -75,7 +75,7 @@ function build() {
           "Ada. Proyek kriptografi bisa dijalankan langsung di sini: ketik pesan, lalu ikuti proses enkripsinya.",
         ),
       ],
-      card: { kind: "app", app: "crypto", title: t("Cryptography", "Kriptografi"), text: t("Caesar, Vigenère and AES-256, step by step", "Caesar, Vigenère, dan AES-256, langkah demi langkah") },
+      card: { kind: "app", app: "crypto", title: t("Cryptography", "Kriptografi"), text: t("Ciphers to try, an Enigma and a code breaker", "Sandi untuk dicoba, mesin Enigma, dan pemecah sandi") },
     },
     {
       id: "hard",

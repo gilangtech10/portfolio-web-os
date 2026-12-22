@@ -48,7 +48,8 @@ const CHROME: Partial<Record<AppId, Chrome>> = {
   settings: { bar: "scroll", bg: "var(--group)" },
   setting: { bar: "title", bg: "var(--group)" },
   sketch: { bar: "title" },
-  crypto: { bar: "title" },
+  crypto: { bar: "scroll", bg: "var(--group)" },
+  cipher: { bar: "scroll", bg: "var(--group)" },
 };
 
 const BAR = "2.75rem";

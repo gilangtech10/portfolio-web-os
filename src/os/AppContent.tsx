@@ -24,6 +24,7 @@ const MailApp = dynamic(() => import("./apps/MailApp").then((m) => m.MailApp), {
 const TerminalApp = dynamic(() => import("./apps/TerminalApp").then((m) => m.TerminalApp), { ssr: false });
 const SettingsApp = dynamic(() => import("./apps/SettingsApp").then((m) => m.SettingsApp), { ssr: false });
 const CryptoApp = dynamic(() => import("./apps/crypto/CryptoApp").then((m) => m.CryptoApp), { ssr: false });
+const CipherScreen = dynamic(() => import("./apps/crypto/CryptoApp").then((m) => m.CipherScreen), { ssr: false });
 const CalculatorApp = dynamic(() => import("./apps/CalculatorApp").then((m) => m.CalculatorApp), { ssr: false });
 const ClockApp = dynamic(() => import("./apps/ClockApp").then((m) => m.ClockApp), { ssr: false });
 const WeatherApp = dynamic(() => import("./apps/WeatherApp").then((m) => m.WeatherApp), { ssr: false });
@@ -144,7 +145,7 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 }
 
 /** Apps that follow the text size. The others are laid out to the pixel (Calculator, Sketch, Maps) or show someone else's page. */
-const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "notes", "note", "store", "product", "message", "compose", "setting", "research", "certificates", "mail", "messages", "terminal", "crypto", "reminders", "settings"];
+const READING: AppId[] = ["projects", "project", "info", "about", "resume", "journal", "article", "notes", "note", "store", "product", "message", "compose", "setting", "research", "certificates", "mail", "messages", "terminal", "crypto", "cipher", "reminders", "settings"];
 
 /** `still`: drawn as a picture, in the phone's app switcher. */
 export function AppContent(props: { win: Win; still?: boolean }) {
@@ -200,7 +201,9 @@ function AppView({ win, still }: { win: Win; still?: boolean }) {
     case "settings":
       return <SettingsApp win={win} />;
     case "crypto":
-      return <CryptoApp />;
+      return <CryptoApp win={win} />;
+    case "cipher":
+      return <CipherScreen id={win.payload ?? ""} />;
     case "calculator":
       return <CalculatorApp win={win} />;
     case "clock":
