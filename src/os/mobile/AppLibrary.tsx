@@ -2,27 +2,14 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type MouseEvent } from "react";
-import { appMeta, launcherApps, type AppId } from "../meta";
+import { appMeta, type AppId } from "../meta";
 import { useOS } from "../store";
 import { AppIcon, I } from "../icons";
 import { IOS_EASE } from "./gesture";
+import { GROUPS } from "./groups";
 import { launch } from "./tasks";
 import { openSearchFromTap } from "./Panels";
 import { t } from "@/lib/i18n";
-
-/** App Library groups, like the last page of an iPhone's home screen. Every app is in exactly one. */
-const GROUPS: { readonly name: string; apps: AppId[] }[] = [
-  { get name() { return t("Work", "Kerja"); }, apps: ["projects", "store", "crypto", "photos", "journal", "resume"] },
-  { get name() { return t("Credentials", "Kredensial"); }, apps: ["research", "certificates"] },
-  { get name() { return t("Get in touch", "Kontak"); }, apps: ["mail", "messages", "about", "calendar"] },
-  { get name() { return t("Utilities", "Utilitas"); }, apps: ["browser", "calculator", "clock", "weather", "maps", "settings"] },
-  { get name() { return t("Creativity", "Kreativitas"); }, apps: ["notes", "sketch", "reminders", "music", "terminal"] },
-];
-
-// Anything added to the launcher later still shows up somewhere.
-const grouped = new Set(GROUPS.flatMap((g) => g.apps));
-const rest = launcherApps.filter((a) => !grouped.has(a));
-if (rest.length) GROUPS[3].apps.push(...rest);
 
 const label = (app: AppId) => (app === "settings" ? t("Settings", "Pengaturan") : appMeta[app].title);
 const open = (app: AppId, el: Element) => launch(app, el, () => useOS.getState().open(app));

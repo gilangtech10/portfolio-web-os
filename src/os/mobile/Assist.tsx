@@ -37,7 +37,8 @@ function goHome() {
   if (visibleStack(useOS.getState().windows).length) {
     useSettings.getState().update({ knowsHome: true });
     navHome();
-  } else {
+  } else if (useHome.getState().folder) useHome.getState().openFolder(null);
+  else {
     const pager = document.querySelector<HTMLElement>("[data-pager]");
     pager?.scrollTo({ left: pager.clientWidth, behavior: prefersLessMotion() ? "auto" : "smooth" });
   }

@@ -258,8 +258,15 @@ export interface Draft {
 }
 
 /** Where each app sits on the phone's home screen: the grid, or the dock (up to four). */
+/** Apps kept together under one icon. Without a name of its own it is called after what is in it: see folderName. */
+export interface HomeFolder {
+  id: string;
+  name: string;
+  apps: AppId[];
+}
+
 export interface MobileLayout {
-  grid: AppId[];
+  grid: (AppId | HomeFolder)[];
   dock: AppId[];
 }
 

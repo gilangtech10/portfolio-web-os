@@ -27,8 +27,11 @@ const useLifted = create<{ lifted: Lifted | null }>(() => ({ lifted: null }));
 
 const putBack = () => useLifted.setState({ lifted: null });
 
+/** Lift `el` off the page, with these to choose from. */
+export const liftUp = (el: HTMLElement, actions: LiftAction[]) => useLifted.setState({ lifted: { el, actions } });
+
 /** Handlers for what can be held. `actions` is read at the moment it is. */
-export const useLift = (actions: () => LiftAction[]) => useLongPress((el) => useLifted.setState({ lifted: { el, actions: actions() } }));
+export const useLift = (actions: () => LiftAction[]) => useLongPress((el) => liftUp(el, actions()));
 
 export function LiftMenu() {
   const lifted = useLifted((s) => s.lifted);
@@ -70,8 +73,8 @@ function Menu({ el, actions }: Lifted) {
       r: { left: r.left, top: r.top, width: r.width, height: r.height },
       to: { x: left - r.left, y: top - r.top, scale },
       menu: { top: top + h + GAP, left: Math.max(12, Math.min(W - MENU_W - 12, onLeft ? left : left + w - MENU_W)), origin: onLeft ? "0% 0%" : "100% 0%" },
-      // Its colours depend on where it is.
-      scope: el.closest(".widgets") ? "widgets" : "",
+      /** On the home screen things have a background of their own. */
+      own: !el.closest(".phone-app"),
       round: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 16,
     };
   });
@@ -103,8 +106,8 @@ function Menu({ el, actions }: Lifted) {
       <motion.div
         aria-hidden
         inert
-        className={`phone-lift pointer-events-none absolute origin-top-left overflow-hidden text-left text-fg shadow-[0_24px_60px_rgba(0,0,0,.35)] ${place.scope}`}
-        style={{ ...place.r, borderRadius: place.round, background: place.scope ? undefined : "var(--cell)" }}
+        className={`phone-lift pointer-events-none absolute origin-top-left overflow-hidden text-left text-fg shadow-[0_24px_60px_rgba(0,0,0,.35)]`}
+        style={{ ...place.r, borderRadius: place.round, background: place.own ? undefined : "var(--cell)" }}
         initial={{ x: 0, y: 0, scale: 0.97 }}
         animate={place.to}
         exit={{ x: 0, y: 0, scale: 1, transition: { duration: 0.24, ease: IOS_EASE } }}
