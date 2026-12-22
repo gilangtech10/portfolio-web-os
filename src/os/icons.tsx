@@ -458,6 +458,8 @@ export const I = {
   globe: make(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>),
   lock: make(<><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   reload: make(<><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5" /><path d="M20 3.5v5h-5" /></>),
+  photo: make(<><rect x="3" y="4.5" width="18" height="15" rx="3" /><circle cx="8.5" cy="9.7" r="1.6" /><path d="m4 17 4.8-4.4 3.4 3 3.3-3.6L20.5 17" /></>),
+  bubble: make(<path d="M12 3.8c-5 0-9 3.3-9 7.5 0 2.4 1.3 4.5 3.4 5.9-.1 1.2-.7 2.3-1.6 3.1 1.7-.1 3.2-.7 4.4-1.6.9.2 1.8.3 2.8.3 5 0 9-3.4 9-7.7s-4-7.5-9-7.5z" />),
   mail: make(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
   gear: make(<><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /><circle cx="12" cy="12" r="6.2" /></>),
   tabs: make(<><rect x="8" y="8" width="12" height="12" rx="3" /><path d="M4 15.5V7a3 3 0 0 1 3-3h8.5" /></>),

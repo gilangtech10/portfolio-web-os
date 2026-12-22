@@ -18,6 +18,15 @@ export async function shareLink(href: string, title: string) {
   }
 }
 
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    useOS.getState().notify({ app: "about", title: t("Copied", "Disalin"), body: text });
+  } catch {
+    // The browser doesn't allow it; nothing was copied, so nothing is said.
+  }
+}
+
 async function copyLink(href: string) {
   try {
     await navigator.clipboard.writeText(full(href));

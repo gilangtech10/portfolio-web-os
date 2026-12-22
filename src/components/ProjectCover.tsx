@@ -5,47 +5,53 @@ import { backdropOf, coverOf, shotSrc } from "@/content/gallery";
 
 /* eslint-disable @next/next/no-img-element -- pre-compressed AVIF, see content/gallery.ts */
 
+/** The screens alone, without the colour behind them. Fills a box of 16 by 10. */
+export function ScreenArt({ project, thumb = false }: { project: Project; thumb?: boolean }) {
+  const { desktop, phone } = coverOf(project.slug)!;
+  return (
+    <div className="@container absolute top-1/2 left-0 aspect-[16/10] w-full -translate-y-1/2">
+      <div
+        className="absolute overflow-hidden bg-white shadow-[0_1.5cqw_4cqw_rgba(0,0,0,.35)]"
+        style={thumb ? { left: "7cqw", top: "6cqw", width: "86cqw", borderRadius: "1.6cqw" } : { left: "6cqw", top: "8.5cqw", width: "74cqw", borderRadius: "1.2cqw" }}
+      >
+        <div className="flex items-center bg-[#f1f1f3]" style={{ height: "2.6cqw", gap: "0.6cqw", paddingInline: "1.3cqw" }}>
+          {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+            <span key={c} className="rounded-full" style={{ background: c, width: "0.9cqw", height: "0.9cqw" }} />
+          ))}
+        </div>
+        <img
+          src={shotSrc(project.slug, desktop, true)}
+          srcSet={thumb ? undefined : `${shotSrc(project.slug, desktop, true)} 720w, ${shotSrc(project.slug, desktop)} 1920w`}
+          sizes={thumb ? undefined : "(max-width: 768px) 70vw, 380px"}
+          alt=""
+          width={1920}
+          height={1080}
+          loading="lazy"
+          decoding="async"
+          className="block aspect-[16/9] w-full object-cover object-top"
+        />
+      </div>
+      {!thumb && (
+        <div
+          className="absolute overflow-hidden bg-white shadow-[0_2cqw_5cqw_rgba(0,0,0,.45)]"
+          style={{ right: "6cqw", top: "22cqw", width: "20cqw", borderRadius: "3cqw", border: "0.8cqw solid #111" }}
+        >
+          <img src={shotSrc(project.slug, phone, true)} alt="" width={400} height={844} loading="lazy" decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * The cover of a project that has real screenshots: a desktop screen in a window and a phone screen beside it, on
  * the product's own colour. Drawn in container units (cqw), so it is the same picture at any size, from a
  * Finder icon to a store banner. In a box of another shape (`h-full`, a square in Photos) it stays whole, centred on the colour.
  */
 function ScreenCover({ project, className, variant }: { project: Project; className: string; variant: "full" | "thumb" }) {
-  const { desktop, phone } = coverOf(project.slug)!;
-  const thumb = variant === "thumb";
   return (
     <div role="img" aria-label={`${project.name} cover`} className={`relative block aspect-[16/10] w-full overflow-hidden ${className}`} style={{ background: backdropOf(project.slug, project.theme.bg) }}>
-      <div className="@container absolute top-1/2 left-0 aspect-[16/10] w-full -translate-y-1/2">
-        <div
-          className="absolute overflow-hidden bg-white shadow-[0_1.5cqw_4cqw_rgba(0,0,0,.35)]"
-          style={thumb ? { left: "7cqw", top: "6cqw", width: "86cqw", borderRadius: "1.6cqw" } : { left: "6cqw", top: "8.5cqw", width: "74cqw", borderRadius: "1.2cqw" }}
-        >
-          <div className="flex items-center bg-[#f1f1f3]" style={{ height: "2.6cqw", gap: "0.6cqw", paddingInline: "1.3cqw" }}>
-            {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
-              <span key={c} className="rounded-full" style={{ background: c, width: "0.9cqw", height: "0.9cqw" }} />
-            ))}
-          </div>
-          <img
-            src={shotSrc(project.slug, desktop, true)}
-            srcSet={thumb ? undefined : `${shotSrc(project.slug, desktop, true)} 720w, ${shotSrc(project.slug, desktop)} 1920w`}
-            sizes={thumb ? undefined : "(max-width: 768px) 70vw, 380px"}
-            alt=""
-            width={1920}
-            height={1080}
-            loading="lazy"
-            decoding="async"
-            className="block aspect-[16/9] w-full object-cover object-top"
-          />
-        </div>
-        {!thumb && (
-          <div
-            className="absolute overflow-hidden bg-white shadow-[0_2cqw_5cqw_rgba(0,0,0,.45)]"
-            style={{ right: "6cqw", top: "22cqw", width: "20cqw", borderRadius: "3cqw", border: "0.8cqw solid #111" }}
-          >
-            <img src={shotSrc(project.slug, phone, true)} alt="" width={400} height={844} loading="lazy" decoding="async" className="block aspect-[9/19] w-full object-cover object-top" />
-          </div>
-        )}
-      </div>
+      <ScreenArt project={project} thumb={variant === "thumb"} />
     </div>
   );
 }

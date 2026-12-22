@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { STATUS_COLOR, getProject, projects, statusLabel } from "@/content/projects";
+import { getProject, projects } from "@/content/projects";
 import type { Project } from "@/content/types";
-import { ProjectCover } from "@/components/ProjectCover";
 import { ProjectDetail } from "@/components/ProjectDetail";
 import { Finder } from "../finder/Finder";
 import { demoOf, openProject } from "../finder/files";
-import { useMediaQuery } from "../hooks";
+import { useMediaQuery, useNow } from "../hooks";
 import { useLift } from "../mobile/Lift";
 import { SearchField } from "../mobile/List";
 import { linkActions } from "../mobile/share";
 import { I } from "../icons";
 import { useOS, type Win } from "../store";
-import { t } from "@/lib/i18n";
+import { ProjectPoster } from "./ProjectPoster";
+import { locale, t } from "@/lib/i18n";
 
 function ProjectCard({ p }: { p: Project }) {
   const hold = useLift(() => {
@@ -26,30 +26,23 @@ function ProjectCard({ p }: { p: Project }) {
     ];
   });
   return (
-    <button {...hold} onClick={() => openProject(p.slug)} className="no-callout rounded-[22px] bg-(--cell) p-2 text-left transition-transform duration-200 active:scale-[.98]">
-      <div className="overflow-hidden rounded-[15px]">
-        <ProjectCover project={p} index={projects.indexOf(p) + 1} />
-      </div>
-      <div className="px-2 pt-3 pb-2">
-        <div className="text-[17px] font-semibold text-fg">{p.name}</div>
-        <p className="mt-0.5 line-clamp-2 text-[14.5px] leading-snug text-muted">{p.tagline}</p>
-        <div className="mt-2.5 flex items-center gap-1.5 text-[12px] text-muted">
-          <span className="size-2 rounded-full" style={{ background: STATUS_COLOR[p.status] }} /> {statusLabel(p.status)} · {p.year}
-        </div>
-      </div>
+    <button {...hold} data-card={`project:${p.slug}`} onClick={() => openProject(p.slug)} aria-label={`${p.name}. ${p.tagline}`} className="no-callout block w-full overflow-hidden rounded-[24px] text-left shadow-[0_8px_26px_rgba(0,0,0,.18)] transition-transform duration-200 active:scale-[.97]">
+      <ProjectPoster project={p} />
     </button>
   );
 }
 
-/** On a phone there is no room for columns, so each project is a picture to tap. */
+/** On a phone: the projects as in the App Store's Today. A card grows into its case study (see AppStack). */
 function ProjectCards() {
   const [q, setQ] = useState("");
+  const now = useNow(60_000);
   const list = projects.filter((p) => !q || `${p.name} ${p.tagline} ${p.category} ${p.stack.join(" ")}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="os-scroll h-full px-4 pb-10">
+      <p className="px-1 text-[13px] font-semibold text-muted uppercase">{now?.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</p>
       <h2 className="mb-2 px-1 text-[34px] leading-tight font-bold tracking-tight text-fg">{t("Projects", "Proyek")}</h2>
       <SearchField value={q} onChange={setQ} label={t("Search projects", "Cari proyek")} />
-      <div className="grid gap-4">
+      <div className="grid gap-6">
         {list.map((p) => (
           <ProjectCard key={p.slug} p={p} />
         ))}
@@ -65,6 +58,7 @@ export function ProjectsApp({ win }: { win: Win }) {
 }
 
 export function ProjectViewer({ slug }: { slug: string }) {
+  const phone = useMediaQuery("(max-width: 767px)");
   const project = getProject(slug);
   if (!project) return <p className="p-8 text-muted">{t("Project not found.", "Proyek tidak ditemukan.")}</p>;
   const i = projects.indexOf(project);
@@ -72,9 +66,15 @@ export function ProjectViewer({ slug }: { slug: string }) {
   const demo = demoOf(project);
   return (
     <div className="os-scroll h-full">
+      {phone && (
+        <div data-hero>
+          <ProjectPoster project={project} />
+        </div>
+      )}
       <ProjectDetail
         project={project}
         compact
+        untitled={phone}
         action={
           demo && (
             <button onClick={() => useOS.getState().open(demo.app)} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">

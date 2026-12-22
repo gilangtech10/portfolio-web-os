@@ -12,6 +12,8 @@ import { openProject } from "../finder/files";
 import { usePan, IOS_EASE } from "../mobile/gesture";
 import { useLift } from "../mobile/Lift";
 import { linkActions } from "../mobile/share";
+import { Tabbed } from "../mobile/TabBar";
+import { PhotoAlbums } from "./PhotoAlbums";
 import { t } from "@/lib/i18n";
 
 const byYear = [...new Set(projects.map((p) => p.year))]
@@ -32,8 +34,30 @@ function Thumb({ p, onOpen }: { p: Project; onOpen: () => void }) {
   );
 }
 
-/** The work as a photo library: one picture per project, grouped by year, opening into a swipeable viewer. */
+/** The work as a photo library. On the phone there is a second tab, with the real screens in an album per project. */
 export function PhotosApp() {
+  const phone = useMediaQuery("(max-width: 767px)");
+  const [tab, setTab] = useState<"library" | "albums">("library");
+  if (!phone) return <Library />;
+  return (
+    <div className="h-full bg-win text-fg">
+      <Tabbed
+        active={tab}
+        onChange={setTab}
+        label={t("Photos", "Foto")}
+        tabs={[
+          { id: "library", label: t("Library", "Galeri"), icon: <I.photo size={22} /> },
+          { id: "albums", label: t("Albums", "Album"), icon: <I.tabs size={21} /> },
+        ]}
+      >
+        {tab === "library" ? <Library /> : <PhotoAlbums />}
+      </Tabbed>
+    </div>
+  );
+}
+
+/** One picture per project, grouped by year, opening into a swipeable viewer. */
+function Library() {
   const [open, setOpen] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
   /** On the phone a photo covers the whole screen, with the status bar. */
@@ -42,7 +66,7 @@ export function PhotosApp() {
 
   return (
     <div ref={root} className="relative h-full bg-win text-fg">
-      <div className="os-scroll h-full px-1 pb-6">
+      <div className="os-scroll h-full px-1 pb-6 max-md:pb-32">
         <div className="flex items-end justify-between px-3 pb-2 md:sticky md:top-0 md:z-10 md:bg-win/85 md:pt-4 md:backdrop-blur">
           <div>
             <h2 className="text-[26px] leading-tight font-bold tracking-tight max-md:text-[34px]">{t("Library", "Galeri")}</h2>

@@ -4,14 +4,11 @@ import type { MouseEvent } from "react";
 import { profile } from "@/content/profile";
 import { I } from "../icons";
 import { appMeta } from "../meta";
-import { useOS } from "../store";
+import { useOS, useSettings } from "../store";
 import { useLift } from "./Lift";
 import { useHome } from "./home";
 import { launch } from "./tasks";
 import { t } from "@/lib/i18n";
-
-/** Height of the card and the space under it, for working out how many rows of apps fit. */
-export const CARD_H = 172;
 
 const about = (el: Element) => launch("about", el, () => useOS.getState().open("about"));
 const resume = () => useOS.getState().open("resume");
@@ -28,6 +25,7 @@ export function ProfileCard() {
     { label: t("Contact Me", "Hubungi Saya"), icon: <I.mail size={18} />, run: write },
     { label: appMeta.about.title, icon: <I.person size={18} />, run: () => about(document.querySelector('[data-widget="about"]')!) },
     { label: t("Edit Home Screen", "Edit Layar Home"), icon: <I.grid size={18} />, run: () => useHome.getState().setEditing(true) },
+    { label: t("Remove Widget", "Hapus Widget"), icon: <I.trash size={18} />, danger: true, run: () => useSettings.getState().update({ homeWidgets: useSettings.getState().homeWidgets.filter((w) => w !== "profile") }) },
   ]);
   // While icons jiggle a tap opens nothing; it gets through to the page, which ends the editing.
   const tap = (run: (el: HTMLElement) => void) => (e: MouseEvent<HTMLElement>) => {
@@ -38,7 +36,6 @@ export function ProfileCard() {
   const button = "flex h-9 items-center justify-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition active:scale-95 active:opacity-80";
 
   return (
-    <div className="mb-5 px-[9px]">
       <div
         {...hold}
         data-widget="about"
@@ -47,8 +44,7 @@ export function ProfileCard() {
         aria-label={`${profile.name}, ${profile.role}. ${profile.availability}`}
         onClick={tap(about)}
         onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && about(e.currentTarget)}
-        className={`profile-card no-callout relative w-full overflow-hidden rounded-[26px] text-left text-[#10213c] outline-none focus-visible:ring-2 focus-visible:ring-white ${editing ? "jiggle-wide" : ""}`}
-        style={{ height: CARD_H }}
+        className={`profile-card no-callout relative h-full w-full overflow-hidden rounded-[26px] text-left text-[#10213c] outline-none focus-visible:ring-2 focus-visible:ring-white ${editing ? "jiggle-wide" : ""}`}
       >
         {profile.photo && (
           // The studio's white behind the portrait takes on the card's colour; a touch brighter, so its edge doesn't show.
@@ -72,6 +68,5 @@ export function ProfileCard() {
           </div>
         </div>
       </div>
-    </div>
   );
 }

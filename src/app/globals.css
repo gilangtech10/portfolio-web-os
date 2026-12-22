@@ -558,7 +558,8 @@ body {
   grid-auto-rows: calc((100cqw - 16px) / 2);
   gap: 16px;
 }
-.widgets-ios .widget {
+.widgets-ios .widget,
+.widgets-home .widget {
   height: 100%;
 }
 
@@ -950,14 +951,17 @@ button.icon-press:active {
 
 /* The profile on the phone's home screen. Light in both themes: the portrait was taken against white, and is
    multiplied with what is behind it. */
-.profile-card {
+.profile-card,
+.profile-poster {
   background:
     radial-gradient(70% 110% at 82% 30%, #f6faff 0%, transparent 70%),
     linear-gradient(135deg, #e6f0ff 0%, #c4dbff 55%, #a9c9fb 100%);
+  isolation: isolate;
+}
+.profile-card {
   box-shadow:
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.8),
     0 10px 30px rgba(8, 30, 80, 0.24);
-  isolation: isolate;
 }
 [data-theme="dark"] .profile-card {
   background:
@@ -984,4 +988,9 @@ button.icon-press:active {
   .jiggle-wide {
     animation: none;
   }
+}
+.profile-poster {
+  background:
+    radial-gradient(80% 70% at 50% 45%, #f8fbff 0%, transparent 75%),
+    linear-gradient(180deg, #e6f0ff 0%, #c9deff 55%, #a4c5fa 100%);
 }

@@ -13,6 +13,8 @@ import { AppIcon, I } from "../icons";
 import { appMeta, type AppId } from "../meta";
 import { useOS, type Win } from "../store";
 import { Avatar, Sidebar, SidebarItem, SidebarSection } from "../ui";
+import { SearchField } from "../mobile/List";
+import { Tabbed } from "../mobile/TabBar";
 import { openUrl } from "./browser/store";
 import { t } from "@/lib/i18n";
 
@@ -23,10 +25,11 @@ import { t } from "@/lib/i18n";
 
 type Page = "discover" | "projects" | "apps";
 
-const PAGES: Record<Page, { readonly name: string; icon: ReactNode }> = {
-  discover: { get name() { return t("Discover", "Jelajahi"); }, icon: <I.sparkle size={16} /> },
-  projects: { get name() { return t("Projects", "Proyek"); }, icon: <I.folder size={15} /> },
-  apps: { get name() { return t("Built In", "Bawaan"); }, icon: <I.grid size={15} /> },
+/** `tab`: for the tab bar on the phone. */
+const PAGES: Record<Page, { readonly name: string; icon: ReactNode; tab: ReactNode }> = {
+  discover: { get name() { return t("Discover", "Jelajahi"); }, icon: <I.sparkle size={16} />, tab: <I.sparkle size={22} /> },
+  projects: { get name() { return t("Projects", "Proyek"); }, icon: <I.folder size={15} />, tab: <I.folder size={21} /> },
+  apps: { get name() { return t("Built In", "Bawaan"); }, icon: <I.grid size={15} />, tab: <I.grid size={20} /> },
 };
 
 const BUILT_IN: AppId[] = ["sketch", "notes", "browser", "terminal", "calculator", "clock", "weather", "calendar", "photos", "music", "reminders", "maps"];
@@ -130,8 +133,7 @@ function Feature({ project: p, kicker, show, big }: { project: Project; kicker: 
   );
 }
 
-/** Without `go` (on the phone) there are no other pages: everything is on this one. */
-function Listing({ page, go, show }: { page: Page; go?: (page: Page) => void; show: Show }) {
+function Listing({ page, go, show }: { page: Page; go: (page: Page) => void; show: Show }) {
   if (page === "projects") return <ProjectRows list={projects} show={show} />;
   if (page === "apps")
     return (
@@ -150,10 +152,10 @@ function Listing({ page, go, show }: { page: Page; go?: (page: Page) => void; sh
         {demo && <Feature project={demo} kicker={t("Try it here", "Coba di sini")} show={show} />}
         <Feature project={second} kicker={second.category} show={show} />
       </div>
-      <Heading more={go && (() => go("projects"))}>{t("All projects", "Semua proyek")}</Heading>
+      <Heading more={() => go("projects")}>{t("All projects", "Semua proyek")}</Heading>
       <ProjectRows list={projects} show={show} />
-      <Heading more={go && (() => go("apps"))}>{t("Built for this desktop", "Dibuat untuk desktop ini")}</Heading>
-      <AppRows list={go ? BUILT_IN.slice(0, 6) : BUILT_IN} />
+      <Heading more={() => go("apps")}>{t("Built for this desktop", "Dibuat untuk desktop ini")}</Heading>
+      <AppRows list={BUILT_IN.slice(0, 6)} />
     </>
   );
 }
@@ -318,18 +320,47 @@ const pushProduct: Show = (slug) => useOS.getState().open("product", slug, getPr
 
 export function StoreApp({ win }: { win: Win }) {
   const phone = useMediaQuery("(max-width: 767px)");
-  return phone ? (
-    <div className="os-scroll @container h-full px-5 pb-12">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[34px] leading-tight font-bold tracking-tight text-fg">{t("Discover", "Jelajahi")}</h2>
-        <button onClick={() => open("about")} aria-label={t(`About ${profile.name}`, `Tentang ${profile.name}`)}>
-          <Avatar size={34} className="rounded-full!" />
-        </button>
+  return phone ? <PhoneStore /> : <DesktopStore win={win} />;
+}
+
+const find = (q: string) => {
+  const words = q.trim().toLowerCase();
+  const has = (...text: string[]) => text.join(" ").toLowerCase().includes(words);
+  return { foundProjects: projects.filter((p) => has(p.name, p.tagline, p.category, ...p.stack)), foundApps: BUILT_IN.filter((a) => has(appMeta[a].title, appMeta[a].hint)) };
+};
+
+/** The store on the phone: the same pages as on the desktop, on tabs, and a search of its own. */
+function PhoneStore() {
+  const [tab, setTab] = useState<Page | "search">("discover");
+  const [q, setQ] = useState("");
+  const { foundProjects, foundApps } = find(q);
+  const tabs = [...(Object.keys(PAGES) as Page[]).map((id) => ({ id, label: PAGES[id].name, icon: PAGES[id].tab })), { id: "search" as const, label: t("Search", "Cari"), icon: <I.search size={21} strokeWidth={2.2} /> }];
+  return (
+    <Tabbed tabs={tabs} active={tab} onChange={setTab} label="App Store">
+      <div key={tab} className="os-scroll @container h-full px-5 pb-32">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-[34px] leading-tight font-bold tracking-tight text-fg">{tab === "search" ? t("Search", "Cari") : PAGES[tab].name}</h2>
+          <button onClick={() => open("about")} aria-label={t(`About ${profile.name}`, `Tentang ${profile.name}`)} className="active:opacity-60">
+            <Avatar size={34} className="rounded-full!" />
+          </button>
+        </div>
+        {tab !== "search" ? (
+          <Listing page={tab} go={setTab} show={pushProduct} />
+        ) : (
+          <>
+            <SearchField value={q} onChange={setQ} label={t("Search the store", "Cari di App Store")} />
+            {foundProjects.length + foundApps.length ? (
+              <>
+                <ProjectRows list={foundProjects} show={pushProduct} />
+                {q.trim() && <AppRows list={foundApps} />}
+              </>
+            ) : (
+              <p className="pt-20 text-center text-[16px] text-muted">{t(`No results for “${q}”`, `Tidak ada hasil untuk “${q}”`)}</p>
+            )}
+          </>
+        )}
       </div>
-      <Listing page="discover" show={pushProduct} />
-    </div>
-  ) : (
-    <DesktopStore win={win} />
+    </Tabbed>
   );
 }
 
@@ -349,10 +380,8 @@ function DesktopStore({ win }: { win: Win }) {
     setSlug(undefined);
     setQ("");
   };
-  const find = q.trim().toLowerCase();
-  const has = (...words: string[]) => words.join(" ").toLowerCase().includes(find);
-  const foundProjects = projects.filter((p) => has(p.name, p.tagline, p.category, ...p.stack));
-  const foundApps = BUILT_IN.filter((a) => has(appMeta[a].title, appMeta[a].hint));
+  const finding = !!q.trim();
+  const { foundProjects, foundApps } = find(q);
 
   return (
     <div className="flex h-full">
@@ -373,7 +402,7 @@ function DesktopStore({ win }: { win: Win }) {
         </label>
         <SidebarSection>
           {(Object.keys(PAGES) as Page[]).map((id) => (
-            <SidebarItem key={id} active={!find && page === id} onClick={() => go(id)} icon={PAGES[id].icon} label={PAGES[id].name} />
+            <SidebarItem key={id} active={!finding && page === id} onClick={() => go(id)} icon={PAGES[id].icon} label={PAGES[id].name} />
           ))}
         </SidebarSection>
         <button onClick={() => open("about")} className="mt-auto flex items-center gap-2.5 rounded-lg p-2 text-left hover:bg-hover">
@@ -389,10 +418,10 @@ function DesktopStore({ win }: { win: Win }) {
         {/* Stays where it was scrolled to while a project is open over it. */}
         <div className={`absolute inset-0 flex flex-col ${project ? "invisible" : ""}`} inert={!!project}>
           <h2 data-titlebar className="flex h-13 shrink-0 items-center px-6 text-[17px] font-bold text-fg">
-            {find ? t(`Results for “${q.trim()}”`, `Hasil untuk “${q.trim()}”`) : PAGES[page].name}
+            {finding ? t(`Results for “${q.trim()}”`, `Hasil untuk “${q.trim()}”`) : PAGES[page].name}
           </h2>
-          <div key={find ? "search" : page} className="os-scroll @container min-h-0 flex-1 px-6 pt-1 pb-8">
-            {!find ? (
+          <div key={finding ? "search" : page} className="os-scroll @container min-h-0 flex-1 px-6 pt-1 pb-8">
+            {!finding ? (
               <Listing page={page} go={go} show={setSlug} />
             ) : foundProjects.length + foundApps.length ? (
               <>
@@ -409,7 +438,7 @@ function DesktopStore({ win }: { win: Win }) {
           <motion.div key={project.slug} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: "easeOut" }} className="absolute inset-0 flex flex-col">
             <div data-titlebar className="flex h-13 shrink-0 items-center px-4">
               <button onClick={() => setSlug(undefined)} className="capsule flex h-7 items-center gap-0.5 pr-3 pl-1.5 text-[12.5px] font-medium text-fg hover:bg-hover">
-                <I.chevronLeft size={16} /> {find ? t("Search", "Cari") : PAGES[page].name}
+                <I.chevronLeft size={16} /> {finding ? t("Search", "Cari") : PAGES[page].name}
               </button>
             </div>
             <div className="os-scroll min-h-0 flex-1">

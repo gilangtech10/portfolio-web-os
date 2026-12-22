@@ -5,14 +5,36 @@ import { useState, type MouseEvent } from "react";
 import { appMeta, type AppId } from "../meta";
 import { useOS } from "../store";
 import { AppIcon, I } from "../icons";
-import { IOS_EASE } from "./gesture";
+import { IOS_EASE, useLongPress } from "./gesture";
 import { GROUPS } from "./groups";
+import { liftUp } from "./Lift";
+import { hideApp, isHidden, unhideApp } from "./home";
 import { launch } from "./tasks";
 import { openSearchFromTap } from "./Panels";
 import { t } from "@/lib/i18n";
 
 const label = (app: AppId) => (app === "settings" ? t("Settings", "Pengaturan") : appMeta[app].title);
 const open = (app: AppId, el: Element) => launch(app, el, () => useOS.getState().open(app));
+
+/** An app in the library. Held, it can be put back on the home screen, or taken off it. */
+function LibraryApp({ app, size, named, onTap }: { app: AppId; size: number; named?: boolean; onTap: (e: MouseEvent) => boolean }) {
+  const hold = useLongPress((el) =>
+    liftUp(el.querySelector<HTMLElement>("[data-library]")!, [
+      { label: t("Open", "Buka"), icon: <I.arrowUpRight size={18} />, run: () => useOS.getState().open(app) },
+      isHidden(app)
+        ? { label: t("Add to Home Screen", "Tambah ke Layar Home"), icon: <I.plus size={18} />, run: () => unhideApp(app) }
+        : { label: t("Remove from Home Screen", "Hapus dari Layar Home"), icon: <I.minus size={18} />, danger: true, run: () => hideApp(app) },
+    ]),
+  );
+  return (
+    <button {...hold} onClick={(e) => onTap(e) || open(app, e.currentTarget.firstElementChild!)} aria-label={t(`Open ${label(app)}`, `Buka ${label(app)}`)} className="no-callout flex flex-col items-center gap-1.5">
+      <span data-library className="icon-press block" style={{ borderRadius: size * 0.25 }}>
+        <AppIcon app={app} size={size} />
+      </span>
+      {named && <span className="text-[12px] font-medium">{label(app)}</span>}
+    </button>
+  );
+}
 
 /** The last home page: every app, sorted into labelled boxes. */
 export function AppLibrary({ onEditingTap }: { onEditingTap: (e: MouseEvent) => boolean }) {
@@ -36,9 +58,7 @@ export function AppLibrary({ onEditingTap }: { onEditingTap: (e: MouseEvent) => 
             <section key={g.name} aria-label={g.name}>
               <div className="glass grid aspect-square grid-cols-2 place-items-center gap-2 rounded-[24px] bg-white/18 p-3">
                 {big.map((app) => (
-                  <button key={app} onClick={(e) => onEditingTap(e) || open(app, e.currentTarget)} aria-label={t(`Open ${label(app)}`, `Buka ${label(app)}`)} className="no-callout icon-press">
-                    <AppIcon app={app} size={58} />
-                  </button>
+                  <LibraryApp key={app} app={app} size={58} onTap={onEditingTap} />
                 ))}
                 {more.length > 0 && (
                   <button
@@ -78,17 +98,7 @@ export function AppLibrary({ onEditingTap }: { onEditingTap: (e: MouseEvent) => 
               <h3 className="mb-3 text-center text-[24px] font-bold [text-shadow:0_1px_3px_rgba(0,0,0,.35)]">{group.name}</h3>
               <div className="glass grid grid-cols-3 gap-y-5 rounded-[30px] bg-white/18 p-5">
                 {group.apps.map((app) => (
-                  <button
-                    key={app}
-                    onClick={(e) => {
-                      setExpanded(null);
-                      open(app, e.currentTarget.firstElementChild ?? e.currentTarget);
-                    }}
-                    className="flex flex-col items-center gap-1.5 icon-press"
-                  >
-                    <AppIcon app={app} size={62} />
-                    <span className="text-[12px] font-medium">{label(app)}</span>
-                  </button>
+                  <LibraryApp key={app} app={app} size={62} named onTap={() => (setExpanded(null), false)} />
                 ))}
               </div>
             </motion.div>

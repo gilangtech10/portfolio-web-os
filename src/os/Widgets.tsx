@@ -675,6 +675,12 @@ const widgets: Record<WidgetId, () => ReactNode> = {
   opensource: OpenSourceWidget,
 };
 
+/** One widget by itself, for the phone's home screen. Its size is up to what is around it (.widgets-home). */
+export function WidgetContent({ id }: { id: WidgetId }) {
+  const Content = widgets[id];
+  return <Content />;
+}
+
 export function Widgets() {
   const wallpaper = useSettings((s) => s.wallpaper);
   const hidden = useSettings((s) => s.hiddenWidgets);

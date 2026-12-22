@@ -1,7 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useState, type ReactNode } from "react";
 import { I } from "../icons";
+import { IOS_EASE } from "./gesture";
 import { t } from "@/lib/i18n";
 
 /* The building blocks of an iOS list: a large heading, a search field and rounded groups of rows. */
@@ -42,6 +44,31 @@ export const ListGroup = ({ children, footer }: { children: ReactNode; footer?: 
     {footer && <p className="px-4 pt-2 text-[13px] leading-snug text-muted">{footer}</p>}
   </section>
 );
+
+/** A row that opens to show more under it. `start`: open from the beginning. */
+export function Fold({ title, sub, start = false, children }: { title: ReactNode; sub?: ReactNode; start?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(start);
+  return (
+    <div className="group pl-4">
+      <div className="border-b border-line group-last:border-0">
+        <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 py-3 pr-4 text-left active:opacity-60">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] leading-snug font-semibold text-fg">{title}</span>
+            {sub && <span className="mt-0.5 block text-[14px] leading-snug text-muted">{sub}</span>}
+          </span>
+          <I.chevronRight size={16} strokeWidth={2.4} className={`shrink-0 text-faint transition-transform duration-300 ${open ? "rotate-90" : ""}`} />
+        </button>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.32, ease: IOS_EASE }} className="overflow-hidden">
+              <div className="selectable pr-4 pb-4 text-[15px] leading-relaxed text-fg/80">{children}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
 
 /** The coloured square in front of a row in Settings. */
 export const RowIcon = ({ color, children }: { color: string; children: ReactNode }) => (

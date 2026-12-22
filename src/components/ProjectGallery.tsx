@@ -59,7 +59,7 @@ export function ProjectGallery({ project }: { project: Project }) {
         </p>
       )}
 
-      {open !== null && <Viewer project={project} group={group} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
+      {open !== null && <ScreensViewer project={project} group={group} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
     </section>
   );
 }
@@ -70,7 +70,12 @@ function DesktopStage({ project, group, at, onAt, onOpen }: { project: Project; 
   const strip = useRef<HTMLDivElement>(null);
   // Keep the chosen thumbnail in view.
   useEffect(() => {
-    strip.current?.children[at]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    const row = strip.current;
+    const thumb = row?.children[at] as HTMLElement | undefined;
+    if (!row || !thumb) return;
+    // The row only: scrollIntoView would move the page as well, right after it opened.
+    const left = thumb.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + thumb.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: left - (row.clientWidth - thumb.offsetWidth) / 2, behavior: "smooth" });
   }, [at]);
 
   return (
@@ -159,7 +164,7 @@ function PhoneRow({ project, group, onOpen }: { project: Project; group: ShotGro
 }
 
 /** Full size, over everything: arrows or a swipe for the next screen, Esc or a tap outside to close. */
-function Viewer({ project, group, index, onIndex, onClose }: { project: Project; group: ShotGroup; index: number; onIndex: (n: number) => void; onClose: () => void }) {
+export function ScreensViewer({ project, group, index, onIndex, onClose }: { project: Project; group: ShotGroup; index: number; onIndex: (n: number) => void; onClose: () => void }) {
   const n = group.shots.length;
   const shot: Shot = group.shots[index];
   const start = useRef<number | null>(null);

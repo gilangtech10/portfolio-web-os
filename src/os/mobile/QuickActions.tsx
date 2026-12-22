@@ -13,7 +13,7 @@ import { openProject } from "../finder/files";
 import { openArticle } from "../apps/JournalApp";
 import { newBrowserTab, openUrl } from "../apps/browser/store";
 import { IOS_EASE, useFreshTouch } from "./gesture";
-import { useHome } from "./home";
+import { hideApp, useHome } from "./home";
 import { launch, markLaunch } from "./tasks";
 import { t } from "@/lib/i18n";
 
@@ -22,6 +22,7 @@ interface Action {
   icon: ReactNode;
   /** `from` is the held icon, so whatever opens grows out of it. */
   run: (from: Element) => void;
+  danger?: boolean;
 }
 
 const open = (app: AppId, payload?: string) => (from: Element) => launch(app, from, () => useOS.getState().open(app, payload));
@@ -119,6 +120,7 @@ function Menu({ app, el, rect }: { app: AppId; el: Element; rect: { left: number
   const actions: Action[] = [
     ...actionsFor(app),
     { label: t("Edit Home Screen", "Edit Layar Home"), icon: <I.grid size={18} />, run: () => useHome.getState().setEditing(true) },
+    { label: t("Remove from Home Screen", "Hapus dari Layar Home"), icon: <I.minus size={18} />, danger: true, run: () => hideApp(app) },
   ];
 
   useEffect(() => {
@@ -176,7 +178,7 @@ function Menu({ app, el, rect }: { app: AppId; el: Element; rect: { left: number
                 close();
                 a.run(el);
               }}
-              className="flex w-full items-center justify-between gap-3 px-4 text-left text-[15.5px] active:bg-black/10 dark:active:bg-white/10"
+              className={`flex w-full items-center justify-between gap-3 px-4 text-left text-[15.5px] active:bg-black/10 dark:active:bg-white/10${a.danger ? " text-[#ff3b30] dark:text-[#ff453a]" : ""}`}
               style={{ height: ROW_H }}
             >
               <span className="truncate">{a.label}</span>

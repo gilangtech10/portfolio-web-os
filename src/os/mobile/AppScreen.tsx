@@ -25,9 +25,14 @@ interface Chrome {
   bg?: string;
   /** The colour at the top of what it draws there itself. */
   top?: string;
+  /** A picture on top ([data-hero] in the app), and the text over it. The bar comes in once it has scrolled away. */
+  hero?: "light" | "dark";
 }
 
 const CHROME: Partial<Record<AppId, Chrome>> = {
+  project: { bar: "none", bleed: true, hero: "light" },
+  about: { bar: "none", bleed: true, hero: "dark", bg: "var(--group)", top: "#e6f0ff" },
+  resume: { bar: "scroll", bg: "var(--group)" },
   weather: { bar: "none", bleed: true, light: true, top: "#4a7fb5" },
   music: { bar: "none", bleed: true, light: true, top: "#2a3343" },
   maps: { bar: "none", bleed: true, top: "#a9d8f5" },
@@ -66,9 +71,9 @@ function Share({ win, href }: { win: Win; href: string }) {
 }
 
 /** One screen of an app: status bar, navigation bar and the app. `onBack` is there on screens that were opened from another. */
-export function AppScreen({ win, still, backLabel, onBack }: { win: Win; still?: boolean; backLabel?: string; onBack?: () => void }) {
+export function AppScreen({ win, still, backLabel, onBack, grown }: { win: Win; still?: boolean; backLabel?: string; onBack?: () => void; /** It grew out of a card: closed with a cross, as in the App Store. */ grown?: boolean }) {
   const chrome = CHROME[win.app] ?? { bar: "scroll" };
-  const { bleed, light } = chrome;
+  const { bleed, light, hero } = chrome;
   const bg = chrome.bg ?? "var(--win)";
   /** 1: something has gone under the bar. 2: so has the large heading. */
   const [scrolled, setScrolled] = useState(0);
@@ -81,8 +86,48 @@ export function AppScreen({ win, still, backLabel, onBack }: { win: Win; still?:
     const el = e.target as HTMLElement;
     // Only the app's main scroller, not a list inside it or a row that moves sideways.
     if (el.clientWidth < window.innerWidth * 0.8 || el.scrollHeight <= el.clientHeight) return;
+    const picture = hero && el.querySelector<HTMLElement>("[data-hero]");
+    if (picture) return setScrolled(el.scrollTop > picture.offsetHeight - 92 ? 2 : 0);
     setScrolled(el.scrollTop > 44 ? 2 : el.scrollTop > 4 ? 1 : 0);
   };
+
+  if (hero) {
+    const past = scrolled === 2;
+    const glass = past ? "capsule text-fg" : hero === "light" ? "glass bg-black/25 text-white" : "glass bg-white/45 text-[#10213c]";
+    const round = `grid size-9 place-items-center rounded-full transition-colors duration-200 active:opacity-50 ${glass}`;
+    return (
+      <div className="phone-app absolute inset-0" style={{ background: bg }}>
+        <div className="absolute inset-0" onScrollCapture={onScroll}>
+          <AppContent win={win} still={still} />
+        </div>
+        {/* Not on the card it grows out of: --grown is set in AppStack. */}
+        <div className={`pointer-events-none absolute inset-x-0 top-0 z-20 transition-colors duration-200 ${past ? "text-fg" : hero === "light" ? "text-white" : "text-[#10213c]"}`} style={{ opacity: "var(--grown, 1)" }}>
+          <div aria-hidden className={`absolute inset-0 backdrop-blur-xl transition-opacity duration-200 ${past ? "opacity-90" : "opacity-0"}`} style={{ background: bg }} />
+          <StatusRow className="relative" />
+          <div className="relative flex items-center gap-2 px-4" style={{ height: BAR }}>
+            {onBack && !grown && (
+              <button onClick={onBack} aria-label={t(`Back to ${backLabel}`, `Kembali ke ${backLabel}`)} className={`pointer-events-auto ${round}`}>
+                <I.chevronLeft size={22} className="-ml-0.5" />
+              </button>
+            )}
+            <span className={`absolute inset-x-24 truncate text-center text-[17px] font-semibold transition-opacity duration-200 ${past ? "" : "opacity-0"}`}>{shortTitle(win)}</span>
+            <span className="pointer-events-auto ml-auto flex gap-2">
+              {href && (
+                <button onClick={() => void shareLink(href, win.title)} aria-label={t(`Share ${shortTitle(win)}`, `Bagikan ${shortTitle(win)}`)} className={round}>
+                  <I.share size={18} />
+                </button>
+              )}
+              {onBack && grown && (
+                <button onClick={onBack} aria-label={t("Close", "Tutup")} className={round}>
+                  <I.x size={16} strokeWidth={2.6} />
+                </button>
+              )}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const top = bleed ? { "--phone-top": hasBar ? `calc(var(--status) + ${BAR})` : "var(--status)" } : {};
 
