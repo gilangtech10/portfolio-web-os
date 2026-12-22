@@ -853,6 +853,24 @@ body {
   .resume-print .space-y-4 > * + * {
     margin-top: 6px !important;
   }
+  /* Each group of skills on one line, so the list stays on the first page. */
+  .resume-print .space-y-4 > div {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 0 !important;
+  }
+  .resume-print .space-y-4 > div > div:first-child {
+    flex: none;
+    width: 190px;
+    margin: 0 !important;
+  }
+  .resume-print p {
+    max-width: none !important;
+  }
+  /* The timeline's dots stick out to the left: keep them on the paper. */
+  .resume-print ol {
+    margin-left: 6px;
+  }
   .resume-print .space-y-4 .flex-wrap > span {
     padding: 0 6px 0 0 !important;
   }

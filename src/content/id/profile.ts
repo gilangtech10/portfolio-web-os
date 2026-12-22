@@ -10,8 +10,8 @@ export const profileId: DeepPartial<Profile> = {
     "Saya full-stack developer di Jakarta. Saya membangun platform commerce PT Inovasi Teknologi Cemerlang (iTECH) yang kini di staging, dan sebagai freelancer membangun ERP operasional untuk PT Julindo, perusahaan transportasi dan logistik.",
     "Sebelumnya saya enam tahun di bidang IT, dari memperbaiki komputer sampai memimpin divisi berisi sekitar enam orang. Meja garansi dan jaringan kantor mengajari saya untuk mulai dari cara orang benar-benar bekerja, dan sampai sekarang begitulah saya memulai sebuah proyek.",
   ],
-  availability: "Terbuka untuk peluang baru",
-  availabilityDetail: "Saat ini full-time di iTECH, terbuka untuk diskusi soal peran baru",
+  availability: "Terbuka untuk kerja & freelance",
+  availabilityDetail: "Saat ini full-time di iTECH, terbuka untuk peran baru dan proyek freelance",
   stats: [{ label: "Tahun di bidang IT" }, { label: "Orang dipimpin sebagai Kepala IT" }, { label: "Makalah terbit" }, { value: "3,83", label: "IPK, S.Kom." }],
   path: [
     { role: "Teknisi Komputer", body: "Memperbaiki desktop dan laptop di toko servis." },

@@ -30,8 +30,8 @@ const profileEn = {
   email: "gramadhan2511@gmail.com",
   /** Two-page resume PDF in /public, printed from /resume. Regenerate it when the resume changes. */
   resumePdf: "/Gilang-Ramadhan-Resume.pdf",
-  availability: "Open to opportunities",
-  availabilityDetail: "Full-time at iTECH, open to conversations about new roles",
+  availability: "Open to work & freelance",
+  availabilityDetail: "Full-time at iTECH, open to new roles and freelance projects",
   socials: [
     { label: "GitHub", handle: "@gilangtech10", url: "https://github.com/gilangtech10" },
     { label: "LinkedIn", handle: "in/gilang-rmdnz", url: "https://www.linkedin.com/in/gilang-rmdnz" },
@@ -44,7 +44,7 @@ const profileEn = {
   ],
   /** How the career went, oldest first. The full record is in resume.ts. */
   path: [
-    { period: "2020", role: "Computer Technician", place: "Cahaya Komputer", body: "Repaired desktops and laptops in a service shop." },
+    { period: "2020", role: "Computer Technician", place: "Cahaya Computer", body: "Repaired desktops and laptops in a service shop." },
     { period: "2020 – 2021", role: "Technical Product & IT Staff", place: "iTECH", body: "Handled warranty claims, returns and technical service." },
     { period: "2021 – 2026", role: "Head of IT Division", place: "iTECH", body: "Led about six people in marketplace, customer and technical service." },
     { period: "2026 – now", role: "Full-Stack Developer", place: "iTECH", body: "Building the company's commerce platform, four web apps on one backend." },

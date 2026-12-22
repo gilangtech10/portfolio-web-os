@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { profile } from "@/content/profile";
-import { experience, skillGroups, education, certifications, languages, publications, awards } from "@/content/resume";
+import { resumeIntro, experience, skillGroups, education, certifications, languages, publications, awards } from "@/content/resume";
 import { Avatar } from "@/os/ui";
 import { t, getLang } from "@/lib/i18n";
 
@@ -26,9 +26,11 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
             {profile.availability}
           </div>
           <h1 className="mt-2 text-4xl font-bold tracking-tight text-fg">{profile.name}</h1>
-          <div className="mt-1 text-lg text-muted">{profile.role} · {profile.location}</div>
-          <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-fg/80">{profile.shortBio}</p>
+          <div className="mt-1 text-lg text-muted">{profile.role}</div>
+          <div className="text-[14px] text-muted">{resumeIntro.focus}</div>
+          <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-fg/80">{resumeIntro.summary}</p>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
+            <li>{profile.location}</li>
             <li>
               <a href={`mailto:${profile.email}`} className="hover:text-fg hover:underline">
                 {profile.email}
@@ -72,7 +74,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
               <div key={e.degree} className="mt-3">
                 <div className="font-semibold text-fg">{e.degree}</div>
                 <div className="text-sm text-muted">{e.school} · {e.period}</div>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{e.detail}</p>
+                {e.detail && <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{e.detail}</p>}
               </div>
             ))}
           </section>
@@ -147,7 +149,7 @@ export function ResumeContent({ actions }: { actions?: ReactNode }) {
                 <div className="text-[13px] text-muted">
                   {x.company} · {x.location} · {x.type}
                 </div>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-fg/80">{x.summary}</p>
+                {x.summary && <p className="mt-2 text-[13.5px] leading-relaxed text-fg/80">{x.summary}</p>}
                 {x.highlights.length > 0 && (
                   <ul className="mt-2 space-y-1 text-[13px] text-fg/75">
                     {x.highlights.map((h) => (

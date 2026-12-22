@@ -315,10 +315,10 @@ function HomeWidgets() {
     <div className="mb-4 grid grid-cols-2 gap-x-3">
       <HomeWidget label={appMeta.about.title} className="bg-win text-fg" onOpen={(el) => launch("about", el, () => useOS.getState().open("about"))}>
         <span className="flex h-full flex-col p-3.5">
-          <Avatar size={44} className="rounded-full! bg-gradient-to-b from-[#dbe7f5] to-[#b4c9e2]" />
+          <Avatar size={36} className="rounded-full! bg-gradient-to-b from-[#dbe7f5] to-[#b4c9e2]" />
           <span className="mt-auto text-[15.5px] leading-[1.15] font-bold tracking-tight">{profile.name}</span>
           <span className="mt-1 text-[11.5px] leading-tight text-muted">{profile.role}</span>
-          <span className="mt-0.5 text-[10.8px] leading-tight font-semibold whitespace-nowrap text-[#1f8f37] dark:text-[#30d158]">{profile.availability}</span>
+          <span className="mt-0.5 text-[10.8px] leading-tight font-semibold text-[#1f8f37] dark:text-[#30d158]">{profile.availability}</span>
         </span>
       </HomeWidget>
       <HomeWidget label={appMeta.projects.title} onOpen={(el) => launch(`project:${work.slug}`, el, () => openProject(work.slug))}>

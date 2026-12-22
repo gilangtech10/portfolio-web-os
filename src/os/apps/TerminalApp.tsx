@@ -158,7 +158,7 @@ export function TerminalApp({ win }: { win: Win }) {
         return print(
           ...skillGroups.map((g) => (
             <div key={g.name}>
-              <span className={`${accentText} inline-block w-32`}>{g.name}</span>
+              <span className={`${accentText} inline-block w-44`}>{g.name}</span>
               {g.items.join(" · ")}
             </div>
           )),

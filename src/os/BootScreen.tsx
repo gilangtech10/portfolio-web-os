@@ -194,7 +194,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
           <Padlock open={opening} />
           <div className="mt-3 text-[19px] font-semibold text-white/90">{longDate(now)}</div>
           <div className="-mt-1 text-[clamp(84px,25vw,112px)] leading-[1.02] font-bold tracking-[-0.03em] tabular-nums">{clock(now)}</div>
-          <div className="mt-2 flex gap-2.5 text-[13px] font-semibold [text-shadow:none]">
+          <div className="mt-2 flex flex-wrap justify-center gap-2 px-4 text-[13px] font-semibold [text-shadow:none]">
             <span className="glass flex items-center gap-1.5 rounded-2xl bg-white/18 px-3 py-2">
               <I.cloudSun size={16} /> {weather ? `${weather.temp}°` : "--°"} {profile.coords.city}
             </span>
