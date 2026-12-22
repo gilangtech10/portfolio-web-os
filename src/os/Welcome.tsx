@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { create } from "zustand";
+import { profile } from "@/content/profile";
+import { t } from "@/lib/i18n";
+import { AppIcon, I } from "./icons";
+import type { AppId } from "./meta";
+import { useOS, useSettings } from "./store";
+import { Avatar } from "./ui";
+
+const useWelcome = create<{ open: boolean }>(() => ({ open: false }));
+
+/** Says who this is and where to start. By itself only on the first visit; also in the Help menu. */
+export const showWelcome = () => useWelcome.setState({ open: true });
+
+/** How to get around, for a visitor who chose to look around alone. */
+function hint() {
+  const phone = window.matchMedia("(max-width: 767px)").matches;
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  useOS.getState().notify({
+    app: "mail",
+    title: profile.name,
+    body: phone
+      ? t("Swipe up from the bottom to go home, and pull down to search. Tap here to say hi.", "Swipe ke atas dari bawah untuk ke Home, tarik ke bawah untuk mencari. Ketuk di sini untuk menyapa.")
+      : touch
+        ? t("Tap a folder to open it, or the magnifier to search. Tap here to say hi.", "Ketuk folder untuk membukanya, atau kaca pembesar untuk mencari. Ketuk di sini untuk menyapa.")
+        : t("Double-click a folder to open it, or press Ctrl K / ⌘K to search. Click here to say hi.", "Klik dua kali folder untuk membukanya, atau tekan Ctrl K / ⌘K untuk mencari. Klik di sini untuk menyapa."),
+    action: { app: "mail", payload: `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}` },
+  });
+}
+
+function Choice({ app, title, text, onClick }: { app: AppId; title: string; text: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="flex w-full items-center gap-3.5 rounded-2xl p-3 text-left outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent active:bg-hover">
+      <AppIcon app={app} size={44} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold text-fg max-md:text-[17px]">{title}</span>
+        <span className="block text-[13px] leading-snug text-muted max-md:text-[14px]">{text}</span>
+      </span>
+      <I.chevronRight size={16} className="shrink-0 text-faint" />
+    </button>
+  );
+}
+
+/** A panel in the middle of the desktop, a sheet on the phone. A real <dialog>, so the keyboard stays in it and Esc closes it. */
+export function Welcome() {
+  const open = useWelcome((s) => s.open);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    dialog.current?.showModal();
+    // Not on the first choice: the Enter that unlocked the screen, pressed twice, would pick it.
+    dialog.current?.focus();
+  }, [open]);
+
+  if (!open) return null;
+
+  const close = () => {
+    useWelcome.setState({ open: false });
+    useSettings.getState().update({ welcomed: true });
+  };
+  const go = (run: () => void) => () => {
+    close();
+    run();
+  };
+  const explore = () => {
+    const first = !useSettings.getState().welcomed;
+    close();
+    if (first) setTimeout(hint, 900);
+  };
+  const os = useOS.getState();
+  const bold = (s: ReactNode) => <strong className="font-semibold text-fg">{s}</strong>;
+
+  return (
+    <dialog
+      ref={dialog}
+      tabIndex={-1}
+      aria-labelledby="welcome-title"
+      aria-describedby="welcome-body"
+      onCancel={(e) => {
+        e.preventDefault();
+        explore();
+      }}
+      // The desktop underneath has its own keys.
+      onKeyDown={(e) => e.stopPropagation()}
+      className="welcome os-alert m-auto max-h-[calc(100dvh-48px)] w-[480px] max-w-none overflow-y-auto rounded-[26px] bg-win p-6 text-fg shadow-[0_0_0_.5px_var(--line-strong),0_30px_80px_rgba(0,0,0,.35)] outline-none max-md:mx-0 max-md:mb-0 max-md:w-full max-md:rounded-t-[34px] max-md:rounded-b-none max-md:px-5 max-md:pt-7 max-md:pb-[calc(20px+env(safe-area-inset-bottom))]"
+    >
+      <div className="flex flex-col items-center text-center">
+        <Avatar size={76} className="rounded-full! shadow-[0_0_0_1px_var(--line),0_4px_14px_rgba(0,0,0,.12)]" />
+        <h1 id="welcome-title" className="mt-3.5 text-[24px] leading-tight font-bold tracking-tight max-md:text-[30px]">
+          {t("Welcome", "Selamat datang")}
+        </h1>
+        <p id="welcome-body" className="mt-2 max-w-[380px] text-[14px] leading-relaxed text-muted max-md:text-[16px]">
+          {t("I'm", "Saya")} {bold(profile.name)}
+          {t(
+            ", a full-stack developer in Jakarta. I build e-commerce, ERP and other business systems. This is my portfolio, made to work like a computer you already know.",
+            ", full-stack developer di Jakarta. Saya membangun e-commerce, ERP, dan sistem bisnis lainnya. Ini portofolio saya, dibuat seperti perangkat yang sudah Anda kenal.",
+          )}
+        </p>
+      </div>
+
+      <div className="mt-5 space-y-1">
+        <Choice app="resume" title={t("See my resume", "Lihat CV")} text={t("For recruiters: experience, skills and education", "Untuk HRD: pengalaman, skill, dan pendidikan")} onClick={go(() => os.open("resume"))} />
+        <Choice app="projects" title={t("See my projects", "Lihat proyek")} text={t("Case studies, and apps you can try right here", "Studi kasus, dan aplikasi yang bisa langsung dicoba")} onClick={go(() => os.open("projects"))} />
+        <Choice
+          app="mail"
+          title={t("Discuss a project", "Diskusikan proyek")}
+          text={t("For clients: tell me what you need built", "Untuk client: ceritakan kebutuhan Anda")}
+          onClick={go(() => os.open("mail", `compose:${t("A project to discuss", "Diskusi proyek")}`))}
+        />
+      </div>
+
+      <button onClick={explore} className="mt-4 w-full rounded-full bg-accent py-2.5 text-[14px] font-semibold text-accent-ink outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 max-md:py-3.5 max-md:text-[17px]">
+        {t("Look around", "Jelajahi sendiri")}
+      </button>
+    </dialog>
+  );
+}

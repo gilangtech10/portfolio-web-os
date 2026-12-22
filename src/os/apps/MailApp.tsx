@@ -59,7 +59,7 @@ function DesktopMail({ win }: { win: Win }) {
           <SidebarItem icon={<I.star size={15} />} label={t("Pinned", "Disematkan")} count={inbox.filter((m) => m.label === "Pinned").length} onClick={() => setBox("inbox")} />
         </SidebarSection>
         <div className="mt-auto px-2 text-[11px] leading-relaxed text-faint">
-          Messages you send go through this site&apos;s API. Sent items are kept only on this device.
+          {t("Messages you send go through this site's API. Sent items are kept only on this device.", "Pesan dikirim lewat API situs ini. Salinannya hanya disimpan di perangkat Anda.")}
         </div>
       </Sidebar>
 

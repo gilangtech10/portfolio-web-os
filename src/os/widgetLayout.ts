@@ -1,18 +1,22 @@
 import { t } from "@/lib/i18n";
 
-/** The desktop's widgets, in the order they are placed. */
+/** The desktop's widgets, in the order they are placed: what a recruiter or a client looks for comes first. */
 export const widgetList = [
-  { id: "profile", get name() { return t("Profile", "Profil"); }, size: "medium", get hint() { return t("Who I am, and when I'm free", "Profil singkat dan ketersediaan saya"); } },
+  { id: "profile", get name() { return t("Profile", "Profil"); }, size: "medium", get hint() { return t("Who I am, my resume and a way to reach me", "Siapa saya, CV, dan cara menghubungi saya"); } },
+  { id: "featured", get name() { return t("Featured Work", "Proyek Unggulan"); }, size: "medium", get hint() { return t("One project at a time", "Proyek unggulan, bergantian"); } },
+  { id: "experience", get name() { return t("Experience", "Pengalaman"); }, size: "small", get hint() { return t("My years in IT and latest roles", "Lama di bidang IT dan posisi terakhir"); } },
+  { id: "calendar", get name() { return t("Availability", "Ketersediaan"); }, size: "small", get hint() { return t("Jakarta's time, and when I'm online", "Waktu Jakarta, dan kapan saya online"); } },
+  { id: "contributions", get name() { return "GitHub"; }, size: "medium", get hint() { return t("The past year, and my public projects", "Setahun terakhir, dan proyek publik saya"); } },
+  { id: "opensource", get name() { return t("Open Source", "Open Source"); }, size: "medium", get hint() { return t("My public projects, one at a time", "Proyek publik saya, bergantian"); } },
   { id: "clock", get name() { return t("World Clock", "Jam Dunia"); }, size: "small", get hint() { return t("Jakarta's time next to yours", "Waktu Jakarta di samping waktu Anda"); } },
   { id: "weather", get name() { return t("Weather", "Cuaca"); }, size: "small", get hint() { return t("Right now in Jakarta", "Saat ini di Jakarta"); } },
-  { id: "opensource", get name() { return t("Open Source", "Open Source"); }, size: "medium", get hint() { return t("My public projects on GitHub", "Proyek publik saya di GitHub"); } },
-  { id: "contributions", get name() { return t("Contributions", "Kontribusi"); }, size: "medium", get hint() { return t("The past year on GitHub", "Setahun terakhir di GitHub"); } },
-  { id: "calendar", get name() { return t("Calendar", "Kalender"); }, size: "small", get hint() { return t("Today, and what comes next", "Hari ini, dan berikutnya"); } },
   { id: "music", get name() { return t("Now Playing", "Sedang Diputar"); }, size: "small", get hint() { return t("What's on while I code", "Lagu yang saya putar saat coding"); } },
-  { id: "featured", get name() { return t("Featured Work", "Proyek Unggulan"); }, size: "medium", get hint() { return t("One project at a time", "Proyek unggulan, bergantian"); } },
 ] as const;
 
 export type WidgetId = (typeof widgetList)[number]["id"];
+
+/** Off until the visitor turns them on: nice to have, but they say nothing about the work. */
+export const HIDDEN_AT_FIRST: WidgetId[] = ["opensource", "clock", "weather", "music"];
 
 /** Narrower than this and the widgets would cover the desktop icons. */
 export const WIDGETS_MIN_W = 1180;

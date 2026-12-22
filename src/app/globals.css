@@ -187,7 +187,7 @@ body {
 
 /* Boot screen: plain CSS, so it plays from the first paint instead of waiting for scripts. */
 .boot-hello {
-  animation: boot-hello 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+  animation: boot-hello 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.05s both;
 }
 @keyframes boot-hello {
   from {
@@ -200,7 +200,7 @@ body {
   }
 }
 .boot-bar {
-  animation: boot-bar 2.4s ease-in-out both;
+  animation: boot-bar 1.2s ease-in-out both;
 }
 @keyframes boot-bar {
   0% {
@@ -379,6 +379,18 @@ body {
   from {
     opacity: 0;
     transform: scale(0.94);
+  }
+}
+
+/* The welcome panel: on a phone, a sheet that comes up from the bottom. */
+@media (max-width: 767px) {
+  .welcome[open] {
+    animation: welcome-up 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+@keyframes welcome-up {
+  from {
+    transform: translateY(100%);
   }
 }
 
