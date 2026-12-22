@@ -32,6 +32,8 @@ function openAsked() {
 export function OS() {
   const [mounted, setMounted] = useState(false);
   const bootNonce = useOS((s) => s.bootNonce);
+  const introStart = useOS((s) => s.introStart);
+  const introEveryVisit = useSettings((s) => s.introEveryVisit);
   // The intro is showing until it has finished for the current boot nonce ("Replay intro" bumps the nonce).
   const [bootedNonce, setBootedNonce] = useState<number | null>(null);
   const booting = bootedNonce !== bootNonce;
@@ -76,6 +78,11 @@ export function OS() {
     useOS.setState((s) => ({ windows: s.windows.map((w) => (defaultTitles(w.app).includes(w.title) ? { ...w, title: appMeta[w.app].title } : w)) }));
     relabelStarters();
   }, [lang]);
+
+  // Not before the settings are in: firstPaintScript has it right by then, and changing it starts the intro over.
+  useEffect(() => {
+    if (mounted) document.documentElement.dataset.hello = lang;
+  }, [lang, mounted]);
 
   // See [data-less-motion] and [data-less-transparency] in globals.css.
   useEffect(() => {
@@ -154,7 +161,7 @@ export function OS() {
         ) : (
           <DesktopShell key={lang} booting={booting} />
         ))}
-      <AnimatePresence>{booting && <BootScreen key={bootNonce} active={mounted} onDone={finishBoot} />}</AnimatePresence>
+      <AnimatePresence>{booting && <BootScreen key={bootNonce} active={mounted} first={bootNonce === 0} start={introStart} lock={bootNonce > 0 || introEveryVisit} onDone={finishBoot} />}</AnimatePresence>
     </div>
   );
 }

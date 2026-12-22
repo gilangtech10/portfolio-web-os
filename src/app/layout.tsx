@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Dancing_Script } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { profile } from "@/content/profile";
+import { firstPaintScript } from "@/lib/first-paint";
 import { siteUrl } from "@/lib/site";
 import { Pwa } from "@/pwa/Pwa";
 import "./globals.css";
@@ -8,7 +9,6 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 // Only small labels use it: load it when needed, not ahead of everything else.
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], preload: false });
-const script = Dancing_Script({ variable: "--font-script-face", subsets: ["latin"], weight: ["700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -36,8 +36,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} ${script.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: firstPaintScript }} />
         {children}
         <Pwa />
       </body>
