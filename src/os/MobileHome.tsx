@@ -6,7 +6,6 @@ import { profile } from "@/content/profile";
 import { appMeta, type AppId } from "./meta";
 import { useOS, useSettings, wallpapers } from "./store";
 import { Alert } from "./Alert";
-import { Welcome } from "./Welcome";
 import { AppIcon, Badge, I } from "./icons";
 import { useNow } from "./hooks";
 import { Avatar } from "./ui";
@@ -77,7 +76,6 @@ export function MobileHome() {
       <Switcher />
       <Panels />
       <Alert />
-      <Welcome />
       <Island />
       <AssistiveTouch />
       <SystemBars />

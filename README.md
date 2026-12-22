@@ -40,8 +40,8 @@ Copy `.env.example` to `.env.local` to configure the site URL and (optionally) r
 ## What's inside
 
 **Desktop (≥ 768px)**
-- Intro on the first visit: a handwritten "hello", who this is, and the choice of English or Indonesian. Replayed from the menu it ends at the lock screen
-- A welcome panel once per visit (`os/Welcome.tsx`): who this is, and three ways in (resume, projects, discuss a project). Also in the Help menu
+- Intro on every visit (can be switched off in Settings): "hello." and who this is, skippable with a click or any key. Replayed from the menu it ends at the lock screen
+- A welcome panel after it (`os/Welcome.tsx`): English or Indonesian, who this is, and three ways in (resume, projects, discuss a project). Also in the Help menu
 - Menu bar: logo menu, active-app menu, File/View/Window/Help, availability status, Control Center, Spotlight, live weather, clock + calendar
 - Desktop files, in columns from the top right: the resume, then a folder per project. Drag (positions saved), marquee multi-select, double-click to open, right-click menu (sort, clean up, wallpaper…)
 - Trash, at the end of the Dock: drop desktop files on it (or Delete / ⌘⌫), put them back, or empty it. Only the desktop loses them; Projects keeps everything. An emptied file returns with "Restore Erased Files" in the desktop's right-click menu

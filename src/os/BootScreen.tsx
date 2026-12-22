@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion, motionValue, useMotionValue, useTransform } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { useSettings, wallpapers, type WallpaperId } from "./store";
 import { I } from "./icons";
@@ -9,7 +9,7 @@ import { StatusIcons } from "./mobile/StatusBar";
 import { Avatar } from "./ui";
 import { bigTime, useMediaQuery, useNow, useWeather } from "./hooks";
 import { IOS_EASE, usePan } from "./mobile/gesture";
-import { getLang, inLang, locale, t, type Lang } from "@/lib/i18n";
+import { getLang, inLang, locale, t } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 
 /**
@@ -20,15 +20,11 @@ export const unlockProgress = motionValue(1);
 
 type Phase = "hello" | "lock";
 
-/** In their own words, so everyone finds theirs. */
-const LANGUAGES = [
-  { id: "en", name: "English" },
-  { id: "id", name: "Bahasa Indonesia" },
-] as const;
+/** When the intro ends: as long as .intro plays in globals.css. */
+const INTRO_MS = 3000;
 
 /**
- * The intro: a handwritten hello, who this is, and the choice of a language, which leads on to the desktop.
- * It is the same for everyone, as no language has been picked yet.
+ * The intro: "hello." and who this is, then the desktop. A click or any key skips it.
  * `lock`: the lock screen comes after it (iOS on phones, the macOS login on desktops) and waits for the
  * visitor to swipe up or press Enter. `first`: the one the server renders.
  */
@@ -37,6 +33,7 @@ export function BootScreen({ onDone, active, first, start, lock }: { onDone: () 
   const phone = useMediaQuery("(max-width: 767px)");
   // Re-render, not remount, when the language changes on the lock screen.
   useLang();
+  const intro = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     unlockProgress.set(0);
@@ -47,21 +44,29 @@ export function BootScreen({ onDone, active, first, start, lock }: { onDone: () 
     animate(unlockProgress, 1, { duration: 0.5, ease: IOS_EASE });
     onDone();
   }
-
-  function choose(language: Lang) {
+  const next = () => {
     if (!active) return;
-    useSettings.getState().update({ language, introduced: true });
-    if (lock) setPhase("lock");
+    if (phase === "hello" && lock) setPhase("lock");
     else finish();
-  }
+  };
 
-  // The lock screen opens with Enter, Space or Esc.
+  const end = useEffectEvent(next);
   useEffect(() => {
-    if (!active || phase !== "lock") return;
+    if (!active || phase !== "hello") return;
+    // It has been playing since the first paint, while the scripts loaded: only wait for what is left.
+    const played = Number(intro.current?.getAnimations()[0]?.currentTime ?? 0);
+    const t = setTimeout(() => end(), Math.max(200, INTRO_MS - played));
+    return () => clearTimeout(t);
+  }, [active, phase]);
+
+  // Any key skips the intro. The lock screen opens with Enter, Space or Esc.
+  useEffect(() => {
+    if (!active) return;
     const key = (e: KeyboardEvent) => {
-      if (e.repeat || (e.key !== "Enter" && e.key !== " " && e.key !== "Escape")) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      if (phase === "lock" && e.key !== "Enter" && e.key !== " " && e.key !== "Escape") return;
       e.preventDefault();
-      finish();
+      next();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -79,40 +84,22 @@ export function BootScreen({ onDone, active, first, start, lock }: { onDone: () 
         {phase === "hello" && (
           <motion.div
             key="hello"
-            role="dialog"
-            aria-label="Choose your language / Pilih bahasa"
-            className="intro absolute inset-0 flex flex-col items-center justify-center overflow-y-auto px-6 py-8 text-center"
+            ref={intro}
+            onClick={next}
+            className="intro absolute inset-0 flex cursor-pointer flex-col items-center justify-center px-6 text-center"
             exit={{ opacity: 0, transition: { duration: 0.6, ease: "easeInOut" } }}
           >
-            <div className="intro-hello shrink-0 px-6 pb-2 font-script text-[clamp(104px,min(24vw,30vh),220px)] leading-none" aria-hidden>
+            <div className="intro-hello px-6 pb-2 font-script text-[clamp(104px,min(24vw,30vh),220px)] leading-none" aria-hidden>
               hello.
             </div>
             <div className="intro-name mt-[clamp(12px,3vh,32px)]">
               <p className="text-[clamp(28px,4.4vw,48px)] leading-tight font-bold tracking-[-0.02em]">{profile.name}</p>
               <p className="mt-2 text-[clamp(18px,2vw,24px)] font-medium text-white/75">{inLang("en", () => profile.role)}</p>
             </div>
-            <div className="relative mt-[clamp(28px,7vh,72px)] w-full max-w-[440px]">
-              <div className="intro-bar pointer-events-none absolute inset-x-0 top-6 mx-auto h-[5px] w-[min(210px,46vw)] overflow-hidden rounded-full bg-white/20" aria-hidden>
-                <div className="h-full origin-left rounded-full bg-white" />
-              </div>
-              <div className="intro-choice">
-                <p className="text-[15px] font-medium text-white/75">
-                  Choose your language · <span lang="id">Pilih bahasa</span>
-                </p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {LANGUAGES.map((l) => (
-                    <button
-                      key={l.id}
-                      lang={l.id}
-                      onClick={() => choose(l.id)}
-                      className="h-[52px] rounded-full border border-white/20 bg-white/12 text-[17px] font-semibold text-white transition outline-none hover:bg-white hover:text-black focus-visible:bg-white focus-visible:text-black active:scale-[.97] active:bg-white active:text-black"
-                    >
-                      {l.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className="mt-[clamp(32px,8vh,76px)] h-[5px] w-[min(210px,46vw)] overflow-hidden rounded-full bg-white/20" aria-hidden>
+              <div className="intro-bar h-full origin-left rounded-full bg-white" />
             </div>
+            <button className="absolute bottom-[calc(env(safe-area-inset-bottom)+24px)] rounded-full px-4 py-2 text-[14px] font-medium text-white/70 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/60">Skip</button>
           </motion.div>
         )}
       </AnimatePresence>

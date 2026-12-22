@@ -9,7 +9,7 @@ import { useMediaQuery } from "./hooks";
 import { BootScreen } from "./BootScreen";
 import { catchLinks } from "./apps/browser/store";
 import { relabelStarters } from "./mobile/notices";
-import { greet } from "./Welcome";
+import { Welcome, greet, showWelcome } from "./Welcome";
 import { resolveLang, setLang, t } from "@/lib/i18n";
 import { useLang } from "@/lib/useLang";
 
@@ -33,7 +33,6 @@ export function OS() {
   const [mounted, setMounted] = useState(false);
   const bootNonce = useOS((s) => s.bootNonce);
   const introStart = useOS((s) => s.introStart);
-  const introEveryVisit = useSettings((s) => s.introEveryVisit);
   // The intro is showing until it has finished for the current boot nonce ("Replay intro" bumps the nonce).
   const [bootedNonce, setBootedNonce] = useState<number | null>(null);
   const booting = bootedNonce !== bootNonce;
@@ -55,7 +54,7 @@ export function OS() {
       const s = useSettings.getState();
       setLang(resolveLang(s.language));
       const opened = openAsked();
-      if (opened || (!s.introEveryVisit && s.introduced)) {
+      if (opened || !s.introEveryVisit) {
         setBootedNonce(useOS.getState().bootNonce);
         // Whoever asked for one app gets that app.
         if (!opened) greet(900);
@@ -146,7 +145,8 @@ export function OS() {
 
   const finishBoot = useCallback(() => {
     setBootedNonce(useOS.getState().bootNonce);
-    greet(700);
+    // After the lock screen, the visitor knows their way around.
+    if (useOS.getState().bootNonce === 0) setTimeout(showWelcome, 700);
   }, []);
 
   return (
@@ -160,7 +160,9 @@ export function OS() {
         ) : (
           <DesktopShell key={lang} booting={booting} />
         ))}
-      <AnimatePresence>{booting && <BootScreen key={bootNonce} active={mounted} first={bootNonce === 0} start={introStart} lock={bootNonce > 0 || introEveryVisit} onDone={finishBoot} />}</AnimatePresence>
+      {/* Out here, so it stays as it is when picking a language builds the desktop anew. */}
+      {mounted && <Welcome />}
+      <AnimatePresence>{booting && <BootScreen key={bootNonce} active={mounted} first={bootNonce === 0} start={introStart} lock={bootNonce > 0} onDone={finishBoot} />}</AnimatePresence>
     </div>
   );
 }
