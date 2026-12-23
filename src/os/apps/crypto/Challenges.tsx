@@ -34,7 +34,7 @@ export function challenges(): Challenge[] {
   return [
     { title: t("Caesar's note", "Catatan Caesar"), level: 1, tool: "caesar", hint: t("Caesar himself always moved three places.", "Caesar sendiri selalu bergeser tiga tempat."), ...make(t("Welcome to my secret lab", "Selamat datang di lab rahasia"), (s) => resultOf(caesar(s, 3, "encrypt"))) },
     { title: t("In the mirror", "Di depan cermin"), level: 1, tool: "atbash", hint: t("The first letter of the alphabet became the last.", "Huruf pertama alfabet menjadi yang terakhir."), ...make(t("Good code is like a good joke", "Kode yang baik mudah dibaca"), (s) => resultOf(atbash(s))) },
-    { title: t("Signals at sea", "Sinyal di laut"), level: 1, tool: "codes", hint: t("Short, long, short. Listen to it.", "Pendek, panjang, pendek. Coba dengarkan."), ...make(t("Coffee first", "Ngopi dulu"), encode.morse) },
+    { title: t("Signals at sea", "Sinyal di laut"), level: 1, tool: "codes", hint: t("Short, long, short. Listen to it.", "Pendek, panjang, pendek. Coba dengarkan."), ...make(t("Coffee first", "Secangkir kopi"), encode.morse) },
     { title: t("Along the fence", "Di sepanjang pagar"), level: 2, tool: "rail", hint: t("All the letters are there, only in other places. Four rails.", "Semua hurufnya ada, hanya tempatnya yang berubah. Empat rel."), ...make(t("Every bug has a story", "Setiap bug punya cerita"), (s) => railFence(s, 4, "encrypt")) },
     { title: t("The keyword", "Kata kuncinya"), level: 2, tool: "vigenere", hint: t(`The keyword is the city ${profile.firstName} works in.`, `Kata kuncinya adalah kota tempat ${profile.firstName} bekerja.`), ...make(t("Test it before the customer does", "Uji dulu sebelum pelanggan yang menguji"), (s) => resultOf(vigenere(s, profile.coords.city, "encrypt"))) },
     { title: t("Agent's message", "Pesan sang agen"), level: 3, tool: "enigma", hint: t("Rotors II, IV, V, with G, I, L in the windows. Type the secret.", "Rotor II, IV, V, dengan G, I, L di jendelanya. Ketik rahasianya."), answer: crew.map((s) => s.in).join(""), secret: crew.map((s) => s.out).join("") },
@@ -114,14 +114,14 @@ export function Challenges() {
           {Math.min(solved.length, list.length)}
           <span className="text-[20px] opacity-75"> / {list.length}</span>
         </p>
-        <p className="mt-1.5 text-[15.5px] leading-snug font-medium">{all ? t("All of them. You would be good at debugging.", "Semuanya. Anda pasti jago debugging.") : t("Six secrets, each harder than the last. Use anything in this app.", "Enam rahasia, makin lama makin sulit. Pakai apa saja di app ini.")}</p>
+        <p className="mt-1.5 text-[15.5px] leading-snug font-medium">{all ? t("All six messages solved.", "Keenam pesan telah terpecahkan.") : t("Six encrypted messages of increasing difficulty. You may use any tool in this app.", "Enam pesan terenkripsi dengan tingkat kesulitan yang meningkat. Semua alat di aplikasi ini boleh digunakan.")}</p>
         <div className="mt-4 flex gap-1.5" aria-hidden>
           {list.map((_, i) => (
             <span key={i} className={`h-2 flex-1 rounded-full transition-colors duration-500 ${solved.includes(i) ? "bg-white" : "bg-white/30"}`} />
           ))}
         </div>
         {all && (
-          <button onClick={() => useOS.getState().open("mail", `compose:${t("I broke all six secrets", "Saya memecahkan keenam rahasia")}`)} className="mt-4 h-12 w-full rounded-full bg-white text-[16px] font-semibold text-[#8a3a0c] active:opacity-80">
+          <button onClick={() => useOS.getState().open("mail", `compose:${t("I solved all six challenges", "Saya menyelesaikan keenam tantangan")}`)} className="mt-4 h-12 w-full rounded-full bg-white text-[16px] font-semibold text-[#8a3a0c] active:opacity-80">
             {t(`Tell ${profile.firstName}`, `Beri tahu ${profile.firstName}`)}
           </button>
         )}

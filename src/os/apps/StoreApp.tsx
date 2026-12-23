@@ -40,7 +40,7 @@ const open = (app: AppId) => useOS.getState().open(app);
 /** What can be done with a project right away: try it, or see it running. */
 function actionOf(p: Project) {
   const demo = demoOf(p);
-  if (demo) return { label: t("Open", "Buka"), note: t("Runs right here", "Jalan langsung di sini"), run: () => open(demo.app) };
+  if (demo) return { label: t("Open", "Buka"), note: t("Runs on this site", "Berjalan di situs ini"), run: () => open(demo.app) };
   if (p.links.live) return { label: t("Visit", "Kunjungi"), note: p.links.liveLabel ?? t("Live site", "Live site"), run: () => openUrl(p.links.live!, p.links.liveLabel ?? p.name) };
   return null;
 }
@@ -138,7 +138,7 @@ function Listing({ page, go, show }: { page: Page; go: (page: Page) => void; sho
   if (page === "apps")
     return (
       <>
-        <p className="max-w-xl pb-1 text-[13px] leading-relaxed text-muted">{t("Written for this portfolio, and they all work. They even run without a connection, apart from the weather and web pages.", "Dibuat khusus untuk portofolio ini, dan semuanya berfungsi. Bahkan tetap jalan tanpa koneksi, kecuali cuaca dan halaman web.")}</p>
+        <p className="max-w-xl pb-1 text-[13px] leading-relaxed text-muted">{t("Functional apps developed for this portfolio. They also work offline, except for weather and web pages.", "Aplikasi fungsional yang dikembangkan untuk portofolio ini. Semuanya juga berjalan offline, kecuali cuaca dan halaman web.")}</p>
         <AppRows list={BUILT_IN} />
       </>
     );
@@ -149,12 +149,12 @@ function Listing({ page, go, show }: { page: Page; go: (page: Page) => void; sho
     <>
       <Feature project={first} kicker={t(`Now in ${first.status.toLowerCase()}`, `Sekarang di ${statusLabel(first.status).toLowerCase()}`)} show={show} big />
       <div className="mt-4 grid gap-4 @xl:grid-cols-2">
-        {demo && <Feature project={demo} kicker={t("Try it here", "Coba di sini")} show={show} />}
+        {demo && <Feature project={demo} kicker={t("Interactive demo", "Demo interaktif")} show={show} />}
         <Feature project={second} kicker={second.category} show={show} />
       </div>
       <Heading more={() => go("projects")}>{t("All projects", "Semua proyek")}</Heading>
       <ProjectRows list={projects} show={show} />
-      <Heading more={() => go("apps")}>{t("Built for this desktop", "Dibuat untuk desktop ini")}</Heading>
+      <Heading more={() => go("apps")}>{t("Built-in apps", "Aplikasi bawaan")}</Heading>
       <AppRows list={BUILT_IN.slice(0, 6)} />
     </>
   );
@@ -193,7 +193,7 @@ function Gallery({ project: p }: { project: Project }) {
         ))}
       </div>
       <div className={`${CARD} w-[330px] p-5 text-[#1d1d1f]`} style={{ background: soft }}>
-        <div className="mb-3 text-[17px] font-bold">{t("How it fits together", "Cara semuanya terhubung")}</div>
+        <div className="mb-3 text-[17px] font-bold">{t("System architecture", "Arsitektur sistem")}</div>
         <dl className="space-y-2.5 text-[12px] leading-snug">
           {p.architecture.map((a) => (
             <div key={a.layer} className="flex gap-3">
@@ -206,7 +206,7 @@ function Gallery({ project: p }: { project: Project }) {
         </dl>
       </div>
       <div className={`${CARD} flex w-[290px] flex-col p-5`} style={{ background: bg, color: ink }}>
-        <div className="mb-3 text-[17px] font-bold">{t("The hard parts", "Bagian tersulit")}</div>
+        <div className="mb-3 text-[17px] font-bold">{t("Technical challenges", "Tantangan teknis")}</div>
         <ol className="space-y-3 text-[14px] leading-snug">
           {p.challenges.map((c, i) => (
             <li key={c.title} className="flex gap-2.5">
@@ -225,17 +225,17 @@ function Gallery({ project: p }: { project: Project }) {
 function Product({ project: p, show }: { project: Project; show: Show }) {
   const [more, setMore] = useState(false);
   const act = actionOf(p);
-  // The last section says where the project stands (or what a demo is not): shown under its own heading.
-  const state = p.sections.find((s) => /^(where it stands|what it is not|posisinya sekarang|yang bukan termasuk)$/i.test(s.heading));
+  // The last section says where the project stands (or what a demo covers): shown under its own heading.
+  const state = p.sections.find((s) => /^(current status|project scope|status saat ini|ruang lingkup)$/i.test(s.heading));
   const about = p.sections.filter((s) => s !== state);
   const readCase = () => openProject(p.slug);
   const info: [string, ReactNode][] = [
     ["Developer", profile.name],
     ["Role", p.role],
-    [t("Made for", "Dibuat untuk"), p.client],
+    [t("Client", "Klien"), p.client],
     ["Timeline", `${p.year} · ${p.duration}`],
     ["Source code", p.links.repo ? t("Public", "Publik") : p.confidential ? t("Private", "Privat") : t("Not published", "Tidak dipublikasikan")],
-    [t("Built with", "Dibuat dengan"), p.stack.join(", ")],
+    [t("Technology", "Teknologi"), p.stack.join(", ")],
   ];
   return (
     <div className="mx-auto max-w-4xl px-6 pt-2 pb-10 max-md:px-5 max-md:pt-5">
@@ -302,7 +302,7 @@ function Product({ project: p, show }: { project: Project; show: Show }) {
 
       <div className="mt-5 flex flex-wrap gap-2">
         <Pill label={t("Read the Case Study", "Baca Studi Kasus")} onClick={readCase} />
-        {p.links.paper && <Pill label={t("Published Paper", "Paper Terbit")} onClick={() => openUrl(p.links.paper!, t("Published Paper", "Paper Terbit"))} />}
+        {p.links.paper && <Pill label={t("Published Paper", "Artikel Ilmiah")} onClick={() => openUrl(p.links.paper!, t("Published Paper", "Artikel Ilmiah"))} />}
         {p.links.repo && <Pill label="Source Code" onClick={() => openUrl(p.links.repo!, "Source Code")} />}
       </div>
 

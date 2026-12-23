@@ -5,17 +5,17 @@ import { ProjectCover } from "@/components/ProjectCover";
 import { Kicker } from "@/components/Rich";
 
 export const metadata: Metadata = {
-  title: "Selected Work",
-  description: "Case studies of a B2B2C commerce platform, a logistics ERP, a travel app demo, a price monitor and a published cryptography app.",
+  title: "Projects",
+  description: "Case studies of a B2B2C commerce platform, a logistics ERP, a booking app demo, a price monitoring tool and a published cryptography app.",
 };
 
 export default function WorkPage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-16">
-      <Kicker>Projects / Selected work</Kicker>
-      <h1 className="mt-3 max-w-3xl text-5xl font-bold tracking-tight md:text-6xl">Work, explained through decisions.</h1>
+      <Kicker>Projects / Case studies</Kicker>
+      <h1 className="mt-3 max-w-3xl text-5xl font-bold tracking-tight md:text-6xl">Selected projects</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-        A commerce platform and an ERP I&apos;m building, a travel app demo, a personal tool and a research project. Each case study says what state the project is in, what I built and the trade-offs.
+        A commerce platform, a logistics ERP, a booking app demo, a price monitoring tool and an academic research project. Each case study describes the background, my responsibilities, the technology used and the current status.
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">

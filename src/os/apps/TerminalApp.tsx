@@ -18,10 +18,10 @@ const APPS: AppId[] = launcherApps;
 
 const HELP = (): [string, string][] => [
   ["help", t("show this list", "tampilkan daftar ini")],
-  ["whoami", t("who is behind this desktop", "siapa di balik desktop ini")],
+  ["whoami", t("name, role and location", "nama, peran, dan lokasi")],
   ["about", t("a short bio", "bio singkat")],
-  ["neofetch", t("system info, but make it personal", "info sistem, versi pribadi")],
-  ["skills", t("tech I use day to day", "teknologi yang saya pakai sehari-hari")],
+  ["neofetch", t("profile summary", "ringkasan profil")],
+  ["skills", t("technologies I work with", "teknologi yang saya gunakan")],
   ["experience", t("career timeline", "timeline karier")],
   ["projects", t("list case studies", "daftar studi kasus")],
   ["project <slug>", t("open a case study", "buka studi kasus")],
@@ -33,7 +33,7 @@ const HELP = (): [string, string][] => [
   ["mail [subject]", t("compose a message", "tulis pesan")],
   ["theme <light|dark|auto>", t("switch appearance", "ganti tampilan")],
   ["wallpaper [name]", t("list or change wallpaper", "lihat atau ganti wallpaper")],
-  ["ls · cat <file> · echo · date · history · clear · exit", t("the usual suspects", "perintah standar")],
+  ["ls · cat <file> · echo · date · history · clear · exit", t("standard commands", "perintah standar")],
 ];
 
 const COMMANDS = ["help", "whoami", "about", "neofetch", "skills", "experience", "projects", "project", "blog", "read", "open", "browse", "contact", "mail", "theme", "wallpaper", "ls", "cat", "echo", "date", "history", "clear", "exit", "sudo"];
@@ -228,7 +228,7 @@ export function TerminalApp({ win }: { win: Win }) {
               {s.handle}
             </div>
           )),
-          <span className={dim}>{t("Or type `mail` to write to me right here.", "Atau ketik `mail` untuk menulis ke saya langsung dari sini.")}</span>,
+          <span className={dim}>{t("Type `mail` to write a message.", "Ketik `mail` untuk menulis pesan.")}</span>,
         );
       case "mail":
         os.open("mail", `compose:${arg}`);
@@ -278,9 +278,9 @@ export function TerminalApp({ win }: { win: Win }) {
         setTimeout(() => os.close(win.id), 150);
         return print("logout");
       case "sudo":
-        return print(<span className="text-[#ff453a]">{t("Nice try. This incident will be reported to /dev/null.", "Usaha yang bagus. Insiden ini akan dilaporkan ke /dev/null.")}</span>);
+        return print(<span className="text-[#ff453a]">{t("sudo: permission denied.", "sudo: permission denied.")}</span>);
       case "rm":
-        return print(<span className="text-[#ff453a]">{t("rm: permission denied. The portfolio stays.", "rm: permission denied. Portofolionya tetap ada.")}</span>);
+        return print(<span className="text-[#ff453a]">{t("rm: permission denied.", "rm: permission denied.")}</span>);
       case "coffee":
         return print(t("☕ Brewing… done. Productivity +12%.", "☕ Menyeduh… selesai. Produktivitas +12%."));
       default:

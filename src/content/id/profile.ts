@@ -3,42 +3,42 @@ import type { DeepPartial } from "@/lib/i18n";
 import type { Profile } from "../profile";
 
 export const profileId: DeepPartial<Profile> = {
-  headline: "Saya membangun aplikasi web dan sistem bisnis yang menyelesaikan masalah operasional nyata.",
+  headline: "Saya mengembangkan aplikasi web dan sistem bisnis untuk commerce, logistik, dan operasional perusahaan.",
   shortBio:
-    "Full-stack developer di Jakarta. Saya membangun platform commerce, alur kerja ERP, dan infrastruktur tempat semuanya berjalan, dari skema database sampai deployment di Linux.",
+    "Full-stack developer di Jakarta dengan pengalaman lebih dari enam tahun di bidang IT. Saya mengembangkan platform e-commerce dan sistem ERP, serta mengelola server Linux yang menjalankannya.",
   bio: [
-    "Saya full-stack developer di Jakarta. Saya membangun platform commerce PT Inovasi Teknologi Cemerlang (iTECH) yang kini di staging, dan sebagai freelancer membangun ERP operasional untuk PT Julindo, perusahaan transportasi dan logistik.",
-    "Sebelumnya saya enam tahun di bidang IT, dari memperbaiki komputer sampai memimpin divisi berisi sekitar enam orang. Meja garansi dan jaringan kantor mengajari saya untuk mulai dari cara orang benar-benar bekerja, dan sampai sekarang begitulah saya memulai sebuah proyek.",
+    "Saya adalah full-stack developer yang berdomisili di Jakarta. Di PT Inovasi Teknologi Cemerlang (iTECH), saya mengembangkan platform commerce perusahaan yang saat ini berada di tahap staging. Sebagai freelancer, saya membangun ERP operasional untuk PT Julindo, perusahaan transportasi dan logistik.",
+    "Saya bekerja di bidang IT sejak 2020, berawal sebagai teknisi komputer hingga menjabat Kepala Divisi IT yang memimpin sekitar enam orang. Pengalaman menangani klaim garansi, retur produk, dan infrastruktur kantor memberi saya pemahaman praktis tentang operasional bisnis sehari-hari, yang saya terapkan saat merancang software.",
   ],
   /** Printed from /resume/id. */
   resumePdf: "/CV-Gilang-Ramadhan.pdf",
   availability: "Terbuka untuk kerja & freelance",
-  availabilityDetail: "Saat ini full-time di iTECH, terbuka untuk peran baru dan proyek freelance",
-  stats: [{ label: "Tahun di bidang IT" }, { label: "Orang dipimpin sebagai Kepala IT" }, { label: "Makalah terbit" }, { value: "3,83", label: "IPK, S.Kom." }],
+  availabilityDetail: "Saat ini bekerja penuh waktu di iTECH, terbuka untuk posisi baru dan proyek freelance",
+  stats: [{ label: "Tahun di bidang IT" }, { label: "Anggota tim yang dipimpin sebagai Kepala IT" }, { label: "Publikasi ilmiah" }, { value: "3,83", label: "IPK dari 4,00, S.Kom." }],
   path: [
-    { role: "Teknisi Komputer", body: "Memperbaiki desktop dan laptop di toko servis." },
-    { body: "Menangani klaim garansi, retur, dan layanan teknis." },
-    { role: "Kepala Divisi IT", body: "Memimpin sekitar enam orang di marketplace, layanan pelanggan, dan layanan teknis." },
-    { period: "2026 – sekarang", body: "Membangun platform commerce perusahaan, empat app web di atas satu backend." },
+    { role: "Teknisi Komputer", body: "Mendiagnosis dan memperbaiki desktop dan laptop." },
+    { body: "Menangani diagnosis produk, klaim garansi, dan retur." },
+    { role: "Kepala Divisi IT", body: "Memimpin sekitar enam orang di layanan teknis, layanan pelanggan, dan administrasi marketplace." },
+    { period: "2026 – sekarang", body: "Mengembangkan platform commerce perusahaan: empat aplikasi web dengan satu backend." },
   ],
   principles: [
     {
-      title: "Mulai dari alur kerja nyata",
-      body: "Meja garansi, dispatcher, dan driver sudah punya cara kerja sendiri. Saya memetakannya dulu sebelum merancang satu tabel pun.",
+      title: "Memahami alur kerja terlebih dahulu",
+      body: "Sebelum merancang sistem, saya mempelajari cara kerja penggunanya saat ini, mulai dari bagian garansi hingga dispatcher dan driver.",
     },
     {
-      title: "Jujur soal statusnya",
-      body: "Prototipe, staging, dan production itu berbeda. Saya memberi label dengan jujur dan tidak mengklaim angka yang belum saya ukur.",
+      title: "Melaporkan progres secara akurat",
+      body: "Saya menyampaikan dengan jelas apakah sistem masih prototipe, di staging, atau sudah di production, dan hanya mencantumkan angka yang telah diukur.",
     },
     {
-      title: "Pegang seluruh jalurnya",
-      body: "Skema, API, antarmuka, server Linux tempatnya berjalan, dan perbaikan setelahnya. Lebih sedikit serah terima, lebih sedikit kejutan.",
+      title: "Bertanggung jawab hingga pemeliharaan",
+      body: "Saya menangani database, API, antarmuka, deployment server, hingga perbaikan setelahnya, sehingga klien cukup berkomunikasi dengan satu orang.",
     },
   ],
   now: [
-    { label: "Pekerjaan utama", value: "Platform commerce B2B2C iTECH, di staging" },
-    { label: "Freelance", value: "ERP untuk PT Julindo (staging) dan demo app perjalanan untuk Relax Travel" },
-    { label: "Mendesain", value: "UI/UX untuk app pemesanan restoran" },
+    { label: "Pekerjaan utama", value: "Platform commerce B2B2C iTECH, tahap staging" },
+    { label: "Freelance", value: "ERP operasional untuk PT Julindo (staging) dan demo aplikasi pemesanan untuk Relax Travel" },
+    { label: "Desain", value: "Desain UI/UX untuk aplikasi pemesanan restoran" },
     { label: "Berdomisili", value: "Jakarta, Indonesia (GMT+7)" },
   ],
 };

@@ -10,12 +10,12 @@ export default function NotFound() {
           <span className="size-3 rounded-full bg-[#ff5f57]" />
           <span className="size-3 rounded-full bg-[#febc2e]" />
           <span className="size-3 rounded-full bg-[#28c840]" />
-          <span className="flex-1 text-center text-[13px] font-semibold text-muted">Finder · Missing file</span>
+          <span className="flex-1 text-center text-[13px] font-semibold text-muted">Finder · Page not found</span>
         </div>
         <div className="p-8">
           <div className="font-mono text-[11px] tracking-[0.18em] text-muted">SYSTEM / FILE NOT FOUND · 404</div>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight">This file isn&apos;t here.</h1>
-          <p className="mt-3 text-muted">The address may have changed, or the file was never part of this collection.</p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight">Page not found.</h1>
+          <p className="mt-3 text-muted">The address may be incorrect, or the page may have been moved.</p>
           <pre className="mt-6 rounded-lg bg-code p-4 font-mono text-[12px] text-muted">
             {`$ ls ./this-page\nls: ./this-page: No such file or directory`}
           </pre>
@@ -24,7 +24,7 @@ export default function NotFound() {
               ← Return to the desktop
             </Link>
             <Link href="/work" className="rounded-lg border border-line-strong px-3.5 py-2 text-sm">
-              Browse projects
+              View projects
             </Link>
           </div>
         </div>

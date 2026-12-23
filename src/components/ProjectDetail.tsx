@@ -60,7 +60,7 @@ export function ProjectDetail({ project, action, footer, compact = false, untitl
             )}
             {links.paper && (
               <a href={links.paper} target="_blank" rel="noreferrer" className={quiet}>
-                <I.file size={15} /> {t("Read the paper", "Baca paper")}
+                <I.file size={15} /> {t("Read the paper", "Baca artikel ilmiah")}
               </a>
             )}
           </div>
@@ -69,8 +69,8 @@ export function ProjectDetail({ project, action, footer, compact = false, untitl
 
       <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 @2xl:grid-cols-4">
         {[
-          [t("My role", "Peran saya"), project.role],
-          [t("Made for", "Dibuat untuk"), project.client],
+          [t("Role", "Peran"), project.role],
+          [t("Client", "Klien"), project.client],
           [t("Period", "Periode"), `${project.year} · ${project.duration}`],
           [t("Team", "Tim"), project.team],
         ].map(([k, v]) => (
@@ -93,10 +93,10 @@ export function ProjectDetail({ project, action, footer, compact = false, untitl
 
       <div className="mt-10 grid gap-x-12 gap-y-9 @2xl:grid-cols-[minmax(0,1fr)_220px]">
         <div className="selectable space-y-9 text-[15.5px] leading-relaxed text-fg/85">
-          <Part title={t("Overview", "Gambaran")}>
+          <Part title={t("Overview", "Ringkasan")}>
             <p>{brief.overview}</p>
           </Part>
-          <Part title={t("What I did", "Yang saya kerjakan")}>
+          <Part title={t("Responsibilities", "Tanggung jawab")}>
             <ul className="space-y-2.5">
               {brief.did.map((x) => (
                 <li key={x} className="flex gap-3">

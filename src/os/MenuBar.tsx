@@ -312,7 +312,7 @@ export function MenuBar() {
                 close={close}
                 items={[
                   { heading: profile.availabilityDetail },
-                  { label: t("Get in touch", "Hubungi saya"), onClick: () => os.open("mail", `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}`) },
+                  { label: t("Get in touch", "Hubungi saya"), onClick: () => os.open("mail", `compose:${t("Message from your portfolio", "Pesan dari portofolio Anda")}`) },
                   { label: t("Download CV", "Download CV"), onClick: () => window.open(profile.resumePdf, "_blank") },
                 ]}
               />

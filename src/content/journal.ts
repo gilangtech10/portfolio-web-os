@@ -6,9 +6,9 @@ import { dayFirstLocale } from "@/lib/i18n";
 export const articles: Article[] = [
   {
     slug: "shipping-api-stopped-answering",
-    title: "When a shipping API stops answering your key",
+    title: "Handling a breaking change in a third-party shipping API",
     excerpt:
-      "Creating Biteship shipments from the iTECH admin started failing on every order. The culprit was a lookup I had added for safety.",
+      "In December 2026, creating Biteship shipments from the iTECH admin dashboard began to fail for every order. This article explains the cause and the solution.",
     category: "Integrations",
     date: "2026-12-11",
     readTime: "3 min read",
@@ -16,39 +16,39 @@ export const articles: Article[] = [
     blocks: [
       {
         type: "p",
-        text: "On iTECH's commerce platform, admins create shipments through Biteship. One day every attempt failed with the same error: `Biteship 40301004: This endpoint is not available for API key authentication`. Nothing in our code had changed.",
+        text: "On iTECH's commerce platform, administrators create shipments through Biteship. In December 2026 every attempt began to fail with the same error: `Biteship 40301004: This endpoint is not available for API key authentication`. The platform code had not changed.",
       },
-      { type: "h2", text: "What we were calling" },
+      { type: "h2", text: "Cause" },
       {
         type: "p",
-        text: "Before creating a new draft order for a fulfillment, the backend searched for leftover drafts with `GET /v1/draft_orders?reference_id=…`. The idea was to reuse a draft left behind by an earlier, half-finished attempt. That search is exactly what Biteship now refuses for API-key authentication. Creating, reading, confirming and deleting a draft are still allowed; I checked each of them in the sandbox.",
+        text: "Before creating a new draft order for a fulfillment, the backend searched for leftover drafts with `GET /v1/draft_orders?reference_id=…`. This made it possible to reuse a draft from an earlier incomplete attempt. Biteship no longer allows this search with API key authentication. I tested the remaining operations in the sandbox and confirmed that creating, reading, confirming and deleting a draft are still supported.",
       },
-      { type: "h2", text: "The fix" },
+      { type: "h2", text: "Solution" },
       {
         type: "list",
         ordered: true,
         items: [
-          "**Drop the search.** Every fulfillment creates its own draft.",
-          "**Clean up on failure.** When confirming a draft fails, for example because no instant driver is available, the draft is deleted right away. The next attempt then isn't rejected with `Reference ID already taken`.",
-          "**Say what to do next.** If a retry is still rejected, the error message sends the admin to the Biteship dashboard instead of a stack trace.",
+          "**Remove the search.** Every fulfillment now creates its own draft.",
+          "**Delete failed drafts.** When a draft cannot be confirmed, for example because no instant driver is available, it is deleted immediately. The next attempt is then not rejected with `Reference ID already taken`.",
+          "**Provide a clear error message.** If a retry is still rejected, the message directs the administrator to the Biteship dashboard.",
         ],
       },
       {
         type: "callout",
-        title: "What I took from it",
-        text: "A lookup added \"just to be safe\" is still a dependency on someone else's API. Cleaning up after a failure is sturdier than searching for leftovers before every call.",
+        title: "Lesson learned",
+        text: "Every additional API call is a dependency on the provider. Deleting a failed draft immediately requires fewer calls than searching for old drafts before each shipment.",
       },
       {
         type: "p",
-        text: "The platform runs in staging, so this was caught before any real customer waited for a parcel. It shipped as version 0.231.1.",
+        text: "The platform is in staging, so the issue was resolved before it could affect customers. The change was released in version 0.231.1.",
       },
     ],
   },
   {
     slug: "safety-gates-trucking-erp",
-    title: "Designing safety gates for a trucking ERP",
+    title: "Designing departure safety checks for a logistics ERP",
     excerpt:
-      "In a logistics company, the most important button is Depart. Here's how the Julindo ERP decides when a truck may leave.",
+      "How the Julindo ERP verifies the vehicle, driver, documents and travel allowance before a truck is allowed to depart.",
     category: "Business systems",
     date: "2026-12-10",
     readTime: "5 min read",
@@ -56,24 +56,24 @@ export const articles: Article[] = [
     blocks: [
       {
         type: "p",
-        text: "PT Julindo hauls liquid, solid and ISO Tank cargo for business customers. Before the ERP, one order was typed three times: into the transport system, an Excel delivery report and the accounting software. Daily monitoring and route reports were rebuilt by hand from data that already existed somewhere.",
+        text: "PT Julindo transports liquid, solid and ISO Tank cargo for business customers. Before the ERP, staff entered each order three times: in the transport system, an Excel delivery report and the accounting software. Daily monitoring and route reports were compiled manually from the same data.",
       },
-      { type: "h2", text: "Principles first" },
+      { type: "h2", text: "Design principles" },
       {
         type: "list",
         items: [
-          "**Enter it once.** Order and trip data are typed one time and reused by every division.",
-          "**Reports come from the work.** Delivery reports and route utility fall out of the driver's steps.",
-          "**Safety gates.** A truck and driver can't leave until the conditions are met.",
-          "**A phone is enough.** Drivers use mobile web: nothing to install, and it has to cope with weak signal.",
-          "**In phases.** Each phase must be usable on its own before the next one starts.",
-          "**Keep the accounting software.** The ERP exports to it instead of replacing it.",
+          "**Single data entry.** Order and trip data are entered once and used by every division.",
+          "**Automatic reporting.** Delivery and route reports are generated from the steps the driver records.",
+          "**Safety checks.** A truck and driver cannot depart until all requirements are met.",
+          "**Mobile access.** Drivers use a mobile website that requires no installation and must work with a weak signal.",
+          "**Phased development.** Each phase must be usable on its own before the next one starts.",
+          "**Compatibility with existing software.** The company keeps its accounting software, and the ERP exports data to it.",
         ],
       },
-      { type: "h2", text: "When Depart unlocks" },
+      { type: "h2", text: "Requirements before departure" },
       {
         type: "p",
-        text: "The Depart button stays disabled until all of these hold:",
+        text: "The Depart button is available only when all of the following requirements are met:",
       },
       {
         type: "list",
@@ -88,30 +88,30 @@ export const articles: Article[] = [
       },
       {
         type: "p",
-        text: "Some gates can be overridden with a written exemption from someone who holds approval rights; an exemption for expired documents also leaves an audit trail. The travel allowance gate has no exemption at all: a truck doesn't leave without its money.",
+        text: "An authorised approver can grant a written exemption for some requirements, and exemptions for expired documents are recorded in an audit trail. No exemption is available for the travel allowance.",
       },
-      { type: "h2", text: "Money with a code" },
+      { type: "h2", text: "Travel allowance" },
       {
         type: "p",
-        text: "The allowance is calculated from the route tariff when the trip is created. Finance approves it, and amounts above a threshold need a manager's approval. Handover happens against a six-digit code on the driver's phone, which ties the cash to the right trip and driver. Settling the allowance against toll and fuel receipts is the next phase.",
+        text: "The allowance is calculated from the route tariff when the trip is created. Finance approves it, and amounts above a threshold need a manager's approval. The allowance is handed over using a six-digit code on the driver's phone, which links the payment to the correct trip and driver. Settlement against toll and fuel receipts is planned for the next phase.",
       },
-      { type: "h2", text: "Roles as templates" },
+      { type: "h2", text: "User roles" },
       {
         type: "p",
-        text: "A small company has people wearing several hats, so roles are permission templates over modules, with view, create, edit, delete and approve rights. One person can hold several roles. The difference between a manager and their staff is an approval right, not another role.",
+        text: "Some employees are responsible for more than one function. Each role is therefore a set of permissions per module: view, create, edit, delete and approve. One person can hold several roles, and managers are distinguished from staff by their approval rights.",
       },
       {
         type: "callout",
-        title: "Where it stands",
-        text: "Core operations run in staging. Finance, invoicing, payroll and the workshop come in later phases.",
+        title: "Current status",
+        text: "Core operations run in staging. The finance, invoicing, payroll and workshop modules are planned for later phases.",
       },
     ],
   },
   {
     slug: "headless-commerce-thesis",
-    title: "What my thesis on headless commerce measured, and what it didn't",
+    title: "Thesis summary: headless commerce for B2B2C transactions",
     excerpt:
-      "My undergraduate thesis built a B2B2C store on MedusaJS for iTECH and tested it with 50 people. Here are the numbers and their limits.",
+      "A summary of my undergraduate thesis, which developed a B2B2C commerce platform for iTECH with MedusaJS and tested it with 50 internal respondents.",
     category: "Research",
     date: "2026-10-20",
     readTime: "6 min read",
@@ -119,21 +119,21 @@ export const articles: Article[] = [
     blocks: [
       {
         type: "p",
-        text: "iTECH sold to retail buyers through marketplaces and to resellers through manual orders and negotiated prices. For my thesis I designed and built a headless commerce platform that serves both from one system, and published it in the *Integrative Perspectives of Social and Science Journal* (IPSSJ).",
+        text: "iTECH sold to retail buyers through marketplaces and to resellers through manual orders and negotiated prices. For my thesis I designed and developed a headless commerce platform that serves both from one system, and published it in the *Integrative Perspectives of Social and Science Journal* (IPSSJ).",
       },
-      { type: "h2", text: "The build" },
+      { type: "h2", text: "System development" },
       {
         type: "p",
         text: "The research version used MedusaJS v2 as the commerce core with a Next.js storefront, PostgreSQL, Redis and Meilisearch for search, Midtrans Snap for payments, RajaOngkir for shipping rates and Cloudflare R2 for files. It ran on an Ubuntu VPS behind Cloudflare Tunnel with PM2.",
       },
       {
         type: "p",
-        text: "I followed a Waterfall process with use case, activity, sequence and deployment diagrams and an ERD. The requirements came to 23 functional requirements: 9 for B2C customers, 6 for resellers, 7 for administrators and 1 shared.",
+        text: "I followed a Waterfall process with use case, activity, sequence and deployment diagrams and an ERD. The analysis produced 23 functional requirements: 9 for B2C customers, 6 for resellers, 7 for administrators and 1 shared.",
       },
       { type: "h2", text: "Testing" },
       {
         type: "p",
-        text: "Black-box testing covered 28 scenarios, from registration and checkout to vouchers, B2B ordering and admin tasks. All 28 were reported valid. Then 50 internal respondents used the system in the role they were given and filled in a questionnaire:",
+        text: "Black-box testing covered 28 scenarios, from registration and checkout to vouchers, B2B ordering and admin tasks. All 28 were reported valid. After that, 50 internal respondents used the system in an assigned role and completed a questionnaire:",
       },
       {
         type: "list",
@@ -141,27 +141,23 @@ export const articles: Article[] = [
           "**B2C**, 24 respondents: 88.0%",
           "**Reseller (B2B)**, 13 respondents: 86.7%",
           "**Administrator**, 13 respondents: 84.2%",
-          "**Overall**: 86.3%, the plain average of the three",
+          "**Overall**: 86.3%, the unweighted average of the three groups",
         ],
       },
-      { type: "h2", text: "What the numbers don't say" },
+      { type: "h2", text: "Limitations" },
       {
         type: "list",
         items: [
-          "The respondents were company staff simulating each role, not paying customers.",
-          "It is one company, one catalog and one deployment.",
-          "28 of 28 means the written scenarios passed. It says nothing about code coverage or security.",
-          "The overall score treats the three groups equally even though they differ in size.",
+          "The respondents were company staff who simulated each role. Paying customers were not involved.",
+          "The study covered one company, one catalog and one deployment.",
+          "The test result applies to the 28 written scenarios. Code coverage and security were not measured.",
+          "The overall score gives the three groups equal weight, although they differ in size.",
         ],
       },
-      {
-        type: "quote",
-        text: "A test result is only as wide as the test.",
-      },
-      { type: "h2", text: "What happened next" },
+      { type: "h2", text: "Further development" },
       {
         type: "p",
-        text: "The thesis version became the starting point for iTECH's platform. Since then it has grown into four apps (storefront, admin, sales and delivery), moved shipping to Biteship, and gained dealer pricing, digital warranty and realtime updates. It runs in staging today.",
+        text: "The thesis version became the basis for iTECH's commerce platform. It now consists of four apps (storefront, admin, sales and delivery), uses Biteship for shipping, and includes dealer pricing, digital warranty registration and real-time updates. The platform currently runs in staging.",
       },
     ],
   },

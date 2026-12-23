@@ -23,7 +23,7 @@ export function PasswordField({ value, onChange, label = "Password" }: { value: 
       value={value}
       onChange={onChange}
       type={shown ? "text" : "password"}
-      placeholder={t("Make one up, not a real one", "Buat yang baru, jangan yang asli")}
+      placeholder={t("Do not reuse a real password", "Jangan gunakan password asli Anda")}
       side={
         <button type="button" aria-label={t("Show password", "Tampilkan password")} aria-pressed={shown} onClick={() => setShown(!shown)} className={`grid size-10 place-items-center rounded-full active:opacity-50 ${shown ? "text-accent" : "text-muted"}`}>
           <I.eye size={20} />
@@ -119,7 +119,7 @@ function TextLock() {
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/25">
             <I.mail size={22} />
           </span>
-          <p className="text-[15.5px] leading-snug font-semibold">{t("Someone sent you a secret message. Enter the password they gave you to read it.", "Seseorang mengirimi Anda pesan rahasia. Masukkan password dari pengirimnya untuk membacanya.")}</p>
+          <p className="text-[15.5px] leading-snug font-semibold">{t("You have received an encrypted message. Enter the password provided by the sender to read it.", "Anda menerima pesan terenkripsi. Masukkan password dari pengirim untuk membacanya.")}</p>
         </div>
       )}
       <Direction
@@ -180,8 +180,8 @@ function TextLock() {
       {link && (
         <Note>
           {t(
-            "The link holds the locked message only. Whoever opens it needs the password, so tell them that some other way. The part after the # never reaches a server.",
-            "Link itu hanya berisi pesan yang terkunci. Yang membukanya perlu password, jadi beri tahu lewat jalan lain. Bagian setelah tanda # tidak pernah sampai ke server.",
+            "The link contains only the encrypted message. Share the password with the recipient through a separate channel. The part after the # is not sent to a server.",
+            "Link hanya berisi pesan terenkripsi. Sampaikan password kepada penerima melalui saluran terpisah. Bagian setelah tanda # tidak dikirim ke server.",
           )}
         </Note>
       )}
@@ -236,7 +236,7 @@ function Inside({ result, mode }: { result: AesResult; mode: Mode }) {
       sub: t(`Hashed ${times} times`, `Di-hash ${times} kali`),
       body: (
         <div className="space-y-3">
-          <p>{t("PBKDF2 mixes the password with a random salt, over and over. That makes guessing slow. Out come 256 bits: the real key.", "PBKDF2 mencampur password dengan salt acak, berulang kali. Itu membuat menebak jadi lambat. Hasilnya 256 bit: kunci yang sebenarnya.")}</p>
+          <p>{t("PBKDF2 repeatedly combines the password with a random salt, which slows down password guessing. The result is the 256-bit encryption key.", "PBKDF2 menggabungkan password dengan salt acak secara berulang, sehingga penebakan password menjadi lambat. Hasilnya adalah kunci enkripsi 256 bit.")}</p>
           <Bytes label="Salt" bytes={result.salt} />
           <Bytes label={t("Key", "Kunci")} bytes={result.key} strong />
         </div>
@@ -249,8 +249,8 @@ function Inside({ result, mode }: { result: AesResult; mode: Mode }) {
         <div className="space-y-3">
           <p>
             {t(
-              "Every block is mixed with the secret block next to it, the first one with a random IV. So two equal blocks look different. The orange bytes only fill up the last block.",
-              "Setiap blok dicampur dengan blok rahasia di sebelahnya, blok pertama dengan IV acak. Jadi dua blok yang sama terlihat berbeda. Byte oranye hanya mengisi blok terakhir.",
+              "Each block is combined with the previous encrypted block, and the first block with a random IV. Identical blocks therefore produce different results. The orange bytes are padding for the last block.",
+              "Setiap blok digabungkan dengan blok terenkripsi sebelumnya, dan blok pertama dengan IV acak. Dengan demikian, blok yang sama menghasilkan keluaran berbeda. Byte oranye adalah padding untuk blok terakhir.",
             )}
           </p>
           {result.blocks.slice(0, MOST_BLOCKS).map((b, i) => (
@@ -371,7 +371,7 @@ function FileLock() {
           </button>
         </div>
       )}
-      <Note>{t("The file never leaves this device. It is locked with AES-256-GCM, which also notices if anything in it was changed. Lose the password and nobody can open it, me included.", "Filenya tidak pernah meninggalkan perangkat ini. File dikunci dengan AES-256-GCM, yang juga tahu kalau isinya diubah. Kalau password-nya hilang, tidak ada yang bisa membukanya, termasuk saya.")}</Note>
+      <Note>{t("The file is processed on this device and is not uploaded. It is encrypted with AES-256-GCM, which also detects any change to the content. If the password is lost, the file cannot be recovered.", "File diproses di perangkat ini dan tidak diunggah. File dienkripsi dengan AES-256-GCM, yang juga mendeteksi perubahan pada isinya. Jika password hilang, file tidak dapat dipulihkan.")}</Note>
     </>
   );
 }

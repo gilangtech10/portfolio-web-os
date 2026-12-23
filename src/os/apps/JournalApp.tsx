@@ -48,7 +48,7 @@ function PhoneJournal({ win }: { win: Win }) {
   const list = articles.filter((a) => `${a.title} ${a.excerpt} ${a.tags.join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div className="os-scroll h-full px-4 pb-14">
-      <LargeTitle sub={t("Notes from the work", "Catatan dari pekerjaan")}>{t("Journal", "Jurnal")}</LargeTitle>
+      <LargeTitle sub={t("Articles from my projects", "Artikel dari proyek saya")}>{t("Journal", "Jurnal")}</LargeTitle>
       <SearchField value={q} onChange={setQ} label={t("Search articles", "Cari artikel")} />
       <div className="space-y-3.5">
         {list.map((a) => (

@@ -16,12 +16,12 @@ const profileEn = {
   role: "Full-Stack Developer",
   /** Path to a portrait in /public, shown in colour. Null = placeholder. */
   photo: "/gilang.jpg" as string | null,
-  headline: "I build web applications and business systems that solve real operational problems.",
+  headline: "I develop web applications and business systems for commerce, logistics and internal operations.",
   shortBio:
-    "Full-stack developer in Jakarta. I build commerce platforms, ERP workflows and the infrastructure they run on, from the database schema to deployment on Linux.",
+    "Full-stack developer in Jakarta with more than six years of experience in IT. I develop e-commerce platforms and ERP systems, and manage the Linux servers they run on.",
   bio: [
-    "I'm a full-stack developer in Jakarta. I build the commerce platform of PT Inovasi Teknologi Cemerlang (iTECH), now in staging, and as a freelancer an operations ERP for PT Julindo, a transport and logistics company.",
-    "Before that I spent six years in IT, from repairing computers to leading a division of about six people. The warranty desk and the office network taught me to start from how people actually work, and that is still how I begin a project.",
+    "I am a full-stack developer based in Jakarta. At PT Inovasi Teknologi Cemerlang (iTECH) I develop the company's commerce platform, which is currently in staging. As a freelancer I am building an operations ERP for PT Julindo, a transport and logistics company.",
+    "I have worked in IT since 2020, first as a computer technician and later as Head of IT, leading a division of about six people. Handling warranty claims, product returns and office infrastructure gave me a practical understanding of daily business operations, which I apply when designing software.",
   ],
   location: "Jakarta, Indonesia",
   timezone: "Asia/Jakarta",
@@ -31,42 +31,42 @@ const profileEn = {
   /** Two-page resume PDF in /public, printed from /resume. Regenerate it when the resume changes. */
   resumePdf: "/Gilang-Ramadhan-Resume.pdf",
   availability: "Open to work & freelance",
-  availabilityDetail: "Full-time at iTECH, open to new roles and freelance projects",
+  availabilityDetail: "Currently full-time at iTECH, open to new roles and freelance projects",
   socials: [
     { label: "GitHub", handle: "@gilangtech10", url: "https://github.com/gilangtech10" },
     { label: "LinkedIn", handle: "in/gilang-rmdnz", url: "https://www.linkedin.com/in/gilang-rmdnz" },
   ],
   stats: [
     { value: "6+", label: "Years in IT" },
-    { value: "~6", label: "People led as Head of IT" },
+    { value: "~6", label: "Team members led as Head of IT" },
     { value: "2", label: "Published papers" },
-    { value: "3.83", label: "GPA, B.IT (S.Kom.)" },
+    { value: "3.83", label: "GPA out of 4.00, Bachelor of IT" },
   ],
   /** How the career went, oldest first. The full record is in resume.ts. */
   path: [
-    { period: "2020", role: "Computer Technician", place: "Cahaya Computer", body: "Repaired desktops and laptops in a service shop." },
-    { period: "2020 – 2021", role: "Technical Product & IT Staff", place: "iTECH", body: "Handled warranty claims, returns and technical service." },
-    { period: "2021 – 2026", role: "Head of IT Division", place: "iTECH", body: "Led about six people in marketplace, customer and technical service." },
-    { period: "2026 – now", role: "Full-Stack Developer", place: "iTECH", body: "Building the company's commerce platform, four web apps on one backend." },
+    { period: "2020", role: "Computer Technician", place: "Cahaya Computer", body: "Diagnosed and repaired desktops and laptops." },
+    { period: "2020 – 2021", role: "Technical Product & IT Staff", place: "iTECH", body: "Handled product diagnostics, warranty claims and returns." },
+    { period: "2021 – 2026", role: "Head of IT Division", place: "iTECH", body: "Led about six people in technical service, customer support and marketplace administration." },
+    { period: "2026 – now", role: "Full-Stack Developer", place: "iTECH", body: "Developing the company's commerce platform: four web apps on one backend." },
   ],
   principles: [
     {
-      title: "Start from the real workflow",
-      body: "Warranty desks, dispatchers and drivers already have a way of working. I map it before drawing a single table.",
+      title: "Understand the workflow first",
+      body: "Before designing the system, I study how its users work today, from the warranty desk to dispatchers and drivers.",
     },
     {
-      title: "Say what state it's in",
-      body: "Prototype, staging and production mean different things. I label them honestly and don't claim numbers I haven't measured.",
+      title: "Report progress accurately",
+      body: "I state clearly whether a system is a prototype, in staging or in production, and only quote figures that have been measured.",
     },
     {
-      title: "Own the whole path",
-      body: "Schema, API, interface, the Linux server it runs on and the fixes afterwards. Fewer handoffs, fewer surprises.",
+      title: "End-to-end responsibility",
+      body: "I handle the database, API, interface, server deployment and later fixes, so clients have one point of contact.",
     },
   ],
   now: [
-    { label: "At work", value: "iTECH B2B2C commerce platform, in staging" },
-    { label: "Freelance", value: "ERP for PT Julindo (staging) and a travel app demo for Relax Travel" },
-    { label: "Designing", value: "UI/UX for a restaurant ordering app" },
+    { label: "Full-time", value: "iTECH B2B2C commerce platform, in staging" },
+    { label: "Freelance", value: "Operations ERP for PT Julindo (staging) and a booking app demo for Relax Travel" },
+    { label: "Design", value: "UI/UX design for a restaurant ordering app" },
     { label: "Based in", value: "Jakarta, Indonesia (GMT+7)" },
   ],
 };

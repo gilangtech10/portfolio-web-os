@@ -93,7 +93,7 @@ export function AboutPhone() {
           <Field label={t("based in", "domisili")} value={profile.location} onClick={() => open("maps")} />
         </ListGroup>
 
-        <Head>{t("Career so far", "Perjalanan karier")}</Head>
+        <Head>{t("Career", "Perjalanan karier")}</Head>
         <ListGroup>
           {[...profile.path].reverse().map((x, i) => (
             <Fold key={x.role + x.period} title={x.role} sub={`${x.place} · ${x.period}`} start={i === 0}>
@@ -102,7 +102,7 @@ export function AboutPhone() {
           ))}
         </ListGroup>
 
-        <Head>{t("How I work", "Cara saya bekerja")}</Head>
+        <Head>{t("Working approach", "Cara kerja")}</Head>
         <ListGroup>
           {profile.principles.map((p) => (
             <Fold key={p.title} title={p.title}>
@@ -111,14 +111,14 @@ export function AboutPhone() {
           ))}
         </ListGroup>
 
-        <Head>{t("Right now", "Saat ini")}</Head>
+        <Head>{t("Current work", "Pekerjaan saat ini")}</Head>
         <ListGroup>
           {profile.now.slice(0, -1).map((n) => (
             <Field key={n.label} label={n.label} value={n.value} />
           ))}
         </ListGroup>
         <button onClick={() => open("projects")} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-accent text-[17px] font-semibold text-accent-ink active:opacity-80">
-          {t("See my work", "Lihat proyek saya")}
+          {t("View projects", "Lihat proyek")}
         </button>
       </div>
     </div>

@@ -35,7 +35,7 @@ export function LockNotices({ pan, unlock }: { pan: LockPan; unlock: (then?: () 
   const [spread, setSpread] = useState(false);
 
   const all: Item[] = [
-    ...(greeted ? [{ id: "hello", app: "mail" as const, title: profile.name, body: t("Thanks for stopping by 👋 Swipe up to look around.", "Terima kasih sudah mampir 👋 Swipe ke atas untuk mulai melihat-lihat."), when: t("now", "sekarang") }] : []),
+    ...(greeted ? [{ id: "hello", app: "mail" as const, title: profile.name, body: t("Welcome to my portfolio. Swipe up to open.", "Selamat datang di portofolio saya. Swipe ke atas untuk membuka."), when: t("now", "sekarang") }] : []),
     ...items.slice(0, 5).map((n) => ({ ...n, when: timeAgo(n.at) })),
   ];
   const open = spread || all.length < 2;

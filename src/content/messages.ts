@@ -30,159 +30,159 @@ function build() {
   const resumeTitle = t("Resume", "CV");
 
   const greeting = [
-    t(`Hi, I'm ${profile.firstName} 👋`, `Halo, saya ${profile.firstName} 👋`),
+    t(`Hello, I'm ${profile.firstName}.`, `Halo, saya ${profile.firstName}.`),
     t(
-      "I'm not typing this live: these are answers prepared in advance, so they come right away. Ask me something, or pick a question below.",
-      "Ini bukan balasan langsung: jawabannya sudah saya siapkan sebelumnya, jadi langsung muncul. Silakan tanya, atau pilih pertanyaan di bawah.",
+      "This chat answers common questions automatically with replies I have written in advance. Please choose a question below or type your own.",
+      "Chat ini menjawab pertanyaan umum secara otomatis dengan jawaban yang telah saya siapkan. Silakan pilih pertanyaan di bawah atau ketik pertanyaan Anda.",
     ),
   ];
 
   const answers: Answer[] = [
     {
       id: "available",
-      question: t("Are you available?", "Apakah Anda sedang terbuka untuk peluang?"),
+      question: t("Are you available for work?", "Apakah Anda terbuka untuk peluang kerja?"),
       words: /\b(availab\w*|hir(e|ing)|job|role|position|opportunit\w*|opening|recruit\w*|freelance|full.?time|work (with|for|together)|lowongan|rekrut\w*|tersedia|kerja ?sama|peluang|terbuka)\b/gi,
-      say: [`${profile.availabilityDetail}.`, t(`I'm in ${profile.location} (${profile.timezoneLabel}).`, `Saya berdomisili di ${profile.location} (${profile.timezoneLabel}).`)],
-      card: { kind: "mail", subject: t("Let's work together", "Ajakan kerja sama") },
+      say: [`${profile.availabilityDetail}.`, t(`I am based in ${profile.location} (${profile.timezoneLabel}).`, `Saya berdomisili di ${profile.location} (${profile.timezoneLabel}).`)],
+      card: { kind: "mail", subject: t("Work opportunity", "Peluang kerja sama") },
     },
     {
       id: "now",
-      question: t("What are you working on?", "Sedang mengerjakan apa?"),
+      question: t("What are your current projects?", "Apa proyek Anda saat ini?"),
       words: /\b(working on|current\w*|right now|these days|lately|projects?|portfolio|proyek|kerjakan|sekarang|portofolio)\b/gi,
-      say: [t(`At work: ${profile.now[0].value}.`, `Di kantor: ${profile.now[0].value}.`), t(`As a freelancer: ${profile.now[1].value}.`, `Sebagai freelancer: ${profile.now[1].value}.`)],
+      say: [t(`Full-time: ${profile.now[0].value}.`, `Pekerjaan utama: ${profile.now[0].value}.`), t(`Freelance: ${profile.now[1].value}.`, `Freelance: ${profile.now[1].value}.`)],
       card: { kind: "project", slug: main.slug },
     },
     {
       id: "stack",
-      question: t("What's your stack?", "Tech stack-nya apa saja?"),
+      question: t("Which technologies do you use?", "Teknologi apa yang Anda gunakan?"),
       words: /\b(stack|tech\w*|tools?|languages?|frameworks?|react|next\.?js|typescript|node|medusa\w*|postgres\w*|backend|frontend|full.?stack|skills?|teknologi|keahlian|bahasa pemrograman)\b/gi,
       say: [
         t(
-          "Mostly TypeScript: Next.js and React in front, Node.js and MedusaJS behind, PostgreSQL and Redis for the data.",
-          "Sebagian besar TypeScript: Next.js dan React di frontend, Node.js dan MedusaJS di backend, PostgreSQL dan Redis untuk data.",
+          "I mainly work with TypeScript: Next.js and React for the frontend, Node.js and MedusaJS for the backend, and PostgreSQL and Redis for data.",
+          "Saya terutama menggunakan TypeScript: Next.js dan React untuk frontend, Node.js dan MedusaJS untuk backend, serta PostgreSQL dan Redis untuk data.",
         ),
-        t("I also run it on Linux servers myself, with Nginx, PM2 and Cloudflare R2.", "Saya juga menjalankannya sendiri di server Linux, dengan Nginx, PM2, dan Cloudflare R2."),
+        t("I also handle deployment to Linux servers with Nginx, PM2 and Cloudflare R2.", "Saya juga menangani deployment ke server Linux dengan Nginx, PM2, dan Cloudflare R2."),
       ],
-      card: { kind: "app", app: "resume", title: resumeTitle, text: t("Every skill, and where I used it", "Semua skill, dan di mana saya memakainya") },
+      card: { kind: "app", app: "resume", title: resumeTitle, text: t("Complete list of skills and experience", "Daftar lengkap keahlian dan pengalaman") },
     },
     {
       id: "try",
-      question: t("Can I try something?", "Ada yang bisa dicoba?"),
+      question: t("Is there a demo I can try?", "Apakah ada demo yang bisa dicoba?"),
       words: /\b(try|demo|play|test|live|coba)\b/gi,
       say: [
         t(
-          "Yes. The cryptography project runs right here: type a message and follow how it gets encrypted.",
-          "Ada. Proyek kriptografi bisa dijalankan langsung di sini: ketik pesan, lalu ikuti proses enkripsinya.",
+          "Yes. The Cryptography app runs on this site. Enter a message to see each step of the encryption.",
+          "Ada. Aplikasi Kriptografi dapat dijalankan di situs ini. Masukkan pesan untuk melihat setiap langkah enkripsinya.",
         ),
       ],
-      card: { kind: "app", app: "crypto", title: t("Cryptography", "Kriptografi"), text: t("Ciphers to try, an Enigma and a code breaker", "Sandi untuk dicoba, mesin Enigma, dan pemecah sandi") },
+      card: { kind: "app", app: "crypto", title: t("Cryptography", "Kriptografi"), text: t("Classical ciphers, Enigma and AES encryption", "Sandi klasik, Enigma, dan enkripsi AES") },
     },
     {
       id: "hard",
-      question: t("What was hard to build?", "Apa yang paling sulit dibangun?"),
+      question: t("What technical challenge have you solved?", "Tantangan teknis apa yang pernah Anda selesaikan?"),
       words: /\b(hard\w*|difficult|challeng\w*|problems?|proud\w*|tricky|sulit|susah|tantangan|bangga)\b/gi,
-      say: [t(`In ${main.name}: ${main.challenges[1].title.toLowerCase()}.`, `Di ${main.name}: ${main.challenges[1].title.toLowerCase()}.`), main.challenges[1].body],
+      say: [`${main.challenges[1].title} (${main.name}).`, main.challenges[1].body],
       card: { kind: "project", slug: main.slug },
     },
     {
       id: "led",
-      question: t("Have you led a team?", "Pernah memimpin tim?"),
+      question: t("Do you have leadership experience?", "Apakah Anda pernah memimpin tim?"),
       words: /\b(lead\w*|led|manag\w*|teams?|people|head of it|memimpin|pimpin|tim|kepala)\b/gi,
       say: [
-        t(`Yes, as ${head.role.replace(" Division", "")} at iTECH, from ${head.start} to ${head.end}.`, `Pernah, sebagai ${head.role.replace("Kepala Divisi IT", "Kepala IT")} di iTECH, dari ${head.start} sampai ${head.end}.`),
+        t(`Yes, as ${head.role.replace(" Division", "")} at iTECH from ${head.start} to ${head.end}.`, `Pernah, sebagai ${head.role.replace("Kepala Divisi IT", "Kepala IT")} di iTECH, dari ${head.start} sampai ${head.end}.`),
         head.highlights[0],
       ],
       card: { kind: "app", app: "resume", title: resumeTitle, text: t("Experience, skills and education", "Pengalaman, skill, dan pendidikan") },
     },
     {
       id: "cv",
-      question: t("Can I get your CV?", "Boleh minta CV-nya?"),
+      question: t("Can I download your CV?", "Apakah saya bisa men-download CV Anda?"),
       words: /\b(cv|r[eé]sum[eé]|pdf|curriculum|riwayat hidup)\b/gi,
-      say: [t("Here you go. Two pages, ready to print.", "Silakan. Dua halaman, siap dicetak.")],
+      say: [t("Yes, it is available as a two-page PDF.", "Bisa, CV tersedia dalam PDF dua halaman.")],
       card: { kind: "cv" },
     },
     {
       id: "code",
-      question: t("Can I see your code?", "Boleh lihat kodenya?"),
+      question: t("Can I see your code?", "Apakah saya bisa melihat source code Anda?"),
       words: /\b(code|source|repo\w*|git ?hub|open.?source|kode)\b/gi,
       say: [
         t(
-          "Company and client code stays private. The case studies explain how it was built, and my GitHub shows the activity behind it.",
-          "Kode milik perusahaan dan klien bersifat privat. Studi kasusnya menjelaskan cara membangunnya, dan GitHub saya menunjukkan aktivitas di baliknya.",
+          "Code written for companies and clients is not public. My personal projects are available on GitHub, and the case studies describe the technical approach of the other systems.",
+          "Source code milik perusahaan dan klien tidak dipublikasikan. Proyek pribadi saya tersedia di GitHub, dan studi kasus menjelaskan pendekatan teknis untuk sistem lainnya.",
         ),
       ],
       card: { kind: "link", url: social("GitHub").url, title: "GitHub", text: social("GitHub").handle },
     },
     {
       id: "study",
-      question: t("Where did you study?", "Kuliah di mana?"),
+      question: t("What is your educational background?", "Apa latar belakang pendidikan Anda?"),
       words: /\b(stud(y|ied|ies)|universit\w*|degree|education|school|college|gpa|thesis|kuliah|kampus|ipk|skripsi|pendidikan|sekolah)\b/gi,
       say: [t(`${degree.degree} at ${degree.school}, ${degree.period}.`, `${degree.degree} di ${degree.school}, ${degree.period}.`), degree.detail],
     },
     {
       id: "who",
-      question: t("Who are you?", "Anda siapa?"),
+      question: t("Could you introduce yourself?", "Bisa perkenalkan diri Anda?"),
       words: /\b(who are you|about you|yourself|introduce|siapa|kenalan|perkenalkan)\b/gi,
       say: [profile.shortBio],
-      card: { kind: "app", app: "about", title: t("About Me", "Tentang Saya"), text: t("Who I am and how I work", "Siapa saya dan cara saya bekerja") },
+      card: { kind: "app", app: "about", title: t("About Me", "Tentang Saya"), text: t("Background, career and working approach", "Latar belakang, karier, dan cara kerja") },
     },
     {
       id: "reach",
-      question: t("How do I reach you?", "Bagaimana cara menghubungi Anda?"),
+      question: t("How can I contact you?", "Bagaimana cara menghubungi Anda?"),
       words: /\b(reach|contact|e-?mail|mail|linked ?in|phone|whats ?app|call|meet|kontak|hubungi|nomor|telepon)\b/gi,
-      say: [t(`By email at ${profile.email}, or on LinkedIn as ${social("LinkedIn").handle}.`, `Lewat email di ${profile.email}, atau LinkedIn di ${social("LinkedIn").handle}.`)],
-      card: { kind: "mail", subject: t("Hello from your portfolio", "Halo dari portofolio Anda") },
+      say: [t(`By email at ${profile.email} or on LinkedIn (${social("LinkedIn").handle}).`, `Melalui email di ${profile.email} atau LinkedIn (${social("LinkedIn").handle}).`)],
+      card: { kind: "mail", subject: t("Message from your portfolio", "Pesan dari portofolio Anda") },
     },
     {
       id: "rate",
       words: /\b(rates?|price|pricing|cost|salary|budget|charge|harga|gaji|tarif|biaya|anggaran)\b/gi,
-      say: [t("That depends on the work, so let's talk about it instead of guessing here.", "Itu tergantung pekerjaannya, jadi lebih baik kita bahas langsung daripada menebak di sini.")],
-      card: { kind: "mail", subject: t("A question about your rate", "Pertanyaan soal tarif") },
+      say: [t("Rates and salary depend on the role or project scope. Please send me the details by email.", "Tarif dan gaji bergantung pada posisi atau ruang lingkup proyek. Silakan kirim detailnya melalui email.")],
+      card: { kind: "mail", subject: t("Question about rates", "Pertanyaan tentang tarif") },
     },
     {
       id: "where",
       words: /\b(where (are|do) you|based|location|live in|city|time ?zone|remote|lokasi|tinggal|di ?mana|domisili)\b/gi,
-      say: [t(`I'm based in ${profile.location}, ${profile.timezoneLabel}.`, `Saya berdomisili di ${profile.location}, ${profile.timezoneLabel}.`)],
+      say: [t(`I am based in ${profile.location} (${profile.timezoneLabel}).`, `Saya berdomisili di ${profile.location} (${profile.timezoneLabel}).`)],
     },
     {
       id: "bot",
       words: /\b(bot|robot|ai|chat ?gpt|real person|human|automatic|really you|manusia|otomatis|asli)\b/gi,
       say: [
         t(
-          "These are prepared answers, picked by the words in your question. No AI, and nothing you type here is sent anywhere.",
-          "Ini jawaban yang sudah disiapkan, dipilih berdasarkan kata-kata dalam pertanyaan Anda. Tanpa AI, dan apa pun yang Anda ketik di sini tidak dikirim ke mana pun.",
+          "These replies were written in advance and are selected by keywords in your question. The chat does not use AI, and your messages are not sent or saved.",
+          "Jawaban di sini telah disiapkan dan dipilih berdasarkan kata kunci dalam pertanyaan Anda. Chat ini tidak menggunakan AI, dan pesan Anda tidak dikirim atau disimpan.",
         ),
-        t("For a real conversation, write me an email.", "Untuk percakapan langsung, silakan kirim email."),
+        t("To contact me directly, please send an email.", "Untuk menghubungi saya secara langsung, silakan kirim email."),
       ],
-      card: { kind: "mail", subject: t("Hello from your portfolio", "Halo dari portofolio Anda") },
+      card: { kind: "mail", subject: t("Message from your portfolio", "Pesan dari portofolio Anda") },
     },
     {
       id: "indonesian",
       words: /\b(bahasa|indonesian?|halo|hai|selamat|apa kabar|permisi|mas|bang|kak)\b/gi,
       say: [
         t(
-          "Halo! You can switch the whole site to Indonesian with EN/ID in the menu bar, and write to me in Indonesian through Mail.",
-          "Halo! Silakan tanya apa saja, atau pilih salah satu pertanyaan di bawah.",
+          "The site is also available in Indonesian. You can change the language in Settings, and you are welcome to write to me in Indonesian.",
+          "Halo. Silakan ketik pertanyaan Anda atau pilih salah satu pertanyaan di bawah.",
         ),
       ],
-      card: { kind: "mail", subject: "Halo dari portofolio" },
+      card: { kind: "mail", subject: "Pesan dari portofolio Anda" },
     },
     {
       id: "thanks",
       words: /\b(thanks?|thank you|thx|great|nice|cool|awesome|bye|terima ?kasih|makasih|mantap|keren)\b/gi,
-      say: [t("Thank you for looking around 🙌", "Terima kasih sudah melihat-lihat 🙌")],
+      say: [t("Thank you for visiting my portfolio.", "Terima kasih telah mengunjungi portofolio saya.")],
     },
     {
       id: "hello",
       words: /\b(hi|hello|hey|good (morning|afternoon|evening)|yo)\b/gi,
-      say: [t("Hello! What would you like to know?", "Halo! Ada yang ingin ditanyakan?")],
+      say: [t("Hello. What would you like to know?", "Halo. Apa yang ingin Anda ketahui?")],
     },
   ];
 
   const noAnswer = [
     t(
-      "I have no answer ready for that one, but I'd like to read it. Send it by Mail and I'll answer myself.",
-      "Untuk yang ini belum ada jawaban yang saya siapkan, tapi saya ingin membacanya. Kirim lewat Mail dan saya akan membalasnya sendiri.",
+      "I do not have a prepared answer to that question. Please send it by email and I will reply personally.",
+      "Belum ada jawaban yang disiapkan untuk pertanyaan ini. Silakan kirim melalui email dan saya akan membalasnya secara langsung.",
     ),
   ];
   return { greeting, answers, noAnswer };

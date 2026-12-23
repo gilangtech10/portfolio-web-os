@@ -141,7 +141,7 @@ export function Enigma() {
         />
         <Panel title={t("Settings", "Pengaturan")}>
           <TextLine label={t(`Plugboard: pairs of letters (${pairs.length} in use)`, `Papan colokan: pasangan huruf (${pairs.length} dipakai)`)} value={setup.plugs} onChange={(plugs) => setSetup((s) => ({ ...s, plugs: plugs.toUpperCase().replace(/[^A-Z ]/g, "") }))} placeholder="AB CD EF" max={30} mono />
-          <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("The same settings that lock a message also unlock it. Type the secret back in and the message returns.", "Pengaturan yang mengunci pesan juga yang membukanya. Ketik balik rahasianya, dan pesannya kembali.")}</p>
+          <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("The same settings are used for encryption and decryption. Reset the rotors and enter the encrypted text to recover the message.", "Pengaturan yang sama digunakan untuk enkripsi dan dekripsi. Kembalikan posisi rotor, lalu masukkan teks terenkripsi untuk memperoleh pesan asli.")}</p>
         </Panel>
         {last && (
           <Panel title={t(`The way of the last ${last.in}`, `Perjalanan ${last.in} terakhir`)}>
@@ -156,7 +156,7 @@ export function Enigma() {
                 </li>
               ))}
             </ol>
-            <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Because of the reflector no letter ever becomes itself. That small flaw helped to break it.", "Karena reflektor, tidak ada huruf yang menjadi dirinya sendiri. Kelemahan kecil itu ikut membuatnya terpecahkan.")}</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Because of the reflector, a letter is never encrypted as itself. This weakness helped codebreakers to break Enigma.", "Karena reflektor, sebuah huruf tidak pernah dienkripsi menjadi huruf itu sendiri. Kelemahan ini membantu para pemecah sandi memecahkan Enigma.")}</p>
           </Panel>
         )}
       </div>

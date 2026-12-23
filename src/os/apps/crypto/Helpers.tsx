@@ -96,7 +96,7 @@ export function HashTool() {
                   <span key={i} className={`aspect-square rounded-[2px] transition-colors duration-300 ${f ? "bg-(--crypto-mark)" : "bg-black/[.08] dark:bg-white/14"}`} />
                 ))}
               </div>
-              <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Each square is a bit; the orange ones flipped. About half do, whatever you change. That is why nobody can work their way back.", "Setiap kotak adalah satu bit; yang oranye berubah. Sekitar separuhnya, apa pun yang Anda ubah. Karena itu tidak ada yang bisa menelusuri baliknya.")}</p>
+              <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Each square represents one bit, and the orange squares have changed. Any edit to the input changes about half of the bits, so the result gives no indication of how similar two inputs are.", "Setiap kotak mewakili satu bit, dan kotak oranye menunjukkan bit yang berubah. Setiap perubahan pada input mengubah sekitar separuh bit, sehingga hasilnya tidak menunjukkan seberapa mirip dua input.")}</p>
             </>
           )}
         </Panel>
@@ -125,7 +125,7 @@ function howLong(bits: number, speed: number) {
   ];
   if (s < 1) return t("at once", "seketika");
   const i = units.findIndex(([end]) => s < end);
-  if (i < 0) return t("longer than the Earth has left", "lebih lama dari sisa umur Bumi");
+  if (i < 0) return t("billions of years", "miliaran tahun");
   const per = i === 0 ? 1 : i === 4 ? 31557600 : i === 5 ? 31557600e3 : i === 6 ? 31557600e6 : units[i - 1][0];
   const n = Math.max(1, Math.round(s / per));
   return `${n.toLocaleString(t("en-US", "id-ID"))} ${t(n === 1 && i < 5 ? units[i][1].slice(0, -1) : units[i][1], units[i][2])}`;
@@ -178,8 +178,8 @@ export function Passwords() {
         </p>
         <dl className="mt-3 divide-y divide-line">
           {[
-            [t("Stolen from a careless site", "Dicuri dari situs yang ceroboh"), howLong(bits, FAST)],
-            [t("Locked the way this app does it", "Dikunci seperti di app ini"), howLong(bits, SLOW)],
+            [t("Weak protection (fast hash)", "Perlindungan lemah (hash cepat)"), howLong(bits, FAST)],
+            [t("PBKDF2, as used in this app", "PBKDF2, seperti di aplikasi ini"), howLong(bits, SLOW)],
           ].map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
               <dt className="text-[14.5px] text-muted">{k}</dt>
@@ -187,7 +187,7 @@ export function Passwords() {
             </div>
           ))}
         </dl>
-        {(common || patterns) && <p className="mt-1 text-[14.5px] leading-relaxed text-[#b3500a] dark:text-[#ffb340]">{common ? t("This is one of the first that crackers try.", "Ini termasuk yang pertama dicoba peretas.") : t("Runs like abcd, 1234 or aaaa hardly count.", "Deretan seperti abcd, 1234, atau aaaa hampir tidak dihitung.")}</p>}
+        {(common || patterns) && <p className="mt-1 text-[14.5px] leading-relaxed text-[#b3500a] dark:text-[#ffb340]">{common ? t("This is among the most commonly used passwords.", "Password ini termasuk yang paling umum digunakan.") : t("Sequences such as abcd, 1234 or aaaa add little strength.", "Urutan seperti abcd, 1234, atau aaaa hampir tidak menambah kekuatan.")}</p>}
       </Panel>
       <Panel title={t("Create one", "Buat password")}>
         <label className="flex items-center justify-between text-[15px] text-fg">
@@ -209,7 +209,7 @@ export function Passwords() {
             <I.sparkle size={18} /> {t("Create", "Buat")}
           </Big>
         </div>
-        <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Made on this device from real randomness, and kept nowhere. The times are estimates for 100 billion and 10,000 guesses a second.", "Dibuat di perangkat ini dari sumber acak sungguhan, dan tidak disimpan di mana pun. Waktunya perkiraan untuk 100 miliar dan 10.000 tebakan per detik.")}</p>
+        <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Generated on this device with a secure random source and not saved. The times are estimates based on 100 billion and 10,000 guesses per second.", "Dibuat di perangkat ini dengan sumber acak yang aman dan tidak disimpan. Waktu yang ditampilkan adalah perkiraan berdasarkan 100 miliar dan 10.000 tebakan per detik.")}</p>
       </Panel>
     </div>
   );
@@ -296,7 +296,7 @@ export function Codes() {
       {code === "morse" && (
         <Panel className="flex items-center gap-4">
           <span aria-hidden className={`size-14 shrink-0 rounded-full transition-colors duration-75 ${light ? "bg-[#ffd84d] shadow-[0_0_34px_10px_rgba(255,216,77,.65)]" : "bg-black/10 dark:bg-white/12"}`} />
-          <Note>{t("The lamp blinks along with the sound: that is how ships talked at night.", "Lampunya berkedip mengikuti suara: begitulah kapal berbicara di malam hari.")}</Note>
+          <Note>{t("The lamp follows the sound, similar to the signal lamps used between ships.", "Lampu berkedip mengikuti suara, seperti lampu sinyal yang digunakan antarkapal.")}</Note>
         </Panel>
       )}
       <div className="grid grid-cols-1 items-start gap-4 @3xl:grid-cols-2">
@@ -359,13 +359,13 @@ export function Rsa() {
           <p className="mt-3 text-[15px] leading-relaxed text-fg/85">
             n = {p} × {q} = <b>{n}</b>, φ = {p - 1} × {q - 1} = <b>{phi}</b>
           </p>
-          <Note>{t("Multiplying is easy. Getting back from n to p and q is not, once they have hundreds of digits.", "Mengalikan itu mudah. Kembali dari n ke p dan q tidak, begitu angkanya ratusan digit.")}</Note>
+          <Note>{t("Multiplying p and q is simple. Finding them again from n is not practical when they have hundreds of digits.", "Mengalikan p dan q mudah dilakukan. Mencari kembali keduanya dari n tidak praktis jika angkanya terdiri dari ratusan digit.")}</Note>
         </Panel>
         <div className="space-y-4">
           <h3 className="px-1 text-[15px] font-semibold text-fg">{t("2. A pair of keys", "2. Sepasang kunci")}</h3>
           <div className="flex gap-3">
-            {key(t("Public", "Publik"), `${e}, ${n}`, t("Give it to anyone. It locks.", "Beri ke siapa saja. Ini mengunci."), true)}
-            {key(t("Private", "Privat"), `${d}, ${n}`, t("Keep it. It unlocks.", "Simpan. Ini membuka."), false)}
+            {key(t("Public", "Publik"), `${e}, ${n}`, t("Can be shared. Used to encrypt.", "Dapat dibagikan. Digunakan untuk enkripsi."), true)}
+            {key(t("Private", "Privat"), `${d}, ${n}`, t("Kept secret. Used to decrypt.", "Dirahasiakan. Digunakan untuk dekripsi."), false)}
           </div>
           <Note>{t(`They belong together because ${e} × ${d} leaves 1 when divided by ${phi}.`, `Keduanya berpasangan karena ${e} × ${d} bersisa 1 jika dibagi ${phi}.`)}</Note>
         </div>
@@ -396,7 +396,7 @@ export function Rsa() {
         <Result title={t("What travels", "Yang dikirim")} value={secret.join(" ")} empty={t("Type a word above.", "Ketik kata di atas.")} />
         <Result title={t("Read with the private key", "Dibaca dengan kunci privat")} value={back} empty="–" />
       </div>
-      <Note>{t("This is for following the idea. Real RSA uses primes of over 300 digits and never locks letter by letter.", "Ini untuk memahami idenya. RSA sungguhan memakai bilangan prima lebih dari 300 digit dan tidak pernah mengunci huruf demi huruf.")}</Note>
+      <Note>{t("This is a simplified example. In practice, RSA uses primes with more than 300 digits and does not encrypt letter by letter.", "Ini adalah contoh yang disederhanakan. Dalam praktiknya, RSA menggunakan bilangan prima lebih dari 300 digit dan tidak mengenkripsi huruf demi huruf.")}</Note>
     </>
   );
 }

@@ -154,7 +154,7 @@ function ProfileWidget() {
         </button>
         <div className="flex gap-2">
           <button onClick={() => os.open("resume")} className={`${button} bg-(--w-blue) text-(--w-on-blue) hover:opacity-90`}>
-            <I.file size={14} /> {t("See resume", "Lihat CV")}
+            <I.file size={14} /> {t("View resume", "Lihat CV")}
           </button>
           <button onClick={() => os.open("mail", "compose:")} className={`${button} bg-(--w-fill) hover:bg-(--w-fill-hover)`}>
             <I.mail size={14} /> {t("Contact me", "Hubungi saya")}
@@ -361,7 +361,7 @@ function WeatherWidget() {
 
 /* ───────────────────────── Calendar / availability · small ───────────────────────── */
 
-const statusName = (s: DayStatus) => ({ open: t("Open for work", "Tersedia"), booked: t("Booked", "Sudah terjadwal"), off: t("Day off", "Libur"), weekend: t("Weekend", "Akhir pekan") })[s];
+const statusName = (s: DayStatus) => ({ open: t("Available", "Tersedia"), booked: t("Booked", "Sudah terjadwal"), off: t("Day off", "Libur"), weekend: t("Weekend", "Akhir pekan") })[s];
 const STATUS_BAR: Record<DayStatus, string> = { open: "bg-(--w-green-dot)", booked: "bg-(--w-orange-dot)", off: "bg-(--w-grey-dot)", weekend: "bg-(--w-grey-dot)" };
 
 /** How long the status of the given day lasts: its last day, and the day after, when something else starts. */

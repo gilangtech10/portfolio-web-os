@@ -33,7 +33,7 @@ function starters(): Delivered[] {
   return [
     { id: "seed:journal", app: "journal", title: t("New article", "Artikel baru"), body: article.title, action: { app: "journal", payload: article.slug }, at: now - 2 * HOUR },
     { id: "seed:projects", app: "projects", title: t(`Case study · ${project.name}`, `Studi kasus · ${project.name}`), body: project.tagline, action: { app: "projects" }, at: now - 5 * HOUR },
-    { id: "seed:availability", app: "mail", title: profile.availability, body: t(`${profile.availabilityDetail}. Write to me to start a conversation.`, `${profile.availabilityDetail}. Kirim pesan untuk memulai percakapan.`), action: { app: "mail", payload: `compose:${t("Let's work together", "Ajakan kerja sama")}` }, at: now - 26 * HOUR },
+    { id: "seed:availability", app: "mail", title: profile.availability, body: t(`${profile.availabilityDetail}. Send a message to get in touch.`, `${profile.availabilityDetail}. Silakan kirim pesan untuk menghubungi saya.`), action: { app: "mail", payload: `compose:${t("Work opportunity", "Peluang kerja sama")}` }, at: now - 26 * HOUR },
   ];
 }
 

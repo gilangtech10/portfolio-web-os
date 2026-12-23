@@ -131,7 +131,7 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
           }}
           placeholder={onTabs ? tr("Search or website", "Cari atau website") : tr("Search or type a URL", "Cari atau ketik URL")}
           aria-label={tr("Address and search bar", "Bar alamat dan pencarian")}
-          title={tab.drifted ? tr("You followed a link on this page. Sites don't share the new address.", "Anda membuka link di halaman ini. Situs tidak membagikan alamat barunya.") : undefined}
+          title={tab.drifted ? tr("You opened a link on this page. The new address is not available to this browser.", "Anda membuka link di halaman ini. Alamat barunya tidak tersedia untuk browser ini.") : undefined}
           inputMode="url"
           enterKeyHint="go"
           autoComplete="off"
@@ -432,10 +432,10 @@ function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
               <p className="mt-4 border-t border-line pt-3 text-[11.5px] leading-relaxed text-muted">
                 {project
                   ? tr(
-                      "The staging server only allows itself in its own tab, for security, so it opens in a real browser tab. The screenshots are in the case study.",
-                      "Demi keamanan, server staging hanya mengizinkan dibuka di tab-nya sendiri, jadi perlu dibuka di tab browser sungguhan. Screenshot-nya ada di studi kasus.",
+                      "For security reasons, the staging site can only be opened in a separate browser tab. Screenshots are available in the case study.",
+                      "Demi keamanan, situs staging hanya dapat dibuka di tab browser terpisah. Screenshot tersedia di studi kasus.",
                     )
-                  : tr("This site doesn't allow itself to be shown inside other pages, so it needs a real browser tab.", "Situs ini tidak mengizinkan ditampilkan di dalam halaman lain, jadi perlu dibuka di tab browser sungguhan.")}
+                  : tr("This site cannot be displayed inside another page. Please open it in a separate browser tab.", "Situs ini tidak dapat ditampilkan di dalam halaman lain. Silakan buka di tab browser terpisah.")}
               </p>
             )}
           </div>
@@ -484,7 +484,7 @@ function ProfilePage() {
         <ProfileList title={tr("Experience", "Pengalaman")} items={experience.map((x) => ({ title: x.role, place: x.company, when: `${x.start} – ${x.end}` }))} />
         <ProfileList title={tr("Education", "Pendidikan")} items={education.map((x) => ({ title: x.degree, place: x.school, when: x.period }))} />
 
-        <p className="mt-4 px-1 text-[11.5px] leading-relaxed text-muted">{tr("This summary comes from this portfolio. LinkedIn only opens in a real browser tab, and may ask you to sign in.", "Ringkasan ini diambil dari portofolio ini. LinkedIn hanya bisa dibuka di tab browser sungguhan, dan mungkin meminta Anda login.")}</p>
+        <p className="mt-4 px-1 text-[11.5px] leading-relaxed text-muted">{tr("This summary is provided by this portfolio. LinkedIn opens in a separate browser tab and may require you to sign in.", "Ringkasan ini berasal dari portofolio ini. LinkedIn dibuka di tab browser terpisah dan mungkin meminta Anda login.")}</p>
       </div>
     </div>
   );
@@ -534,7 +534,7 @@ function StartPage() {
             ]}
           />
         </div>
-        <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-muted">{tr("Some sites, like GitHub and LinkedIn, only open in a real browser tab. You get a summary and a link for those.", "Beberapa situs, seperti GitHub dan LinkedIn, hanya bisa dibuka di tab browser sungguhan. Untuk situs itu, Anda mendapat ringkasan dan link-nya.")}</p>
+        <p className="mt-3 px-1 text-[11.5px] leading-relaxed text-muted">{tr("Some sites, such as GitHub and LinkedIn, open only in a separate browser tab. A summary and a link are shown for these sites.", "Beberapa situs, seperti GitHub dan LinkedIn, hanya dapat dibuka di tab browser terpisah. Untuk situs tersebut, ringkasan dan link-nya ditampilkan.")}</p>
       </div>
     </div>
   );
