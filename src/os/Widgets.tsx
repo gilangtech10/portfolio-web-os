@@ -7,7 +7,7 @@ import { projects, statusLabel } from "@/content/projects";
 import { coverOf, shotSrc } from "@/content/gallery";
 import { openSource } from "@/content/opensource";
 import { experience } from "@/content/resume";
-import { bookings, contributionLevels, github, playlist, workingHours } from "@/content/activity";
+import { bookings, github, playlist, workingHours } from "@/content/activity";
 import { useOS, useSettings, wallpapers } from "./store";
 import { I, WeatherIcon, weatherLabel } from "./icons";
 import { formatHour, useNow, useViewport, useWeather } from "./hooks";
@@ -15,9 +15,9 @@ import { placeWidgets, tidy, widgetList, type WidgetId } from "./widgetLayout";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { Avatar } from "./ui";
 import { usePlayer } from "./apps/player";
+import { useContributions } from "./contributions";
 import { openProject } from "./finder/files";
 import { openUrl } from "./apps/browser/store";
-import type { Contributions } from "@/lib/github";
 import { locale, t } from "@/lib/i18n";
 
 /* ───────────────────────── Time helpers ───────────────────────── */
@@ -470,32 +470,6 @@ function Bars() {
 }
 
 /* ───────────────────────── Contributions · medium ───────────────────────── */
-
-const SNAPSHOT: Contributions = {
-  total: github.totalThisYear,
-  longestStreakDays: github.longestStreakDays,
-  asOf: github.asOf,
-  levels: contributionLevels,
-  source: "snapshot",
-};
-
-/** Live numbers from /api/github (cached server-side); the bundled snapshot until they arrive. */
-function useContributions() {
-  const [data, setData] = useState<Contributions>(SNAPSHOT);
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/github")
-      .then((r) => (r.ok ? (r.json() as Promise<Contributions>) : null))
-      .then((d) => {
-        if (alive && d?.levels?.length) setData(d);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return data;
-}
 
 /** The year in squares, and below it the public projects, one tap away. */
 function ContributionsWidget() {
