@@ -61,7 +61,7 @@ const appMetaEn: Record<AppId, AppMeta> = {
   certificates: { title: "Certificates", w: 980, h: 700, minW: 520, minH: 420, href: "/certificates", hint: "BNSP certification, TOEFL & courses" },
   mail: { title: "Mail", w: 1020, h: 640, minW: 620, minH: 400, href: "/contact", hint: "Contact me by email" },
   messages: { title: "Messages", w: 860, h: 600, minW: 420, minH: 400, unified: true, hint: "Answers to common questions" },
-  browser: { title: "Browser", w: 1100, h: 740, minW: 480, minH: 380, hint: "Browse the web, with tabs & search" },
+  browser: { title: "Browser", w: 1140, h: 760, minW: 480, minH: 380, unified: true, hint: "Browse the web, with tabs & search" },
   sketch: { title: "Sketch", w: 1080, h: 720, minW: 560, minH: 420, hint: "Whiteboard for diagrams & notes" },
   terminal: { title: "Terminal", w: 720, h: 460, minW: 420, minH: 260, hint: "Type help to start" },
   crypto: { title: "Cryptography", w: 1040, h: 740, minW: 640, minH: 440, unified: true, hint: "Interactive encryption tools" },

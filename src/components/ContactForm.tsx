@@ -34,7 +34,7 @@ export function ContactForm({
         <button
           type="button"
           onClick={again}
-          className="mt-2 rounded-lg border border-line-strong px-3 py-1.5 text-sm text-fg hover:bg-hover"
+          className="mt-2 rounded-full border border-line-strong px-3 py-1.5 text-sm text-fg hover:bg-hover"
         >
           {t("Send another message", "Kirim pesan lain")}
         </button>
@@ -43,8 +43,8 @@ export function ContactForm({
   }
 
   const input =
-    "w-full rounded-lg border bg-win px-3 py-2 text-[14px] text-fg outline-none transition placeholder:text-faint focus:border-accent focus:ring-3 focus:ring-accent/20";
-  const label = "mb-1.5 block font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted";
+    "w-full rounded-xl border bg-win-2/60 px-3.5 py-2.5 text-[15px] text-fg outline-none transition placeholder:text-faint focus:border-accent focus:bg-win focus:ring-3 focus:ring-accent/20 dark:bg-white/[.05]";
+  const label = "mb-1.5 block text-[13px] font-medium text-fg/75";
   const err = (k: keyof ContactInput) =>
     fields[k] ? <span className="mt-1 block text-xs text-[#ff453a]">{fields[k]}</span> : null;
 
@@ -90,7 +90,7 @@ export function ContactForm({
         <button
           type="submit"
           disabled={state === "sending"}
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink shadow-sm transition hover:opacity-90 disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink shadow-sm transition hover:opacity-90 disabled:opacity-60"
         >
           <I.send size={15} />
           {state === "sending" ? t("Sending…", "Mengirim…") : (submitLabel ?? t("Send message", "Kirim pesan"))}

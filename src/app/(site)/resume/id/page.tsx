@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SavedLang } from "@/components/SiteTheme";
 import { ResumeContent } from "@/components/ResumeContent";
 import { profile } from "@/content/profile";
 import { inLang } from "@/lib/i18n";
@@ -25,6 +26,7 @@ export default function ResumeIdPage() {
   return (
     <div lang="id" className="py-8 print:py-0">
       <PrintOnHash />
+      <SavedLang />
       {content}
     </div>
   );
