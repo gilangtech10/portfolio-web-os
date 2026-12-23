@@ -6,7 +6,8 @@ import { MENUBAR_H, dockSpace, openFrom, useOS, useSettings, wallpapers } from "
 import { openUrl } from "./apps/browser/store";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { FileIcon } from "./finder/FileIcon";
-import { folders, getInfo, openFile, openProject, resumeFile, toggleQuickLook, type FileItem } from "./finder/files";
+import { AppFolderPanel } from "./AppFolder";
+import { appFolders, folders, getInfo, openFile, openProject, resumeFile, toggleQuickLook, useAppFolder, type FileItem } from "./finder/files";
 import { flyToTrash, markTrash, moveToTrash, overTrash, restoreErased } from "./finder/trash";
 import { useViewport } from "./hooks";
 import { perLang, t } from "@/lib/i18n";
@@ -17,15 +18,23 @@ const ICON_W = 100;
 const ICON_H = 98;
 const ART = 62;
 
-/** What lies on the desktop, the resume first, less what the visitor threw away. Apps are in the Dock and in Launchpad. */
-const everything: FileItem[] = perLang(() => [resumeFile, ...folders]);
+/** What lies on the desktop, the resume first, then the projects and every app in folders, less what the visitor threw away. */
+const everything: FileItem[] = perLang(() => [resumeFile, ...folders, ...appFolders]);
 
 type Place = { x: number; y: number };
 
-/** From the top right, down and then to the left, as a Mac fills its desktop. */
+/** From the top right, down and then to the left, as a Mac fills its desktop. The apps start a column of their own. */
 function columns(items: FileItem[], vw: number, vh: number): Record<string, Place> {
   const perCol = Math.max(1, Math.floor((vh - MENUBAR_H - 12 - dockSpace()) / CELL_H));
-  return Object.fromEntries(items.map((it, i) => [it.id, { x: vw - 12 - ICON_W - Math.floor(i / perCol) * CELL_W, y: MENUBAR_H + 12 + (i % perCol) * CELL_H }]));
+  const places: Record<string, Place> = {};
+  let first = 0;
+  for (const group of [items.filter((it) => it.type !== "apps"), items.filter((it) => it.type === "apps")]) {
+    group.forEach((it, i) => {
+      places[it.id] = { x: vw - 12 - ICON_W - (first + Math.floor(i / perCol)) * CELL_W, y: MENUBAR_H + 12 + (i % perCol) * CELL_H };
+    });
+    first += Math.ceil(group.length / perCol);
+  }
+  return places;
 }
 
 const overlaps = (a: Place, b: Place) => Math.abs(a.x - b.x) < ICON_W && Math.abs(a.y - b.y) < ICON_H;
@@ -68,7 +77,16 @@ export function DesktopIcons() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const posOf = (id: string) => places[id];
-  const openItem = (it: FileItem) => openAt(it, posOf(it.id));
+  const openApps = useAppFolder((s) => s.id);
+  const toggled = useRef(0);
+  const openItem = (it: FileItem) => {
+    if (it.type !== "apps") return openAt(it, posOf(it.id));
+    // One click is enough, so the second of a double-click must not shut it again.
+    const now = performance.now();
+    if (now - toggled.current < 400) return;
+    toggled.current = now;
+    useAppFolder.setState({ id: openApps === it.id ? null : it.id });
+  };
 
   const iconOf = (id: string) => rootRef.current?.querySelector<HTMLElement>(`[data-icon="${CSS.escape(id)}"]`);
   function throwAway(ids: string[]) {
@@ -128,7 +146,8 @@ export function DesktopIcons() {
       markTrash(false);
       if (ev.type === "pointercancel") return;
       if (!moved) {
-        if (ev.pointerType === "touch") openItem(it); // tap-to-open on tablets
+        // Files open with a tap on tablets; a folder of apps always, like a stack on a Mac.
+        if (ev.pointerType === "touch" || (it.type === "apps" && !(ev.shiftKey || ev.metaKey || ev.ctrlKey))) openItem(it);
         return;
       }
       if (overTrash(ev.clientX, ev.clientY)) return throwAway(ids);
@@ -241,7 +260,8 @@ export function DesktopIcons() {
             data-icon={it.id}
             aria-label={t(`Open ${it.name}`, `Buka ${it.name}`)}
             onPointerDown={(e) => onIconDown(e, it)}
-            onDoubleClick={() => openItem(it)}
+            onDoubleClick={() => it.type !== "apps" && openItem(it)}
+            aria-expanded={it.type === "apps" ? openApps === it.id : undefined}
             // Reached with the Tab key: selected, so Enter, Space and ⌘I work on it.
             onFocus={(e) => e.target.matches(":focus-visible") && setSelected(new Set([it.id]))}
             // A click without a pointer comes from a screen reader.
@@ -263,13 +283,13 @@ export function DesktopIcons() {
             >
               {it.name}
             </span>
-            {/* One click only selects, as on a Mac, so the pointer gets told how to open it. */}
-            {!drag && !menu && (
+            {/* One click only selects a file, as on a Mac, so the pointer gets told how to open it. */}
+            {!drag && !menu && !openApps && (
               <span
                 aria-hidden
                 className={`pointer-events-none absolute top-6 z-10 hidden rounded-md bg-[rgba(30,30,32,.92)] px-2.5 py-1 text-[12px] whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-hover:delay-300 pointer-fine:block ${p.x > vw / 2 ? "right-full mr-1" : "left-full ml-1"}`}
               >
-                {t("Double-click to open", "Klik dua kali untuk membuka")}
+                {it.type === "apps" ? t("Click to open", "Klik untuk membuka") : t("Double-click to open", "Klik dua kali untuk membuka")}
               </span>
             )}
           </button>
@@ -288,6 +308,7 @@ export function DesktopIcons() {
         />
       )}
 
+      <AppFolderPanel at={openApps ? places[openApps] : undefined} iconWidth={ICON_W} />
       <ContextMenu at={menu} items={menuItems} onClose={closeMenu} />
     </div>
   );

@@ -39,7 +39,7 @@ function hint() {
       ? t("Swipe up from the bottom to return to the Home Screen, or tap the round button for the menu. Press and hold an item for more options.", "Swipe ke atas dari bawah layar untuk kembali ke Home, atau ketuk tombol bulat untuk membuka menu. Tekan lama sebuah item untuk pilihan lainnya.")
       : touch
         ? t("Tap a folder to open it, or the magnifier to search. Tap this message to contact me.", "Ketuk folder untuk membukanya, atau ikon kaca pembesar untuk mencari. Ketuk pesan ini untuk menghubungi saya.")
-        : t("Double-click a folder to open it, or press Ctrl K / ⌘K to search. Click this message to contact me.", "Klik dua kali folder untuk membukanya, atau tekan Ctrl K / ⌘K untuk mencari. Klik pesan ini untuk menghubungi saya."),
+        : t("Double-click a project folder to open it, or press Ctrl K / ⌘K to search. Click this message to contact me.", "Klik dua kali folder proyek untuk membukanya, atau tekan Ctrl K / ⌘K untuk mencari. Klik pesan ini untuk menghubungi saya."),
     action: { app: "mail", payload: `compose:${t("Message from your portfolio", "Pesan dari portofolio Anda")}` },
   });
 }

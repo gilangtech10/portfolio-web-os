@@ -320,7 +320,7 @@ export function Finder({ win }: { win: Win }) {
 
         {inTrash && items.length > 0 && (
           <div className="flex h-9 shrink-0 items-center gap-2 border-t border-line px-3">
-            <span className="min-w-0 flex-1 truncate text-[12px] text-muted">{t("Taken off the desktop. The originals are still in Projects and Documents.", "Sudah dihapus dari desktop. Aslinya masih ada di Proyek dan Dokumen.")}</span>
+            <span className="min-w-0 flex-1 truncate text-[12px] text-muted">{t("Taken off the desktop. The originals are still in Projects, Documents and Launchpad.", "Sudah dihapus dari desktop. Aslinya masih ada di Proyek, Dokumen, dan Launchpad.")}</span>
             <button disabled={!picked} onClick={() => picked && putBack([picked.id])} className="capsule shrink-0 px-3 py-0.5 text-[12px] font-medium text-fg enabled:hover:bg-hover disabled:text-faint">
               {t("Put Back", "Kembalikan")}
             </button>
