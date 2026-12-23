@@ -82,8 +82,7 @@ function Toast({ n, index, spread, y, height, onHeight }: { n: Notice; index: nu
       onDragEnd={(_, { offset, velocity }) => (offset.x > 90 || velocity.x > 450) && dismiss(n.id)}
       style={{ zIndex: 100 - index, transformOrigin: "50% 100%" }}
       inert={under}
-      // Solid instead of glass: blur would have to be redrawn for every frame of the way in.
-      className="group panel pointer-events-auto absolute inset-x-0 top-0 rounded-[22px]! bg-win! text-fg select-none dark:bg-[#2c2c2f]!"
+      className="group glass panel pointer-events-auto absolute inset-x-0 top-0 rounded-[22px]! text-fg select-none"
     >
       <div ref={content} className={`transition-opacity duration-200 ${under ? "opacity-0" : ""}`}>
         {n.action ? (

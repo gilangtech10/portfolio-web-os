@@ -10,9 +10,9 @@ import { runNotice, timeAgo, useNotices, type Delivered } from "./mobile/notices
 import { useOS } from "./store";
 import { t } from "@/lib/i18n";
 
-/** Solid instead of glass: this many blurred cards would be slow to move in. */
-const SOLID = "panel bg-win! text-fg dark:bg-[#2c2c2f]!";
-const CARD = `${SOLID} rounded-[22px]!`;
+/** The same glass as the banners and the menu bar's weather panel. */
+const GLASS = "glass panel text-fg";
+const CARD = `${GLASS} rounded-[22px]!`;
 
 /** They come in one after the other, and leave that way when all are cleared. */
 function NoticeCard({ n, index, onOpen, ref }: { n: Delivered; index: number; onOpen: () => void; ref?: Ref<HTMLLIElement> }) {
@@ -88,8 +88,8 @@ export function NotificationCenter({ open, close, now, calendar }: { open: boole
           transition={{ type: "spring", stiffness: 340, damping: 34 }}
         >
           <div className="mb-2.5 flex items-center justify-between">
-            <h2 className={`${SOLID} rounded-full! px-3 py-1 text-[12.5px] font-bold`}>{t("Notifications", "Notifikasi")}</h2>
-            <button onClick={useNotices.getState().clear} disabled={!items.length} className={`${SOLID} cursor-pointer rounded-full! px-3 py-1 text-[12px] font-medium transition-opacity duration-200 disabled:opacity-0`}>
+            <h2 className={`${GLASS} rounded-full! px-3 py-1 text-[12.5px] font-bold`}>{t("Notifications", "Notifikasi")}</h2>
+            <button onClick={useNotices.getState().clear} disabled={!items.length} className={`${GLASS} cursor-pointer rounded-full! px-3 py-1 text-[12px] font-medium transition-opacity duration-200 disabled:opacity-0`}>
               {t("Clear All", "Hapus Semua")}
             </button>
           </div>
@@ -127,7 +127,7 @@ export function NotificationCenter({ open, close, now, calendar }: { open: boole
                 close();
                 useOS.getState().open("settings", "widgets");
               }}
-              className={`${SOLID} rounded-full! px-3.5 py-1 text-[12px] font-medium`}
+              className={`${GLASS} rounded-full! px-3.5 py-1 text-[12px] font-medium`}
             >
               {t("Edit Widgets", "Edit Widget")}
             </button>
