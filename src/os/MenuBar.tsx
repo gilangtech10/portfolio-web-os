@@ -273,6 +273,9 @@ export function MenuBar() {
     "aria-expanded": open === id,
   });
 
+  /** What can be clicked lights up under the pointer; the battery and Wi-Fi signs do not. */
+  const item = (id: string) => `cursor-pointer transition-colors duration-150 ${open === id ? "bg-(--menubar-open)" : "hover:bg-(--menubar-hover)"}`;
+
   const temp = weather ? `${weather.temp}°` : "--°";
 
   return (
@@ -288,7 +291,7 @@ export function MenuBar() {
         <nav className="flex items-center" aria-label={t("App menus", "Menu app")}>
           {menus.map((m, i) => (
             <div key={m.id} className={`relative ${i > 2 ? "max-lg:hidden" : ""}`}>
-              <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-full px-2.5 ${m.bold ? "font-bold" : ""} ${open === m.id ? "bg-(--menubar-open)" : ""}`}>
+              <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-full px-2.5 ${m.bold ? "font-bold" : ""} ${item(m.id)}`}>
                 {m.label}
               </button>
               <Drop show={open === m.id} swap={!!open} className="absolute top-[28px] left-0">
@@ -300,7 +303,7 @@ export function MenuBar() {
 
         <div className="flex items-center gap-0.5">
           <div className="relative max-sm:hidden">
-            <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-full px-2 ${open === "status" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-full px-2 ${item("status")}`}>
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#28c840] opacity-60 [animation-iteration-count:4] [animation-fill-mode:forwards]" />
                 <span className="relative inline-flex size-2 rounded-full bg-[#28c840]" />
@@ -321,7 +324,7 @@ export function MenuBar() {
 
           {/* The input menu: which language the system speaks. */}
           <div className="relative">
-            <button {...trigger("lang")} aria-label={t("Language", "Bahasa")} className={`flex h-[22px] items-center rounded-full px-2 ${open === "lang" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("lang")} aria-label={t("Language", "Bahasa")} className={`flex h-[22px] items-center rounded-full px-2 ${item("lang")}`}>
               <span className="rounded-[4px] border border-current px-[3px] text-[9.5px] leading-[12px] font-bold">{getLang() === "id" ? "ID" : "EN"}</span>
             </button>
             <Drop show={open === "lang"} swap={!!open} className="absolute top-[28px] right-0">
@@ -347,7 +350,7 @@ export function MenuBar() {
           </span>
 
           <div className="relative">
-            <button {...trigger("cc")} aria-label={t("Control Center", "Control Center")} className={`flex h-[22px] items-center rounded-full px-2 ${open === "cc" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("cc")} aria-label={t("Control Center", "Control Center")} className={`flex h-[22px] items-center rounded-full px-2 ${item("cc")}`}>
               <I.toggles size={15} />
             </button>
             <Drop show={open === "cc"} swap={!!open} className="glass panel absolute top-[28px] right-0 rounded-[30px]! p-2.5 text-fg">
@@ -355,12 +358,12 @@ export function MenuBar() {
             </Drop>
           </div>
 
-          <button onClick={() => os.setSpotlight(true)} aria-label={t("Open Spotlight Search", "Buka Spotlight")} className="flex h-[22px] items-center rounded-full px-2">
+          <button onClick={() => os.setSpotlight(true)} aria-label={t("Open Spotlight Search", "Buka Spotlight")} className={`flex h-[22px] items-center rounded-full px-2 ${item("spotlight")}`}>
             <I.search size={14} />
           </button>
 
           <div className="relative max-sm:hidden">
-            <button {...trigger("weather")} className={`flex h-[22px] items-center gap-1 rounded-full px-2 ${open === "weather" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("weather")} className={`flex h-[22px] items-center gap-1 rounded-full px-2 ${item("weather")}`}>
               <WeatherIcon code={weather?.code} size={15} />
               <span className="font-medium">{temp}</span>
               <span className="text-[12px] opacity-70 max-md:hidden">{profile.coords.city}</span>
@@ -417,7 +420,7 @@ export function MenuBar() {
           </div>
 
           <div className="relative">
-            <button {...trigger("clock")} title={t("Notification Center", "Notification Center")} className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${open === "clock" ? "bg-(--menubar-open)" : ""}`}>
+            <button {...trigger("clock")} title={t("Notification Center", "Notification Center")} className={`flex h-[22px] items-center rounded-full px-2 tabular-nums ${item("clock")}`}>
               {now ? (
                 <>
                   <span className="max-sm:hidden">{now.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" })}&nbsp;&nbsp;</span>

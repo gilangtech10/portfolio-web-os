@@ -451,6 +451,7 @@ body {
   --menubar-fg: #ffffff;
   --menubar-chip: #1d1d1f;
   --menubar-open: rgba(255, 255, 255, 0.24);
+  --menubar-hover: rgba(255, 255, 255, 0.15);
   color: var(--menubar-fg);
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
 }
@@ -466,6 +467,7 @@ body {
   --menubar-fg: #1d1d1f;
   --menubar-chip: #ffffff;
   --menubar-open: rgba(0, 0, 0, 0.1);
+  --menubar-hover: rgba(0, 0, 0, 0.06);
   text-shadow: none;
 }
 .menubar[data-tone="light"]::before {
@@ -527,6 +529,82 @@ body {
 }
 .widget[role="button"]:active {
   transform: scale(0.97);
+}
+/* What can be clicked answers to the pointer. A widget that opens an app rises and shows an arrow;
+   in the others only the parts that are buttons light up (.w-part). A widget that stays still is
+   for reading. `translate`, because motion writes `transform` on the element itself. */
+.w-open {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--w-blue);
+  color: #fff;
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+}
+.w-has-surface .w-open {
+  background: #fff;
+  color: #1d1d1f;
+}
+.widgets-desktop .w-open {
+  display: grid;
+}
+.widgets-desktop .widget {
+  transition:
+    background-color 0.4s ease,
+    box-shadow 0.25s ease,
+    color 0.4s ease,
+    translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.widgets-desktop .w-open,
+.widgets-desktop .w-mark {
+  transition:
+    opacity 0.18s ease,
+    scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.widgets-desktop .widget[role="button"]:focus-visible .w-open {
+  opacity: 1;
+  scale: 1;
+}
+.widgets-desktop .widget[role="button"]:focus-visible .w-mark {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .widgets-desktop .widget[role="button"]:hover {
+    --w-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.1), 0 20px 44px rgba(0, 0, 0, 0.3);
+    translate: 0 -3px;
+  }
+  .widgets-desktop .widget[role="button"]:active {
+    translate: 0 0;
+  }
+  .widgets-desktop .widget[role="button"]:hover .w-open {
+    opacity: 1;
+    scale: 1;
+  }
+  .widgets-desktop .widget[role="button"]:hover .w-mark {
+    opacity: 0;
+  }
+  .widgets-desktop .w-part {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .widgets-desktop .w-part:hover {
+    background-color: var(--w-fill);
+  }
+}
+[data-less-motion] .widgets-desktop .widget[role="button"] {
+  translate: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .widgets-desktop .widget[role="button"] {
+    translate: none !important;
+  }
 }
 /* Apple's own typeface where the system has it (Mac, iPhone); Inter elsewhere. */
 @supports (font: -apple-system-body) {

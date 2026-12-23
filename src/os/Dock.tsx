@@ -36,7 +36,7 @@ function DockItem({ size, label, running, badge, trash, onClick, onContextMenu, 
       onClick={onClick}
       onContextMenu={onContextMenu}
       style={{ width: size, height: size + 7 }}
-      className="group relative shrink-0 group-data-moving/dock:will-change-transform"
+      className="group relative shrink-0 cursor-pointer group-data-moving/dock:will-change-transform"
     >
       <span data-dock-tip className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 rounded-md bg-[rgba(30,30,32,.92)] px-2.5 py-1 text-[12px] whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-data-over:opacity-100">
         {label}
