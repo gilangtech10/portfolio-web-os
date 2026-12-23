@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     default: `${profile.name} · ${profile.role}`,
     template: `%s · ${profile.name}`,
   },
-  description: `${profile.shortBio} Explore the work as an interactive macOS-style desktop.`,
+  description: `${profile.shortBio} View project case studies, resume and contact details.`,
   openGraph: {
     title: `${profile.name} · ${profile.role}`,
     description: profile.headline,

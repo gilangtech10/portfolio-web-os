@@ -4,17 +4,17 @@ import { articles, formatDate } from "@/content/journal";
 import { Kicker } from "@/components/Rich";
 
 export const metadata: Metadata = {
-  title: "Journal · Engineering Field Notes",
-  description: "Notes from building commerce, ERP and integration work: what broke, what I designed and what I measured.",
+  title: "Journal",
+  description: "Articles on API integration, ERP workflow design and headless commerce research, based on my own projects.",
 };
 
 export default function JournalPage() {
   const [featured, ...rest] = articles;
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
-      <Kicker>Journal / Field notes</Kicker>
-      <h1 className="mt-3 text-5xl font-bold tracking-tight md:text-6xl">Notes from the workbench.</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">Notes from the systems I build: integrations that broke, workflows I designed and what my research did and didn&apos;t measure.</p>
+      <Kicker>Journal / Articles</Kicker>
+      <h1 className="mt-3 text-5xl font-bold tracking-tight md:text-6xl">Technical articles</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">Articles based on my own projects, covering API integration, ERP workflow design and research on headless commerce.</p>
 
       <Link href={`/journal/${featured.slug}`} className="group mt-12 block rounded-3xl border border-line bg-gradient-to-br from-accent/20 via-transparent to-transparent p-8 transition hover:border-line-strong">
         <Kicker>Latest / {featured.category}</Kicker>

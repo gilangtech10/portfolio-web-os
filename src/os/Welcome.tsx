@@ -36,11 +36,11 @@ function hint() {
     app: "mail",
     title: profile.name,
     body: phone
-      ? t("Swipe up from the bottom to go home, or tap the round button for the menu. Hold anything to see what it can do.", "Swipe ke atas dari bawah untuk ke Home, atau ketuk tombol bulat untuk menu. Tahan apa saja untuk melihat pilihannya.")
+      ? t("Swipe up from the bottom to return to the Home Screen, or tap the round button for the menu. Press and hold an item for more options.", "Swipe ke atas dari bawah layar untuk kembali ke Home, atau ketuk tombol bulat untuk membuka menu. Tekan lama sebuah item untuk pilihan lainnya.")
       : touch
-        ? t("Tap a folder to open it, or the magnifier to search. Tap here to say hi.", "Ketuk folder untuk membukanya, atau kaca pembesar untuk mencari. Ketuk di sini untuk menyapa.")
-        : t("Double-click a folder to open it, or press Ctrl K / ⌘K to search. Click here to say hi.", "Klik dua kali folder untuk membukanya, atau tekan Ctrl K / ⌘K untuk mencari. Klik di sini untuk menyapa."),
-    action: { app: "mail", payload: `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}` },
+        ? t("Tap a folder to open it, or the magnifier to search. Tap this message to contact me.", "Ketuk folder untuk membukanya, atau ikon kaca pembesar untuk mencari. Ketuk pesan ini untuk menghubungi saya.")
+        : t("Double-click a folder to open it, or press Ctrl K / ⌘K to search. Click this message to contact me.", "Klik dua kali folder untuk membukanya, atau tekan Ctrl K / ⌘K untuk mencari. Klik pesan ini untuk menghubungi saya."),
+    action: { app: "mail", payload: `compose:${t("Message from your portfolio", "Pesan dari portofolio Anda")}` },
   });
 }
 
@@ -129,25 +129,25 @@ export function Welcome() {
         <p id="welcome-body" className="mt-2 max-w-[380px] text-[14px] leading-relaxed text-muted max-md:text-[16px]">
           {t("I'm", "Saya")} {bold(profile.name)}
           {t(
-            ", a full-stack developer in Jakarta. I build e-commerce, ERP and other business systems. This is my portfolio, made to work like a computer you already know.",
-            ", full-stack developer di Jakarta. Saya membangun e-commerce, ERP, dan sistem bisnis lainnya. Ini portofolio saya, dibuat seperti perangkat yang sudah Anda kenal.",
+            ", a full-stack developer based in Jakarta. I develop e-commerce platforms, ERP systems and other business applications. This portfolio contains my work experience, project case studies and contact details.",
+            ", full-stack developer di Jakarta. Saya mengembangkan platform e-commerce, sistem ERP, dan aplikasi bisnis lainnya. Portofolio ini memuat pengalaman kerja, studi kasus proyek, dan kontak saya.",
           )}
         </p>
       </div>
 
       <div className="mt-5 space-y-1">
-        <Choice app="resume" title={t("See my resume", "Lihat CV")} text={t("For recruiters: experience, skills and education", "Untuk HRD: pengalaman, skill, dan pendidikan")} onClick={go(() => os.open("resume"))} />
-        <Choice app="projects" title={t("See my projects", "Lihat proyek")} text={t("Case studies, and apps you can try right here", "Studi kasus, dan aplikasi yang bisa langsung dicoba")} onClick={go(() => os.open("projects"))} />
+        <Choice app="resume" title={t("View resume", "Lihat CV")} text={t("For recruiters: experience, skills and education", "Untuk HRD: pengalaman, keahlian, dan pendidikan")} onClick={go(() => os.open("resume"))} />
+        <Choice app="projects" title={t("View projects", "Lihat proyek")} text={t("Case studies with scope, role and results", "Studi kasus: ruang lingkup, peran, dan hasil")} onClick={go(() => os.open("projects"))} />
         <Choice
           app="mail"
           title={t("Discuss a project", "Diskusikan proyek")}
-          text={t("For clients: tell me what you need built", "Untuk client: ceritakan kebutuhan Anda")}
-          onClick={go(() => os.open("mail", `compose:${t("A project to discuss", "Diskusi proyek")}`))}
+          text={t("For clients: share your requirements and timeline", "Untuk klien: sampaikan kebutuhan dan target waktu")}
+          onClick={go(() => os.open("mail", `compose:${t("Project inquiry", "Diskusi proyek")}`))}
         />
       </div>
 
       <button onClick={explore} className="mt-4 w-full rounded-full bg-accent py-2.5 text-[14px] font-semibold text-accent-ink outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 max-md:py-3.5 max-md:text-[17px]">
-        {t("Look around", "Jelajahi sendiri")}
+        {t("Explore the portfolio", "Jelajahi portofolio")}
       </button>
     </dialog>
   );

@@ -59,7 +59,7 @@ function DesktopMail({ win }: { win: Win }) {
           <SidebarItem icon={<I.star size={15} />} label={t("Pinned", "Disematkan")} count={inbox.filter((m) => m.label === "Pinned").length} onClick={() => setBox("inbox")} />
         </SidebarSection>
         <div className="mt-auto px-2 text-[11px] leading-relaxed text-faint">
-          {t("Messages you send go through this site's API. Sent items are kept only on this device.", "Pesan dikirim lewat API situs ini. Salinannya hanya disimpan di perangkat Anda.")}
+          {t("Messages are delivered to my email. Copies of sent messages are kept only on this device.", "Pesan dikirim ke email saya. Salinan pesan terkirim hanya disimpan di perangkat ini.")}
         </div>
       </Sidebar>
 
@@ -99,7 +99,7 @@ function DesktopMail({ win }: { win: Win }) {
                 <div className="line-clamp-2 text-[12px] text-muted">{draft.message || t("Empty message", "Pesan kosong")}</div>
               </button>
             ) : (
-              <p className="p-6 text-center text-xs text-muted">{t("No drafts. Anything you start writing is saved here automatically.", "Belum ada draft. Apa pun yang Anda tulis otomatis tersimpan di sini.")}</p>
+              <p className="p-6 text-center text-xs text-muted">{t("No drafts. Unfinished messages are saved here automatically.", "Belum ada draft. Pesan yang belum selesai tersimpan otomatis di sini.")}</p>
             ))}
           {box === "sent" &&
             (sent.length ? (
@@ -116,7 +116,7 @@ function DesktopMail({ win }: { win: Win }) {
               <p className="p-6 text-center text-xs text-muted">{t("Nothing sent yet.", "Belum ada yang terkirim.")}</p>
             ))}
         </div>
-        <div className="border-t border-line px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-faint">{t("Demo mailbox · live sending", "Mailbox demo · email benar-benar terkirim")}</div>
+        <div className="border-t border-line px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-faint">{t("Messages are sent by email", "Pesan dikirim melalui email")}</div>
       </div>
 
       <div className="os-scroll min-w-0 flex-1 bg-win">

@@ -23,12 +23,12 @@ export function ResearchContent({
     <div className="mx-auto w-full max-w-3xl px-6 py-10 page-top">
       <Kicker className="page-label">{t("Research / Publications", "Riset / Publikasi")}</Kicker>
       <h1 className="mt-3 text-4xl font-bold tracking-tight text-fg md:text-5xl">
-        {t("Two papers, both from things I built.", "Dua paper, keduanya dari hal yang saya bangun.")}
+        {t("Published research", "Publikasi ilmiah")}
       </h1>
       <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted">
         {t(
-          "My undergraduate thesis and an earlier group project were both published in Indonesian journals. Each one below lists the question, how we answered it, what we found and what the results don't show.",
-          "Skripsi saya dan proyek kelompok sebelumnya sama-sama terbit di jurnal Indonesia. Masing-masing di bawah memuat pertanyaannya, cara kami menjawabnya, temuannya, dan apa yang tidak ditunjukkan oleh hasilnya.",
+          "Two papers published in Indonesian journals: my undergraduate thesis and an earlier team project. Each entry covers the research question, method, results and limitations.",
+          "Dua artikel yang terbit di jurnal Indonesia: skripsi saya dan proyek tim sebelumnya. Setiap artikel dilengkapi pertanyaan penelitian, metode, hasil, dan batasannya.",
         )}
       </p>
 
@@ -58,7 +58,7 @@ export function ResearchContent({
                 </ul>
               </section>
               <section>
-                <Kicker>{t("Built with", "Dibuat dengan")}</Kicker>
+                <Kicker>{t("Technology", "Teknologi")}</Kicker>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {r.stack?.map((s) => (
                     <span
@@ -73,7 +73,7 @@ export function ResearchContent({
             </div>
 
             <section className="mt-5">
-              <Kicker>{t("Reported results", "Hasil yang dilaporkan")}</Kicker>
+              <Kicker>{t("Results", "Hasil")}</Kicker>
               <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-fg/85">
                 {r.findings?.map((f) => (
                   <li key={f} className="flex gap-2">
@@ -85,7 +85,7 @@ export function ResearchContent({
             </section>
 
             <section className="mt-5 rounded-xl bg-win-2 p-4">
-              <Kicker>{t("What it doesn't show", "Yang tidak ditunjukkan")}</Kicker>
+              <Kicker>{t("Limitations", "Batasan penelitian")}</Kicker>
               <ul className="mt-2 space-y-1 text-[13.5px] text-muted">
                 {r.limits?.map((l) => (
                   <li key={l}>· {l}</li>
@@ -100,7 +100,7 @@ export function ResearchContent({
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-accent-ink hover:opacity-90"
               >
-                <I.file size={14} /> {t("Read the paper", "Baca paper")}
+                <I.file size={14} /> {t("Read the paper", "Baca artikel ilmiah")}
               </a>
               {r.project &&
                 (onProject ? (
@@ -121,11 +121,11 @@ export function ResearchContent({
                     onClick={() => onArticle(r.article!)}
                     className={chip}
                   >
-                    {t("Journal note", "Catatan jurnal")}
+                    {t("Related article", "Artikel terkait")}
                   </button>
                 ) : (
                   <Link href={`/journal/${r.article}`} className={chip}>
-                    {t("Journal note", "Catatan jurnal")}
+                    {t("Related article", "Artikel terkait")}
                   </Link>
                 ))}
             </div>

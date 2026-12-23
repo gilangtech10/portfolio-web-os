@@ -34,13 +34,13 @@ const desk = (id: string, en: string, idn: string): Shot => ({ id, w: 1920, h: 1
 const phone = (id: string, en: string, idn: string, w = 720, h = 1538): Shot => ({ id, w, h, caption: [en, idn] });
 
 const STAGING: Words = [
-  "Staging with real products, dummy customers and sandbox orders: the figures on screen are not real sales.",
-  "Staging dengan produk asli, pelanggan dummy, dan pesanan sandbox: angka di layar bukan penjualan sungguhan.",
+  "Staging environment with real products, test customers and sandbox orders. The figures shown are not actual sales.",
+  "Environment staging dengan produk asli, pelanggan uji coba, dan pesanan sandbox. Angka yang ditampilkan bukan penjualan sebenarnya.",
 ];
 
 const DEMO: Words = [
-  "A frontend demo with made-up data: packages, prices, ratings, bookings and payments are not real.",
-  "Demo frontend dengan data rekaan: paket, harga, rating, pesanan, dan pembayarannya tidak sungguhan.",
+  "Frontend demo with sample data, including packages, prices, ratings, bookings and payments.",
+  "Demo frontend dengan data contoh, termasuk paket, harga, rating, pesanan, dan pembayaran.",
 ];
 
 export const galleries: Record<string, ShotGroup[]> = {
@@ -83,7 +83,7 @@ export const galleries: Record<string, ShotGroup[]> = {
       device: "desktop",
       note: STAGING,
       shots: [
-        desk("admin-dashboard", "Dashboard: what needs attention, revenue by segment", "Dashboard: yang perlu ditangani, pendapatan per segmen"),
+        desk("admin-dashboard", "Dashboard: pending tasks and revenue by segment", "Dashboard: tugas tertunda dan pendapatan per segmen"),
         desk("admin-preorder", "Pre-order with B2B payment terms and shipment stages", "Pre-order dengan termin pembayaran B2B dan tahap pengiriman"),
         desk("admin-products", "Bulk product editing", "Edit produk massal"),
         desk("admin-brand-discount", "Brand discounts for B2C, Dealer and Master Dealer", "Diskon brand untuk B2C, Dealer, dan Master Dealer"),
@@ -98,17 +98,17 @@ export const galleries: Record<string, ShotGroup[]> = {
   "julindo-erp": [
     {
       id: "operations",
-      label: ["Operations desk", "Meja operasional"],
+      label: ["Operations", "Operasional"],
       device: "desktop",
       note: [
-        "Staging with sample data: the companies, people and numbers on screen are made up.",
-        "Staging dengan data contoh: perusahaan, nama, dan angka di layar adalah data rekaan.",
+        "Staging environment with sample data. The companies, names and figures shown are fictional.",
+        "Environment staging dengan data contoh. Perusahaan, nama, dan angka yang ditampilkan bersifat fiktif.",
       ],
       shots: [
         desk("dashboard", "Dashboard: orders, fleet use, top routes and expiring documents", "Dashboard: order, utilisasi armada, rute teratas, dan dokumen kedaluwarsa"),
         desk("orders", "Orders by status", "Order per status"),
         desk("assign", "Assigning a truck, a driver and the travel allowance", "Menugaskan truk, driver, dan uang jalan"),
-        desk("tracking", "Trips on the road", "Perjalanan yang sedang berjalan"),
+        desk("tracking", "Trips in progress", "Perjalanan yang sedang berlangsung"),
         desk("chat", "Chat per delivery order with the customer and driver", "Chat per DO dengan customer dan driver"),
         desk("inspection", "Pre-trip inspection (P2H) result", "Hasil pemeriksaan harian kendaraan (P2H)"),
         desk("inspection-print", "Printable P2H form", "Formulir P2H siap cetak"),
@@ -123,11 +123,11 @@ export const galleries: Record<string, ShotGroup[]> = {
       label: ["Finance & HR", "Keuangan & SDM"],
       device: "desktop",
       note: [
-        "Staging with sample data: the employees, ID numbers and amounts on screen are made up.",
-        "Staging dengan data contoh: karyawan, nomor identitas, dan nominal di layar adalah data rekaan.",
+        "Staging environment with sample data. The employees, ID numbers and amounts shown are fictional.",
+        "Environment staging dengan data contoh. Karyawan, nomor identitas, dan nominal yang ditampilkan bersifat fiktif.",
       ],
       shots: [
-        desk("finance-dashboard", "Finance dashboard: approvals that hold a departure", "Dashboard keuangan: persetujuan yang menahan keberangkatan"),
+        desk("finance-dashboard", "Finance dashboard: approvals required before departure", "Dashboard keuangan: persetujuan sebelum keberangkatan"),
         desk("allowance-report", "Travel allowance report per delivery order", "Laporan uang jalan per DO"),
         desk("petty-cash", "Petty cash book", "Buku kas kecil"),
         desk("route-tariffs", "Route tariffs that set the travel allowance", "Tarif rute sebagai dasar uang jalan"),
@@ -180,7 +180,7 @@ export const galleries: Record<string, ShotGroup[]> = {
       device: "desktop",
       note: DEMO,
       shots: [
-        desk("web-home", "Home: the same routes as a full website", "Beranda: rute yang sama sebagai website lengkap"),
+        desk("web-home", "Home page on desktop", "Beranda versi desktop"),
         desk("web-packages", "Tour packages with filters", "Paket wisata dengan filter"),
         desk("web-package", "Tour package", "Paket wisata"),
         desk("web-itinerary", "Itinerary beside the departure dates", "Itinerary di samping tanggal keberangkatan"),

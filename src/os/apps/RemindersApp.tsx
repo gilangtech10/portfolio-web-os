@@ -25,13 +25,13 @@ interface Suggestion {
 }
 
 const SUGGESTED: Suggestion[] = [
-  { id: "work", get title() { return t("Browse the selected work", "Lihat proyek pilihan"); }, get note() { return t(`Projects · ${projects.length} case studies`, `Proyek · ${projects.length} studi kasus`); }, color: "#0a84ff", go: () => useOS.getState().open("projects"), doneWhen: ["projects", "project", "photos"] },
-  { id: "note", get title() { return t("Read a field note", "Baca catatan lapangan"); }, get note() { return t("Journal", "Jurnal"); }, color: "#ff9f0a", go: () => useOS.getState().open("journal"), doneWhen: ["journal", "article"] },
-  { id: "crypto", get title() { return t("Encrypt a message", "Enkripsi sebuah pesan"); }, get note() { return t("Cryptography", "Kriptografi"); }, color: "#ef8354", go: () => useOS.getState().open("crypto"), doneWhen: ["crypto"] },
-  { id: "terminal", get title() { return t("Type “help” in the Terminal", "Ketik “help” di Terminal"); }, note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
-  { id: "calendar", get title() { return t("Check when I'm free", "Cek kapan saya luang"); }, get note() { return t("Calendar", "Kalender"); }, color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
+  { id: "work", get title() { return t("View the project case studies", "Lihat studi kasus proyek"); }, get note() { return t(`Projects · ${projects.length} case studies`, `Proyek · ${projects.length} studi kasus`); }, color: "#0a84ff", go: () => useOS.getState().open("projects"), doneWhen: ["projects", "project", "photos"] },
+  { id: "note", get title() { return t("Read a technical article", "Baca artikel teknis"); }, get note() { return t("Journal", "Jurnal"); }, color: "#ff9f0a", go: () => useOS.getState().open("journal"), doneWhen: ["journal", "article"] },
+  { id: "crypto", get title() { return t("Try the encryption demo", "Coba demo enkripsi"); }, get note() { return t("Cryptography", "Kriptografi"); }, color: "#ef8354", go: () => useOS.getState().open("crypto"), doneWhen: ["crypto"] },
+  { id: "terminal", get title() { return t("Explore the site from the Terminal", "Jelajahi situs dari Terminal"); }, note: "Terminal", color: "#30d158", go: () => useOS.getState().open("terminal"), doneWhen: ["terminal"] },
+  { id: "calendar", get title() { return t("Check my availability", "Periksa ketersediaan saya"); }, get note() { return t("Calendar", "Kalender"); }, color: "#ff453a", go: () => useOS.getState().open("calendar"), doneWhen: ["calendar"] },
   { id: "cv", get title() { return t("Download the CV", "Download CV"); }, get note() { return t("PDF resume", "CV PDF"); }, color: "#bf5af2", go: () => window.open(profile.resumePdf, "_blank", "noopener") },
-  { id: "hello", get title() { return t("Say hello", "Sapa saya"); }, note: "Mail", color: "#ff375f", go: () => useOS.getState().open("mail", `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}`) },
+  { id: "hello", get title() { return t("Send a message", "Kirim pesan"); }, note: "Mail", color: "#ff375f", go: () => useOS.getState().open("mail", `compose:${t("Message from your portfolio", "Pesan dari portofolio Anda")}`) },
 ];
 
 interface Mine {
@@ -110,7 +110,7 @@ export function RemindersApp() {
             <h2 className="text-[28px] leading-tight font-bold text-[#0a84ff]">{t("For your visit", "Untuk kunjungan Anda")}</h2>
             <p className="text-[13px] text-muted">
               {t(`${finished} of ${SUGGESTED.length} done`, `${finished} dari ${SUGGESTED.length} selesai`)}
-              {finished === SUGGESTED.length ? t(". Thank you for looking around 🙌", ". Terima kasih sudah melihat-lihat 🙌") : ""}
+              {finished === SUGGESTED.length ? t(". Thank you for visiting.", ". Terima kasih atas kunjungan Anda.") : ""}
             </p>
           </div>
           <button onClick={() => useReminders.setState({ showDone: !showDone })} className="rounded-md px-2 py-1 text-[13px] font-medium text-accent hover:bg-hover">

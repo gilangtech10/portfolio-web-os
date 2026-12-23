@@ -49,12 +49,12 @@ export function CertificatesContent({
         <div className="mx-auto w-full max-w-4xl px-6 py-10 page-top">
           <Kicker className="page-label">{t("Certificates", "Sertifikat")}</Kicker>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-fg md:text-5xl">
-            {t("Certificates & courses.", "Sertifikat & kursus.")}
+            {t("Certificates & courses", "Sertifikat & kursus")}
           </h1>
           <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted">
             {t(
-              "One professional certification, a language test and the courses behind them. Dicoding certificates link to the issuer's verification page.",
-              "Satu sertifikasi profesi, satu tes bahasa, dan kursus-kursus di baliknya. Sertifikat Dicoding terhubung ke halaman verifikasi penerbitnya.",
+              "Professional certification, English test result and completed courses. Dicoding certificates include a link to the issuer's verification page.",
+              "Sertifikasi profesi, hasil tes bahasa Inggris, dan kursus yang telah diselesaikan. Sertifikat Dicoding dilengkapi tautan ke halaman verifikasi penerbit.",
             )}
           </p>
 

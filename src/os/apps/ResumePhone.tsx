@@ -126,7 +126,7 @@ export function ResumePhone() {
           <a href={profile.resumePdf} download className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-full bg-accent text-[17px] font-semibold text-accent-ink active:opacity-80">
             <I.download size={19} /> Download CV
           </a>
-          <button onClick={() => useOS.getState().open("mail", `compose:${t("Let's work together", "Ajakan kerja sama")}`)} aria-label={t("Contact me", "Hubungi saya")} className="capsule grid size-[50px] place-items-center text-accent active:opacity-60">
+          <button onClick={() => useOS.getState().open("mail", `compose:${t("Work opportunity", "Peluang kerja sama")}`)} aria-label={t("Contact me", "Hubungi saya")} className="capsule grid size-[50px] place-items-center text-accent active:opacity-60">
             <I.mail size={22} />
           </button>
         </div>

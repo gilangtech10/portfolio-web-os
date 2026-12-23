@@ -12,7 +12,7 @@ import { locale, t } from "@/lib/i18n";
 
 // Labels are getters, read in the language of the moment.
 const STATUS: Record<DayStatus, { readonly label: string; cell: string; dot: string }> = {
-  open: { get label() { return t("Open for work", "Tersedia"); }, cell: "", dot: "bg-[#30d158]" },
+  open: { get label() { return t("Available", "Tersedia"); }, cell: "", dot: "bg-[#30d158]" },
   booked: { get label() { return t("Booked", "Sudah terjadwal"); }, cell: "bg-[#ff9f0a]/14 text-[#c46a00] dark:text-[#ffb340]", dot: "bg-[#ff9f0a]" },
   off: { get label() { return t("Out of office", "Cuti"); }, cell: "text-faint line-through decoration-1", dot: "bg-[#8e8e93]" },
   weekend: { get label() { return t("Weekend", "Akhir pekan"); }, cell: "text-faint", dot: "bg-transparent" },
@@ -45,7 +45,7 @@ export function CalendarApp() {
   const iso = isoDate(y, mo, sel);
   const booking = bookings.find((b) => iso >= b.from && iso <= b.to);
   const past = y * 10000 + mo * 100 + sel < today.y * 10000 + today.mo * 100 + today.d;
-  const request = () => useOS.getState().open("mail", `compose:${t("Booking request", "Minta jadwal")}: ${fmt(y, mo, sel, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}`);
+  const request = () => useOS.getState().open("mail", `compose:${t("Meeting request", "Permintaan jadwal")}: ${fmt(y, mo, sel, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}`);
 
   return (
     <div className="flex h-full flex-col bg-win text-fg md:flex-row">
@@ -124,14 +124,14 @@ export function CalendarApp() {
 
         {status === "open" && !past && (
           <button onClick={request} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-[13.5px] font-semibold text-accent-ink active:opacity-80">
-            <I.mail size={15} /> {t("Request this day", "Minta tanggal ini")}
+            <I.mail size={15} /> {t("Request this date", "Ajukan tanggal ini")}
           </button>
         )}
 
         <div className="mt-5 rounded-xl border border-line bg-win p-3 text-[13px]">
-          <div className="text-[11px] font-semibold text-muted uppercase">{t("Next opening", "Bisa mulai")}</div>
+          <div className="text-[11px] font-semibold text-muted uppercase">{t("Next available date", "Tanggal tersedia berikutnya")}</div>
           <div className="mt-0.5 font-semibold">
-            {next ? (next.today ? t("Today", "Hari ini") : next.date.toLocaleDateString(locale(), { weekday: "short", month: "long", day: "numeric", timeZone: "UTC" })) : t("Ask me", "Tanya saya")}
+            {next ? (next.today ? t("Today", "Hari ini") : next.date.toLocaleDateString(locale(), { weekday: "short", month: "long", day: "numeric", timeZone: "UTC" })) : t("On request", "Hubungi saya")}
           </div>
           <p className="mt-1 text-muted">{profile.availabilityDetail}.</p>
         </div>

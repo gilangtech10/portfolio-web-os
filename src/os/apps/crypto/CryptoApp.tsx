@@ -52,8 +52,8 @@ function Page({ id }: { id: ToolId }) {
 const About = () => (
   <p className="px-1 text-[13.5px] leading-relaxed text-muted">
     {t(
-      "Everything runs in your browser: nothing you type is sent or saved. Rebuilt from the student project I led in 2025, which had three ciphers and an AI tutor. It is made for learning, so don't rely on it for real secrets.",
-      "Semuanya berjalan di browser Anda: apa pun yang Anda ketik tidak dikirim atau disimpan. Dibangun ulang dari proyek mahasiswa yang saya pimpin pada 2025, yang punya tiga sandi dan tutor AI. Ini dibuat untuk belajar, jadi jangan diandalkan untuk rahasia sungguhan.",
+      "All processing takes place in your browser, and your input is not sent or saved. This app is a new version of the student project I led in 2025. It is intended for learning and should not be used to protect confidential data.",
+      "Seluruh proses berjalan di browser Anda, dan teks yang Anda masukkan tidak dikirim atau disimpan. Aplikasi ini adalah versi baru dari proyek mahasiswa yang saya pimpin pada 2025. Aplikasi ini ditujukan untuk pembelajaran dan sebaiknya tidak digunakan untuk melindungi data rahasia.",
     )}
   </p>
 );

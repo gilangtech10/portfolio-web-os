@@ -20,9 +20,9 @@ function ProjectCard({ p }: { p: Project }) {
     const demo = demoOf(p);
     return [
       { label: t("Open Case Study", "Buka Studi Kasus"), icon: <I.eye size={18} />, run: () => openProject(p.slug) },
-      ...(demo ? [{ label: t("Try It", "Coba Langsung"), icon: <I.play size={17} />, run: () => useOS.getState().open(demo.app) }] : []),
+      ...(demo ? [{ label: t("Open Demo", "Buka Demo"), icon: <I.play size={17} />, run: () => useOS.getState().open(demo.app) }] : []),
       ...linkActions(`/work/${p.slug}`, p.name),
-      { label: t("Ask About This", "Tanya Soal Ini"), icon: <I.mail size={18} />, run: () => useOS.getState().open("mail", `compose:${p.name}`) },
+      { label: t("Ask About This Project", "Tanyakan Proyek Ini"), icon: <I.mail size={18} />, run: () => useOS.getState().open("mail", `compose:${p.name}`) },
     ];
   });
   return (
@@ -78,7 +78,7 @@ export function ProjectViewer({ slug }: { slug: string }) {
         action={
           demo && (
             <button onClick={() => useOS.getState().open(demo.app)} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">
-              <I.play size={13} /> {t("Try it", "Coba langsung")}
+              <I.play size={13} /> {t("Open demo", "Buka demo")}
             </button>
           )
         }

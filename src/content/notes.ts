@@ -15,33 +15,33 @@ const list = (items: string[]) => `<ul>${items.map((i) => `<li>${i}</li>`).join(
 export const seedNotes: SeedNote[] = perLang(() => [
   {
     id: "welcome",
-    title: t("Welcome 👋", "Selamat datang 👋"),
-    snippet: t("These notes are mine. Yours go next to them.", "Catatan ini milik saya. Catatan Anda ada di sebelahnya."),
+    title: t("Welcome", "Selamat datang"),
+    snippet: t("About this portfolio and its main sections.", "Tentang portofolio ini dan bagian utamanya."),
     html: t(
-      `<h1>Welcome 👋</h1>
-<p>These notes are mine. Yours go next to them: press the pencil and start typing. They are saved in this browser only, so I can't read them.</p>
-<h2>Worth a look</h2>
-${list(["<b>Projects</b>: what I built, why, and which parts were hard", "<b>Cryptography</b>: encrypt a message and follow every step", "<b>Terminal</b>: type <i>help</i> and see what happens", "<b>Mail</b>: say hello, or ask me anything"])}
-<h2>Handy keys</h2>
-${list(["⌘K or Ctrl K searches everything", "Space looks inside a file without opening it", "Ctrl ↑ shows all windows side by side"])}`,
-      `<h1>Selamat datang 👋</h1>
-<p>Catatan ini milik saya. Catatan Anda ada di sebelahnya: tekan ikon pensil dan mulai mengetik. Catatan hanya tersimpan di browser ini, jadi saya tidak bisa membacanya.</p>
-<h2>Layak dilihat</h2>
-${list(["<b>Proyek</b>: apa yang saya bangun, alasannya, dan bagian mana yang sulit", "<b>Kriptografi</b>: enkripsi pesan dan ikuti setiap langkahnya", "<b>Terminal</b>: ketik <i>help</i> dan lihat hasilnya", "<b>Mail</b>: sapa saya, atau tanyakan apa saja"])}
-<h2>Shortcut berguna</h2>
-${list(["⌘K atau Ctrl K untuk mencari apa saja", "Spasi untuk melihat isi file tanpa membukanya", "Ctrl ↑ menampilkan semua window berdampingan"])}`,
+      `<h1>Welcome</h1>
+<p>The pinned notes contain information about me and my work. You can also write your own notes here. They are saved only in this browser and are not visible to anyone else.</p>
+<h2>Main sections</h2>
+${list(["<b>Resume</b>: work experience, skills and education", "<b>Projects</b>: case studies with scope, responsibilities and results", "<b>Cryptography</b>: an interactive demo of common encryption methods", "<b>Mail</b>: contact me about a role or a project"])}
+<h2>Keyboard shortcuts</h2>
+${list(["⌘K or Ctrl K: search the site", "Space: preview the selected file", "Ctrl ↑: show all open windows"])}`,
+      `<h1>Selamat datang</h1>
+<p>Catatan yang disematkan berisi informasi tentang saya dan pekerjaan saya. Anda juga dapat menulis catatan sendiri di sini. Catatan Anda hanya tersimpan di browser ini dan tidak dapat dilihat orang lain.</p>
+<h2>Bagian utama</h2>
+${list(["<b>CV</b>: pengalaman kerja, keahlian, dan pendidikan", "<b>Proyek</b>: studi kasus berisi ruang lingkup, tanggung jawab, dan hasil", "<b>Kriptografi</b>: demo interaktif metode enkripsi yang umum digunakan", "<b>Mail</b>: hubungi saya mengenai posisi atau proyek"])}
+<h2>Shortcut keyboard</h2>
+${list(["⌘K atau Ctrl K: mencari di seluruh situs", "Spasi: pratinjau file yang dipilih", "Ctrl ↑: menampilkan semua window yang terbuka"])}`,
     ),
   },
   {
     id: "now",
-    title: t("What I'm working on", "Yang sedang saya kerjakan"),
+    title: t("Current work", "Pekerjaan saat ini"),
     snippet: profile.now[0].value,
-    html: `<h1>${t("What I'm working on", "Yang sedang saya kerjakan")}</h1>${list(profile.now.map((n) => `<b>${n.label}</b>: ${n.value}`))}<p>${profile.availabilityDetail}.</p>`,
+    html: `<h1>${t("Current work", "Pekerjaan saat ini")}</h1>${list(profile.now.map((n) => `<b>${n.label}</b>: ${n.value}`))}<p>${profile.availabilityDetail}.</p>`,
   },
   {
     id: "principles",
-    title: t("How I work", "Cara saya bekerja"),
+    title: t("Working approach", "Cara kerja"),
     snippet: profile.principles[0].title,
-    html: `<h1>${t("How I work", "Cara saya bekerja")}</h1>${profile.principles.map((p) => `<h2>${p.title}</h2><p>${p.body}</p>`).join("")}`,
+    html: `<h1>${t("Working approach", "Cara kerja")}</h1>${profile.principles.map((p) => `<h2>${p.title}</h2><p>${p.body}</p>`).join("")}`,
   },
 ]);

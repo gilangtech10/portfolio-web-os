@@ -17,7 +17,7 @@ const detailsEn: Record<
 > = {
   "https://ipssj.com/index.php/ojs/article/view/2173": {
     question:
-      "Can one headless commerce platform serve retail buyers and resellers of a computer accessories company, with different prices and flows, instead of depending on marketplaces and manual reseller orders?",
+      "How can one headless commerce platform serve the retail customers and resellers of a computer accessories company, with separate prices and order processes, and reduce its dependence on marketplaces and manual orders?",
     method: [
       "Applied research, case study",
       "Waterfall SDLC",
@@ -43,16 +43,16 @@ const detailsEn: Record<
       "User acceptance from 50 internal respondents: B2C 88.0%, reseller 86.7%, administrator 84.2%; 86.3% overall.",
     ],
     limits: [
-      "Respondents were company staff simulating each role, not paying customers.",
-      "One company and one deployment.",
-      "Passing scenarios says nothing about code coverage or security.",
+      "Respondents were company staff who simulated each role. Paying customers were not involved.",
+      "The study covered one company and one deployment.",
+      "Code coverage and security were not measured.",
     ],
     project: "itech-commerce",
     article: "headless-commerce-thesis",
   },
   "https://cibangsa.com/index.php/kohesi/article/view/4400": {
     question:
-      "Can a browser-only app make classical and modern encryption easy to understand, with an AI assistant to answer students' questions?",
+      "How can a browser-based application help students understand classical and modern encryption, supported by an AI assistant that answers their questions?",
     method: [
       "Waterfall SDLC",
       "Applied software engineering experiment",
@@ -74,9 +74,9 @@ const detailsEn: Record<
       "Tested in Chrome, Firefox and Edge.",
     ],
     limits: [
-      "Text only, three algorithms, no accounts or history.",
-      "Limited multi-turn conversation with the AI assistant.",
-      "No formal security audit; classical ciphers are for learning only.",
+      "The application supports text and three algorithms, without accounts or history.",
+      "The AI assistant has limited support for multi-turn conversations.",
+      "No formal security audit was carried out. The classical ciphers are intended for learning only.",
     ],
     project: "cryptography-app",
   },
@@ -86,7 +86,7 @@ const detailsEn: Record<
 const detailsId: DeepPartial<typeof detailsEn> = {
   "https://ipssj.com/index.php/ojs/article/view/2173": {
     question:
-      "Bisakah satu platform headless commerce melayani pembeli eceran dan reseller sebuah perusahaan aksesori komputer, dengan harga dan alur berbeda, tanpa bergantung pada marketplace dan pesanan reseller manual?",
+      "Bagaimana satu platform headless commerce dapat melayani pelanggan ritel dan reseller perusahaan aksesori komputer, dengan harga dan proses pemesanan yang berbeda, serta mengurangi ketergantungan pada marketplace dan pesanan manual?",
     method: ["Penelitian terapan, studi kasus", "SDLC Waterfall", "Observasi, wawancara, studi pustaka", "Diagram UML dan ERD", "Black-box testing", "User acceptance test (kuesioner)"],
     findings: [
       "23 kebutuhan fungsional: 9 untuk pelanggan B2C, 6 untuk reseller, 7 untuk administrator, dan 1 bersama.",
@@ -94,20 +94,20 @@ const detailsId: DeepPartial<typeof detailsEn> = {
       "User acceptance dari 50 responden internal: B2C 88,0%, reseller 86,7%, administrator 84,2%; keseluruhan 86,3%.",
     ],
     limits: [
-      "Responden adalah staf perusahaan yang mensimulasikan setiap peran, bukan pelanggan yang membayar.",
-      "Satu perusahaan dan satu deployment.",
-      "Skenario yang lulus tidak menunjukkan apa pun soal code coverage atau keamanan.",
+      "Responden adalah staf perusahaan yang mensimulasikan setiap peran. Penelitian belum melibatkan pelanggan sebenarnya.",
+      "Penelitian mencakup satu perusahaan dan satu deployment.",
+      "Code coverage dan keamanan tidak diukur.",
     ],
   },
   "https://cibangsa.com/index.php/kohesi/article/view/4400": {
-    question: "Bisakah app yang berjalan sepenuhnya di browser membuat enkripsi klasik dan modern mudah dipahami, dengan asisten AI untuk menjawab pertanyaan mahasiswa?",
+    question: "Bagaimana aplikasi berbasis browser dapat membantu mahasiswa memahami enkripsi klasik dan modern, dengan dukungan asisten AI yang menjawab pertanyaan mereka?",
     method: ["SDLC Waterfall", "Eksperimen rekayasa perangkat lunak terapan", "Pendekatan deskriptif kualitatif", "Flowchart", "Black-box testing manual"],
     findings: [
       "Enkripsi dan dekripsi Caesar, Vigenère, dan AES-256 berjalan sepenuhnya di browser.",
       "Caesar diuji dengan 10 contoh teks dan asisten AI dengan lebih dari 20 pertanyaan umum; enam kelompok fitur dilaporkan berhasil.",
       "Diuji di Chrome, Firefox, dan Edge.",
     ],
-    limits: ["Hanya teks, tiga algoritma, tanpa akun atau riwayat.", "Percakapan berlanjut dengan asisten AI masih terbatas.", "Tanpa audit keamanan formal; cipher klasik hanya untuk belajar."],
+    limits: ["Aplikasi mendukung teks dan tiga algoritma, tanpa akun atau riwayat.", "Dukungan percakapan berkelanjutan pada asisten AI masih terbatas.", "Audit keamanan formal tidak dilakukan. Sandi klasik hanya ditujukan untuk pembelajaran."],
   },
 };
 

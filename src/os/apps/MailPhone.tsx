@@ -128,7 +128,7 @@ export function PhoneMail() {
               }}
             />
           ))}
-        {box === "drafts" && (draft ? <Row from={t("Draft", "Draft")} when="" subject={draft.subject || t("(No subject)", "(Tanpa subjek)")} preview={draft.message || t("Empty message", "Pesan kosong")} onClick={() => compose(draft.subject)} /> : <Empty>{t("Anything you start writing is kept here.", "Apa pun yang Anda tulis tersimpan di sini.")}</Empty>)}
+        {box === "drafts" && (draft ? <Row from={t("Draft", "Draft")} when="" subject={draft.subject || t("(No subject)", "(Tanpa subjek)")} preview={draft.message || t("Empty message", "Pesan kosong")} onClick={() => compose(draft.subject)} /> : <Empty>{t("Unfinished messages are saved here.", "Pesan yang belum selesai tersimpan di sini.")}</Empty>)}
         {box === "sent" && (sent.length ? sent.map((m) => <Row key={m.id} from={`${t("To", "Kepada")}: ${profile.firstName}`} when={new Date(m.sentAt).toLocaleDateString(dayFirstLocale())} subject={m.subject || t("(No subject)", "(Tanpa subjek)")} preview={m.message} onClick={() => openMessage(`sent:${m.id}`, m.subject || t("(No subject)", "(Tanpa subjek)"))} />) : <Empty>{t("Nothing sent yet.", "Belum ada yang terkirim.")}</Empty>)}
       </div>
 
@@ -209,7 +209,7 @@ function Compose({ subject }: { subject: string }) {
       pending.current = null;
       update({ draft: null, sent: [{ id, ...v, sentAt: new Date().toISOString() }, ...useSettings.getState().sent] });
       navBack();
-      useOS.getState().notify({ app: "mail", title: t("Message sent", "Pesan terkirim"), body: t(`Thanks, ${v.name.split(" ")[0]}! I usually reply within two working days.`, `Terima kasih, ${v.name.split(" ")[0]}! Biasanya saya membalas dalam dua hari kerja.`) });
+      useOS.getState().notify({ app: "mail", title: t("Message sent", "Pesan terkirim"), body: t(`Thank you, ${v.name.split(" ")[0]}. I usually reply within two working days.`, `Terima kasih, ${v.name.split(" ")[0]}. Saya biasanya membalas dalam dua hari kerja.`) });
     },
   });
   // Pulled down in the middle of a word: the draft has it all.
@@ -271,7 +271,7 @@ function Compose({ subject }: { subject: string }) {
         {row("email", t("Your email:", "Email Anda:"), { type: "email", inputMode: "email", autoComplete: "email", enterKeyHint: "next" })}
         {row("subject", t("Subject:", "Subjek:"), { enterKeyHint: "next" })}
         {fields.message && <p className="pt-3 text-[13px] text-[#ff3b30]">{fields.message}</p>}
-        <textarea value={values.message} onChange={(e) => set("message", e.target.value)} aria-label={t("Message", "Pesan")} placeholder={t("The project, your question, the timing…", "Proyek, pertanyaan, dan timeline Anda…")} className="mt-3 min-h-64 w-full resize-none bg-transparent text-[17px] leading-relaxed text-fg outline-none placeholder:text-faint" />
+        <textarea value={values.message} onChange={(e) => set("message", e.target.value)} aria-label={t("Message", "Pesan")} placeholder={t("Details of the role or project…", "Proyek, pertanyaan, dan timeline Anda…")} className="mt-3 min-h-64 w-full resize-none bg-transparent text-[17px] leading-relaxed text-fg outline-none placeholder:text-faint" />
         <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} name="company" className="hidden" aria-hidden />
       </div>
 

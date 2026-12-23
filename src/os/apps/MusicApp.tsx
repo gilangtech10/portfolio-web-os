@@ -132,7 +132,7 @@ export function MusicApp() {
             ))}
           </div>
 
-          <p className="mt-6 text-center text-[11.5px] text-white/45">{t("Preview player: the soundtrack to my coding sessions, without the audio.", "Pemutar pratinjau: daftar lagu saat saya coding, tanpa suara.")}</p>
+          <p className="mt-6 text-center text-[11.5px] text-white/45">{t("Player preview for demonstration. No audio is played.", "Pratinjau pemutar untuk demonstrasi. Tidak ada audio yang diputar.")}</p>
         </div>
       </div>
     </div>

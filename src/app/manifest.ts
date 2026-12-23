@@ -24,13 +24,13 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    shortcuts: [shortcut("Projects", "projects"), shortcut("Messages", "messages"), shortcut("Resume", "resume"), shortcut("Write to me", "compose", "mail")],
+    shortcuts: [shortcut("Projects", "projects"), shortcut("Messages", "messages"), shortcut("Resume", "resume"), shortcut("Contact", "compose", "mail")],
     screenshots: [
       wide("screenshot-desktop", "The desktop"),
-      wide("screenshot-desktop-store", "The projects in the App Store"),
+      wide("screenshot-desktop-store", "Projects in the App Store"),
       narrow("screenshot-phone", "The home screen"),
-      narrow("screenshot-phone-store", "The projects in the App Store"),
-      narrow("screenshot-phone-messages", "Ask a question in Messages"),
+      narrow("screenshot-phone-store", "Projects in the App Store"),
+      narrow("screenshot-phone-messages", "Answers to common questions in Messages"),
     ],
   };
 }

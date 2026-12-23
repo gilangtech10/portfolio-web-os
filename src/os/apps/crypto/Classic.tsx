@@ -237,7 +237,7 @@ export function Classic({ id }: { id: ClassicId }) {
         {id === "atbash" && (
           <Panel className={FIRST} title={t("The mirrored alphabet", "Alfabet terbalik")}>
             <Mirror lit={hand?.shift == null ? -1 : hand.from} />
-            <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Encrypting twice gives the message back, so the same page also decrypts.", "Mengenkripsi dua kali mengembalikan pesannya, jadi halaman yang sama juga untuk dekripsi.")}</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("Encrypting the result again returns the original message, so the same process is used for decryption.", "Mengenkripsi hasilnya sekali lagi mengembalikan pesan asli, sehingga proses yang sama digunakan untuk dekripsi.")}</p>
           </Panel>
         )}
         {id === "vigenere" && (
@@ -252,7 +252,7 @@ export function Classic({ id }: { id: ClassicId }) {
               ))}
             </div>
             <div className="mt-3">
-              <Note>{noKey ? t("The keyword needs at least one letter.", "Kata kunci perlu minimal satu huruf.") : t(`${lettersOf(word).length} shifts, repeated over the whole message. The longer the word, the harder to break.`, `${lettersOf(word).length} pergeseran, diulang di sepanjang pesan. Makin panjang katanya, makin sulit dipecahkan.`)}</Note>
+              <Note>{noKey ? t("The keyword needs at least one letter.", "Kata kunci perlu minimal satu huruf.") : t(`${lettersOf(word).length} shifts, repeated across the message. A longer keyword is more difficult to break.`, `${lettersOf(word).length} pergeseran, diulang di sepanjang pesan. Kata kunci yang lebih panjang lebih sulit dipecahkan.`)}</Note>
             </div>
           </Panel>
         )}
@@ -262,7 +262,7 @@ export function Classic({ id }: { id: ClassicId }) {
             <div className="mt-4">
               <Count label={t("Rails", "Rel")} value={rails} min={2} max={8} onChange={setRails} />
             </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("The message goes down and up along the dotted line. The secret is the top rail, then the next, and so on.", "Pesannya turun naik mengikuti garis putus-putus. Rahasianya adalah rel paling atas, lalu rel berikutnya, dan seterusnya.")}</p>
+            <p className="mt-3 text-[14px] leading-relaxed text-muted">{t("The message is written along the dotted line. The encrypted text is read from the top rail to the bottom rail.", "Pesan ditulis mengikuti garis putus-putus. Teks terenkripsi dibaca dari rel paling atas ke rel paling bawah.")}</p>
           </Panel>
         )}
       </div>

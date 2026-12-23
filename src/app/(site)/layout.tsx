@@ -45,7 +45,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
               ← Back to the desktop
             </Link>
             <Link href="/contact" className="font-semibold text-fg hover:underline">
-              Let&apos;s talk ↗
+              Contact me ↗
             </Link>
           </div>
         </div>

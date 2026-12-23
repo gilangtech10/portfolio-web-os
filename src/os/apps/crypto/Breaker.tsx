@@ -151,7 +151,7 @@ export function Breaker() {
               ? t("Nothing to break yet.", "Belum ada yang dipecahkan.")
               : !enough
                 ? t(`It needs at least ${ENOUGH} letters.`, `Perlu minimal ${ENOUGH} huruf.`)
-                : t("Nothing here reads like English or Indonesian. It may be too short, or made with something stronger, such as Enigma or AES.", "Tidak ada yang terbaca seperti bahasa Inggris atau Indonesia. Mungkin terlalu pendek, atau dibuat dengan sandi yang lebih kuat, seperti Enigma atau AES.")
+                : t("No readable English or Indonesian text was found. The text may be too short, or encrypted with a stronger method such as Enigma or AES.", "Tidak ditemukan teks bahasa Inggris atau Indonesia yang dapat dibaca. Teks mungkin terlalu pendek, atau dienkripsi dengan metode yang lebih kuat seperti Enigma atau AES.")
           }
           more={
             best && (
@@ -198,8 +198,8 @@ export function Breaker() {
             <div className="space-y-4">
               <Note>
                 {t(
-                  "Every language uses some letters far more than others. A shift moves the peaks but keeps their shape, so matching them gives the key. Then every guess is checked for pairs of letters that often stand together.",
-                  "Setiap bahasa memakai huruf tertentu jauh lebih sering. Pergeseran memindahkan puncaknya tetapi bentuknya tetap, jadi mencocokkannya memberi kuncinya. Lalu setiap tebakan diperiksa: apakah pasangan hurufnya sering berdampingan.",
+                  "Every language uses some letters more often than others. A shift moves this distribution without changing its shape, so comparing the two reveals the key. Each candidate is then checked for common letter pairs.",
+                  "Setiap bahasa menggunakan huruf tertentu lebih sering daripada huruf lain. Pergeseran memindahkan distribusi ini tanpa mengubah bentuknya, sehingga perbandingan keduanya menunjukkan kuncinya. Setiap kandidat kemudian diperiksa berdasarkan pasangan huruf yang umum.",
                 )}
               </Note>
               <Frequencies letters={letters} lang={best?.lang ?? "en"} />
@@ -214,7 +214,7 @@ export function Breaker() {
                   </div>
                 ))}
               </dl>
-              <Note>{t("Coincidence is the chance that two letters are the same: 6 to 8% in a language, 3.8% in noise. A low number points to Vigenère.", "Koinsidensi adalah peluang dua huruf sama: 6 sampai 8% dalam bahasa, 3,8% dalam teks acak. Angka rendah mengarah ke Vigenère.")}</Note>
+              <Note>{t("The index of coincidence is the probability that two letters are the same: 6 to 8% in natural language and 3.8% in random text. A low value indicates Vigenère.", "Indeks koinsidensi adalah peluang dua huruf bernilai sama: 6 hingga 8% dalam bahasa alami dan 3,8% dalam teks acak. Nilai rendah mengindikasikan Vigenère.")}</Note>
             </div>
           )}
         </Panel>

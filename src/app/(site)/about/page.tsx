@@ -15,10 +15,10 @@ export default function AboutPage() {
         actions={
           <>
             <Link href="/contact" className="rounded-lg bg-accent px-3.5 py-2 text-[13px] font-semibold text-accent-ink hover:opacity-90">
-              Get in touch
+              Contact me
             </Link>
             <Link href="/work" className="rounded-lg border border-line-strong px-3.5 py-2 text-[13px] font-medium hover:bg-hover">
-              See my work
+              View projects
             </Link>
           </>
         }

@@ -60,7 +60,7 @@ function actionsFor(app: AppId): Action[] {
     case "mail":
       return [
         { label: t("New Message", "Pesan Baru"), icon: <I.compose size={18} />, run: compose("") },
-        { label: t("Say Hello", "Sapa Saya"), icon: <I.send size={18} />, run: compose(t("Hello from your portfolio", "Halo dari portofolio Anda")) },
+        { label: t("Contact Me", "Hubungi Saya"), icon: <I.send size={18} />, run: compose(t("Message from your portfolio", "Pesan dari portofolio Anda")) },
       ];
     case "browser":
       return [

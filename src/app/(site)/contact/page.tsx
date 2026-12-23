@@ -5,34 +5,34 @@ import { profile } from "@/content/profile";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Start a conversation with ${profile.name} about your product.`,
+  description: `Contact ${profile.name} about a job opportunity or a software project.`,
 };
 
 const helps = [
-  { title: "Context", body: "What you're building, who it serves and what's already in place." },
-  { title: "Decision", body: "The technical or product question you need a good answer to." },
-  { title: "Timing", body: "What's urgent, what's flexible and what's still unknown." },
+  { title: "Background", body: "Your company, the role or project, and any existing systems." },
+  { title: "Requirements", body: "The main features or responsibilities involved." },
+  { title: "Timeline", body: "The expected start date and any fixed deadlines." },
 ];
 
 export default function ContactPage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.2fr_1fr]">
       <div>
-        <Kicker>Contact / Project inquiry</Kicker>
-        <h1 className="mt-3 text-5xl font-bold tracking-tight">A useful conversation starts here.</h1>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">Tell me about the product, the decision you&apos;re facing and your timeline. A short note is enough.</p>
+        <Kicker>Contact</Kicker>
+        <h1 className="mt-3 text-5xl font-bold tracking-tight">Job and project inquiries</h1>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">I am open to full-time roles and freelance projects. Please include a short description of the position or project and your expected timeline.</p>
         <div className="mt-10 rounded-3xl border border-line bg-win-2/50 p-6">
           <ContactForm />
         </div>
       </div>
       <aside className="space-y-6 lg:pt-24">
         <div className="rounded-3xl border border-line p-6">
-          <Kicker>Direct</Kicker>
+          <Kicker>Email and profiles</Kicker>
           <a href={`mailto:${profile.email}`} className="mt-3 block text-xl font-semibold hover:underline">
             {profile.email} ↗
           </a>
           <p className="mt-2 text-sm text-muted">
-            {profile.location} · {profile.timezoneLabel}. I reply within two working days.
+            {profile.location} · {profile.timezoneLabel}. I usually reply within two working days.
           </p>
           <ul className="mt-5 space-y-2 text-sm">
             {profile.socials.map((s) => (
@@ -46,7 +46,7 @@ export default function ContactPage() {
           </ul>
         </div>
         <div className="rounded-3xl border border-line p-6">
-          <Kicker>What helps</Kicker>
+          <Kicker>Information to include</Kicker>
           <ol className="mt-4 space-y-4">
             {helps.map((h, i) => (
               <li key={h.title} className="flex gap-4">

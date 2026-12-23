@@ -48,7 +48,7 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
         ))}
       </dl>
 
-      <Part title={t("Career so far", "Perjalanan karier")}>
+      <Part title={t("Career", "Perjalanan karier")}>
         {/* Down the page on a phone, left to right where there is room; the line runs through the dots. */}
         <ol className="mt-5 grid @2xl:grid-cols-4">
           {profile.path.map((x, i) => {
@@ -67,7 +67,7 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
         </ol>
       </Part>
 
-      <Part title={t("How I work", "Cara saya bekerja")}>
+      <Part title={t("Working approach", "Cara kerja")}>
         <div className="mt-4 grid gap-x-8 gap-y-5 @2xl:grid-cols-3">
           {profile.principles.map((p) => (
             <div key={p.title}>
@@ -78,7 +78,7 @@ export function AboutContent({ actions }: { actions?: ReactNode }) {
         </div>
       </Part>
 
-      <Part title={t("Right now", "Saat ini")}>
+      <Part title={t("Current work", "Pekerjaan saat ini")}>
         <dl className="mt-3 divide-y divide-line border-y border-line">
           {/* The last one is where he lives, which the top of the page already says. */}
           {profile.now.slice(0, -1).map((n) => (

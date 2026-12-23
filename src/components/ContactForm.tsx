@@ -29,14 +29,14 @@ export function ContactForm({
         </div>
         <h3 className="text-xl font-bold text-fg">{t("Message sent", "Pesan terkirim")}</h3>
         <p className="max-w-sm text-sm text-muted">
-          {t(`Thanks, ${values.name.split(" ")[0]}! I usually reply within two working days.`, `Terima kasih, ${values.name.split(" ")[0]}! Biasanya saya membalas dalam dua hari kerja.`)}
+          {t(`Thank you, ${values.name.split(" ")[0]}. I usually reply within two working days.`, `Terima kasih, ${values.name.split(" ")[0]}. Saya biasanya membalas dalam dua hari kerja.`)}
         </p>
         <button
           type="button"
           onClick={again}
           className="mt-2 rounded-lg border border-line-strong px-3 py-1.5 text-sm text-fg hover:bg-hover"
         >
-          {t("Write another", "Tulis lagi")}
+          {t("Send another message", "Kirim pesan lain")}
         </button>
       </div>
     );
@@ -72,12 +72,12 @@ export function ContactForm({
         <input className={`${input} border-line-strong`} value={values.subject} onChange={(e) => set("subject", e.target.value)} placeholder={t("Project inquiry", "Pertanyaan tentang proyek")} />
       </label>
       <label className="block">
-        <span className={label}>{t("The project, question and timing", "Proyek, pertanyaan, dan timeline")}</span>
+        <span className={label}>{t("Message", "Pesan")}</span>
         <textarea
           className={`${input} min-h-36 resize-y leading-relaxed ${fields.message ? "border-[#ff453a]" : "border-line-strong"}`}
           value={values.message}
           onChange={(e) => set("message", e.target.value)}
-          placeholder={t(`Hi ${profile.firstName},\n\nI'm reaching out about…`, `Halo ${profile.firstName},\n\nSaya ingin berdiskusi tentang…`)}
+          placeholder={t(`Hello ${profile.firstName},\n\nI would like to discuss…`, `Halo ${profile.firstName},\n\nSaya ingin berdiskusi tentang…`)}
           required
         />
         {err("message")}
@@ -86,7 +86,7 @@ export function ContactForm({
       <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} name="company" className="hidden" aria-hidden />
       {error && <p className="rounded-lg bg-[#ff453a]/10 px-3 py-2 text-sm text-[#ff453a]">{error}</p>}
       <div className="flex items-center justify-between gap-3 pt-1">
-        <p className="text-xs text-muted">{t("Sent securely through this site's API.", "Dikirim dengan aman lewat API situs ini.")}</p>
+        <p className="text-xs text-muted">{t("Your message is sent directly to my email.", "Pesan Anda dikirim langsung ke email saya.")}</p>
         <button
           type="submit"
           disabled={state === "sending"}

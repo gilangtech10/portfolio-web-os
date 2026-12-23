@@ -285,8 +285,8 @@ export function PaneContent({ pane }: { pane: Pane }) {
               </Group>
               <p className="text-[12px] leading-relaxed text-muted max-md:hidden">
                 {t(
-                  "Design rule: the shell stays restrained: app icons, case-study colours and primary actions keep their contrast. Every choice is saved on this device.",
-                  "Aturan desain: tampilan sistem dibuat kalem, sementara ikon app, warna studi kasus, dan tombol utama tetap kontras. Semua pilihan disimpan di perangkat ini.",
+                  "The accent colour applies to buttons, links and selected items. Your choice is saved on this device.",
+                  "Warna aksen digunakan pada tombol, tautan, dan item yang dipilih. Pilihan Anda disimpan di perangkat ini.",
                 )}
               </p>
             </div>

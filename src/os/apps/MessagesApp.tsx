@@ -215,7 +215,7 @@ export function MessagesApp() {
             <div className="line-clamp-2 text-[12px] leading-snug opacity-85">{"text" in latest ? latest.text : "card" in latest ? t("Something to open", "Ada yang bisa dibuka") : t("Send it by Mail", "Kirim lewat Mail")}</div>
           </div>
         </div>
-        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">{t("The answers here are prepared. Nothing you type is sent or saved.", "Jawaban di sini sudah disiapkan. Apa pun yang Anda ketik tidak dikirim atau disimpan.")}</p>
+        <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">{t("Automatic replies to common questions. Your messages are not sent or saved.", "Balasan otomatis untuk pertanyaan umum. Pesan Anda tidak dikirim atau disimpan.")}</p>
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -225,7 +225,7 @@ export function MessagesApp() {
             <div className="truncate text-[13.5px] font-bold text-fg">{profile.name}</div>
             <div className="text-[11.5px] text-muted">{t("Automatic replies", "Balasan otomatis")}</div>
           </div>
-          <button onClick={() => useOS.getState().open("mail", `compose:${t("Hello from your portfolio", "Halo dari portofolio Anda")}`)} className="capsule ml-auto shrink-0 px-3 py-1 text-[12.5px] font-medium text-fg hover:bg-hover">
+          <button onClick={() => useOS.getState().open("mail", `compose:${t("Message from your portfolio", "Pesan dari portofolio Anda")}`)} className="capsule ml-auto shrink-0 px-3 py-1 text-[12.5px] font-medium text-fg hover:bg-hover">
             {t("Write an Email", "Kirim Email")}
           </button>
         </div>
