@@ -10,6 +10,7 @@ import { newNote } from "./apps/notes/store";
 import { showWelcome } from "./Welcome";
 import { emptyTrash } from "./finder/trash";
 import { ControlCenter } from "./ControlCenter";
+import { DesktopIsland } from "./DesktopIsland";
 import { I, WeatherIcon, weatherLabel } from "./icons";
 import { NotificationCenter } from "./NotificationCenter";
 import { arrange, canTile, tileWindow, untileWindow } from "./tiling";
@@ -82,6 +83,8 @@ function MiniCalendar({ now }: { now: Date }) {
 export function MenuBar() {
   const [open, setOpen] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const leftRef = useRef<HTMLElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
   const now = useNow(1000);
   const weather = useWeather();
   const windows = useOS((s) => s.windows);
@@ -288,7 +291,7 @@ export function MenuBar() {
         data-tone={wallpapers.find((w) => w.id === settings.wallpaper)?.tone}
         aria-label={t("Menu bar", "Menu bar")}
       >
-        <nav className="flex items-center" aria-label={t("App menus", "Menu app")}>
+        <nav ref={leftRef} className="flex items-center" aria-label={t("App menus", "Menu app")}>
           {menus.map((m, i) => (
             <div key={m.id} className={`relative ${i > 2 ? "max-lg:hidden" : ""}`}>
               <button {...trigger(m.id)} className={`flex h-[22px] items-center rounded-full px-2.5 ${m.bold ? "font-bold" : ""} ${item(m.id)}`}>
@@ -301,7 +304,7 @@ export function MenuBar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-0.5">
+        <div ref={rightRef} className="flex items-center gap-0.5">
           <div className="relative max-sm:hidden">
             <button {...trigger("status")} className={`flex h-[22px] items-center gap-1.5 rounded-full px-2 ${item("status")}`}>
               <span className="relative flex size-2">
@@ -432,6 +435,7 @@ export function MenuBar() {
             </button>
           </div>
         </div>
+        <DesktopIsland left={leftRef} right={rightRef} quiet={!!open} />
         <NotificationCenter open={open === "clock"} close={close} now={now} calendar={now && <MiniCalendar now={now} />} />
       </header>
     </>
