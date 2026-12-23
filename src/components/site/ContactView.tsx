@@ -1,19 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ContactForm } from "@/components/ContactForm";
 import { profile } from "@/content/profile";
 import { t } from "@/lib/i18n";
 import { I } from "@/os/icons";
 import { PAGE, PageHead, useSitePage } from "./page";
 
-function Way({ icon, color, label, value, href }: { icon: ReactNode; color: string; label: string; value: string; href: string }) {
+function Way({ icon, label, value, href }: { icon: ReactNode; label: string; value: string; href: string }) {
   const away = href.startsWith("http");
   return (
     <a href={href} target={away ? "_blank" : undefined} rel={away ? "noreferrer" : undefined} className="group flex items-center gap-4 rounded-[22px] bg-win-2 p-4 transition outline-none hover:bg-black/[.06] focus-visible:ring-2 focus-visible:ring-accent dark:bg-[#1c1c1e] dark:hover:bg-white/[.1]">
-      <span className="grid size-11 shrink-0 place-items-center rounded-[13px] text-white" style={{ background: color }}>
-        {icon}
-      </span>
+      {icon}
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] text-muted">{label}</span>
         <span className="block truncate text-[15.5px] font-semibold">{value}</span>
@@ -34,9 +33,9 @@ export function ContactView() {
 
       <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1fr_1.35fr] lg:gap-8">
         <div className="space-y-3 max-lg:order-2">
-          <Way icon={<I.mail size={21} />} color="#0a84ff" label="Email" value={profile.email} href={`mailto:${profile.email}`} />
-          <Way icon={<span className="text-[18px] font-bold">in</span>} color="#0a66c2" label="LinkedIn" value={social("LinkedIn").handle} href={social("LinkedIn").url} />
-          <Way icon={<I.github size={21} />} color="#24292f" label="GitHub" value={social("GitHub").handle} href={social("GitHub").url} />
+          <Way icon={<span className="grid size-11 shrink-0 place-items-center rounded-[11px] bg-[#0a84ff] text-white"><I.mail size={21} /></span>} label="Email" value={profile.email} href={`mailto:${profile.email}`} />
+          <Way icon={<BrandLogo id="linkedin" size={44} />} label="LinkedIn" value={social("LinkedIn").handle} href={social("LinkedIn").url} />
+          <Way icon={<BrandLogo id="github" size={44} />} label="GitHub" value={social("GitHub").handle} href={social("GitHub").url} />
           <dl className="divide-y divide-line rounded-[22px] bg-win-2 px-5 text-[14.5px] dark:bg-[#1c1c1e]">
             {[
               [t("Status", "Status"), profile.availability],

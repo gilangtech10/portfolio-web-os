@@ -3,19 +3,23 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SiteCheck } from "@/lib/browse";
 import { explore, favorites, type Bookmark } from "@/content/bookmarks";
+import { github } from "@/content/activity";
 import { profile } from "@/content/profile";
 import { education, experience } from "@/content/resume";
 import { projects } from "@/content/projects";
 import { coverOf, shotSrc } from "@/content/gallery";
+import { BrandLogo } from "@/components/BrandLogo";
 import { ProjectCover } from "@/components/ProjectCover";
 import { openProject } from "../../finder/files";
-import { useOS, type Win } from "../../store";
+import { useOS, useSettings, type Win } from "../../store";
+import { mirroredAddress, mirrorUrl } from "@/lib/github-mirror";
 import { useMediaQuery } from "../../hooks";
 import { AppIcon, I } from "../../icons";
 import type { AppId } from "../../meta";
 import { Avatar, Btn, Segmented } from "../../ui";
 import { START, canGoBack, catchLinks, current, hostOf, isFramedGoogle, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
 import { getLang, t as tr } from "@/lib/i18n";
+import { GitHubPage } from "./GitHubPage";
 
 /* ───────────────────────── Site checks ───────────────────────── */
 
@@ -64,7 +68,7 @@ export function BrowserApp({ win, still = false }: { win: Win; still?: boolean }
             .filter((t) => t.id === active.id || seen.includes(t.id))
             .map((t) => (
               <div key={t.id} className={`absolute inset-0 ${t.id === active.id ? "" : "invisible"}`} inert={t.id !== active.id}>
-                {t.src === START ? <StartPage /> : t.src.replace(/\/$/, "") === LINKEDIN ? <ProfilePage /> : <Page key={t.nav} tab={t} />}
+                {t.src === START ? <StartPage /> : isPage(t.src, LINKEDIN) ? <ProfilePage /> : <Page key={t.nav} tab={t} />}
               </div>
             ))
         )}
@@ -172,7 +176,6 @@ function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; 
     <div role="dialog" aria-label="Tab" className="absolute inset-0 z-20 flex flex-col bg-win-2">
       <div className="os-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-4 px-4 pt-2 pb-4">
         {tabs.map((t) => {
-          const mark = [...favorites, ...explore].find((b) => b.url === current(t).url);
           return (
             <div key={t.id} className="relative">
               <button
@@ -183,9 +186,7 @@ function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; 
                 aria-pressed={t.id === activeId}
                 className={`grid aspect-[4/5] w-full place-items-center rounded-[20px] bg-(--cell) shadow-[0_2px_12px_rgba(0,0,0,.12)] active:opacity-70 ${t.id === activeId ? "ring-3 ring-accent" : ""}`}
               >
-                <span className="grid size-16 place-items-center rounded-[17px] text-[20px] font-bold text-white" style={{ background: mark?.color ?? "#8e8e93" }}>
-                  {mark?.mark ?? (current(t).url === START ? <I.star size={26} /> : <I.globe size={28} />)}
-                </span>
+                <Mark url={current(t).url} size={64} />
               </button>
               <button onClick={() => closeTab(t.id)} aria-label={tr(`Close tab: ${tabTitle(t)}`, `Tutup tab: ${tabTitle(t)}`)} className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-black/10 text-fg active:opacity-50 dark:bg-white/15">
                 <I.x size={12} strokeWidth={2.6} />
@@ -217,15 +218,17 @@ function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; 
   );
 }
 
-/** A page's small icon: this site's own pages have those of their apps. */
-function Mark({ url }: { url: string }) {
+/** A page's icon: this site's own pages have those of their apps, others the logo of their site if it is known. */
+function Mark({ url, size = 16 }: { url: string; size?: number }) {
   const page = PAGES.find((p) => url === p.url || url.startsWith(`${p.url}/`));
-  if (page) return <AppIcon app={page.app} size={16} />;
-  const known = [...favorites, ...explore].find((b) => b.url === url);
-  if (!known) return url === START ? <I.star size={13} className="shrink-0" /> : <I.globe size={13} className="shrink-0" />;
+  if (page) return <AppIcon app={page.app} size={size} />;
+  const logo = [...favorites, ...explore].find((b) => b.logo && hostOf(b.url) === hostOf(url))?.logo;
+  if (logo) return <BrandLogo id={logo} size={size} />;
+  if (size < 24) return url === START ? <I.star size={13} className="shrink-0" /> : <I.globe size={13} className="shrink-0" />;
+  const Icon = url === START ? I.star : url.includes("/article/") ? I.file : I.globe;
   return (
-    <span className="grid size-4 shrink-0 place-items-center rounded-[4px] text-[7px] font-bold text-white" style={{ background: known.color }} aria-hidden>
-      {known.mark}
+    <span className="grid shrink-0 place-items-center bg-[#5e5ce6] text-white" style={{ width: size, height: size, borderRadius: size * 0.25 }} aria-hidden>
+      <Icon size={size * 0.46} />
     </span>
   );
 }
@@ -277,7 +280,11 @@ function Page({ tab }: { tab: Tab }) {
   const { src, id } = tab;
   const own = isOwn(src);
   const isSearch = searchTerms(src) !== null;
-  const trusted = own || isSearch || isFramedGoogle(src);
+  const dark = useSettings((s) => s.theme) !== "light" && document.documentElement.dataset.theme === "dark";
+  // My own GitHub pages come through this site (lib/github-mirror.ts), and their address can be followed as well.
+  const [mirror, setMirror] = useState(() => mirrorUrl(src, dark));
+  const readable = own || !!mirror;
+  const trusted = readable || isSearch || isFramedGoogle(src);
   const [check, setCheck] = useState<SiteCheck | null>(trusted ? { status: "ok" } : null);
   const [loaded, setLoaded] = useState(false);
   const loads = useRef(0);
@@ -296,15 +303,24 @@ function Page({ tab }: { tab: Tab }) {
     };
   }, [src, id, trusted]);
 
+  // GitHub takes too long: do not leave an empty window.
+  useEffect(() => {
+    if (!mirror || loaded) return;
+    const timer = setTimeout(() => setMirror(null), 12_000);
+    return () => clearTimeout(timer);
+  }, [mirror, loaded]);
+
   // Pages of this site share their address, so the tab can follow along.
   useEffect(() => {
-    if (!own) return;
+    if (!readable) return;
     const timer = setInterval(() => {
       try {
         const w = frame.current?.contentWindow;
         if (!w || !w.location.href.startsWith("http")) return;
         const { follow, setTitle } = useBrowser.getState();
-        follow(id, normalize(w.location.href));
+        const address = mirror ? mirroredAddress(w.location) : normalize(w.location.href);
+        if (!address) return;
+        follow(id, address);
         const title = w.document.title.split(" · ")[0];
         if (title) setTitle(id, title);
       } catch {
@@ -312,9 +328,15 @@ function Page({ tab }: { tab: Tab }) {
       }
     }, 400);
     return () => clearInterval(timer);
-  }, [own, id]);
+  }, [readable, mirror, id]);
 
   function onLoad() {
+    if (mirror) {
+      // GitHub did not answer, or this page is offline: show the summary, or the notice for a repository.
+      if (!frame.current?.contentDocument?.documentElement.hasAttribute("data-mirror")) setMirror(null);
+      else setLoaded(true);
+      return;
+    }
     setLoaded(true);
     loads.current += 1;
     if (own) {
@@ -326,6 +348,7 @@ function Page({ tab }: { tab: Tab }) {
     }
   }
 
+  if (!mirror && isPage(src, github.url)) return <GitHubPage />;
   if (check?.status === "blocked" || check?.status === "unreachable" || check?.status === "offline") return <Notice url={src} check={check} />;
 
   const pdf = check?.status === "pdf";
@@ -335,11 +358,11 @@ function Page({ tab }: { tab: Tab }) {
       <iframe
         key={pdf ? "pdf" : "page"}
         ref={frame}
-        src={src}
+        src={mirror ?? src}
         title={tabTitle(tab)}
         onLoad={onLoad}
         // Chrome's PDF viewer refuses to run in a sandbox; our own pages don't need one.
-        sandbox={own || pdf ? undefined : SANDBOX}
+        sandbox={readable || pdf ? undefined : SANDBOX}
         allow="fullscreen; clipboard-write"
         referrerPolicy="strict-origin-when-cross-origin"
         className={`absolute inset-0 size-full border-0 bg-white ${check ? "" : "opacity-0"}`}
@@ -469,7 +492,9 @@ function SiteCard({ url, check }: { url: string; check: SiteCheck }) {
 
 /* ───────────────────────── LinkedIn ───────────────────────── */
 
-const LINKEDIN = profile.socials.find((s) => s.label === "LinkedIn")?.url;
+const LINKEDIN = profile.socials.find((s) => s.label === "LinkedIn")!.url;
+
+const isPage = (src: string, url: string) => src.toLowerCase().replace(/\/$/, "") === url.toLowerCase();
 
 /**
  * LinkedIn can't be framed and tells servers nothing about a page, so its preview would be
@@ -605,12 +630,8 @@ function Tiles({ items }: { items: Bookmark[] }) {
     <div className="grid grid-cols-4 gap-x-3 gap-y-5 @lg:grid-cols-6 @2xl:grid-cols-9">
       {items.map((b) => (
         <button key={b.url} onClick={() => openUrl(b.url, b.label)} className="group flex min-w-0 flex-col items-center gap-1.5">
-          <span
-            className="grid size-14 place-items-center rounded-[14px] text-[17px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,.16),inset_0_0_0_.5px_rgba(255,255,255,.25)] transition group-hover:scale-105 group-active:scale-95"
-            style={{ background: b.color }}
-            aria-hidden
-          >
-            {b.mark}
+          <span className="rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,.14)] transition group-hover:scale-105 group-active:scale-95">
+            <Mark url={b.url} size={56} />
           </span>
           <span className="max-w-full truncate text-[11.5px] text-fg/85">{b.label}</span>
         </button>
