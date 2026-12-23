@@ -14,7 +14,7 @@ import { useMediaQuery } from "../../hooks";
 import { AppIcon, I } from "../../icons";
 import type { AppId } from "../../meta";
 import { Avatar, Btn, Segmented } from "../../ui";
-import { START, canGoBack, catchLinks, current, hostOf, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
+import { START, canGoBack, catchLinks, current, hostOf, isFramedGoogle, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
 import { getLang, t as tr } from "@/lib/i18n";
 
 /* ───────────────────────── Site checks ───────────────────────── */
@@ -277,7 +277,7 @@ function Page({ tab }: { tab: Tab }) {
   const { src, id } = tab;
   const own = isOwn(src);
   const isSearch = searchTerms(src) !== null;
-  const trusted = own || isSearch;
+  const trusted = own || isSearch || isFramedGoogle(src);
   const [check, setCheck] = useState<SiteCheck | null>(trusted ? { status: "ok" } : null);
   const [loaded, setLoaded] = useState(false);
   const loads = useRef(0);

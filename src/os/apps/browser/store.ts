@@ -111,6 +111,9 @@ const SEARCH: Record<Engine, (q: string) => string> = {
 
 export const searchUrl = (q: string, engine = useBrowser.getState().engine) => SEARCH[engine](q);
 
+/** Google in the version made for a frame: known to work, so there is nothing to check first. */
+export const isFramedGoogle = (url: string) => /^https:\/\/www\.google\.com\/.*[?&]igu=1\b/.test(url);
+
 /** The words being searched for, when `url` is one of our search pages. */
 export function searchTerms(url: string) {
   return /^https:\/\/www\.(google|bing)\.com\/search\?/.test(url) ? new URL(url).searchParams.get("q") : null;
@@ -124,6 +127,11 @@ export function normalize(url: string) {
   if (u.origin === window.location.origin) return u.pathname === "/" ? START : u.pathname + u.search + u.hash;
   // An http page can't be framed from an https one, and nearly every site answers on https.
   if (u.protocol === "http:") u.protocol = "https:";
+  // Google's own pages refuse a frame, except in the version made for one.
+  if (/^(www\.)?google\.(com|co\.id)$/.test(u.hostname) && /^\/(webhp|search)?$/.test(u.pathname)) {
+    u.hostname = "www.google.com";
+    u.searchParams.set("igu", "1");
+  }
   return u.href;
 }
 
