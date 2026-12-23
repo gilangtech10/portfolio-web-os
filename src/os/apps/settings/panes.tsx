@@ -222,8 +222,8 @@ function LanguagePane() {
       </Group>
       <p className="text-[12px] leading-relaxed text-muted max-md:px-4 max-md:text-[13px]">
         {t(
-          "The whole system changes language at once. Journal articles and code stay in English.",
-          "Seluruh sistem langsung berganti bahasa. Artikel Jurnal dan kode tetap dalam bahasa Inggris.",
+          "The language applies to the whole portfolio, including its web pages.",
+          "Bahasa berlaku untuk seluruh portofolio, termasuk halaman web-nya.",
         )}
       </p>
     </div>

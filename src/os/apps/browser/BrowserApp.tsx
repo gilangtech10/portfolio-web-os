@@ -7,10 +7,12 @@ import { profile } from "@/content/profile";
 import { education, experience } from "@/content/resume";
 import { projects } from "@/content/projects";
 import { coverOf, shotSrc } from "@/content/gallery";
+import { ProjectCover } from "@/components/ProjectCover";
 import { openProject } from "../../finder/files";
 import { useOS, type Win } from "../../store";
 import { useMediaQuery } from "../../hooks";
 import { AppIcon, I } from "../../icons";
+import type { AppId } from "../../meta";
 import { Avatar, Btn, Segmented } from "../../ui";
 import { START, canGoBack, catchLinks, current, hostOf, isOwn, normalize, openUrl, resolveInput, searchTerms, tabTitle, useBrowser, type Engine, type Tab } from "./store";
 import { getLang, t as tr } from "@/lib/i18n";
@@ -73,7 +75,7 @@ export function BrowserApp({ win, still = false }: { win: Win; still?: boolean }
   );
 }
 
-const toolButton = "grid size-8 shrink-0 place-items-center rounded-md text-fg/80 transition enabled:hover:bg-hover disabled:text-faint/60";
+const toolButton = "grid size-8 shrink-0 place-items-center rounded-full text-fg/80 transition enabled:hover:bg-hover disabled:text-faint/60";
 const roundButton = "capsule grid size-11 shrink-0 place-items-center text-fg transition active:opacity-50 disabled:text-faint/70";
 
 /** `onTabs`: on the phone, shows every tab. */
@@ -92,7 +94,7 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
   }, [onStart, focusAddress]);
 
   return (
-    <div className={onTabs ? "flex shrink-0 items-center gap-2 px-4 pt-2.5 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))]" : "flex h-11 shrink-0 items-center gap-0.5 border-b border-line bg-titlebar px-2"}>
+    <div className={onTabs ? "flex shrink-0 items-center gap-2 px-4 pt-2.5 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))]" : "flex h-13 shrink-0 items-center gap-2 bg-win pr-3 pl-23 pointer-coarse:pl-28"} data-titlebar={onTabs ? undefined : ""}>
       {!(onTabs && typed !== null) && (
         <button onClick={back} disabled={!canGoBack(tab)} aria-label={tr("Back", "Kembali")} title={tr("Back", "Kembali")} className={onTabs ? roundButton : toolButton}>
           <I.chevronLeft size={onTabs ? 22 : 19} />
@@ -105,7 +107,7 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
       )}
       <form
         role="search"
-        className={`relative min-w-0 flex-1 ${onTabs ? "capsule" : "mx-1.5"}`}
+        className={`relative min-w-0 flex-1 ${onTabs ? "capsule" : "mx-auto max-w-[600px]"}`}
         onSubmit={(e) => {
           e.preventDefault();
           const to = resolveInput(typed ?? full);
@@ -113,7 +115,7 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
           go(to);
         }}
       >
-        <span className="pointer-events-none absolute inset-y-0 left-2.5 grid place-items-center text-faint">
+        <span className="pointer-events-none absolute inset-y-0 left-3.5 grid place-items-center text-faint">
           {onStart || terms ? <I.search size={13} /> : <I.lock size={12} />}
         </span>
         <input
@@ -140,11 +142,11 @@ function Toolbar({ tab, focusAddress, onTabs }: { tab: Tab; focusAddress: boolea
           className={
             onTabs
               ? "h-11 w-full rounded-full bg-transparent pr-9 pl-8 text-center text-[16px] text-fg outline-none placeholder:text-muted focus:text-left"
-              : "h-[30px] w-full rounded-lg border border-transparent bg-black/[.06] pr-8 pl-7 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent focus:bg-win focus:ring-3 focus:ring-accent/20 dark:bg-white/[.08]"
+              : "h-[34px] w-full rounded-full border border-transparent bg-black/[.055] px-9 text-center text-[13.5px] text-fg outline-none transition-colors placeholder:text-muted hover:bg-black/[.075] focus:border-accent focus:bg-win focus:text-left focus:ring-3 focus:ring-accent/20 dark:bg-white/[.08] dark:hover:bg-white/[.11]"
           }
         />
         {!onStart && (
-          <button type="button" onClick={reload} aria-label={tr("Reload page", "Muat ulang halaman")} title={tr("Reload", "Muat ulang")} className="absolute inset-y-0 right-0 grid w-8 place-items-center text-muted hover:text-fg">
+          <button type="button" onClick={reload} aria-label={tr("Reload page", "Muat ulang halaman")} title={tr("Reload", "Muat ulang")} className="absolute inset-y-0 right-1 grid w-8 place-items-center text-muted hover:text-fg">
             <I.reload size={13} />
           </button>
         )}
@@ -215,27 +217,47 @@ function TabCards({ tabs, activeId, onClose }: { tabs: Tab[]; activeId: string; 
   );
 }
 
+/** A page's small icon: this site's own pages have those of their apps. */
+function Mark({ url }: { url: string }) {
+  const page = PAGES.find((p) => url === p.url || url.startsWith(`${p.url}/`));
+  if (page) return <AppIcon app={page.app} size={16} />;
+  const known = [...favorites, ...explore].find((b) => b.url === url);
+  if (!known) return url === START ? <I.star size={13} className="shrink-0" /> : <I.globe size={13} className="shrink-0" />;
+  return (
+    <span className="grid size-4 shrink-0 place-items-center rounded-[4px] text-[7px] font-bold text-white" style={{ background: known.color }} aria-hidden>
+      {known.mark}
+    </span>
+  );
+}
+
+/** A page in the background keeps the title it was loaded with; those of this site are known in both languages. */
+const titleOf = (t: Tab) => {
+  const page = PAGES.find((p) => p.url === current(t).url);
+  return page ? tr(...page.name) : tabTitle(t);
+};
+
 function TabStrip({ tabs, activeId }: { tabs: Tab[]; activeId: string }) {
   const { select, closeTab } = useBrowser.getState();
   return (
-    <div className="flex h-8 shrink-0 overflow-x-auto border-b border-line [scrollbar-width:none] max-md:h-10" role="group" aria-label="Tab">
+    <div className="flex shrink-0 gap-1 overflow-x-auto bg-win px-3 pb-2 [scrollbar-width:none]" role="group" aria-label="Tab">
       {tabs.map((t) => {
         const on = t.id === activeId;
         return (
-          <div key={t.id} className={`group relative flex min-w-28 flex-1 border-r border-line last:border-r-0 ${on ? "bg-win" : "hover:bg-hover"}`}>
+          <div key={t.id} className={`group relative flex h-8 min-w-32 flex-1 rounded-full transition-colors ${on ? "bg-black/[.08] dark:bg-white/[.14]" : "hover:bg-hover"}`}>
             <button
               aria-pressed={on}
               ref={on ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
               onClick={() => select(t.id)}
               onAuxClick={(e) => e.button === 1 && closeTab(t.id)}
-              className={`min-w-0 flex-1 truncate px-7 text-center text-[12px] ${on ? "font-medium text-fg" : "text-muted"}`}
+              className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-8 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-accent ${on ? "font-medium text-fg" : "text-muted"}`}
             >
-              {tabTitle(t)}
+              <Mark url={current(t).url} />
+              <span className="truncate">{titleOf(t)}</span>
             </button>
             <button
               onClick={() => closeTab(t.id)}
               aria-label={tr(`Close tab: ${tabTitle(t)}`, `Tutup tab: ${tabTitle(t)}`)}
-              className={`absolute inset-y-0 left-1 my-auto grid size-5 place-items-center rounded text-muted hover:bg-hover hover:text-fg focus-visible:opacity-100 max-md:size-7 ${on ? "" : "opacity-0 group-hover:opacity-100 max-md:opacity-100"}`}
+              className={`absolute inset-y-0 left-1.5 my-auto grid size-5 place-items-center rounded-full text-muted hover:bg-hover hover:text-fg focus-visible:opacity-100 max-md:size-7 ${on ? "" : "opacity-0 group-hover:opacity-100 max-md:opacity-100"}`}
             >
               <I.x size={11} strokeWidth={2.4} />
             </button>
@@ -328,7 +350,7 @@ function Page({ tab }: { tab: Tab }) {
         </div>
       )}
       {!check && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center text-[13px] text-muted">Connecting to {hostOf(src)}…</div>
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-[13px] text-muted">{tr(`Connecting to ${hostOf(src)}…`, `Menghubungkan ke ${hostOf(src)}…`)}</div>
       )}
     </>
   );
@@ -511,18 +533,47 @@ function ProfileList({ title, items }: { title: string; items: { title: string; 
 
 /* ───────────────────────── Start page ───────────────────────── */
 
+/** The pages of this site, with the icon of the app that has the same content. */
+const PAGES: { url: string; app: AppId; name: readonly [string, string]; text: readonly [string, string] }[] = [
+  { url: "/work", app: "projects", name: ["Projects", "Proyek"], text: ["Case studies", "Studi kasus"] },
+  { url: "/resume", app: "resume", name: ["Resume", "CV"], text: ["Experience and skills", "Pengalaman dan keahlian"] },
+  { url: "/journal", app: "journal", name: ["Journal", "Jurnal"], text: ["Technical articles", "Artikel teknis"] },
+  { url: "/contact", app: "mail", name: ["Contact", "Kontak"], text: ["Roles and projects", "Pekerjaan dan proyek"] },
+];
+
 function StartPage() {
   const engine = useBrowser((s) => s.engine);
   return (
-    <div className="os-scroll h-full bg-win-2">
-      <div className="mx-auto max-w-[620px] px-5 pt-9 pb-12">
-        <Section title={tr(`${profile.firstName}'s pages`, `Halaman ${profile.firstName}`)}>
-          <Tiles items={favorites} />
+    <div className="os-scroll @container h-full bg-win-2 dark:bg-[#141416]">
+      <div className="mx-auto max-w-[860px] px-5 pt-8 pb-12 @2xl:px-8 @2xl:pt-11">
+        <Section title={tr("Portfolio", "Portofolio")}>
+          <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+            {PAGES.map((p) => (
+              <button key={p.url} onClick={() => openUrl(p.url, tr(...p.name))} className="flex flex-col items-start rounded-[22px] bg-win p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_24px_rgba(0,0,0,.05)] transition outline-none hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(0,0,0,.06),0_14px_32px_rgba(0,0,0,.1)] focus-visible:ring-2 focus-visible:ring-accent active:scale-[.98]">
+                <AppIcon app={p.app} size={42} />
+                <span className="mt-3.5 block text-[15.5px] font-semibold text-fg">{tr(...p.name)}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-muted">{tr(...p.text)}</span>
+              </button>
+            ))}
+          </div>
         </Section>
-        <Section title={tr("Places to browse", "Tempat untuk dijelajahi")}>
-          <Tiles items={explore} />
+        <Section title={tr("Selected projects", "Proyek pilihan")}>
+          <div className="grid gap-3 @lg:grid-cols-3">
+            {projects.slice(0, 3).map((p, i) => (
+              <button key={p.slug} onClick={() => openUrl(`/work/${p.slug}`, p.name)} className="group overflow-hidden rounded-[22px] bg-win text-left shadow-[0_1px_2px_rgba(0,0,0,.05),0_8px_24px_rgba(0,0,0,.05)] transition outline-none hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgba(0,0,0,.06),0_14px_32px_rgba(0,0,0,.1)] focus-visible:ring-2 focus-visible:ring-accent active:scale-[.98]">
+                <ProjectCover project={p} index={i + 1} />
+                <span className="block px-4 pt-3 pb-3.5">
+                  <span className="block truncate text-[14.5px] font-semibold text-fg">{p.name}</span>
+                  <span className="block truncate text-[12.5px] text-muted">{p.category}</span>
+                </span>
+              </button>
+            ))}
+          </div>
         </Section>
-        <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-win px-4 py-3">
+        <Section title={tr("Websites", "Situs web")}>
+          <Tiles items={[...favorites.filter((b) => !isOwn(b.url)), ...explore]} />
+        </Section>
+        <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-win px-4 py-3">
           <span className="text-[13px] text-fg">{tr("Search with", "Cari dengan")}</span>
           <Segmented<Engine>
             size="sm"
@@ -543,7 +594,7 @@ function StartPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-3 text-[15px] font-bold text-fg">{title}</h2>
+      <h2 className="mb-3 text-[18px] font-bold tracking-tight text-fg">{title}</h2>
       {children}
     </section>
   );
@@ -551,7 +602,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Tiles({ items }: { items: Bookmark[] }) {
   return (
-    <div className="grid grid-cols-6 gap-x-3 gap-y-4 max-md:grid-cols-4">
+    <div className="grid grid-cols-4 gap-x-3 gap-y-5 @lg:grid-cols-6 @2xl:grid-cols-9">
       {items.map((b) => (
         <button key={b.url} onClick={() => openUrl(b.url, b.label)} className="group flex min-w-0 flex-col items-center gap-1.5">
           <span

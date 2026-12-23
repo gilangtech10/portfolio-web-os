@@ -131,19 +131,12 @@ body {
 }
 
 /* Pages that are shared with the site, inside an app on the phone: the bar above them has the title, and small
-   labels are plain text as everywhere else on it. */
+   labels above a heading are left out. */
 .phone-app .page-top {
   padding-top: 0.25rem;
 }
 .phone-app .page-label {
   display: none;
-}
-.phone-app .kicker {
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .phone-app .os-scroll::-webkit-scrollbar {
   display: none;
@@ -183,6 +176,21 @@ body {
 /* The soft shadows in project covers: far too slow to draw again for every strip. */
 .window-copy svg [filter] {
   filter: none !important;
+}
+
+/* The site's pages, for who chose Indonesian (lib/first-paint.ts). Shown after two seconds whatever happens. */
+[data-lang-wait] .site {
+  visibility: hidden;
+  animation: site-shown 0s 2s forwards;
+}
+@keyframes site-shown {
+  to {
+    visibility: visible;
+  }
+}
+/* In the Browser app the language and the way back are already around the page. */
+[data-framed] .not-framed {
+  display: none;
 }
 
 /* ───────────── Intro ─────────────

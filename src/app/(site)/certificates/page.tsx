@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CertificatesContent } from "@/components/CertificatesContent";
+import { CertificatesPageView } from "@/components/site/ProfileViews";
 
 export const metadata: Metadata = {
   title: "Certificates",
@@ -7,9 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function CertificatesPage() {
-  return (
-    <div className="py-8">
-      <CertificatesContent />
-    </div>
-  );
+  return <CertificatesPageView />;
 }

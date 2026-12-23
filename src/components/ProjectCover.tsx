@@ -70,10 +70,11 @@ export function ProjectCover({
   project: Project;
   index?: number;
   className?: string;
-  variant?: "full" | "thumb";
+  /** `art` leaves out the words, for where the name stands under it. */
+  variant?: "full" | "thumb" | "art";
   fit?: "meet" | "slice";
 }) {
-  if (coverOf(project.slug)) return <ScreenCover project={project} className={className} variant={variant} />;
+  if (coverOf(project.slug)) return <ScreenCover project={project} className={className} variant={variant === "thumb" ? "thumb" : "full"} />;
   const { theme } = project;
   const title = project.name.split(" ")[0].toUpperCase();
   const id = `g-${project.slug}-${variant}`;
@@ -130,6 +131,17 @@ export function ProjectCover({
         <rect x="522" y="62" width="68" height="12" rx="6" fill={theme.soft} />
         <rect x="522" y="84" width="52" height="9" rx="4.5" fill="#d1d1d6" />
         <rect x="522" y="156" width="68" height="24" rx="8" fill={theme.bg} />
+      </svg>
+    );
+  }
+
+  if (variant === "art") {
+    return (
+      <svg {...svgProps}>
+        {defs}
+        {bg}
+        <circle cx="560" cy="360" r="190" fill={theme.accent} opacity=".14" />
+        {card(195, 44)}
       </svg>
     );
   }

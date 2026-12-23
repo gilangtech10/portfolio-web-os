@@ -14,10 +14,8 @@ import { t } from "@/lib/i18n";
 
 export function openArticle(slug: string) {
   const a = getArticle(slug);
-  if (a) useOS.getState().open("article", slug, `${a.title} · Journal`);
+  if (a) useOS.getState().open("article", slug, `${a.title} · ${t("Journal", "Jurnal")}`);
 }
-
-const categories = ["All", ...Array.from(new Set(articles.map((a) => a.category)))];
 
 export function JournalApp({ win }: { win: Win }) {
   const phone = useMediaQuery("(max-width: 767px)");
@@ -55,7 +53,7 @@ function PhoneJournal({ win }: { win: Win }) {
           <ArticleCard key={a.slug} a={a} />
         ))}
       </div>
-      {!list.length && <p className="pt-16 text-center text-[16px] text-muted">No results for “{q}”</p>}
+      {!list.length && <p className="pt-16 text-center text-[16px] text-muted">{t(`No results for “${q}”`, `Tidak ada hasil untuk “${q}”`)}</p>}
     </div>
   );
 }
@@ -72,6 +70,7 @@ function DesktopJournal({ win }: { win: Win }) {
     if (win.payload) setSelected(win.payload);
   }
 
+  const categories = ["All", ...new Set(articles.map((a) => a.category))];
   const list = articles.filter((a) => (cat === "All" || a.category === cat) && (!q || `${a.title} ${a.excerpt} ${a.tags.join(" ")}`.toLowerCase().includes(q.toLowerCase())));
   const article = getArticle(selected) ?? articles[0];
 
@@ -111,7 +110,7 @@ function DesktopJournal({ win }: { win: Win }) {
           ))}
           {list.length === 0 && <p className="p-4 text-center text-xs text-muted">{t("No articles found.", "Tidak ada artikel.")}</p>}
         </div>
-        <div className="border-t border-line px-4 py-2 text-[11px] text-faint">{articles.length} articles</div>
+        <div className="border-t border-line px-4 py-2 text-[11px] text-faint">{t(`${articles.length} articles`, `${articles.length} artikel`)}</div>
       </div>
       <div className="os-scroll min-w-0 flex-1">
         <div className="sticky top-0 z-10 flex items-center justify-end gap-1 border-b border-line bg-win/85 px-3 py-1.5 backdrop-blur md:hidden">
@@ -129,10 +128,10 @@ function DesktopJournal({ win }: { win: Win }) {
           footer={
             <div className="flex items-center justify-between text-sm">
               <button onClick={() => openArticle(article.slug)} className="flex items-center gap-1.5 text-muted hover:text-fg">
-                Open in its own window <I.arrowUpRight size={14} />
+                {t("Open in its own window", "Buka di window terpisah")} <I.arrowUpRight size={14} />
               </button>
               <a href={`/journal/${article.slug}`} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-                Shareable link ↗
+                {t("Shareable link", "Link untuk dibagikan")} ↗
               </a>
             </div>
           }

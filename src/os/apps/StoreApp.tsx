@@ -306,7 +306,7 @@ function Product({ project: p, show }: { project: Project; show: Show }) {
         {p.links.repo && <Pill label="Source Code" onClick={() => openUrl(p.links.repo!, "Source Code")} />}
       </div>
 
-      <Heading>More by {profile.firstName}</Heading>
+      <Heading>{t(`More by ${profile.firstName}`, `Proyek lain dari ${profile.firstName}`)}</Heading>
       <div className="@container">
         <ProjectRows list={projects.filter((x) => x !== p).slice(0, 4)} show={show} />
       </div>

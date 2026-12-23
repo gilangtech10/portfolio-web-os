@@ -1,9 +1,10 @@
 import type { Article } from "./types";
-import { dayFirstLocale } from "@/lib/i18n";
+import { dayFirstLocale, localized, merge } from "@/lib/i18n";
+import { articlesId } from "./id/journal";
 
 // Real notes from Gilang's projects. Facts come from the project changelogs, PRDs and the
-// published thesis; keep them that way.
-export const articles: Article[] = [
+// published thesis; keep them that way. Indonesian: id/journal.ts.
+const articlesEn: Article[] = [
   {
     slug: "shipping-api-stopped-answering",
     title: "Handling a breaking change in a third-party shipping API",
@@ -13,6 +14,7 @@ export const articles: Article[] = [
     date: "2026-12-11",
     readTime: "3 min read",
     tags: ["Biteship", "MedusaJS", "Third-party APIs"],
+    cover: { project: "itech-commerce", shot: "admin-preorder" },
     blocks: [
       {
         type: "p",
@@ -53,6 +55,7 @@ export const articles: Article[] = [
     date: "2026-12-10",
     readTime: "5 min read",
     tags: ["ERP", "Workflow design", "RBAC"],
+    cover: { project: "julindo-erp", shot: "inspection" },
     blocks: [
       {
         type: "p",
@@ -116,6 +119,7 @@ export const articles: Article[] = [
     date: "2026-10-20",
     readTime: "6 min read",
     tags: ["MedusaJS", "Research", "Testing"],
+    cover: { project: "itech-commerce", shot: "store-home" },
     blocks: [
       {
         type: "p",
@@ -162,6 +166,11 @@ export const articles: Article[] = [
     ],
   },
 ];
+
+export const articles: Article[] = localized(
+  articlesEn,
+  articlesEn.map((a) => merge(a, articlesId[a.slug])),
+);
 
 export function getArticle(slug: string) {
   return articles.find((a) => a.slug === slug);

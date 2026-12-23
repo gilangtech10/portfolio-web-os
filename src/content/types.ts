@@ -50,6 +50,8 @@ export interface Article {
   date: string; // ISO
   readTime: string;
   tags: string[];
+  /** The screen it is about: a project, and one of its shots in gallery.ts. */
+  cover: { project: string; shot: string };
   blocks: Block[];
 }
 

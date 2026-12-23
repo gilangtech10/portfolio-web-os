@@ -9,7 +9,7 @@ import { FileIcon } from "./finder/FileIcon";
 import { folders, getInfo, openFile, openProject, resumeFile, toggleQuickLook, type FileItem } from "./finder/files";
 import { flyToTrash, markTrash, moveToTrash, overTrash, restoreErased } from "./finder/trash";
 import { useViewport } from "./hooks";
-import { t } from "@/lib/i18n";
+import { perLang, t } from "@/lib/i18n";
 
 const CELL_W = 108;
 const CELL_H = 106;
@@ -18,7 +18,7 @@ const ICON_H = 98;
 const ART = 62;
 
 /** What lies on the desktop, the resume first, less what the visitor threw away. Apps are in the Dock and in Launchpad. */
-const everything: FileItem[] = [resumeFile, ...folders];
+const everything: FileItem[] = perLang(() => [resumeFile, ...folders]);
 
 type Place = { x: number; y: number };
 

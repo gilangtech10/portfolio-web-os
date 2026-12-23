@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ResearchContent } from "@/components/ResearchContent";
+import { ResearchPageView } from "@/components/site/ProfileViews";
 
 export const metadata: Metadata = {
   title: "Research",
@@ -7,9 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function ResearchPage() {
-  return (
-    <div className="py-8">
-      <ResearchContent />
-    </div>
-  );
+  return <ResearchPageView />;
 }
