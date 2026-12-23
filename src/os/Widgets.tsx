@@ -123,6 +123,11 @@ function Widget({
     >
       {surface && <div className="w-surface" style={{ background: surface }} />}
       <div className="relative h-full p-4">{children}</div>
+      {onOpen && (
+        <span className="w-open" aria-hidden>
+          <I.arrowUpRight size={12} strokeWidth={2.4} />
+        </span>
+      )}
     </motion.div>
   );
 }
@@ -133,11 +138,11 @@ function ProfileWidget() {
   const os = useOS.getState();
   const next = useAvailability()?.next;
   const status = !next || next.today ? profile.availability : t("Available from", "Tersedia mulai") + ` ${next.date.toLocaleDateString(locale(), { month: "short", year: "numeric", timeZone: "UTC" })}`;
-  const button = "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  const button = "flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold outline-none transition-[background-color,opacity] focus-visible:ring-2 focus-visible:ring-accent";
   return (
     <Widget size="medium" label={`${profile.name}, ${profile.role}`} delay={0.05}>
       <div className="flex h-full flex-col justify-between">
-        <button onClick={() => os.open("about")} className="-m-1 flex items-center gap-3.5 rounded-2xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <button onClick={() => os.open("about")} className="w-part -m-1.5 flex items-center gap-3.5 rounded-2xl p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
           <span className="w-media block shrink-0 overflow-hidden rounded-full">
             <Avatar size={68} />
           </span>
@@ -437,7 +442,7 @@ function NowPlayingWidget() {
           >
             <span className="absolute -inset-x-[10%] -bottom-[18%] h-[55%] rounded-t-[50%]" style={{ background: art.hill }} />
           </div>
-          <span className="grid size-[22px] place-items-center rounded-[6px] bg-(--w-pink) text-white">
+          <span className="w-mark grid size-[22px] place-items-center rounded-[6px] bg-(--w-pink) text-white">
             <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden>
               <path d="M6.3 11.6V4.8l5-1v6.3" stroke="currentColor" strokeWidth="1.4" fill="none" />
               <circle cx="5.2" cy="11.6" r="1.5" fill="currentColor" />
@@ -504,7 +509,7 @@ function ContributionsWidget() {
   const period = c.source === "live" ? t("in the past year", "dalam setahun terakhir") : `${t("in", "pada")} ${c.asOf.slice(0, 4)}`;
   return (
     <Widget size="medium" label={t(`GitHub: ${total} contributions ${period}`, `GitHub: ${total} kontribusi ${period}`)} delay={0.3}>
-      <button onClick={() => openUrl(github.url, "GitHub")} aria-label={t("Open my GitHub", "Buka GitHub saya")} className="flex w-full items-center justify-between rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
+      <button onClick={() => openUrl(github.url, "GitHub")} aria-label={t("Open my GitHub", "Buka GitHub saya")} className="w-part -mx-1.5 -my-0.5 flex w-[calc(100%+12px)] items-center justify-between rounded-md px-1.5 py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
         <span className="flex items-center gap-1.5 text-[13px] leading-[16px] font-semibold">
           <I.github size={14} /> GitHub
         </span>
@@ -525,7 +530,7 @@ function ContributionsWidget() {
             key={p.repo}
             onClick={() => openUrl(`${github.url}/${p.repo}`, p.name)}
             title={`${p.name}: ${p.text}`}
-            className="flex min-w-0 items-center gap-1 rounded-md text-[11px] leading-[18px] font-semibold outline-none hover:opacity-75 focus-visible:ring-2 focus-visible:ring-accent"
+            className="w-part -mx-0.5 flex min-w-0 items-center gap-1 rounded-md px-0.5 text-[11px] leading-[18px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span className="w-media grid size-[17px] shrink-0 place-items-center rounded-[5px] text-[7.5px] font-extrabold text-white" style={{ background: `linear-gradient(135deg, ${p.colors.join(", ")})` }} aria-hidden>
               {p.mark}
@@ -703,7 +708,7 @@ export function Widgets() {
 
   return (
     <>
-      <div className="widgets pointer-events-none absolute top-[46px] left-5 grid w-[340px] grid-cols-2 gap-3" data-tone={tone} data-dim={dims && active ? "" : undefined}>
+      <div className="widgets widgets-desktop pointer-events-none absolute top-[46px] left-5 grid w-[340px] grid-cols-2 gap-3" data-tone={tone} data-dim={dims && active ? "" : undefined}>
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((id) => {
             const Content = widgets[id];

@@ -252,10 +252,10 @@ export function DesktopIcons() {
               setSelected(new Set([it.id]));
               setMenu({ x: e.clientX, y: e.clientY, target: it });
             }}
-            className={`no-callout absolute flex touch-none flex-col items-center gap-0.5 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "pointer-events-none z-[850] opacity-80" : "transition-[left,top] duration-300"}`}
+            className={`group no-callout absolute flex cursor-pointer touch-none flex-col items-center gap-0.5 rounded-lg outline-none ${drag?.ids.includes(it.id) ? "pointer-events-none z-[850] opacity-80" : "transition-[left,top] duration-300"}`}
             style={{ left: p.x + off.x, top: p.y + off.y, width: ICON_W, height: ICON_H }}
           >
-            <span className={`rounded-lg p-1.5 ${sel ? "bg-black/25 shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]" : ""}`}>
+            <span className={`rounded-lg p-1.5 transition-colors duration-150 ${sel ? "bg-black/25 shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]" : bright ? "group-hover:bg-black/10" : "group-hover:bg-white/20"}`}>
               <FileIcon item={it} size={ART} />
             </span>
             <span
@@ -263,6 +263,15 @@ export function DesktopIcons() {
             >
               {it.name}
             </span>
+            {/* One click only selects, as on a Mac, so the pointer gets told how to open it. */}
+            {!drag && !menu && (
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute top-6 z-10 hidden rounded-md bg-[rgba(30,30,32,.92)] px-2.5 py-1 text-[12px] whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-hover:delay-300 pointer-fine:block ${p.x > vw / 2 ? "right-full mr-1" : "left-full ml-1"}`}
+              >
+                {t("Double-click to open", "Klik dua kali untuk membuka")}
+              </span>
+            )}
           </button>
         );
       })}
