@@ -73,6 +73,22 @@ function Folder({ item, size }: { item: FileItem; size: number }) {
   );
 }
 
+/** A folder of apps: what is in it, small, behind glass. Up to four are drawn larger. */
+function AppsFolder({ item, size }: { item: FileItem; size: number }) {
+  const few = item.apps!.length <= 4;
+  return (
+    <span
+      className={`grid content-start ${size >= 32 ? "glass bg-white/35" : "bg-fg/12"} ${few ? "grid-cols-2" : "grid-cols-3"} shadow-[inset_0_0_0_.5px_rgba(255,255,255,.5),inset_0_1px_1px_rgba(255,255,255,.4)]`}
+      style={{ width: size, height: size, borderRadius: size * 0.25, padding: size * (few ? 0.13 : 0.12), gap: size * 0.05 }}
+      aria-hidden
+    >
+      {item.apps!.slice(0, 9).map((app) => (
+        <AppIcon key={app} app={app} size={size * (few ? 0.345 : 0.22)} />
+      ))}
+    </span>
+  );
+}
+
 const BADGE: Partial<Record<FileItem["type"], { text: string; color: string }>> = {
   code: { text: "PY", color: "#2f6f9f" },
   pdf: { text: "PDF", color: "#e6452e" },
@@ -108,6 +124,15 @@ function Page({ item, size }: { item: FileItem; size: number }) {
 
 /** The icon of a file: `size` is the width of a folder, and everything else is drawn to match. */
 export function FileIcon({ item, size }: { item: FileItem; size: number }) {
+  if (item.type === "apps") {
+    // On the desktop as wide as the other folders; in a list as tall as they are.
+    const side = size >= 48 ? size : size * 0.84;
+    return (
+      <span className="grid shrink-0 place-items-center" style={{ width: size, height: side }}>
+        <AppsFolder item={item} size={side} />
+      </span>
+    );
+  }
   const shadow = size >= 32 ? "drop-shadow-[0_3px_5px_rgba(0,0,0,.28)]" : "";
   return (
     <span className={`grid shrink-0 place-items-center ${shadow}`} style={{ width: size, height: size * 0.84 }}>

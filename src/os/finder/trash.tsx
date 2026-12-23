@@ -26,7 +26,7 @@ export function emptyTrash() {
   if (!n) return;
   askFirst({
     title: t(`Are you sure you want to erase the ${n === 1 ? "item" : `${n} items`} in the Trash?`, `Yakin ingin menghapus ${n} item di Sampah?`),
-    body: t("They go from your desktop. The originals stay in Projects and Documents.", "Item akan hilang dari desktop. Aslinya tetap ada di Proyek dan Dokumen."),
+    body: t("They go from your desktop. The originals stay in Projects, Documents and Launchpad.", "Item akan hilang dari desktop. Aslinya tetap ada di Proyek, Dokumen, dan Launchpad."),
     confirm: t("Empty Trash", "Kosongkan Sampah"),
     icon: <TrashGlyph full />,
     run: () => settings().update({ erased: [...settings().erased, ...settings().trash], trash: [] }),

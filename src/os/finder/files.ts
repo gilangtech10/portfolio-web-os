@@ -6,8 +6,9 @@ import type { Article, Project } from "@/content/types";
 import { openArticle } from "../apps/JournalApp";
 import { openUrl } from "../apps/browser/store";
 import type { AppId } from "../meta";
+import { GROUPS } from "../mobile/groups";
 import { useOS } from "../store";
-import { getLang, inLang, perLang, t } from "@/lib/i18n";
+import { getLang, inLang, perLang, t, type Lang } from "@/lib/i18n";
 
 /*
  * The work as files. A project is a folder holding its case study, notes and links; the desktop,
@@ -18,12 +19,14 @@ export interface FileItem {
   /** "project:itech-commerce": also what a window gets as its payload. */
   id: string;
   name: string;
-  type: "folder" | "case" | "app" | "architecture" | "challenges" | "code" | "link" | "note" | "pdf";
+  type: "folder" | "apps" | "case" | "app" | "architecture" | "challenges" | "code" | "link" | "note" | "pdf";
   kind: string;
   project?: Project;
   article?: Article;
   href?: string;
   app?: AppId;
+  /** What a folder of apps holds. */
+  apps?: AppId[];
 }
 
 /** Projects that can be tried right here, as an app. */
@@ -43,6 +46,9 @@ const NOTE_NAMES: Record<string, { en: string; id: string }> = {
 export const folders: FileItem[] = perLang(() =>
   projects.map((p) => ({ id: `project:${p.slug}`, name: p.name, type: "folder" as const, kind: t("Folder", "Folder"), project: p, href: `/work/${p.slug}` })),
 );
+
+/** Every app, in folders by what they are for: the same ones as in the phone's App Library. */
+export const appFolders: FileItem[] = perLang(() => GROUPS.map((g) => ({ id: `apps:${g.id}`, name: g.name, type: "apps" as const, kind: t("Folder of apps", "Folder app"), apps: g.apps })));
 
 export const notes: FileItem[] = perLang(() =>
   articles.map((a) => ({
@@ -85,13 +91,10 @@ const contents = { en: inLang("en", buildContents), id: inLang("id", buildConten
 
 export const filesIn = (id: string | null) => (id && contents[getLang()].get(id)) || [];
 
-// Ids differ by language (they carry the file name), so both are kept: an id from either still finds its file.
-const byId = new Map(
-  (["en", "id"] as const).flatMap((lang) =>
-    inLang(lang, () => [...folders, ...notes, resumeFile, ...[...contents[lang].values()].flat()].map((f) => [f.id, f] as const)),
-  ),
-);
-export const getFile = (id: string | null | undefined) => (id ? byId.get(id) : undefined);
+const index = (lang: Lang) => inLang(lang, () => new Map([...folders, ...appFolders, ...notes, resumeFile, ...[...contents[lang].values()].flat()].map((f) => [f.id, f] as const)));
+const byId = { en: index("en"), id: index("id") };
+/** Some ids carry the file's name and so differ by language: one from the other language still finds its file. */
+export const getFile = (id: string | null | undefined) => (id ? (byId[getLang()].get(id) ?? byId.en.get(id) ?? byId.id.get(id)) : undefined);
 
 /** The coloured dot a file carries: where its project stands. */
 export const tagOf = (f: FileItem) => (f.type === "folder" && f.project ? STATUS_COLOR[f.project.status] : undefined);
@@ -125,6 +128,9 @@ export function toggleQuickLook(id: string, from?: Point) {
 
 /* ───────────────────────── Opening ───────────────────────── */
 
+/** Which folder of apps is open on the desktop. */
+export const useAppFolder = create<{ id: string | null }>(() => ({ id: null }));
+
 export function openProject(slug: string) {
   const p = getProject(slug);
   if (p) useOS.getState().open("project", slug, `${p.name} · ${t("Case Study", "Studi Kasus")}`);
@@ -133,6 +139,7 @@ export function openProject(slug: string) {
 export function openFile(f: FileItem) {
   useQuickLook.getState().close();
   if (f.type === "folder") useOS.getState().open("projects", f.id);
+  else if (f.type === "apps") useAppFolder.setState({ id: f.id });
   else if (f.type === "case") openProject(f.project!.slug);
   else if (f.type === "app") useOS.getState().open(f.app!);
   else if (f.type === "note") openArticle(f.article!.slug);
