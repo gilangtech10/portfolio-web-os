@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   applicationName: profile.osName,
-  appleWebApp: { capable: true, title: profile.osName, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: profile.osShortName, statusBarStyle: "black-translucent" },
   twitter: { card: "summary_large_image" },
 };
 

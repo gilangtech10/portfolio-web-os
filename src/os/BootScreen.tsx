@@ -195,7 +195,7 @@ function PhoneLock({ onUnlock }: { onUnlock: () => void }) {
 
       <motion.div className="relative flex h-full flex-col" style={{ opacity: fade }}>
         <div className="phone-status flex h-(--status) items-center justify-between px-7 pt-1 text-[15px] font-semibold">
-          <span>{profile.osName}</span>
+          <span>{profile.osShortName}</span>
           <StatusIcons />
         </div>
 

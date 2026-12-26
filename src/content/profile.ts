@@ -9,8 +9,10 @@ const profileEn = {
   name: "Gilang Ramadhan",
   firstName: "Gilang",
   initials: "GR",
-  /** Name of the desktop "operating system" shown in the boot screen, menu bar and Terminal. */
-  osName: "GilangOS",
+  /** Name of the site as shown on the lock screen, in Settings, the Terminal and the installed app. */
+  osName: "Gilang Portfolio",
+  /** For tight spots: under the installed app icon and in the lock screen status bar. */
+  osShortName: "Portfolio",
   /** Short lowercase handle used for the Terminal prompt. */
   handle: "gilang",
   role: "Full-Stack Developer",

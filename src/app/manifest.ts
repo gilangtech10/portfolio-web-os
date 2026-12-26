@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
     name: `${profile.osName} · ${profile.name}`,
-    short_name: profile.osName,
+    short_name: profile.osShortName,
     description: profile.headline,
     lang: "en",
     start_url: "/",
