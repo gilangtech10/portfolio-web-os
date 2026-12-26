@@ -4,7 +4,7 @@ An interactive desktop portfolio for a full stack developer: boot screen, menu b
 
 ![GilangOS](.github/assets/banner.webp)
 
-**Live:** [portfolio-web-os.vercel.app](https://portfolio-web-os.vercel.app)
+**Live:** [gilangrmdn.web.id](https://gilangrmdn.web.id)
 
 | Desktop | Projects (Finder) | Phone |
 | --- | --- | --- |
