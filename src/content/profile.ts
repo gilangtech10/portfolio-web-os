@@ -27,7 +27,7 @@ const profileEn = {
   timezone: "Asia/Jakarta",
   timezoneLabel: "GMT+7",
   coords: { lat: -6.2088, lon: 106.8456, city: "Jakarta" },
-  email: "gramadhan2511@gmail.com",
+  email: "gilangrmdn.tech@gmail.com",
   /** Two-page resume PDF in /public, printed from /resume. Regenerate it when the resume changes. */
   resumePdf: "/Gilang-Ramadhan-Resume.pdf",
   availability: "Open to work & freelance",
